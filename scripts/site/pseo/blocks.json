@@ -67,10 +67,11 @@
     "eyebrow": "Mornings",
     "heading": "Nowhere",
     "heading_em": "you have to be",
-    "text": "Every morning, around 8:30, fresh pastries wait in the TreeMail box where you enter the bridges.\n\nOr take the Dawn Table. Breakfast made from scratch and carried by hand across the bridge to your door. There is always more than you can finish, and there is always premium champagne with fresh-squeezed orange juice.\n\nEat it on the deck while the light comes up. The mist lifts off the valley. The first birds call. The leaves above you glow gold, then green, then gold again, and there's nowhere you have to be.",
+    "text": "There's a TreeMail box where you step onto the bridges. Peek inside between 8:30 and 9:00 in the morning. You may just find a little surprise from us.\n\nOr take the Dawn Table. Breakfast made from scratch and carried by hand across the bridge to your door. There is always more than you can finish, and there is always premium champagne with fresh-squeezed orange juice.\n\nEat it on the deck while the light comes up. The mist lifts off the valley. The first birds call. The leaves above you glow gold, then green, then gold again, and there's nowhere you have to be.",
     "sources": [
       "loxley-rescue/docs/briefs/2026-10-29-writer-pseo-copy.md:43-47 (the Writer's \"Mornings\")",
       "loxleyforest/scripts/site/pages/experiences.py:81 (TreeMail)",
+  "chief docs/routes/loxleyforest/2026-12-03-treemail-trails-thunder.md (TreeMail in Mick's words, 2026-12-03)",
       "loxleyforest/scripts/site/pages/experiences.py:40 (the Dawn Table)",
       "loxleyforest/scripts/site/pages/experiences.py:64 (First Light)",
       "loxley-rescue/canon/voice.md:58 (made from scratch, carried by hand)",

@@ -78,8 +78,9 @@ def page_experiences():
     ])
     rituals = ''.join([
         ritual('eq3a0337', 'The way onto the rope bridge in fall colour', 'TreeMail',
-               "Fresh morning pastries in the TreeMail box where you enter the bridges, around 8:30, every morning of your stay. Unless you've booked the Dawn Table or Morning Moments instead.",
-               'Every morning'),
+               # Mick's words (2026-12-03, by the Chief): a gift and a surprise, never a promise; the badge was "Every morning".
+               "There's a mailbox where you step onto the bridges. Peek inside between 8:30 and 9:00 in the morning. You may just find a little surprise from us.",
+               'Mornings'),
         ritual('eq3a0907', 'The treehouse canvas glowing at dusk with string lights', "Stars &amp; S'mores",
                'Graham crackers, chocolate, marshmallows, and a fire you built yourself. The stars do the rest.',
                'Every evening'),

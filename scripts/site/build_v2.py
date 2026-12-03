@@ -585,7 +585,6 @@ INCLUDED = '''          <ul class="lf-acorns lf-rise">
             <li>A queen bed framed by panoramic windows</li>
             <li>A private deck above the forest floor</li>
             <li><b>Fire &amp; Flour:</b> fresh dough and a wood-fired oven on your sky deck</li>
-            <li><b>TreeMail:</b> morning coffee and seasonal treats, delivered</li>
             <li>A pop-up projector for cinema night in the canopy</li>
             <li>A fire pit on the forest floor</li>
             <li>Heated for the cold seasons, with windows that open to the forest in summer</li>
