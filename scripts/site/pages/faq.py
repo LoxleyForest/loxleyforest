@@ -69,8 +69,10 @@ QA = [
     ('What is your cancellation policy?',
      'Your booking agreement, shown in full before you pay, covers changes and cancellations.'),
     ('Can I celebrate an anniversary or birthday here?',
-     "Possibly the best place to do it. We've hosted hundreds. Add our Romance Package or Celebration Package, "
-     'or ask about custom arrangements. <a href="/experiences">See the experiences</a>.'),
+     # 2026-12-03: the Romance and Celebration Packages came off the site for the winter (Mick, by the Chief);
+     # the clause is removed, the rest of the answer stands as it was.
+     "Possibly the best place to do it. We've hosted hundreds. "
+     'Ask about custom arrangements. <a href="/experiences">See the experiences</a>.'),
     ('Do you host elopements?',
      'Yes. Four packages and three ceremony spaces, the rope bridge among them. '
      '<a href="/elopements">See the elopements page</a> for details.'),

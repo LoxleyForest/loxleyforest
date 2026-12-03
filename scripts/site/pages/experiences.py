@@ -36,8 +36,15 @@ def ritual(img, alt, title, words, note):
 # The sunrise brunch on offer is the season's current one, the Dawn Table. Morning Moments is kept
 # only by guests who booked it before (Mick, 2026-10-19), so it is not offered here. This list is
 # also the one /booked shows (scripts/site/pages/guest.py).
+# FOR THE WINTER the Dawn Table is the only extra on offer (Mick, 2026-12-03, by the Chief: "I think for the
+# winter, the Dawn table is our only extra offering. If there's any other on the site take them off"; chief
+# docs/routes/loxleyforest/2026-12-03-winter-extras-dawn-table-only.md). The thirteen others are kept in
+# ADDONS_OFF_FOR_WINTER, not rendered anywhere, so they can come back in spring on his word. /booked
+# (guest.py) reads ADDONS, so it follows.
 ADDONS = [
     ('The Dawn Table', 'Breakfast carried across the bridge to your door.'),
+]
+ADDONS_OFF_FOR_WINTER = [
     ('Forest Tableau', 'Our signature evening on a white oak slab from our forest.'),
     ('The Flight Deck', 'Sommelier-curated wines. Four pours. No two ever the same.'),
     ('The Landing', 'Artisan cheese paired to the Flight Deck.'),
