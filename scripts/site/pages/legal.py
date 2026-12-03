@@ -34,7 +34,7 @@ TERMS = ('Terms &amp; Conditions', 'The Ground Rules', 'Written like a conversat
       <p>No smoking in or near the treehouses. The structures are canvas and wood, suspended in a forest. We think you understand why. If you'd like to smoke, we ask that you do so at the fire pit area on the ground level, away from the structures.</p>
 
       <h2>Fires &amp; Safety</h2>
-      <p>The fire pit is yours to enjoy. We provide firewood and s'mores kits. We ask that you never use gasoline, lighter fluid, or accelerants. Keep fires in the fire pit only — never on the decks or platforms. Extinguish completely before going to sleep.</p>
+      <p>The fire pit is yours to enjoy. Firewood is on us whenever the forest says it's safe to burn. We hold it back when the wood is soaked through, or when wind and dry conditions make a fire a bad idea. S'mores kits are on the house too. Just ask. We ask that you never use gasoline, lighter fluid, or accelerants. Keep fires in the fire pit only — never on the decks or platforms. Extinguish completely before going to sleep.</p>
 
       <h2>The Property</h2>
       <p>Loxley Forest is 42 acres of working forest. Trails are natural and unimproved — wear appropriate footwear. The creek and terrain can be slippery. Please stay on marked trails and respect the forest. This land has been here a long time, and we'd like to keep it that way.</p>
