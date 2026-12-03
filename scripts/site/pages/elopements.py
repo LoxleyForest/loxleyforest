@@ -79,6 +79,13 @@ SPACES = [
 # The gifts, in every card: said as given, never priced, no dollar figure beside them (Letter Law 1;
 # Mick, 2026-10-28 ~07:30 ET). "And from us:" comes before them.
 GIFTS = 'And from us: The Morning After, champagne brunch carried across the bridge, and a small cake.'
+# Firelight carries no cake, for good (Mick, 2026-12-02, by the Chief: "Yes cake is out of Firelight for
+# good"; his baker runs 30 days out, 45 to 60 near Christmas, and Firelight sells at short notice by
+# design; if one is ever added it is a surprise, never a promise). Its gift is The Morning After alone.
+# The other three cards keep GIFTS until his next sitting rules a lead time for them. The engine's half
+# is Firelight's gifts in loxley-rescue gatehouse/offers.py, built dark the same day; the two go live
+# together (chief docs/routes/loxleyforest/2026-12-02-firelight-no-cake.md).
+GIFTS_FIRELIGHT = 'And from us: The Morning After, champagne brunch carried across the bridge.'
 
 # (name, bare price, the line under the price, lead, items, the closing line or lines[, the links]).
 # Bare prices: never "from" or "starting at", because no weekday price or seasonal premium exists
@@ -213,7 +220,7 @@ def package(name, price, when, lead, items, close, links=None):
             <h3 class="lf-h3 lf-pkg__name">{name}</h3>
             <p class="lf-pkg__price">{price} <span>plus tax</span></p>
             {when_html}{lead_html}<ul class="lf-acorns lf-pkg__list">{lis}</ul>
-            <p class="lf-pkg__gift">{GIFTS}</p>
+            <p class="lf-pkg__gift">{GIFTS_FIRELIGHT if name == FIRELIGHT_NAME else GIFTS}</p>
             {close_html}{go_html}
           </article>
 '''
