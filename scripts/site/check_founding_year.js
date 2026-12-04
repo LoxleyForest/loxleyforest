@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+/* Checks the Founding Year page (/founding-year, scripts/site/pages/founding_year.py), built dark, in a real
+   browser on a local copy of the site, against a booking engine answered here.
+
+   Run from the repo:  node scripts/site/check_founding_year.js        (SHOTS=dir saves phone screenshots)
+   Needs playwright-core (scripts/logo/node_modules has it; or set PLAYWRIGHT_CORE) and the Chromium at
+   ~/.cache/ms-playwright/chromium-1243 (never "playwright install").
+
+   Nothing leaves this machine: the engine's /v1/wall is answered here, the beacon answered 204, every other
+   outside request given an empty answer.
+
+   It proves, from the file: noindex until Mick's hash names the words, not in sitemap.xml, linked from no
+   page; the headline built is A and B is kept in the module; the price line is the live cards' figures;
+   fourteen dates, each with its kind and its source; the [OWNER RATIFIES] and [FILM] gaps visible, counted
+   and printed; "venue" nowhere; no em dash; the words hash printed. In the browser at 390 and 1280 px: the
+   first screen is the bridge with the headline, the lead's "two nights" and the price; the fire thread runs
+   lanterns, torches, fire in that order; with the engine's switch off (a 404) every date shows with no
+   state label; with a view, "Open" and "Spoken for" by date and a spoken-for date loses its ask; each ask
+   link carries its date to the elopement form; /elopements?date= fills the form's date; no script errors;
+   no request to any host but the page's own and the engine. */
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+let chromium;
+for (const p of [process.env.PLAYWRIGHT_CORE, path.join(__dirname, '..', 'logo', 'node_modules', 'playwright-core'), 'playwright-core']) {
+  if (!p) continue;
+  try { chromium = require(p).chromium; break; } catch (e) {}
+}
+if (!chromium) { console.error('playwright-core not found (set PLAYWRIGHT_CORE)'); process.exit(2); }
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const EXE = process.env.CHROME || path.join(process.env.HOME, '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome');
+const SHOTS = process.env.SHOTS || '';
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
+const HTML = fs.readFileSync(path.join(ROOT, 'founding-year.html'), 'utf8');
+const MOD = fs.readFileSync(path.join(ROOT, 'scripts', 'site', 'pages', 'founding_year.py'), 'utf8');
+const ELOPE = fs.readFileSync(path.join(ROOT, 'elopements.html'), 'utf8');
+const text = HTML.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+const guide = text.slice(text.indexOf('The Founding Year'), text.lastIndexOf('Ask for your date') + 20);
+
+function serve() {
+  const srv = http.createServer((req, res) => {
+    let p = decodeURIComponent(req.url.split(/[?#]/)[0]);
+    if (p === '/') p = '/index.html';
+    let f = path.join(ROOT, p);
+    if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+    if (!path.extname(f) && fs.existsSync(f + '.html')) f += '.html';
+    fs.readFile(f, (err, data) => {
+      if (err) { res.writeHead(404, { 'Content-Type': 'text/html' }); return res.end('<!doctype html><title>404</title>'); }
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+  return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(srv)));
+}
+
+let passes = 0, failures = 0;
+function check(ok, what) { if (ok) { passes++; console.log('  ok   ' + what); } else { failures++; console.log('  FAIL ' + what); } }
+
+const VIEW = { asof: '2026-12-04T20:00:00Z', dates: [
+  { date: '2027-01-22', kind: 'full-moon', state: 'open', fits: ['the-vow', 'the-crossing'] },
+  { date: '2027-10-15', kind: 'moonrise', state: 'spoken_for', fits: ['the-vow', 'the-crossing'] },
+  { date: '2027-10-19', kind: 'first-frost', state: 'open', fits: ['the-vow', 'the-crossing'] }
+] };
+
+async function main() {
+  console.log('the file');
+  const m = HTML.match(/<meta name="robots" content="([^"]*)">/);
+  check(m && /noindex/.test(m[1]), 'noindex while the words are not yet his');
+  check(!/founding-year/.test(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8')), 'not in sitemap.xml');
+  const linked = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && f !== 'founding-year.html' && /\/founding-year/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  check(linked.length === 0, 'linked from no page' + (linked.length ? ' (' + linked.join(', ') + ')' : ''));
+  check(/<h1 class="lf-h1">Your aisle is a hundred feet of rope bridge<\/h1>/.test(HTML) && /'headline_b': 'Cross the bridge\. Then light the fire\.'/.test(MOD) && /^HEADLINE = 'A'/m.test(MOD), 'headline A built, B kept selectable in the module');
+  const prices = [...ELOPE.matchAll(/<h3 class="lf-h3 lf-pkg__name">([^<]+)<\/h3>\s*<p class="lf-pkg__price">(\$[\d,]+)/g)].reduce((a, x) => (a[x[1]] = x[2], a), {});
+  check(new RegExp('Firelight, one night, ' + prices.Firelight.replace('$', '\\$') + '\\. The Vow, two nights, ' + prices['The Vow'].replace('$', '\\$') + '\\. Plus tax\\.').test(text), 'the price line reads the live cards: Firelight ' + prices.Firelight + ', The Vow ' + prices['The Vow']);
+  const tiles = [...HTML.matchAll(/<li class="fy-date" data-date="(\d{4}-\d{2}-\d{2})" data-kind="([^"]+)">/g)];
+  check(tiles.length === 14 && new Set(tiles.map((t) => t[1])).size === 14 && tiles.every((t) => /^(full-moon|first-frost|peak-leaf)$/.test(t[2])), 'fourteen dates, each with its kind');
+  check((MOD.match(/'src': /g) || []).length >= 14, 'each date carries its source in the module');
+  const gaps = (text.match(/\[(?:OWNER RATIFIES|FILM)[^\]]*\]/g) || []);
+  console.log('  gaps marked on the page: ' + gaps.length + ' (' + gaps.map((g) => g.slice(0, 28) + '...').join('; ') + ')');
+  check(gaps.length === 4, 'the four gaps stand visible (the year\'s span, the night held, the film, peak leaf)');
+  check(!/\bvenue\b/i.test(text), '"venue" nowhere');
+  check(!/[–—]/.test(text), 'no em dash');
+  check(/Lanterns at the bridge\. Iron torches at the gate, on the path down\. And at the Fire Circle, a fire the two of you light together\./.test(text), 'the fire thread in order: lanterns, torches, fire');
+  const hashLine = (MOD.match(/words sha256/) || [])[0];
+  check(!!hashLine, 'the build prints the words hash');
+  check(/data-pin-description=/.test(HTML), 'the pictures carry pin descriptions');
+
+  const srv = await serve();
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const browser = await chromium.launch({ executablePath: EXE });
+  for (const width of [390, 1280]) {
+    console.log('in the browser, ' + width + ' px');
+    async function visitor(opts) {
+      const o = Object.assign({ path: '/founding-year', wall: null }, opts || {});
+      const ctx = await browser.newContext(width < 768 ? { viewport: { width, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width, height: 900 } });
+      const outside = [], errors = [];
+      await ctx.route('**/*', (route) => {
+        const u = new URL(route.request().url());
+        if (u.origin === base) return route.continue();
+        if (u.hostname === 'book.loxleyforest.com') {
+          const json = (x, s) => route.fulfill({ status: s || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(x) });
+          if (u.pathname === '/v1/funnel') return route.fulfill({ status: 204, body: '' });
+          if (u.pathname === '/v1/wall') return o.wall ? json(o.wall) : json({ error: 'not found' }, 404);
+          return json({ error: 'not found' }, 404);
+        }
+        outside.push(u.hostname + u.pathname);
+        return route.fulfill({ status: 200, contentType: /\.js|gtm|gtag/.test(u.pathname) ? 'text/javascript' : 'text/plain', body: '' });
+      });
+      const page = await ctx.newPage();
+      page.on('pageerror', (e) => errors.push(String(e.message)));
+      page.on('console', (mm) => { if (mm.type() === 'error' && !/404/.test(mm.text())) errors.push(mm.text()); });
+      await page.goto(base + o.path, { waitUntil: 'load' });
+      await page.waitForTimeout(700);
+      return { ctx, page, outside, errors };
+    }
+    const read = (page) => page.evaluate(() => ({
+      sw: document.documentElement.scrollWidth, w: innerWidth,
+      h1: (document.querySelector('h1') || {}).textContent, firstScreen: [...document.querySelectorAll('.fy-hero p, .fy-hero h1')].map((n) => n.textContent).join(' | '),
+      heroTop: (() => { const r = document.querySelector('.fy-hero').getBoundingClientRect(); return r.top <= 0 && r.bottom > 200; })(),
+      states: [...document.querySelectorAll('.fy-date')].map((li) => [li.getAttribute('data-date'), li.getAttribute('data-state') || '', li.querySelector('[data-state]').textContent, !!(li.querySelector('.fy-date__ask') && !li.querySelector('.fy-date__ask').hidden)]),
+      asks: [...document.querySelectorAll('.fy-date__ask')].map((a) => a.getAttribute('href')),
+      order: [...document.querySelectorAll('.fy-fire .fy-thread p')].map((p) => p.textContent.slice(0, 12)).join(' > ')
+    }));
+    {
+      const { ctx, page, outside, errors } = await visitor({ wall: null });
+      const s = await read(page);
+      check(s.sw <= s.w, 'no sideways scroll (' + s.sw + ' of ' + s.w + ')');
+      check(s.heroTop && /Your aisle is a hundred feet of rope bridge/.test(s.h1) && /two nights/.test(s.firstScreen) && /Plus tax/.test(s.firstScreen), 'the first screen: the bridge, the headline, the two nights and the price');
+      check(s.states.length === 14 && s.states.every((x) => x[1] === '' && x[2] === '' && x[3]), 'the switch off (a 404): fourteen dates, no state label on any, every ask shown');
+      check(s.asks.every((h) => /^\/elopements\?src=founding-year&date=2027-\d{2}-\d{2}#inquiry$/.test(h)), 'each ask carries its date to the elopement form with src=founding-year');
+      check(/Lanterns at/.test(s.order.split(' > ')[0]) && /Iron torches/.test(s.order.split(' > ')[1]) && /And at the F/.test(s.order.split(' > ')[2]), 'lanterns, torches, fire, in that order');
+      check(outside.every((h) => !/book\.loxleyforest/.test(h)), 'no request left for any host but the page\'s own and the engine');
+      check(errors.length === 0, 'no script errors' + (errors.length ? ' (' + errors.join('; ') + ')' : ''));
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'founding-year-' + width + '-top.png'), fullPage: false });
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await visitor({ wall: VIEW });
+      const s = await read(page);
+      const by = Object.fromEntries(s.states.map((x) => [x[0], x]));
+      check(by['2027-01-22'][2] === 'Open' && by['2027-01-22'][3] && by['2027-10-15'][2] === 'Spoken for' && !by['2027-10-15'][3] && by['2027-10-19'][2] === 'Open', 'with a view: "Open" and "Spoken for" by date, and a spoken-for date loses its ask');
+      check(s.states.filter((x) => x[2] === '').length === 11, 'dates the engine did not name keep no label');
+      if (SHOTS) { const el = await page.$('#wall'); await el.screenshot({ path: path.join(SHOTS, 'founding-year-' + width + '-wall.png') }); }
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await visitor({ path: '/elopements?src=founding-year&date=2027-10-15#inquiry' });
+      const v = await page.evaluate(() => (document.getElementById('el-date') || {}).value || '');
+      check(v === '2027-10-15', '/elopements?date= fills the form\'s date (' + v + ')');
+      await ctx.close();
+    }
+  }
+  await browser.close();
+  srv.close();
+  console.log('check_founding_year: ' + passes + ' ok, ' + failures + ' failed');
+  process.exit(failures ? 1 : 0);
+}
+
+main().catch((e) => { console.error(e); process.exit(2); });

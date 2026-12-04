@@ -247,6 +247,28 @@
 .lf-form__done p { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; line-height: 1.35; color: var(--on-dark); }
 .lf-form__done .lf-form__sig { margin-top: 12px; font-style: italic; font-size: 1.25rem; color: var(--on-dark-muted); }
 
+/* ---- founding_year ---- */
+.fy-hero .lf-hero__inner { max-width: 820px; }
+.fy-small { margin-top: 14px; font-size: 1rem; opacity: .85; max-width: 44em; }
+.fy-price { margin-top: 10px; font-family: 'Inter', sans-serif; font-size: .9rem; letter-spacing: .06em; opacity: .9; }
+.fy-gap { display: inline-block; font-family: 'Inter', sans-serif; font-size: .78rem; letter-spacing: .02em; color: #7A3A2A; background: rgba(243, 220, 213, .9); border-radius: 6px; padding: 2px 8px; margin: 2px 0; }
+.fy-fire .fy-thread .lf-lead { margin: 0 0 10px; }
+.fy-fire__pics { display: grid; gap: 14px; }
+.fy-cap { margin-top: 8px; font-size: .95rem; opacity: .8; }
+.fy-kinds { margin: 16px 0 26px; }
+.fy-wall { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.fy-date { background: #FFFDF8; border: 1px solid rgba(61, 50, 40, 0.16); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.fy-date__day { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; line-height: 1.15; color: var(--forest-deep, #1a2e1a); margin: 0; }
+.fy-date__kind { margin: 0; font-size: 1rem; }
+.fy-date__fact { margin: 0; font-size: .92rem; opacity: .78; }
+.fy-date__state { margin: 6px 0 0; font-family: 'Inter', sans-serif; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; min-height: 1em; }
+.fy-date[data-state="open"] .fy-date__state { color: #2d4a2d; }
+.fy-date[data-state="spoken_for"] { opacity: .62; }
+.fy-date[data-state="spoken_for"] .fy-date__state { color: #6b6357; }
+.fy-date__ask { margin-top: auto; padding-top: 8px; }
+.fy-film__slot { border: 1px dashed rgba(247, 243, 237, .4); border-radius: 16px; padding: 36px 20px; text-align: center; aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.fy-ask { max-width: 680px; }
+
 /* ---- gallery ---- */
 /* gallery: six rooms on the dark, a lead photograph each, then a two-up (phones) or three-up masonry */
 .gl-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
