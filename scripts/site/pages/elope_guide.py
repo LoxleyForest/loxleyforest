@@ -91,11 +91,8 @@ WORDS = {
     'way5_wrong': [
         'More than six guests. Each package is for the two of you and up to six.',
         'A reception. Nothing here is built for one.',
-        'A tight budget. Firelight is $2,500 plus tax. A park ceremony with an officiant alone costs less.',
+        'A tight budget. Firelight is $2,500 plus tax, Sunday to Thursday. A park ceremony with an officiant alone costs less.',
         'A fear of heights. Firelight\'s vows are on the forest floor, but the bed is across the bridge.',
-        # 2026-12-04 night: Firelight opened Friday and Saturday at $3,750 (spec 23.1), so the Writer's Saturday line is
-        # false; it is out, and this gap stands until she re-cuts or cuts it before the hash.
-        '{{SATURDAY LINE: the Writer re-cuts or cuts it for spec 23.1, Firelight on a Friday or Saturday at $3,750 plus tax}}',
     ],
     'way5_link': 'Our packages, and the form to ask about a date, are at',
     'way5_link_text': 'loxleyforest.com/elopements',
@@ -134,7 +131,10 @@ def our_rows():
     for name, price, when, lead, items, close, *_ in e.ordered_packages() if hasattr(e, 'ordered_packages') else e.PACKAGES:
         gift = e.GIFTS_FIRELIGHT if name == e.FIRELIGHT_NAME else e.GIFTS
         lines = ([lead + ':'] if lead else []) + list(items) + [gift] + ([close] if isinstance(close, str) else list(close or []))
-        rows.append(['Loxley Forest, ' + name, price + ' plus tax', ' '.join(lines), '/elopements', 'loxleyforest.com/elopements', 'the card today'])
+        # Firelight's price cell carries both prices (the Writer, 2026-12-04, spec 23.1), read from the card's constants.
+        cell = (f'{e.FIRELIGHT_PRICE} plus tax Sunday to Thursday; {e.FIRELIGHT_WEEKEND_PRICE} plus tax Friday or Saturday'
+                if name == e.FIRELIGHT_NAME else price + ' plus tax')
+        rows.append(['Loxley Forest, ' + name, cell, ' '.join(lines), '/elopements', 'loxleyforest.com/elopements', 'the card today'])
     w = e.WATERFALL
     rows.append(['Loxley Forest, ' + e.WATERFALL_NAME, w['price'] + ' plus tax',
                  ' '.join([w['about'], w['lead'] + ':'] + list(w['items']) + [e.GIFTS, w['close']]), '/elopements', 'loxleyforest.com/elopements', 'the card today'])
