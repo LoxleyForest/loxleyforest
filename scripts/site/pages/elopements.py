@@ -283,7 +283,8 @@ def _offer(name, price, lines, **more):
 def schema_elopements():
     offers = []
     for name, price, when, lead, items, close, *_ in ordered_packages():
-        lines = ([when] if when else []) + ([lead + ':'] if lead else []) + list(items) + [GIFTS]
+        # Firelight's gift is The Morning After alone (Mick, 2026-12-02), so its offer says what its card says.
+        lines = ([when] if when else []) + ([lead + ':'] if lead else []) + list(items) + [GIFTS_FIRELIGHT if name == FIRELIGHT_NAME else GIFTS]
         lines += [close] if isinstance(close, str) else list(close or [])
         more = {'availabilityEnds': '2027-06-30'} if name == FIRELIGHT_NAME else {}
         offers.append(_offer(name, price, lines, **more))
