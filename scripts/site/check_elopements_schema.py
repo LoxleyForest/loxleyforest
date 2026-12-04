@@ -110,15 +110,24 @@ def main():
     visible = norm(re.sub(r'<[^>]+>', ' ', visible))
     cards = re.findall(r'<h3 class="lf-h3 lf-pkg__name"[^>]*>([^<]+)</h3>\s*<p class="lf-pkg__price">(\$[\d,]+) <span>([^<]*)</span>', page)
     offers = data.get('offers') or []
-    check(len(cards) == 4 and len(offers) == 4, f'four cards and four offers ({len(cards)}, {len(offers)})')
-    for (name, price, tax), o in zip(cards, offers):
+    check(len(cards) == 4 and len(offers) == 5, f'four cards and five offers, Firelight twice ({len(cards)}, {len(offers)})')
+    # Each card's offers in the card's place: one each, but Firelight two (2026-12-04), the weekday price and the
+    # Friday-or-Saturday price, named by the days.
+    expected = []
+    for name, price, tax in cards:
+        if name == mod.FIRELIGHT_NAME:
+            expected.append((name + ', Sunday to Thursday', mod.FIRELIGHT_PRICE, tax, name))
+            expected.append((name + ', Friday or Saturday', mod.FIRELIGHT_WEEKEND_PRICE, tax, name))
+        else:
+            expected.append((name, price, tax, name))
+    for (oname, price, tax, name), o in zip(expected, offers):
         amount = int(price.replace('$', '').replace(',', ''))
         spec_ = o.get('priceSpecification') or {}
-        check(o.get('name') == name, f'offer "{o.get("name")}" is the card "{name}", in the card\'s place')
-        check(o.get('price') == amount and spec_.get('price') == amount, f'  its price is the card\'s {price} ({o.get("price")})')
+        check(o.get('name') == oname, f'offer "{o.get("name")}" is "{oname}", in the card\'s place')
+        check(o.get('price') == amount and spec_.get('price') == amount, f'  its price is {price} ({o.get("price")})')
         check(o.get('priceCurrency') == 'USD' and spec_.get('priceCurrency') == 'USD', '  in USD')
         check(tax == 'plus tax' and spec_.get('valueAddedTaxIncluded') is False, '  the card says plus tax and the offer says tax is not included')
-        check(o.get('itemOffered', {}).get('name') == name and o.get('itemOffered', {}).get('serviceType') == 'Elopement stay', '  the thing offered is the package as an elopement stay')
+        check(o.get('itemOffered', {}).get('name') == oname and o.get('itemOffered', {}).get('serviceType') == 'Elopement stay', '  the thing offered is the package as an elopement stay')
         for sentence in re.split(r'(?<=[.:!?])\s+', norm(o.get('description', ''))):
             check(sentence and sentence in visible, f'  on the page: "{sentence[:70]}{"..." if len(sentence) > 70 else ""}"')
 
@@ -138,11 +147,14 @@ def main():
     falls = by_name.get(mod.WATERFALL_NAME, {})
     check(str(falls.get('availabilityStarts', '')).startswith('2027-10') and 'From October 2027' in visible,
           f'{mod.WATERFALL_NAME}: availabilityStarts {falls.get("availabilityStarts")} is the card\'s "From October 2027"')
-    fire = by_name.get(mod.FIRELIGHT_NAME, {})
-    check(fire.get('availabilityEnds') == '2027-06-30' and 'through June 30, 2027' in visible,
-          f'{mod.FIRELIGHT_NAME}: availabilityEnds {fire.get("availabilityEnds")} is the card\'s "through June 30, 2027"')
+    fw = by_name.get(mod.FIRELIGHT_NAME + ', Sunday to Thursday', {})
+    fs = by_name.get(mod.FIRELIGHT_NAME + ', Friday or Saturday', {})
+    check(fw.get('availabilityEnds') == '2027-06-30' and fs.get('availabilityEnds') == '2027-06-30' and 'through june 30, 2027' in visible.lower(),
+          f'{mod.FIRELIGHT_NAME}: both offers end 2027-06-30, the card\'s "Through June 30, 2027"')
+    check(fw.get('price') == 2500 and fs.get('price') == 3750 and '$3,750 plus tax' in visible and 'get on the list for a weekend' not in visible.lower(),
+          f'{mod.FIRELIGHT_NAME}: $2,500 Sunday to Thursday and $3,750 on a Friday or Saturday, and no weekend list link')
     for n, o in by_name.items():
-        if n not in (mod.WATERFALL_NAME, mod.FIRELIGHT_NAME):
+        if n != mod.WATERFALL_NAME and not n.startswith(mod.FIRELIGHT_NAME):
             check('availability' not in text or not any(k.startswith('availability') for k in o), f'{n}: no availability claim')
     check(not any(k in text for k in ('"availability"', 'PreOrder', 'InStock', 'aggregateRating', 'review')), 'no stock, pre-order, rating or review claim')
     return finish()
