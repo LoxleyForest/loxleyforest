@@ -25,6 +25,16 @@ def _addons():
     return mod.ADDONS
 
 
+def _extras_line():
+    """The general extras line, from the experiences page module (Mick's yes, 2026-12-03: /booked, which only a
+    booked guest is sent, keeps the Dawn Table line and carries this line under it)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('lfpage_experiences_extras', os.path.join(HERE, 'experiences.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.EXTRAS_LINE
+
+
 def _gift_words():
     """The Golden Arrow's lines for a stay it paid for, from scripts/site/pages/gift.py WORDS
     (awaiting Mick), as the JSON block js/gatehouse-stay.js reads."""
@@ -91,6 +101,7 @@ def page_booked():
           <h2 class="lf-h2" id="add-h">Things you can <em>ask us for</em></h2>
           <p class="lf-lead">Reply to your confirmation email, or write to <a class="lf-stay__mail" href="mailto:stay@loxleyforest.com">stay@loxleyforest.com</a>, with any you would like, and we'll arrange them before you arrive.</p>
           <ul class="lf-acorns lf-addons">{addons}</ul>
+          <p class="lf-body">{_extras_line()}</p>
         </div>
         <figure class="lf-photo lf-photo--tall">{B.pic('img_2546', 'A treehouse deck with chairs above the forest', '(min-width: 900px) 50vw, 100vw')}</figure>
       </div>
