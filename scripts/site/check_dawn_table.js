@@ -89,7 +89,7 @@ async function main() {
   check(wm && wm.mark === 'writer', 'the mark says the words are the Writer\'s, not yet Mick\'s (' + (wm && wm.mark) + ')');
   const words = Object.assign({}, wm); delete words.mark;
   console.log('  dawn table words sha256: ' + crypto.createHash('sha256').update(py(words), 'utf8').digest('hex'));
-  check(words.pay === 'Pay $265' && words.fine === '$265, tax included.' && /10:00 am/.test(words.lead_2) && /72 hours/.test(words.policy) && /Sundays/.test(words.sunday), 'the Writer\'s lines are in it: $265, 10:00 am, 72 hours, the Sunday line');
+  check(words.pay === 'Pay $265' && words.fine === '$265, tax included.' && /10:00 AM/.test(words.lead_2) && /72 hours/.test(words.policy) && /Sundays/.test(words.sunday), 'the Writer\'s lines are in it: $265, 10:00 AM, 72 hours, the Sunday line');
   check(Array.isArray(words.occasions) && words.occasions.map((o) => o[0]).join() === 'anniversary,birthday,proposal,honeymoon,other', 'the five occasion words, exactly the engine\'s');
   check(!/cocoa|champagne|orange juice|for two/i.test(JSON.stringify(words)), 'nothing about cocoa, champagne, juice or who it is for (open with Mick)');
   check(!/sitemap[\s\S]*manage/.test(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8')) && /noindex/.test(MANAGE), '/manage is noindex and not in the sitemap');
@@ -163,7 +163,7 @@ async function main() {
       const { ctx, page, calls, errors } = await visitor({ extras: VIEW });
       let s = await read(page);
       check(s.hasDawn && s.eyebrows[0] === 'The Dawn Table', 'the panel stands under its name');
-      check(/Breakfast made from scratch, carried by hand across the bridge to your door\. Pick a morning of your stay\. It comes at 10:00 am\. All you do is open the door\./.test(s.text), 'the Writer\'s three lines, in order');
+      check(/Breakfast made from scratch, carried by hand across the bridge to your door\. Pick a morning of your stay\. It comes at 10:00 AM\. All you do is open the door\./.test(s.text), 'the Writer\'s three lines, in order');
       check(s.eyebrows[1] === 'Which morning?', 'the label "Which morning?"');
       check(JSON.stringify(s.radios) === JSON.stringify([{ v: '2026-12-12', off: false }, { v: '2026-12-14', off: true }]) && /Inside 72 hours/.test(s.text), 'two mornings as radios: Saturday open, Monday inside the line and off');
       check(/Sunday, December 13/.test(s.text) && /Hoping for a Sunday\? The table isn't set on Sundays, but tell us the occasion and we'll do everything we can\. We can't promise it\./.test(s.text), 'the Sunday row carries the Writer\'s Sunday line');
@@ -210,7 +210,7 @@ async function main() {
     {
       const { ctx, page, calls } = await visitor({ extras: VIEW_TAKEN, afterCancel: VIEW });
       let s = await read(page);
-      check(/Your Dawn Table is set for Saturday, December 12 at 10:00 am\./.test(s.text) && s.radios.length === 0 && s.cancelBtn, 'a bought morning reads as set, no radios, with its cancel');
+      check(/Your Dawn Table is set for Saturday, December 12 at 10:00 AM\./.test(s.text) && s.radios.length === 0 && s.cancelBtn, 'a bought morning reads as set, no radios, with its cancel');
       if (SHOTS) { const d = await page.$('#gh-dawn'); await d.screenshot({ path: path.join(SHOTS, 'dawn-table-' + width + '-set.png') }); }
       await page.click('#gh-dawn-cancel');
       await page.waitForTimeout(200);
@@ -227,14 +227,14 @@ async function main() {
     {
       const { ctx, page } = await visitor({ extras: VIEW_TAKEN_LATE });
       const s = await read(page);
-      check(/Your morning is less than 72 hours away, and the food is bought three days ahead, so this one can't be refunded\. Your table is still set for Saturday, December 12 at 10:00 am\./.test(s.text) && !s.cancelBtn, 'past the line: the refusal sentence and no cancel');
+      check(/Your morning is less than 72 hours away, and the food is bought three days ahead, so this one can't be refunded\. Your table is still set for Saturday, December 12 at 10:00 AM\./.test(s.text) && !s.cancelBtn, 'past the line: the refusal sentence and no cancel');
       await ctx.close();
     }
     // /booked, back from Stripe
     {
       const { ctx, page, outside, errors } = await visitor({ path: '/booked?session_id=cs_test_123', booked: BOOKED_EXTRA });
       const s = await read(page);
-      check(s.h1 === 'Your Dawn Table is set.' && /Your Dawn Table is set for Saturday, December 12 at 10:00 am\./.test(s.text), '/booked says the morning is set');
+      check(s.h1 === 'Your Dawn Table is set.' && /Your Dawn Table is set for Saturday, December 12 at 10:00 AM\./.test(s.text), '/booked says the morning is set');
       check(s.addHidden === true, 'and hides the "Things you can ask us for" list');
       check(s.manageLink === '/manage#token=T', 'and links back to the stay with its key after the #');
       check(s.layer.filter((x) => x === 'gh_extra_bought:265').length === 1, 'gh_extra_bought once, with the amount');

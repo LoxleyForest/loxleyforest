@@ -51,26 +51,28 @@ def _gift_words():
 # Mick's ruling "Yes, yes, yes, and go"; the Forge's API on loxley-rescue forge/dawn-table-sale, dark behind its switch:
 # GET /v1/stay/extras?token= answers 404 while off, and the page then shows nothing). The words are the Writer's drafts
 # of 2026-12-04 (chief docs/briefs/2026-12-04-writer-dawn-table-words.md), verbatim, as the working copy; the hashed
-# words come after Mick's sitting (aim Tue Dec 8). Change no word here: wording problems go to the Chief. Left out on
+# words come after Mick's sitting (aim Tue Dec 8). Change no word here: wording problems go to the Chief. His answers of
+# 2026-12-04 (the Forge's sitting, spec 37) applied by the Chief's word: "10:00 AM" everywhere, and the Sunday line's "We'll
+# let you know either way."; one table a morning, family style for everyone on the stay, so no line says "for two". Left out on
 # purpose, open with Mick: who the $265 covers, cocoa, champagne and juice. The few lines marked "seat" are the
 # page's own joins (a bought morning's line, button labels, the engine's refusals as sentences), listed for the Chief.
 DAWN_WORDS = {
     'title': 'The Dawn Table',
     'lead_1': 'Breakfast made from scratch, carried by hand across the bridge to your door.',
-    'lead_2': 'Pick a morning of your stay. It comes at 10:00 am.',
+    'lead_2': 'Pick a morning of your stay. It comes at 10:00 AM.',
     'lead_3': 'All you do is open the door.',
     'label': 'Which morning?',
     'pay': 'Pay $265',
     'fine': '$265, tax included.',
     'policy': "Cancel up to 72 hours before your morning for a full refund. After that we can't refund it, because the food is bought three days ahead.",
-    'sunday': "Hoping for a Sunday? The table isn't set on Sundays, but tell us the occasion and we'll do everything we can. We can't promise it.",
+    'sunday': "Hoping for a Sunday? The table isn't set on Sundays, but tell us the occasion and we'll do everything we can. We can't promise it. We'll let you know either way.",
     'occasions': [['anniversary', 'Anniversary'], ['birthday', 'Birthday'], ['proposal', 'Proposal'], ['honeymoon', 'Honeymoon'], ['other', 'Other']],
     'ask': 'Ask about Sunday',
     'asked': 'Thank you. Your ask is with us, and nothing is charged for asking.',
-    'cancel_refused': "Your morning is less than 72 hours away, and the food is bought three days ahead, so this one can't be refunded. Your table is still set for {morning} at 10:00 am.",
+    'cancel_refused': "Your morning is less than 72 hours away, and the food is bought three days ahead, so this one can't be refunded. Your table is still set for {morning} at 10:00 AM.",
     'refund_made': 'Done. Your Dawn Table is cancelled, and $265 is on its way back to you, the way you paid.',
     # the seat's joins, not the Writer's (flagged to the Chief for his sitting):
-    'seat_set': 'Your Dawn Table is set for {morning} at 10:00 am.',
+    'seat_set': 'Your Dawn Table is set for {morning} at 10:00 AM.',
     'seat_cancel': 'Cancel my Dawn Table',
     'seat_cancel_yes': 'Yes, cancel it',
     'seat_cancel_no': 'No, keep it',
