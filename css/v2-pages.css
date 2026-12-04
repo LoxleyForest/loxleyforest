@@ -266,6 +266,7 @@
 .fy-date[data-state="spoken_for"] { opacity: .62; }
 .fy-date[data-state="spoken_for"] .fy-date__state { color: #6b6357; }
 .fy-date__ask { margin-top: auto; padding-top: 8px; }
+.fy-date__ask[hidden] { display: none; }   /* the site's link style would otherwise beat the hidden attribute */
 .fy-film__slot { border: 1px dashed rgba(247, 243, 237, .4); border-radius: 16px; padding: 36px 20px; text-align: center; aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 .fy-ask { max-width: 680px; }
 

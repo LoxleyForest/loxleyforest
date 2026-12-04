@@ -121,7 +121,7 @@ async function main() {
       sw: document.documentElement.scrollWidth, w: innerWidth,
       h1: (document.querySelector('h1') || {}).textContent, firstScreen: [...document.querySelectorAll('.fy-hero p, .fy-hero h1')].map((n) => n.textContent).join(' | '),
       heroTop: (() => { const r = document.querySelector('.fy-hero').getBoundingClientRect(); return r.top <= 0 && r.bottom > 200; })(),
-      states: [...document.querySelectorAll('.fy-date')].map((li) => [li.getAttribute('data-date'), li.getAttribute('data-state') || '', li.querySelector('[data-state]').textContent, !!(li.querySelector('.fy-date__ask') && !li.querySelector('.fy-date__ask').hidden)]),
+      states: [...document.querySelectorAll('.fy-date')].map((li) => [li.getAttribute('data-date'), li.getAttribute('data-state') || '', li.querySelector('[data-state]').textContent, !!(li.querySelector('.fy-date__ask') && li.querySelector('.fy-date__ask').offsetParent !== null)]),
       asks: [...document.querySelectorAll('.fy-date__ask')].map((a) => a.getAttribute('href')),
       order: [...document.querySelectorAll('.fy-fire .fy-thread p')].map((p) => p.textContent.slice(0, 12)).join(' > ')
     }));
