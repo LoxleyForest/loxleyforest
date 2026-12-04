@@ -120,19 +120,25 @@ WORDS = {
     'yd_description': ('Pick a package and an arrival day, and see your elopement day hour by hour: the sunset, what is '
                        'provided, the price to the dollar, and the open days near it.'),
     'yd_eyebrow': 'Elopements at Loxley Forest',
-    'yd_h1': 'Pick a day. See your day.',
-    'yd_lead': ('Choose a package and an arrival day, and your day comes up hour by hour: the sunset, what is provided, the '
-                'price to the dollar, the open days near it. One button asks Mick for it. Nothing is held and nothing is charged.'),
-    'yd_package_h': 'Which package?',
+    # The Writer's words for the public page (2026-12-04, chief docs/drafts/2026-12-04-your-day-and-not-included.md),
+    # verbatim: the headline, the opening, the picker label, the all-in line under the price, the button and the line
+    # beside it, the after-ask line, the date-not-open line. The page keeps Firelight off (its opening is The Vow's and
+    # The Crossing's; and it must never show $2,500 for a Friday or Saturday, spec 23.1).
+    'yd_h1': 'Your day, from the bridge to The Morning After',
+    'yd_lead': ('Your aisle is the bridge: a hundred feet of it, sixty feet up, strung with small warm lights. Meet in the middle, '
+                'or one of you waits at the end. Then the fire, and two nights in the trees.'),
+    'yd_package_h': 'Pick a package and a date',
+    'yd_all_in': 'All in: taxes and fees counted, nothing added later.',
+    'yd_after_ask': 'Your ask is in. Look for us in your inbox; we answer fast.',
     'yd_falls_note': 'The Falls opens in October 2027 and takes no date yet; ask for it on the elopements page.',
     'yd_date_h': 'Your arrival day',
     'yd_date_hint': 'Tap an open day.',
     'yd_dates_loading': 'Reading the open days…',
     'yd_no_dates': 'No open arrival days for this package just now. Call or text Mick at 706-502-4823.',
-    'yd_not_open': 'That day isn\'t open for this package. The open days near it are below.',
+    'yd_not_open': "That date won't work for this package. These are the nearest that will.",
     'yd_too_soon': 'That day is inside two weeks. Call or text Mick for it: 706-502-4823.',
     'yd_ask_h': 'Ask for this date',
-    'yd_ask_line': "Ask, and we'll send the agreement for this date to sign; nothing is held or charged until then.",   # the Writer's ask_line, as above
+    'yd_ask_line': "Ask about this date, and we'll write back. Nothing is held or charged yet.",   # the Writer's line beside the public button (not the Invitation's ask_line: this button posts the form, and the first reply follows)
     'yd_ask_button': 'Ask for this date',
     'yd_form_h': 'Your names and an email',
     'yd_form_lead': 'The day and the package are filled in below. Add your names and an email, and Mick writes back.',
@@ -323,7 +329,9 @@ def packages_block():
     (read from that page's own data, so the two never differ), as JSON for js/offer.js."""
     el = sys.modules.get('lfpage_elopements')
     assert el is not None, 'pages/elopements.py loads before pages/offer.py'
-    rows = [{'key': el.slug(p[0]), 'name': p[0], 'price': p[1] + ' plus tax'} for p in el.ordered_packages()]
+    # Firelight stays off the public page for now (the Writer, 2026-12-04): its opening is not this page's, and the page
+    # must never show $2,500 for a Friday or Saturday (spec 23.1).
+    rows = [{'key': el.slug(p[0]), 'name': p[0], 'price': p[1] + ' plus tax'} for p in el.ordered_packages() if p[0] != el.FIRELIGHT_NAME]
     body = json.dumps(rows, ensure_ascii=False).replace('</', '<\\/')
     return f'<script type="application/json" id="lf-yd-packages">{body}</script>'
 

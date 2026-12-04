@@ -273,7 +273,8 @@
     })) : null;
     var total = el('div', { 'class': 'eo-total' }, [el('span', { 'class': 'eo-total__label', id: 'eo-total-h', text: w('total_label') }),
       el('span', { 'class': 'eo-total__sum', text: vars.total })]);
-    var kids = [list, total, el('p', { 'class': 'eo-sub', text: w('total_sub') })];
+    // Under the price: the Invitation's own line, or on the public page the Writer's all-in line (2026-12-04).
+    var kids = [list, total, el('p', { 'class': 'eo-sub', text: PUBLIC && w('yd_all_in') ? w('yd_all_in') : w('total_sub') })];
     if (vars.expires) kids.push(el('p', { 'class': 'eo-until', text: w('stands_until') }));
     return lines.length ? part('eo-price-h', w('price_h'), kids)
       : el('section', { 'class': 'eo-part', 'aria-labelledby': 'eo-total-h' }, kids.slice(1));

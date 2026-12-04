@@ -167,8 +167,10 @@ function statics() {
   check(!!elForm && !!ydForm && elForm[0].replace('value="/elopements"', 'value="/your-day"') === ydForm[0], 'the form is /elopements\' word for word, but for the page field');
   const pks = /<script type="application\/json" id="lf-yd-packages">([\s\S]*?)<\/script>/.exec(yd);
   const pkRows = pks ? JSON.parse(pks[1]) : [];
-  check(pkRows.map((p) => p.key).join() === 'the-crossing,the-vow,firelight' && pkRows.every((p) => /^\$[\d,]+ plus tax$/.test(p.price)),
-    'the three packages in the cards\' order with the cards\' prices');
+  // Firelight stays off the public page (the Writer, 2026-12-04): its opening is not this page's, and the page must never
+  // show $2,500 for a Friday or Saturday (spec 23.1).
+  check(pkRows.map((p) => p.key).join() === 'the-crossing,the-vow' && pkRows.every((p) => /^\$[\d,]+ plus tax$/.test(p.price)),
+    'the two packages in the cards\' order with the cards\' prices, Firelight off the public page');
   check(['the-crossing', 'the-vow', 'firelight', 'the-falls'].every((k) => has(yd, 'data-eo-photos="' + k + '"')), '/your-day carries the photograph sets');
   check(JSON.parse(BLOCK.exec(yd)[1]).demo_public === undefined && BUILT.demo_public === undefined, 'neither live page carries the public demo');
   check(BUILT.not_ready === NOT_READY && has(read('book.html'), 'Questions? Call or text <a href="tel:+17065024823">706-502-4823</a>, or write to'),
@@ -450,7 +452,7 @@ async function main() {
     await page.goto(BASE + '/your-day');
     await until(() => visible(page, '.yd-pkg'));
     check((await text(page, '[data-eo-h1]')) === WORDS.yd_h1 && (await text(page, '[data-eo-lead]')) === WORDS.yd_lead, 'the page\'s own words over the photograph');
-    check((await page.$$eval('.yd-pkg', (l) => l.length)) === 3 && (await page.isChecked('#yd-pkg-the-crossing')), 'three packages, the first chosen');
+    check((await page.$$eval('.yd-pkg', (l) => l.length)) === 2 && (await page.isChecked('#yd-pkg-the-crossing')), 'two packages, the first chosen');
     check(has(await text(page, '.yd-pkg__price'), 'plus tax'), 'each package with its card\'s price');
     await until(() => visible(page, '.yd-cal .gh-day'));
     check(rec.dateReads.join() === 'the-crossing' && rec.dayReads.length === 0, 'the open days read for the chosen package, nothing else asked');
@@ -480,12 +482,13 @@ async function main() {
     await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), WORDS.yd_too_soon));
     check(rec.dayReads.length === 2 && !(await visible(page, '#eo-askbtn')) && (await page.$$eval('.eo-dates-list .eo-date', (l) => l.length)) === 3,
       'a day the engine refuses: its own line, no button, the open days near it');
-    // another package reloads the days
-    await page.click('label[for="yd-pkg-firelight"]');
+    // another package reloads the days (The Vow: Firelight is off the public page since 2026-12-04)
+    await page.click('label[for="yd-pkg-the-vow"]');
     await until(() => rec.dateReads.length === 2);
     await until(() => visible(page, '.yd-cal .gh-day'));
     const fdays = await page.$$eval('.yd-cal .gh-day', (l) => l.filter((b) => !b.disabled).map((b) => b.getAttribute('data-day')));
-    check(rec.dateReads[1] === 'firelight' && fdays.join() === '2027-04-19,2027-04-20' && !(await visible(page, '[data-eo-body]')), 'another package: its own open days, the day cleared');
+    check(rec.dateReads[1] === 'the-vow' && fdays.join() === '2027-04-16,2027-04-30' && !(await visible(page, '[data-eo-body]')), 'another package: its own open days, the day cleared');
+    check(!(await page.$('label[for="yd-pkg-firelight"]')) && !/\$2,500/.test(await page.evaluate(() => document.getElementById('eo').innerText)), 'Firelight is off the public picker, and no $2,500 is on the page');
     check(!/\{\{|\[WRITER|\[MICK/.test(await page.evaluate(() => document.body.innerText)), 'no merge field or placeholder left on the page');
     check(await noSideways(page), 'no sideways scroll at 390');
     clean(rec, 'your day');
