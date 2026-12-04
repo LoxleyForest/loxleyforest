@@ -1,3 +1,5 @@
+# NOTE 2026-12-04 (the Writer's read of the invitation branch, by the Chief): the two demo lines "Mick reads it himself" and "Mick reads every ask himself" broke Letter Law 5 (no promise of his time) and are replaced in pages/offer.py WORDS by the Writer's ask_line, "Ask, and we'll send the agreement for this date to sign; nothing is held or charged until then." (the branch's hash moves; it was dark anyway). FOR MICK'S NEXT HASH SITTING, not changed: the live Crossing card on /elopements never says "two nights", though the approved first reply and pricing.md do; one line on the card when he rules.
+
 # CURRENT STATE · 2026-11-06 (at most 40 lines here, kept by the Janitor; the history by month is in docs/log/)
 
 **In force**

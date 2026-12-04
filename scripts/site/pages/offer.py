@@ -104,7 +104,9 @@ WORDS = {
                     '{{balance}}, comes off the same card on {{balance_date}}.'),
     'invite_plan_whole': 'Inside thirty days the whole of it, {{total}}, is paid when you sign.',
     'ask_h': 'Nothing is held yet',
-    'ask_line': 'Press, and Mick reads it himself and sends your agreement to sign. The date is yours when you do.',
+    # The Writer's ask_line (2026-12-04, chief docs/drafts/2026-12-04-invitation-words.md): the seat's demo line promised
+    # Mick's own time, which Letter Law 5 forbids.
+    'ask_line': "Ask, and we'll send the agreement for this date to sign; nothing is held or charged until then.",
     'ask_button': 'Ask Mick for this date',
     'asked_h': 'Asked.',
     'asked': 'Mick will send your agreement to sign. The date is yours when you do, and he is a call or a text away until then.',
@@ -130,8 +132,7 @@ WORDS = {
     'yd_not_open': 'That day isn\'t open for this package. The open days near it are below.',
     'yd_too_soon': 'That day is inside two weeks. Call or text Mick for it: 706-502-4823.',
     'yd_ask_h': 'Ask for this date',
-    'yd_ask_line': ('Mick reads every ask himself and writes back with your day. Nothing is held and nothing is charged until '
-                    'you have his agreement and sign it.'),
+    'yd_ask_line': "Ask, and we'll send the agreement for this date to sign; nothing is held or charged until then.",   # the Writer's ask_line, as above
     'yd_ask_button': 'Ask for this date',
     'yd_form_h': 'Your names and an email',
     'yd_form_lead': 'The day and the package are filled in below. Add your names and an email, and Mick writes back.',
