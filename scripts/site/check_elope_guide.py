@@ -94,7 +94,8 @@ def main():
     for s in ['no additional charge', 'limited to ten people', 'luxury hotel, or B&B near Dahlonega', 'Up to 4 hours']:
         ok(f'the Scout\'s fix: "{s}"') if s in text else fail(f'missing the Scout\'s fix "{s}"')
 
-    rows = re.findall(r'<tr(?: class="is-ours")?>(.*?)</tr>', guide, flags=re.S)
+    tbody = re.search(r'<tbody>(.*?)</tbody>', guide, flags=re.S)
+    rows = re.findall(r'<tr(?: class="is-ours")?>(.*?)</tr>', tbody.group(1) if tbody else '', flags=re.S)
     bad = [r for r in rows if not re.search(r'<a href="[^"]+"', r) or not re.search(r'2026|the card today', r)]
     ok(f'{len(rows)} rows, each with a source link and its read day') if rows and not bad else fail(f'{len(bad)} row(s) without a source or a read day')
     ours = G.our_rows()

@@ -6,8 +6,7 @@ Built dark on branch elopement-guide for the Chief's Founding Year route of 2026
 engines cite a company's own site most; put the facts on our own domain). The words are the Writer's
 draft of 2026-11-11 (chief docs/briefs/2026-11-11-engine-writer-guide.md) with the Scout's four fixes
 and its closed gaps (chief docs/briefs/2026-11-11-engine-scout-gaps.md), verbatim where the Writer
-wrote them. The two lines marked SEAT below are the seat's joins where the Writer's line is no longer
-true (Firelight carries no cake since 2026-12-02); the Writer's re-cuts replace them when they land.
+wrote them. The Morning After line is the Writer's re-cut of 2026-12-04 (Firelight carries no cake since 2026-12-02).
 Nothing goes live without Mick's yes by the hash words_sha256() prints at build: until APPROVED_SHA256
 names it the page is noindex, in no nav, no sitemap and linked from nowhere.
 
@@ -60,9 +59,9 @@ WORDS = {
         ['Peak Memories Photography', '"Prices start at $3800" / "$4800" / "$6100"', '"4 hours of coverage", "One location" / "8 hours of coverage" / "12+ hours of coverage"',
          'https://peakmemoriesphotography.com/services', 'peakmemoriesphotography.com', READ],
     ],
-    # SEAT: the Writer's line said "each comes with The Morning After: champagne brunch carried across the bridge, and a small
-    # cake"; Firelight carries no cake since 2026-12-02, so this join stands until the Writer's re-cut lands.
-    'after_table': ('Each of our four is for the two of you and up to six guests, and each comes with The Morning After, champagne brunch carried across the bridge; '
+    # The Writer's re-cut of 2026-12-04 (chief docs/drafts/2026-12-04-founding-year-page-words.md, section 3): Firelight
+    # carries no cake since 2026-12-02.
+    'after_table': ('Each of our four is for the two of you and up to six guests, and each comes with The Morning After: champagne brunch carried across the bridge. '
                     'The Vow, The Crossing and The Falls add a small cake. Ours are plus tax. For anyone else\'s, ask whether tax is in.'),
     'law_h': 'The marriage license in Georgia',
     'law_lead': "The law lines below quote Georgia's code or a court's own words.",
