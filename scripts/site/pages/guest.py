@@ -76,7 +76,7 @@ DAWN_WORDS = {
     'seat_cancel': 'Cancel my Dawn Table',
     'seat_cancel_yes': 'Yes, cancel it',
     'seat_cancel_no': 'No, keep it',
-    'seat_inside': 'Inside 72 hours',
+    'seat_inside': 'Orders for this morning have closed.',   # Mick's pick, "Yes and B", 2026-12-04 night, by the Chief
     'seat_busy': 'This morning is being booked right now. Try again in a few minutes.',
     'seat_bought_h1': 'Your Dawn Table is set.',
     'seat_bought_title': 'Your Dawn Table is set',

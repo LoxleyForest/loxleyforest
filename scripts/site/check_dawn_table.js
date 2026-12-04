@@ -165,7 +165,7 @@ async function main() {
       check(s.hasDawn && s.eyebrows[0] === 'The Dawn Table', 'the panel stands under its name');
       check(/Breakfast made from scratch, carried by hand across the bridge to your door\. Pick a morning of your stay\. It comes at 10:00 AM\. All you do is open the door\./.test(s.text), 'the Writer\'s three lines, in order');
       check(s.eyebrows[1] === 'Which morning?', 'the label "Which morning?"');
-      check(JSON.stringify(s.radios) === JSON.stringify([{ v: '2026-12-12', off: false }, { v: '2026-12-14', off: true }]) && /Inside 72 hours/.test(s.text), 'two mornings as radios: Saturday open, Monday inside the line and off');
+      check(JSON.stringify(s.radios) === JSON.stringify([{ v: '2026-12-12', off: false }, { v: '2026-12-14', off: true }]) && /Orders for this morning have closed\./.test(s.text), 'two mornings as radios: Saturday open, Monday inside the line and off with "Orders for this morning have closed."');
       check(/Sunday, December 13/.test(s.text) && /Hoping for a Sunday\? The table isn't set on Sundays, but tell us the occasion and we'll do everything we can\. We can't promise it\./.test(s.text), 'the Sunday row carries the Writer\'s Sunday line');
       check(s.occasions.join() === 'anniversary,birthday,proposal,honeymoon,other' && s.ask && s.ask.text === 'Ask about Sunday' && s.ask.off, 'the five occasion words and "Ask about Sunday", off until one is picked');
       check(s.pay && s.pay.text === 'Pay $265' && s.pay.off, 'the pay button reads the engine\'s price, "Pay $265", and is off until a morning is picked');
