@@ -93,7 +93,9 @@ WORDS = {
         'A reception. Nothing here is built for one.',
         'A tight budget. Firelight is $2,500 plus tax. A park ceremony with an officiant alone costs less.',
         'A fear of heights. Firelight\'s vows are on the forest floor, but the bed is across the bridge.',
-        'A Saturday on Firelight. It is Monday to Thursday nights, through June 30, 2027.',
+        # 2026-12-04 night: Firelight opened Friday and Saturday at $3,750 (spec 23.1), so the Writer's Saturday line is
+        # false; it is out, and this gap stands until she re-cuts or cuts it before the hash.
+        '{{SATURDAY LINE: the Writer re-cuts or cuts it for spec 23.1, Firelight on a Friday or Saturday at $3,750 plus tax}}',
     ],
     'way5_link': 'Our packages, and the form to ask about a date, are at',
     'way5_link_text': 'loxleyforest.com/elopements',
