@@ -55,7 +55,11 @@ WATERFALL_LIST = 'waterfall-2027'
 # the package (data-package), and the weekend link also sets the hidden "list" field to
 # FIRELIGHT_LIST, the same mechanism as the waterfall banner.
 FIRELIGHT_NAME = 'Firelight'
-FIRELIGHT_LIST = 'firelight-weekend'
+FIRELIGHT_LIST = 'firelight-weekend'   # the form's list value; the weekend link that set it came off 2026-12-04 (below)
+FIRELIGHT_PRICE = '$2,500'             # Sunday to Thursday, plus tax (spec 23.1, loxley-rescue 2a668c2)
+FIRELIGHT_WEEKEND_PRICE = '$3,750'     # a Friday or Saturday, plus tax (Mick, 2026-12-04)
+FIRELIGHT_ENDS = 'June 30, 2027'
+FIRELIGHT_NOTE = f'Sunday to Thursday nights, {FIRELIGHT_PRICE} plus tax. A Friday or Saturday, {FIRELIGHT_WEEKEND_PRICE} plus tax. Through {FIRELIGHT_ENDS}.'
 
 
 def slug(name):
@@ -101,15 +105,18 @@ PACKAGES = [
      None),
     # Firelight (Mick, 2026-11-02; FIRELIGHT_NAME above): The Vow's shape, its words exactly as he
     # approved them; the notes in the form The Falls card uses for its note.
-    (FIRELIGHT_NAME, '$2,500', None, None, [
+    # 2026-12-04 night (Mick's ruling by the Chief; DARK until his yes on the words and the Forge's switch): Firelight is
+    # $2,500 plus tax Sunday to Thursday and $3,750 plus tax on a Friday or Saturday, bookable at any distance, through
+    # June 30, 2027 (spec 23.1, loxley-rescue 2a668c2, Sunday nights included at $2,500). The Writer's one card line
+    # replaces both notes, and the weekend list link and its note come off: a cheaper close-in weekend exists but is
+    # never advertised. The card's headline price stays the weekday one; whether it should read both is for his ear.
+    (FIRELIGHT_NAME, FIRELIGHT_PRICE, None, None, [
         'One night in the treehouse.',
         'Your vows at the Fire Circle, its fire lit for your ceremony.',
         'An officiant, and photographs of your ceremony.',
         'A bouquet, a boutonniere, a champagne toast.'],
-     ['Monday to Thursday nights, through June 30, 2027.',
-      "Now and then a weekend night comes open a week or two out, when someone's plans change. Firelight can go there too. We can't promise one. If you'd like word when one does, get on the list."],
-     [('Inquire for your date', None),
-      ('Get on the list for a weekend', FIRELIGHT_LIST)]),
+     FIRELIGHT_NOTE,
+     None),
     # The Crossing's lead names what it carries from The Vow, as The Falls' does (Mick's yes, 2026-10-31;
     # the Critic, loxley-rescue docs/briefs/2026-10-31-critic-packages-c2.md, "Two more" item 2): the
     # engine's Crossing (C2) has its vows on the bridge, never The Vow's Fire Circle or Sky Deck choice.
@@ -286,8 +293,12 @@ def schema_elopements():
         # Firelight's gift is The Morning After alone (Mick, 2026-12-02), so its offer says what its card says.
         lines = ([when] if when else []) + ([lead + ':'] if lead else []) + list(items) + [GIFTS_FIRELIGHT if name == FIRELIGHT_NAME else GIFTS]
         lines += [close] if isinstance(close, str) else list(close or [])
-        more = {'availabilityEnds': '2027-06-30'} if name == FIRELIGHT_NAME else {}
-        offers.append(_offer(name, price, lines, **more))
+        if name == FIRELIGHT_NAME:
+            # Two prices, two offers (2026-12-04): the weekday one and the Friday-or-Saturday one, each ending June 30, 2027.
+            offers.append(_offer(name + ', Sunday to Thursday', FIRELIGHT_PRICE, lines, availabilityEnds='2027-06-30'))
+            offers.append(_offer(name + ', Friday or Saturday', FIRELIGHT_WEEKEND_PRICE, lines, availabilityEnds='2027-06-30'))
+            continue
+        offers.append(_offer(name, price, lines))
     w = WATERFALL
     # The card's tag, "From October 2027", is no sentence; availabilityStarts and the card's closing
     # line carry the date.
@@ -519,6 +530,14 @@ def page_elopements():
 '''
     return 'elopements.html', head, gtm, body, '/book', False
 
+
+import hashlib as _hashlib
+import json as _json
+def firelight_sha256():
+    """The Firelight card as built (name, price, lines, note, the weekend price), canonical JSON, for Mick's yes."""
+    card = [p for p in PACKAGES if p[0] == FIRELIGHT_NAME][0]
+    return _hashlib.sha256(_json.dumps({'card': card, 'weekend': FIRELIGHT_WEEKEND_PRICE}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+print(f'firelight card sha256 {firelight_sha256()} (the weekend price ruling of 2026-12-04; dark until his yes)')
 
 PAGES = [page_elopements]
 

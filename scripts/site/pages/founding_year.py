@@ -43,8 +43,9 @@ WORDS = {
     'headline_b': 'Cross the bridge. Then light the fire.',
     'lead': 'Meet in the middle, or join it at the end. A hundred feet long, sixty feet up over the holler, small warm lights along it, the treehouse waiting on the far side. And you can stay two nights.',
     'small': 'The bridge as your aisle, and the two nights, come with The Vow and The Crossing. Firelight is one night, with your vows at the fire.',
-    # the Critic's slot: "Firelight, one night, $2,500. The Vow, two nights, $4,500. Plus tax."; the figures come from the cards
-    'price_shape': '{firelight}, {firelight_nights}, {firelight_price}. {vow}, {vow_nights}, {vow_price}. Plus tax.',
+    # the Critic's slot, in the shape the Chief took as working copy on 2026-12-04 night (spec 23.1: Firelight's two
+    # prices); every figure is read from the cards, never typed here
+    'price_shape': '{firelight}, {firelight_nights}, {firelight_price} Sunday to Thursday or {firelight_weekend_price} on a Friday or Saturday. {vow}, {vow_nights}, {vow_price}. Plus tax.',
     'fire_h': 'Fire is the thread',
     'fire': ['Lanterns at the bridge.', 'Iron torches at the gate, on the path down.', 'And at the Fire Circle, a fire the two of you light together.',
              'Fire is life. Here it lights your way, from the bridge to the two of you.'],
@@ -114,6 +115,7 @@ def price_line():
         m = re.match(r'(One night|Two nights|Three nights)', first)
         return m.group(1).lower() if m else ''
     return WORDS['price_shape'].format(firelight=e.FIRELIGHT_NAME, firelight_nights=nights(e.FIRELIGHT_NAME), firelight_price=cards[e.FIRELIGHT_NAME][0],
+                                       firelight_weekend_price=e.FIRELIGHT_WEEKEND_PRICE,
                                        vow='The Vow', vow_nights=nights('The Vow'), vow_price=cards['The Vow'][0])
 
 
