@@ -97,6 +97,10 @@ function invitation(over) {
     check_in: '2027-04-16', check_out: '2027-04-18', nights: 2, party: 2,
     extras: ['The Morning After, champagne brunch carried across the bridge', 'A small cake'],
     note: 'A made-up line from Mick.',
+    // The engine's own words (gatehouse/invite.py, the package file Mick approves by hash): they win over the page's.
+    opening: 'A made-up opening from the engine, with the price filled.',
+    words: { ask_line: 'A made-up ask line from the engine.', hold_line: 'A made-up hold line from the engine, 48 hours.',
+      closed_line: 'A made-up closed line from the engine.' },
     days: [{ date: '2027-04-16', sunrise: '7:06 a.m.', sunset: '8:13 p.m.', stops: [{ time: '3:00 p.m.', title: 'Your treehouse is ready', words: 'Made-up words.' }, { time: 'After dark', title: 'The bridge', words: '' }] },
       { date: '2027-04-17', sunrise: '7:05 a.m.', sunset: '8:14 p.m.', stops: [{ time: null, title: 'The ceremony', ceremony: true, words: 'Golden hour.' }, { time: null, title: 'A private dinner', words: '' }] },
       { date: '2027-04-18', sunrise: '7:04 a.m.', sunset: '8:15 p.m.', stops: [{ time: '10:00 a.m.', title: 'The Morning After', words: '' }, { time: '12:00 p.m.', title: 'Checkout', words: '' }] }],
@@ -383,6 +387,7 @@ async function main() {
       'reads the Invitation by GET with its token, never POST /v1/offer');
     check(!has(page.url(), INVITE) && has(page.url(), 'for='), 'the token is out of the address bar; the names stay in it');
     check((await text(page, '[data-eo-h1]')) === fill(WORDS.headline), 'the headline greets them by the names in the link');
+    check((await text(page, '[data-eo-lead]')) === INVITATION.opening, 'the engine\'s own opening over the photograph, not the page\'s');
     check((await text(page, '#eo-note-h')) === WORDS.note_h && (await text(page, '.eo-note p')) === INVITATION.note, 'Mick\'s word, as sent');
     check((await page.$$eval('.eo-day', (l) => l.length)) === 3 && (await page.$$eval('.eo-stop', (l) => l.length)) === 6, 'the day hour by hour: three dates, six stops');
     const stopTimes = await page.$$eval('.eo-stop__time', (l) => l.map((x) => x.textContent));
@@ -392,7 +397,7 @@ async function main() {
     check((await page.$$eval('.eo-price li', (l) => l.length)) === 4 && has(await text(page, '.eo-total'), '$7,550.00'), 'the price to the dollar: four lines and the total');
     check((await page.$$eval('.eo-dates-list .eo-date', (l) => l.length)) === 3, 'three open dates near theirs');
     check(!(await visible(page, '.gh-agreement')) && !(await visible(page, '#eo-paybtn')) && !(await visible(page, '.eo-way')), 'no agreement, no payment, no ways to pay: nothing is held');
-    check((await text(page, '#eo-askbtn')) === WORDS.ask_button && has(await text(page, '.eo-hold'), WORDS.ask_line), 'the button asks; the page says nothing is held yet');
+    check((await text(page, '#eo-askbtn')) === WORDS.ask_button && (await text(page, '.eo-hold')) === INVITATION.words.ask_line, 'the button asks; the page says nothing is held yet, in the engine\'s own ask line');
     check(!/\{\{|\[WRITER|\[MICK/.test(await page.evaluate(() => document.body.innerText)), 'no merge field or placeholder left on the page');
     await shot(page, 'invitation-390.png');
     await page.click('.eo-dates-list .eo-date');
@@ -411,7 +416,7 @@ async function main() {
     const { ctx, page, rec } = await open('invite hold', { invite: invitation({ hold: { mode: 'hold', hours: 48, until: null } }) });
     await page.goto(BASE + '/elopement/offer#invite=' + INVITE + '&for=' + encodeURIComponent(GREETING));
     await until(() => visible(page, '#eo-askbtn'));
-    check((await text(page, '#eo-askbtn')) === WORDS.hold_button && has(await text(page, '.eo-hold'), '48 hours'), 'in hold mode the button holds and the page says for how long');
+    check((await text(page, '#eo-askbtn')) === WORDS.hold_button && (await text(page, '.eo-hold')) === INVITATION.words.hold_line, 'in hold mode the button holds and the page says for how long, in the engine\'s own hold line');
     await page.click('#eo-askbtn');
     await until(() => visible(page, '#eo-paybtn'));
     check(rec.holds.length === 1 && rec.holds[0].token === INVITE && rec.holds[0].names === GREETING && rec.reads.length === 1 && rec.reads[0].token === TOKEN,
@@ -423,6 +428,23 @@ async function main() {
     await page.goto(BASE + '/elopement/offer#invite=' + INVITE);
     await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), WORDS.expired));
     check(!(await visible(page, '#eo-askbtn')), 'an Invitation the engine cannot find: its own line, no button');
+    await ctx.close();
+  }
+  {
+    // Closed by the engine, with its words: the engine's closed line, not the page's.
+    const { ctx, page } = await open('invite closed', { invite: invitation({ status: 'closed' }) });
+    await page.goto(BASE + '/elopement/offer#invite=' + INVITE);
+    await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), INVITATION.words.closed_line));
+    const t = await page.evaluate(() => document.getElementById('eo').innerText);
+    check(!(await visible(page, '#eo-askbtn')) && !has(t, WORDS.expired), 'an Invitation the engine has closed: its own closed line, not the page\'s, no button');
+    await ctx.close();
+  }
+  {
+    // An engine that sends no opening and no words (older, or a field left out): the page's own stand in.
+    const { ctx, page } = await open('invite plain', { invite: invitation({ opening: undefined, words: undefined }) });
+    await page.goto(BASE + '/elopement/offer#invite=' + INVITE + '&for=' + encodeURIComponent(GREETING));
+    await until(() => visible(page, '#eo-askbtn'));
+    check((await text(page, '[data-eo-lead]')) === WORDS.opening && (await text(page, '.eo-hold')) === WORDS.ask_line, 'without the engine\'s words, the page\'s own opening and ask line stand in');
     await ctx.close();
   }
   {

@@ -306,6 +306,10 @@
 
   // The merge values the words may use; filled as the page is read.
   var vars = {};
+  // The engine's own words for the Invitation (gatehouse/invite.py: the package file Mick approved by
+  // hash sends opening and words {ask_line, hold_line, closed_line}); when sent they win, and the
+  // page's own stand in only where the engine sends none (an older engine, a 404 with no body).
+  var engineWords = {};
   function w(k, extra) {
     var v = extra ? Object.assign({}, vars, extra) : vars;
     return String(W[k] || '').replace(/\{\{(\w+)\}\}/g, function (m, n) { return v[n] != null ? v[n] : ''; });
@@ -336,7 +340,7 @@
   if (W.ready !== true) { say(W.not_ready || ''); return; }
 
   // ---------------------------------------------------------- the ends
-  function ended() { say([w('expired'), w('questions')]); }
+  function ended() { say([engineWords.closed_line || w('expired'), w('questions')]); }
   function failed() { say([w('failure'), w('questions')]); }
   function done(kind, extra) {
     var parts = kind === 'thanks' ? [el('h2', { text: w('thanks_h') }), el('p', { text: w('thanks') })]
@@ -390,6 +394,7 @@
     if (DEMO) { render('invite', token, checkIn ? shifted(DEMO, checkIn, DEMO.open_dates) : DEMO); return; }
     G.api(API, '/v1/invitation?token=' + encodeURIComponent(token) + (checkIn ? '&check_in=' + encodeURIComponent(checkIn) : ''), null, 20000)
       .then(function (o) {
+        if (o && o.words && typeof o.words === 'object') engineWords = o.words;
         if (o.status && o.status !== 'open') return ended();
         render('invite', token, o);
       }).catch(function (e) {
@@ -553,7 +558,7 @@
     top.eyebrow.textContent = [vars.package, vars.dates].filter(Boolean).join(' · ');
     if (!pub) {
       top.h1.textContent = w('headline');
-      top.lead.textContent = w('opening');
+      top.lead.textContent = (typeof o.opening === 'string' && o.opening.trim()) || w('opening');
       top.lead.hidden = !top.lead.textContent;
     }
 
@@ -583,8 +588,9 @@
       // The Invitation's foot: how the money goes once Mick sends the agreement, the open dates,
       // and one button: Ask (nothing held) or, on Mick's word, Hold.
       var holding = !!(o.hold && o.hold.mode === 'hold');
+      var footKey = holding ? 'hold_line' : 'ask_line';
       var foot = part(holding ? 'eo-hold-h' : 'eo-ask-h', w(holding ? 'hold_h' : 'ask_h'),
-        [el('p', { 'class': 'eo-hold', text: w(holding ? 'hold_line' : 'ask_line') })]);
+        [el('p', { 'class': 'eo-hold', text: (o.words && typeof o.words[footKey] === 'string' && o.words[footKey].trim()) || w(footKey) })]);
       var err = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
       var btn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-askbtn', text: w(holding ? 'hold_button' : 'ask_button') });
       var act = el('section', { 'class': 'eo-part eo-sign', 'aria-label': btn.textContent }, [err, btn]);
