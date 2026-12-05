@@ -82,7 +82,13 @@ async function main() {
   check((MOD.match(/'src': /g) || []).length >= 14, 'each date carries its source in the module');
   const gaps = (text.match(/\[(?:OWNER RATIFIES|FILM)[^\]]*\]/g) || []);
   console.log('  gaps marked on the page: ' + gaps.length + ' (' + gaps.map((g) => g.slice(0, 28) + '...').join('; ') + ')');
-  check(gaps.length === 4, 'the four gaps stand visible (the year\'s span, the night held, the film, peak leaf)');
+  // Mick's five answers of 2026-12-04 night (by the Chief) closed the four gaps: none is marked, and each answer stands.
+  check(gaps.length === 0, 'no gap is marked: the year\'s span, the night held, the film and peak leaf are answered');
+  check(text.includes('The Founding Year · Through 2027'), 'the eyebrow reads "The Founding Year · Through 2027"');
+  check(text.includes('Most years, the last week of October is when the color here is at its best.'), 'the peak-leaf tile carries Mick\'s line');
+  check(text.includes('Each year for five years, about five months before your anniversary, we write to you.') && text.includes('Christmas, December 23 to 26, is the one exception.'),
+    'the night held is version W, the couple\'s window');
+  check(/<figure class="fy-film__slot"><figcaption/.test(HTML), 'the film slot shows only its caption');
   check(!/\bvenue\b/i.test(text), '"venue" nowhere');
   check(!/[–—]/.test(text), 'no em dash');
   check(/Lanterns at the bridge\. Iron torches at the gate, on the path down\. And at the Fire Circle, a fire the two of you light together\./.test(text), 'the fire thread in order: lanterns, torches, fire');

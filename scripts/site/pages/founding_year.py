@@ -37,15 +37,17 @@ HEADLINE = 'A'           # 'A' or 'B', his pick at the sitting
 WORDS = {
     'title': 'The Founding Year · Loxley Forest',
     'meta': 'Your aisle is a hundred feet of rope bridge, sixty feet over the holler, and you can stay two nights. The founding year at Loxley Forest, 2027: the nights by the sky, the copper nail, your night every year.',
-    'eyebrow': 'The Founding Year · 2027',
-    'eyebrow_gap': "[OWNER RATIFIES: the year's span]",
+    'eyebrow': 'The Founding Year · Through 2027',   # Mick's answer, 2026-12-04 night (the Writer's re-cut), by the Chief
+    'eyebrow_gap': '',
     'headline_a': 'Your aisle is a hundred feet of rope bridge',
     'headline_b': 'Cross the bridge. Then light the fire.',
     'lead': 'Meet in the middle, or join it at the end. A hundred feet long, sixty feet up over the holler, small warm lights along it, the treehouse waiting on the far side. And you can stay two nights.',
     'small': 'The bridge as your aisle, and the two nights, come with The Vow and The Crossing. Firelight is one night, with your vows at the fire.',
     # the Critic's slot, in the shape the Chief took as working copy on 2026-12-04 night (spec 23.1: Firelight's two
     # prices); every figure is read from the cards, never typed here
-    'price_shape': '{firelight}, {firelight_nights}, {firelight_price} Sunday to Thursday or {firelight_weekend_price} on a Friday or Saturday. {vow}, {vow_nights}, {vow_price}. Plus tax.',
+    # The days come from the card (pages/elopements.py FIRELIGHT_WEEKDAYS and FIRELIGHT_WEEKEND), so a ruling on
+    # them moves this line with the card; today "Sunday to Thursday" and "a Friday or Saturday".
+    'price_shape': '{firelight}, {firelight_nights}, {firelight_price} {firelight_weekdays} or {firelight_weekend_price} on a {firelight_weekend}. {vow}, {vow_nights}, {vow_price}. Plus tax.',
     'fire_h': 'Fire is the thread',
     'fire': ['Lanterns at the bridge.', 'Iron torches at the gate, on the path down.', 'And at the Fire Circle, a fire the two of you light together.',
              'Fire is life. Here it lights your way, from the bridge to the two of you.'],
@@ -65,10 +67,15 @@ WORDS = {
     'nail_1': "We're making an oak bench for the Fire Circle. Every couple married here in our founding year drives a copper nail into the end of it, each beside the last, in a spiral out from the heart. After that year the nails are iron, so the copper stays at the center for good.",
     'nail_2': "You can't buy one. It comes with the year.",
     'night_h': 'Your night, every year',
-    'night_1': "If you'd like, your wedding night comes back to you first, every year after.",
-    'night_gap': '[OWNER RATIFIES: how long it is held, and on what terms. No price and no release rule here until he rules.]',
+    # Version W, the couple's window (the Writer, after Mick's yes of 2026-12-04 night, by the Chief; it still waits on
+    # his spec 40 line to the Forge, so the page stays dark).
+    'night_1': ("Each year for five years, about five months before your anniversary, we write to you. If your night is "
+                "still open, it's held for you for thirty days, to book as one night at what the treehouse cost on your "
+                "wedding night. If it's already taken, we offer the nearest open night that week. Christmas, December 23 "
+                "to 26, is the one exception."),
+    'night_gap': '',
     'night_2': 'We keep the ledger. You just come home.',
-    'film_gap': '[FILM: the 60-second cut, natural sound only, no boys, no faces without a written yes]',
+    'film_gap': '',   # the slot shows only its caption until the film exists (Mick, 2026-12-04 night, by the Chief)
     'film_cap': 'One evening here, from the bridge to the fire.',
     'ask_h': 'Ask for your date',
     'ask_1': 'Tell us the night you have in mind. We answer fast.',
@@ -92,7 +99,7 @@ DATES = [
     {'date': '2027-09-15', 'kind': 'full-moon', 'fact': 'Full moon, 7:03 PM', 'src': USNO + ' (23:03 UT)'},
     {'date': '2027-10-15', 'kind': 'full-moon', 'fact': 'Full moon, 9:47 AM; it rises at 6:50 PM, twelve minutes before sunset', 'src': USNO + '; the one-day page for 34.5326 N, 83.9849 W (moonrise 6:50 PM, sunset 7:02 PM)'},
     {'date': '2027-10-19', 'kind': 'first-frost', 'fact': 'The average first frost', 'src': 'almanac.com/gardening/frostdates/GA/Dahlonega, read 2026-12-04: Oct 19, 30 percent probability, NOAA 1991 to 2020 normals, Cleveland GA station'},
-    {'date': '2027-10-30', 'kind': 'peak-leaf', 'fact': '[OWNER RATIFIES: the week the color peaks at the bridge]', 'src': 'an estimate (gastateparks.org: the mountain parks usually peak in late October); Mick sets it from his years on the land'},
+    {'date': '2027-10-30', 'kind': 'peak-leaf', 'fact': 'Most years, the last week of October is when the color here is at its best.', 'src': "Mick, from his years on the land (2026-12-04 night, by the Chief; the Writer's line); gastateparks.org agrees the mountain parks usually peak in late October"},
     {'date': '2027-11-13', 'kind': 'full-moon', 'fact': 'Full moon, 10:26 PM', 'src': USNO + ' (03:26 UT Nov 14)'},
     {'date': '2027-12-13', 'kind': 'full-moon', 'fact': 'Full moon, 11:09 AM', 'src': USNO + ' (16:09 UT)'},
 ]
@@ -116,6 +123,7 @@ def price_line():
         return m.group(1).lower() if m else ''
     return WORDS['price_shape'].format(firelight=e.FIRELIGHT_NAME, firelight_nights=nights(e.FIRELIGHT_NAME), firelight_price=cards[e.FIRELIGHT_NAME][0],
                                        firelight_weekend_price=e.FIRELIGHT_WEEKEND_PRICE,
+                                       firelight_weekdays=e.FIRELIGHT_WEEKDAYS, firelight_weekend=e.FIRELIGHT_WEEKEND,
                                        vow='The Vow', vow_nights=nights('The Vow'), vow_price=cards['The Vow'][0])
 
 
@@ -142,7 +150,8 @@ def attr(s):
 
 
 def gap(s):
-    return f'<span class="fy-gap">{esc(s)}</span>'
+    """A marked gap for Mick's sitting; an answered gap ('') writes nothing."""
+    return f'<span class="fy-gap">{esc(s)}</span>' if s else ''
 
 
 def day_words(iso):
