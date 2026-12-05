@@ -534,7 +534,8 @@
     money: money, short: short, shortYear: shortYear, long: long, longNoYear: longNoYear, span: span,
     nightsWord: nightsWord, moment: moment, changeUntil: changeUntil, giftLine: giftLine, plain: plain,
     api: api, track: track, Calendar: Calendar, availability: availability, mountStripe: mountStripe,
-    addToCalendar: addToCalendar, icsFile: icsFile, markdown: markdown, releaseText: releaseText
+    addToCalendar: addToCalendar, icsFile: icsFile, markdown: markdown, releaseText: releaseText,
+    shortVersion: shortVersion, waiverLine: waiverLine   // the agreement's short box, as /anniversary shows it (2026-12-05)
   };
 
   // ======================================================== the booking page

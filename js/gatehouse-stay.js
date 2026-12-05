@@ -288,8 +288,21 @@
               now: 'Your confirmation is on its way to your inbox, with a link back to this stay.' }
   };
 
+  // A founding couple's anniversary night (GATEHOUSE-SPEC 40, pages/anniversary.py): the engine marks the stay
+  // occasion "anniversary" (these stays only), and the page's paid words, once Mick's by hash, are the welcome.
+  function anniversaryWords() {
+    try {
+      var n = document.getElementById('lf-anniversary-words'), j = n && JSON.parse(n.textContent);
+      return j && j.ready === true && j.paid_h1 && j.paid ? j : null;
+    } catch (e) { return null; }
+  }
+
   function welcome(stay, kind) {
     var w = WELCOME[kind] || WELCOME.booked, gift = giftOf(stay);
+    // A plain booking arrives with no kind (the welcome falls to "booked"); a move's difference or a balance never.
+    var aw = (kind === 'booked' || !WELCOME[kind]) && stay.occasion === 'anniversary' ? anniversaryWords() : null;
+    if (aw) w = { h1: aw.paid_h1, title: String(aw.paid_h1).replace(/\.\s*$/, ''), eyebrow: w.eyebrow,
+                  now: String(aw.paid).replace(/\{\{night_long\}\}/g, stay.check_in ? G.long(stay.check_in) : '') };
     // A gift stay's letters wait on Mick's words (the engine holds them), so this page promises none.
     if (gift && kind !== 'difference' && kind !== 'balance') w = { h1: w.h1, title: w.title, eyebrow: w.eyebrow, now: gw('stay_booked_now') };
     if (title) title.textContent = w.h1;
