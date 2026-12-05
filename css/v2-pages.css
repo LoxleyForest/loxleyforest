@@ -1,5 +1,12 @@
 /* Built by scripts/site/build_v2.py from scripts/site/pages/*.py. Do not edit by hand. */
 
+/* ---- anniversary ---- */
+/* ---- /anniversary (pages/anniversary.py): the offer page's clothes (eo-*) and the booking page's (gh-*) ---- */
+.an .eo-night { margin: 0 0 6px; font-family: var(--serif, Georgia, serif); font-size: 1.45rem; line-height: 1.3; }
+.an .gh-fields { margin-top: 26px; }
+.an .gh-booking { margin-top: 26px; }
+.an .an-until { margin: 10px 0 0; font-size: 1rem; color: var(--stone, #6b6357); }
+
 /* ---- book ---- */
 /* The hero: the photograph behind the words, under a scrim that is dark at the foot and behind the
    words and clear where the lights are. The landscape photo's glowing canvas stands left of centre

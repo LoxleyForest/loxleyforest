@@ -227,7 +227,7 @@ def footer(book, gatehouse):
 # (/gift/manage#token=). An elopement package offer's private link (2026-10-27) carries its key
 # the same way, /elopement/offer#offer=, and Stripe returns the couple there with ?session_id=.
 KEYS_PAGES = ('book.html', 'booked.html', 'manage.html', 'gift-card.html', 'gift-thanks.html', 'gift-manage.html',
-              'elopement-offer.html')
+              'elopement-offer.html', 'anniversary.html')
 KEYS_SCRIPT = r"""  <!-- Booking keys: out of the address bar before anything loads -->
   <meta name="referrer" content="strict-origin">
   <script>(function(){var N=['token','credit','session_id','hold','gift','code','offer','invite'],k={},f=!1,st={},p=location.pathname.replace(/\.html$/,'').replace(/(.)\/$/,'$1');
@@ -1014,6 +1014,7 @@ GIFT_PAGES = ('gift.html', 'gift-card.html', 'gift-thanks.html', 'gift-manage.ht
 
 # An elopement package offer's private page (scripts/site/pages/offer.py, 2026-10-27).
 OFFER_PAGES = ('elopement-offer.html', 'your-day.html')
+ANNIVERSARY_PAGES = ('anniversary.html',)   # pages/anniversary.py, js/anniversary.js (GATEHOUSE-SPEC 40, dark)
 
 # The January giveaway's invitation (js/giveaway-popup.js, the table of 2026-11-07): the pages the
 # card may show on, never a talk.js page, a form page or /giveaway itself; plus /book, where the
@@ -1053,6 +1054,7 @@ def render(page):
             + ('  <script src="js/talk.js" defer></script>\n' if name in TALK_PAGES else '')
             + ('  <script src="js/gift.js" defer></script>\n' if name in GIFT_PAGES else '')
             + ('  <script src="js/offer.js" defer></script>\n' if name in OFFER_PAGES else '')
+            + ('  <script src="js/anniversary.js" defer></script>\n' if name in ANNIVERSARY_PAGES else '')
             + popup_block(name)
             + '</body>\n</html>\n')
     if name in ROOTED_PAGES:
