@@ -87,7 +87,7 @@ WORDS = {
     'sunrise_label': 'Sunrise',
     'sunset_label': 'Sunset',
     'sunset_line': 'The sun sets at {{sunset}} on your day.',
-    'note_h': 'A word from Mick',
+    'note_h': 'The season',   # the Chief's one change on Mick's "you call it" (2026-12-04): the engine's note is the season line
     'photos_h': 'Where it happens',
     'price_h': 'The price, to the dollar',
     'dates_h': 'Other open dates near yours',
@@ -145,8 +145,13 @@ WORDS = {
 }
 # The SHA-256 of WORDS (words_sha256) once Mick has approved every word. None: not yet.
 # Mick, 2026-10-27, on the review page by sight and ear: "yes to all" (relayed by the CEO seat;
-# https://claude.ai/artifact/8ofANdGu5jtkrGdqtLFcSx). Any change to a word closes the page again.
-APPROVED_SHA256 = '399359d8dec17d8d98fef291a59c90813d605abc9e11b3be94f60518ce7c45b6'
+# https://claude.ai/artifact/8ofANdGu5jtkrGdqtLFcSx): hash 399359d8dec17d8d98fef291a59c90813d605abc9e11b3be94f60518ce7c45b6.
+# 2026-12-04 night: the Invitation's and /your-day's lines (hash 012576d074a6c3be28302be73f0609b6180053e701ef83ba159ff16180d5a172)
+# read to Mick in full by the Chief, with the Chief's one recommended change; Mick's answer "Answers for 1 & 2. 1 you
+# call it.", his delegation to the Chief; the Chief's call on his word: yes to every line as sent, with the heading over
+# the engine's season line changed from "A word from Mick" to "The season". That is this hash. Any change to a word
+# closes the page again.
+APPROVED_SHA256 = '731cdb6e01fe588c91606293e9ebb593eebbe4af2e05eb20b737760f3f07a59e'
 
 
 def words_sha256(words=None):
