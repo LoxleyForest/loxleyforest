@@ -252,7 +252,9 @@ async function main() {
         }
         if (u.pathname === '/v1/your-day/dates' && req.method() === 'GET') {
           rec.dateReads.push(u.searchParams.get('package'));
-          return json({ dates: (engine.openDays || {})[u.searchParams.get('package')] || [] });
+          // The engine's own shape (gatehouse/your_day.py, live 2026-12-05): {package, from, to, dates: [{check_in, check_out}]}.
+          const pk = u.searchParams.get('package'), days = (engine.openDays || {})[pk] || [];
+          return json({ package: pk, from: days[0] || '', to: days[days.length - 1] || '', dates: days.map((d) => ({ check_in: d, check_out: d })) });
         }
         if (u.pathname === '/v1/your-day') {
           rec.dayReads.push(b);
