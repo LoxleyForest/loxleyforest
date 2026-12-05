@@ -82,7 +82,7 @@ DAWN_WORDS = {
     'seat_bought_title': 'Your Dawn Table is set',
     'seat_confirming': 'Your payment is in. We are confirming your morning now; this takes a few seconds.',
 }
-DAWN_APPROVED_SHA256 = None   # Mick's yes names the hash dawn_words_sha256() prints at build; until then mark "writer"
+DAWN_APPROVED_SHA256 = '01ef1f66cb51bc70a5fac68eb94d1e8cd6c4c48b46fc67a5ae1201b6dd1641b5'   # Mick's yes, 2026-12-04 night, by the Chief: "Yes and B" on the page read to him in its four states, then in his own words, "yes to the Dawn Table page", against this hash
 
 
 def dawn_words_sha256():

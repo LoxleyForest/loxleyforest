@@ -86,7 +86,7 @@ async function main() {
   console.log('the file');
   const wm = block(MANAGE), wb = block(BOOKED);
   check(!!wm && !!wb && JSON.stringify(wm) === JSON.stringify(wb), 'the words block lf-dawn-words is on /manage and /booked, the same');
-  check(wm && wm.mark === 'writer', 'the mark says the words are the Writer\'s, not yet Mick\'s (' + (wm && wm.mark) + ')');
+  check(wm && (wm.mark === 'approved' || wm.mark === 'writer'), 'the mark says whose the words are: ' + (wm && wm.mark) + (wm && wm.mark === 'approved' ? ' (Mick\'s yes of 2026-12-04, hash 01ef1f66...)' : ' (not yet Mick\'s)'));
   const words = Object.assign({}, wm); delete words.mark;
   console.log('  dawn table words sha256: ' + crypto.createHash('sha256').update(py(words), 'utf8').digest('hex'));
   check(words.pay === 'Pay $265' && words.fine === '$265, tax included.' && /10:00 AM/.test(words.lead_2) && /72 hours/.test(words.policy) && /Sundays/.test(words.sunday), 'the Writer\'s lines are in it: $265, 10:00 AM, 72 hours, the Sunday line');
