@@ -62,6 +62,7 @@ FIRELIGHT_WEEKEND_PRICE = '$3,750'     # a Friday or Saturday, plus tax (Mick, 2
 # page's price line and the guide's price cell all read these two, so a ruling on the days moves them together.
 FIRELIGHT_WEEKDAYS = 'Monday to Thursday'   # the Sunday variant: HELD for Mick's ruling (the Chief, 2026-12-04 night)
 FIRELIGHT_WEEKEND = 'Friday, Saturday or Sunday'
+FIRELIGHT_WEEKEND_NAME = 'Friday to Sunday'   # the hidden schema's offer name for the weekend price (the Writer, 2026-12-05)
 FIRELIGHT_ENDS = 'June 30, 2027'
 FIRELIGHT_NOTE = f'{FIRELIGHT_WEEKDAYS} nights, {FIRELIGHT_PRICE} plus tax. A {FIRELIGHT_WEEKEND}, {FIRELIGHT_WEEKEND_PRICE} plus tax. Through {FIRELIGHT_ENDS}.'
 
@@ -305,7 +306,7 @@ def schema_elopements():
         if name == FIRELIGHT_NAME:
             # Two prices, two offers (2026-12-04): the weekday one and the Friday-or-Saturday one, each ending June 30, 2027.
             offers.append(_offer(name + ', ' + FIRELIGHT_WEEKDAYS, FIRELIGHT_PRICE, lines, availabilityEnds='2027-06-30'))
-            offers.append(_offer(name + ', ' + FIRELIGHT_WEEKEND, FIRELIGHT_WEEKEND_PRICE, lines, availabilityEnds='2027-06-30'))
+            offers.append(_offer(name + ', ' + FIRELIGHT_WEEKEND_NAME, FIRELIGHT_WEEKEND_PRICE, lines, availabilityEnds='2027-06-30'))
             continue
         offers.append(_offer(name, price, lines))
     w = WATERFALL
