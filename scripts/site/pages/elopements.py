@@ -264,7 +264,7 @@ def package(name, price, when, lead, items, close, links=None):
 def twelve():
     """The "Up to Twelve" card (preview only): no price, no date; its one button joins the list."""
     t = TWELVE
-    lines = ''.join(f'<p class="lf-pkg__lead">{l}</p>' for l in t['lines'])
+    lines = ''.join(f'<p class="lf-pkg__line">{l}</p>' for l in t['lines'])
     return f'''          <article class="lf-pkg lf-pkg--twelve lf-rise" aria-labelledby="pk-twelve">
             <h3 class="lf-h3 lf-pkg__name" id="pk-twelve">{t['name']}</h3>
             {lines}<p class="lf-pkg__note">{t['note']}</p>
@@ -603,7 +603,7 @@ CSS = '''
 .lf-pkg--featured .lf-pkg__not { color: rgba(247, 243, 237, 0.78); }
 .lf-pkg__heads { margin: 12px 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--stone, #6b6357); }
 .lf-pkg--featured .lf-pkg__heads { color: rgba(247, 243, 237, 0.78); }
-.lf-pkg--twelve .lf-pkg__lead { margin-top: 14px; }
+.lf-pkg--twelve .lf-pkg__line { margin: 14px 0 0; font-size: 1.05rem; line-height: 1.55; }
 .lf-pkg__lead { margin: 24px 0 0; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
 .lf-pkg__list { margin-top: 18px; gap: 10px; }
 .lf-pkg__list li { font-size: 1.08rem; }

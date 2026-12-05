@@ -133,7 +133,7 @@
 .lf-pkg--featured .lf-pkg__not { color: rgba(247, 243, 237, 0.78); }
 .lf-pkg__heads { margin: 12px 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--stone, #6b6357); }
 .lf-pkg--featured .lf-pkg__heads { color: rgba(247, 243, 237, 0.78); }
-.lf-pkg--twelve .lf-pkg__lead { margin-top: 14px; }
+.lf-pkg--twelve .lf-pkg__line { margin: 14px 0 0; font-size: 1.05rem; line-height: 1.55; }
 .lf-pkg__lead { margin: 24px 0 0; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
 .lf-pkg__list { margin-top: 18px; gap: 10px; }
 .lf-pkg__list li { font-size: 1.08rem; }
