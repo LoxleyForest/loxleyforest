@@ -90,6 +90,11 @@ GIFTS = 'And from us: The Morning After, champagne brunch carried across the bri
 # is Firelight's gifts in loxley-rescue gatehouse/offers.py, built dark the same day; the two go live
 # together (chief docs/routes/loxleyforest/2026-12-02-firelight-no-cake.md).
 GIFTS_FIRELIGHT = 'And from us: The Morning After, champagne brunch carried across the bridge.'
+# The "not included" line, the same under every card (the Writer, 2026-12-04, from the agreement's own approved words,
+# loxley-rescue gatehouse/offers.py:453-459 and package_pre_arrival.md:22; DARK, an option, for Mick's yes by its hash;
+# the longer list of what else is not included waits on his ratifying). Off, the cards read as before.
+NOT_INCLUDED = "Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too."
+SHOW_NOT_INCLUDED = True
 
 # (name, bare price, the line under the price, lead, items, the closing line or lines[, the links]).
 # Bare prices: never "from" or "starting at", because no weekday price or seasonal premium exists
@@ -228,7 +233,7 @@ def package(name, price, when, lead, items, close, links=None):
             <p class="lf-pkg__price">{price} <span>plus tax</span></p>
             {when_html}{lead_html}<ul class="lf-acorns lf-pkg__list">{lis}</ul>
             <p class="lf-pkg__gift">{GIFTS_FIRELIGHT if name == FIRELIGHT_NAME else GIFTS}</p>
-            {close_html}{go_html}
+            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}{close_html}{go_html}
           </article>
 '''
 
@@ -247,7 +252,7 @@ def waterfall():
             <p class="lf-pkg__when">{w['about']}</p>
             <p class="lf-pkg__lead">{w['lead']}:</p><ul class="lf-acorns lf-pkg__list">{lis}</ul>
             <p class="lf-pkg__gift">{GIFTS}</p>
-            <p class="lf-pkg__note">{w['close']}</p>
+            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}<p class="lf-pkg__note">{w['close']}</p>
             </div>
             <a href="#inquiry" class="lf-pkg__list-go" data-list="{WATERFALL_LIST}" data-package="{slug(WATERFALL_NAME)}">{w['banner']}</a>
           </article>
@@ -538,6 +543,7 @@ def firelight_sha256():
     card = [p for p in PACKAGES if p[0] == FIRELIGHT_NAME][0]
     return _hashlib.sha256(_json.dumps({'card': card, 'weekend': FIRELIGHT_WEEKEND_PRICE}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 print(f'firelight card sha256 {firelight_sha256()} (the weekend price ruling of 2026-12-04; dark until his yes)')
+print(f"not-included line sha256 {_hashlib.sha256(NOT_INCLUDED.encode('utf-8')).hexdigest()} ({'shown' if SHOW_NOT_INCLUDED else 'off'}; dark until his yes)")
 
 PAGES = [page_elopements]
 
@@ -564,6 +570,8 @@ CSS = '''
 .lf-pkg__price span { display: block; margin-top: 8px; font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.75; }
 .lf-pkg__when { margin: 18px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.35rem; line-height: 1.3; }
 .lf-pkg__gift { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid rgba(61, 50, 40, 0.16); font-size: 1.05rem; line-height: 1.55; }
+.lf-pkg__not { margin: 12px 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--stone, #6b6357); }
+.lf-pkg--featured .lf-pkg__not { color: rgba(247, 243, 237, 0.78); }
 .lf-pkg__lead { margin: 24px 0 0; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
 .lf-pkg__list { margin-top: 18px; gap: 10px; }
 .lf-pkg__list li { font-size: 1.08rem; }
