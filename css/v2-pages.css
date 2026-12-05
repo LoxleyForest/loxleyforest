@@ -129,6 +129,8 @@
 .lf-pkg__price span { display: block; margin-top: 8px; font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.75; }
 .lf-pkg__when { margin: 18px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.35rem; line-height: 1.3; }
 .lf-pkg__gift { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid rgba(61, 50, 40, 0.16); font-size: 1.05rem; line-height: 1.55; }
+.lf-pkg__not { margin: 12px 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--stone, #6b6357); }
+.lf-pkg--featured .lf-pkg__not { color: rgba(247, 243, 237, 0.78); }
 .lf-pkg__lead { margin: 24px 0 0; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
 .lf-pkg__list { margin-top: 18px; gap: 10px; }
 .lf-pkg__list li { font-size: 1.08rem; }
@@ -564,6 +566,19 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 .lf-stay { padding-top: clamp(40px, 6vw, 72px); }
 .lf-stay__in { max-width: 720px; margin: 0 auto; }
 .lf-stay__mail { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* The Dawn Table on /manage (2026-12-04): the mornings as a list of radios, a Sunday's row with its ask. */
+.gh-mornings { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.gh-mornings label { display: flex; gap: 12px; align-items: baseline; padding: 12px 14px; border: 1px solid rgba(30,30,27,.14); border-radius: 10px; background: #fff; cursor: pointer; }
+.gh-mornings label.is-off { opacity: .55; cursor: default; }
+.gh-mornings input[type="radio"] { width: 20px; height: 20px; accent-color: #1C2E22; flex: none; position: relative; top: 3px; }
+.gh-mornings b { font-weight: 600; }
+.gh-mornings small { display: block; font-size: .9em; opacity: .8; }
+.gh-sunday { padding: 12px 14px; border: 1px dashed rgba(30,30,27,.25); border-radius: 10px; }
+.gh-occasions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 12px; }
+.gh-occasions label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.gh-occasions input[type="radio"] { width: 18px; height: 18px; accent-color: #1C2E22; }
+.gh-dawn .gh-cta { margin-top: 14px; }
+.gh-dawn .gh-fine { margin-top: 8px; }
 
 /* ---- legal ---- */
 .lf-legal-top { padding-top: calc(var(--hdr-h) + clamp(44px, 8vw, 96px)); padding-bottom: clamp(48px, 7vw, 80px); }
