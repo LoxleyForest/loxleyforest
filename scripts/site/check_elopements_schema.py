@@ -116,8 +116,8 @@ def main():
     expected = []
     for name, price, tax in cards:
         if name == mod.FIRELIGHT_NAME:
-            expected.append((name + ', Sunday to Thursday', mod.FIRELIGHT_PRICE, tax, name))
-            expected.append((name + ', Friday or Saturday', mod.FIRELIGHT_WEEKEND_PRICE, tax, name))
+            expected.append((name + ', ' + mod.FIRELIGHT_WEEKDAYS, mod.FIRELIGHT_PRICE, tax, name))
+            expected.append((name + ', ' + mod.FIRELIGHT_WEEKEND, mod.FIRELIGHT_WEEKEND_PRICE, tax, name))
         else:
             expected.append((name, price, tax, name))
     for (oname, price, tax, name), o in zip(expected, offers):
@@ -147,8 +147,8 @@ def main():
     falls = by_name.get(mod.WATERFALL_NAME, {})
     check(str(falls.get('availabilityStarts', '')).startswith('2027-10') and 'From October 2027' in visible,
           f'{mod.WATERFALL_NAME}: availabilityStarts {falls.get("availabilityStarts")} is the card\'s "From October 2027"')
-    fw = by_name.get(mod.FIRELIGHT_NAME + ', Sunday to Thursday', {})
-    fs = by_name.get(mod.FIRELIGHT_NAME + ', Friday or Saturday', {})
+    fw = by_name.get(mod.FIRELIGHT_NAME + ', ' + mod.FIRELIGHT_WEEKDAYS, {})
+    fs = by_name.get(mod.FIRELIGHT_NAME + ', ' + mod.FIRELIGHT_WEEKEND, {})
     check(fw.get('availabilityEnds') == '2027-06-30' and fs.get('availabilityEnds') == '2027-06-30' and 'through june 30, 2027' in visible.lower(),
           f'{mod.FIRELIGHT_NAME}: both offers end 2027-06-30, the card\'s "Through June 30, 2027"')
     check(fw.get('price') == 2500 and fs.get('price') == 3750 and '$3,750 plus tax' in visible and 'get on the list for a weekend' not in visible.lower(),
