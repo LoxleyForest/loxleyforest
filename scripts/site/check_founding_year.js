@@ -75,8 +75,14 @@ async function main() {
   check(linked.length === 0, 'linked from no page' + (linked.length ? ' (' + linked.join(', ') + ')' : ''));
   check(/<h1 class="lf-h1">Your aisle is a hundred feet of rope bridge<\/h1>/.test(HTML) && /'headline_b': 'Cross the bridge\. Then light the fire\.'/.test(MOD) && /^HEADLINE = 'A'/m.test(MOD), 'headline A built, B kept selectable in the module');
   const prices = [...ELOPE.matchAll(/<h3 class="lf-h3 lf-pkg__name">([^<]+)<\/h3>\s*<p class="lf-pkg__price">(\$[\d,]+)/g)].reduce((a, x) => (a[x[1]] = x[2], a), {});
-  const weekend = (MOD.match(/FIRELIGHT_WEEKEND_PRICE/) && (fs.readFileSync(path.join(ROOT, 'scripts', 'site', 'pages', 'elopements.py'), 'utf8').match(/FIRELIGHT_WEEKEND_PRICE = '(\$[\d,]+)'/) || [])[1]) || '';
-  check(weekend && new RegExp('Firelight, one night, ' + prices.Firelight.replace('$', '\\$') + ' Sunday to Thursday or ' + weekend.replace('$', '\\$') + ' on a Friday or Saturday\\. The Vow, two nights, ' + prices['The Vow'].replace('$', '\\$') + '\\. Plus tax\\.').test(text), 'the price line reads the cards: Firelight ' + prices.Firelight + ' and ' + weekend + ', The Vow ' + prices['The Vow']);
+  // The weekend price and the two day words are the card's (pages/elopements.py), so a ruling on the days moves this line with the card.
+  const EPY = fs.readFileSync(path.join(ROOT, 'scripts', 'site', 'pages', 'elopements.py'), 'utf8');
+  const weekend = (MOD.match(/FIRELIGHT_WEEKEND_PRICE/) && (EPY.match(/FIRELIGHT_WEEKEND_PRICE = '(\$[\d,]+)'/) || [])[1]) || '';
+  const weekdays = (EPY.match(/^FIRELIGHT_WEEKDAYS = '([^']+)'/m) || [])[1] || '';
+  const weekendDays = (EPY.match(/^FIRELIGHT_WEEKEND = '([^']+)'/m) || [])[1] || '';
+  const rx = (s) => s.replace(/[$.]/g, '\\$&');
+  check(weekend && weekdays && weekendDays && new RegExp('Firelight, one night, ' + rx(prices.Firelight) + ' ' + rx(weekdays) + ' or ' + rx(weekend) + ' on a ' + rx(weekendDays) + '\\. The Vow, two nights, ' + rx(prices['The Vow']) + '\\. Plus tax\\.').test(text),
+    'the price line reads the cards: Firelight ' + prices.Firelight + ' ' + weekdays + ' and ' + weekend + ' on a ' + weekendDays + ', The Vow ' + prices['The Vow']);
   const tiles = [...HTML.matchAll(/<li class="fy-date" data-date="(\d{4}-\d{2}-\d{2})" data-kind="([^"]+)">/g)];
   check(tiles.length === 14 && new Set(tiles.map((t) => t[1])).size === 14 && tiles.every((t) => /^(full-moon|first-frost|peak-leaf)$/.test(t[2])), 'fourteen dates, each with its kind');
   check((MOD.match(/'src': /g) || []).length >= 14, 'each date carries its source in the module');
