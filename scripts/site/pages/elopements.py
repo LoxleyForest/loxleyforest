@@ -459,6 +459,7 @@ def page_elopements():
                 <option value="photographer">Photographer Referral</option>
                 <option value="the-knot">The Knot</option>
                 <option value="weddingwire">WeddingWire</option>
+                <option value="youtube">YouTube</option>
                 <option value="ai-assistant">An AI assistant (ChatGPT, Claude, Gemini)</option>
                 <option value="friend">Friend / Word of Mouth</option>
                 <option value="other">Other</option>

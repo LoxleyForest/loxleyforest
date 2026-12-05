@@ -69,10 +69,19 @@
     }
   };
 
+  // The road the visit came in by: the ?src= token js/funnel.js keeps for the visit (sessionStorage
+  // gh_entry), or the one on this page's own address; a plain token only, never a name or an id.
+  function roadSrc() {
+    try { var e = JSON.parse(window.sessionStorage.getItem('gh_entry') || 'null'); if (e && /^[a-z0-9_-]{1,40}$/.test(String(e.src || ''))) return String(e.src); } catch (err) {}
+    try { var s = String(new URLSearchParams(window.location.search).get('src') || '').toLowerCase(); return /^[a-z0-9_-]{1,40}$/.test(s) ? s : ''; } catch (err) { return ''; }
+  }
+
   function fill() {
     var inputs = document.querySelectorAll('input[data-lf-attr]');
     for (var i = 0; i < inputs.length; i++) {
-      var v = current[inputs[i].getAttribute('data-lf-attr')];
+      var attr = inputs[i].getAttribute('data-lf-attr');
+      var v = current[attr];
+      if (!v && attr === 'src') v = roadSrc();   // the Roadbuilder, 2026-12-04: the inquiry names its road
       if (v && !inputs[i].value) inputs[i].value = String(v).slice(0, 300);
     }
   }

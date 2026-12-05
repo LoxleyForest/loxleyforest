@@ -555,7 +555,10 @@ ATTR_FIELDS = (
     '            <input type="hidden" name="wbraid" data-lf-attr="wbraid">\n'
     '            <input type="hidden" name="utm_source" data-lf-attr="utm_source">\n'
     '            <input type="hidden" name="utm_campaign" data-lf-attr="utm_campaign">\n'
-    '            <input type="hidden" name="landing_page" data-lf-attr="landing">')
+    '            <input type="hidden" name="landing_page" data-lf-attr="landing">\n'
+    # The road the visit came in by (the ?src= token the funnel beacon keeps, loxleyforest js/funnel.js), so the
+    # inquiry Mick reads names it (the Roadbuilder, 2026-12-04). Empty for a visit that carried none.
+    '            <input type="hidden" name="src" data-lf-attr="src">')
 
 
 def treehouse_two(photo=('img_2546', 'A treehouse deck with chairs above the forest')):
