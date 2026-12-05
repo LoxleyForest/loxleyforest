@@ -239,12 +239,17 @@ async function main() {
         }
         if (u.pathname === '/v1/invitation' && req.method() === 'GET') {
           rec.invites.push(Object.fromEntries(u.searchParams));
-          const r = typeof engine.invite === 'function' ? engine.invite(u.searchParams.get('check_in')) : engine.invite;
+          const r = typeof engine.invite === 'function' ? engine.invite(u.searchParams.get('check_in'), rec.invites.length) : engine.invite;
+          if (r === 503) return json({ error: 'invitation_unavailable' }, 503);   // the words not ready (the Forge, 2026-12-04)
           if (!r || u.searchParams.get('token') !== INVITE) return json({ error: 'not found' }, 404);
           return json(r);
         }
         if (u.pathname === '/v1/invitation/ask') { rec.asks.push(b); return json({ asked: true }); }
-        if (u.pathname === '/v1/invitation/hold') { rec.holds.push(b); return json({ token: TOKEN }); }
+        if (u.pathname === '/v1/invitation/hold') {
+          rec.holds.push(b);
+          if (engine.hold && engine.hold.status) return json({ error: engine.hold.error, open_dates: engine.hold.open_dates || [] }, engine.hold.status);
+          return json({ token: TOKEN });
+        }
         if (u.pathname === '/v1/your-day/dates' && req.method() === 'GET') {
           rec.dateReads.push(u.searchParams.get('package'));
           return json({ dates: (engine.openDays || {})[u.searchParams.get('package')] || [] });
@@ -428,6 +433,38 @@ async function main() {
     await page.goto(BASE + '/elopement/offer#invite=' + INVITE);
     await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), WORDS.expired));
     check(!(await visible(page, '#eo-askbtn')), 'an Invitation the engine cannot find: its own line, no button');
+    await ctx.close();
+  }
+  {
+    // Already held (hold.mode "held", hold.token their offer's; the Forge, 2026-12-04): their made offer, not a button.
+    const { ctx, page, rec } = await open('invite held', { invite: invitation({ hold: { mode: 'held', hours: 48, until: '2027-01-02T18:00:00-05:00', token: TOKEN } }) });
+    await page.goto(BASE + '/elopement/offer#invite=' + INVITE + '&for=' + encodeURIComponent(GREETING));
+    await until(() => visible(page, '#eo-paybtn'));
+    check(rec.reads.length === 1 && rec.reads[0].token === TOKEN && rec.holds.length === 0 && rec.asks.length === 0 && !(await visible(page, '#eo-askbtn')),
+      'already held: their made offer is read by its token and shown, the agreement and the payment, no Ask or Hold button');
+    await ctx.close();
+  }
+  {
+    // The engine's 503 invitation_unavailable (the words not ready): the page's standing closed line, no button.
+    const { ctx, page } = await open('invite 503', { invite: 503 });
+    await page.goto(BASE + '/elopement/offer#invite=' + INVITE);
+    await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), WORDS.expired));
+    const t = await page.evaluate(() => document.getElementById('eo').innerText);
+    check(!(await visible(page, '#eo-askbtn')) && !has(t, WORDS.failure), 'a 503 from the engine: the standing closed line, not the failure line, no button');
+    await ctx.close();
+  }
+  {
+    // A hold refused (409 held_before): the Invitation is read again and the engine's mode now decides the foot.
+    const first = invitation({ hold: { mode: 'hold', hours: 48, until: null } }), then = invitation();
+    const { ctx, page, rec } = await open('invite hold refused', { invite: (ci, n) => (n <= 1 ? first : then),
+      hold: { status: 409, error: 'held_before', open_dates: INVITATION.open_dates } });
+    await page.goto(BASE + '/elopement/offer#invite=' + INVITE + '&for=' + encodeURIComponent(GREETING));
+    await until(() => visible(page, '#eo-askbtn'));
+    check((await text(page, '#eo-askbtn')) === WORDS.hold_button, 'the first read offers Hold');
+    await page.click('#eo-askbtn');
+    await until(async () => rec.invites.length >= 2 && (await text(page, '#eo-askbtn')) === WORDS.ask_button);
+    check(rec.holds.length === 1 && rec.reads.length === 0 && (await text(page, '.eo-hold')) === then.words.ask_line && !(await visible(page, '#eo-paybtn')),
+      'a hold refused: the Invitation read again, the foot now Ask in the engine\'s ask line, no offer read, no agreement');
     await ctx.close();
   }
   {

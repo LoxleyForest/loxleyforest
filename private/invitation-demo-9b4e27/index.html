@@ -396,9 +396,14 @@
       .then(function (o) {
         if (o && o.words && typeof o.words === 'object') engineWords = o.words;
         if (o.status && o.status !== 'open') return ended();
+        // Already held (the Forge, 2026-12-04: hold.mode "held", hold.token their offer's): their
+        // made offer, the agreement and the payment, not a button.
+        if (o.hold && o.hold.mode === 'held' && o.hold.token) return load(o.hold.token);
         render('invite', token, o);
       }).catch(function (e) {
-        if (e && e.status === 404) return ended();
+        // 404: unknown, ended or the switch off. 503 invitation_unavailable: the words not ready; no
+        // closed_line comes with it, so the page's standing line (the Forge, 2026-12-04).
+        if (e && (e.status === 404 || e.status === 503)) return ended();
         failed();
       });
   }
@@ -608,7 +613,11 @@
           failed();
         }).catch(function (e) {
           btn.disabled = false;
-          if (e && (e.status === 404 || e.status === 409)) return ended();
+          if (e && e.status === 404) return ended();
+          // A hold refused (409: taken, not_open, too_soon, balance_date, not_held, held_before; the
+          // Forge, 2026-12-04): the Invitation read again, and the engine's mode now decides the foot
+          // (Ask, with the open dates near theirs) so the page never says a hold it cannot make.
+          if (e && e.status === 409) { readInvite(token); root.scrollIntoView({ block: 'start' }); return; }
           err.textContent = [w('failure'), w('questions')].join(' ');
         });
       });
