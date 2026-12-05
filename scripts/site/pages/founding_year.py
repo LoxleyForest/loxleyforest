@@ -67,8 +67,8 @@ WORDS = {
     'nail_1': "We're making an oak bench for the Fire Circle. Every couple married here in our founding year drives a copper nail into the end of it, each beside the last, in a spiral out from the heart. After that year the nails are iron, so the copper stays at the center for good.",
     'nail_2': "You can't buy one. It comes with the year.",
     'night_h': 'Your night, every year',
-    # Version W, the couple's window (the Writer, after Mick's yes of 2026-12-04 night, by the Chief; it still waits on
-    # his spec 40 line to the Forge, so the page stays dark).
+    # Version W, the couple's window: Mick's ruling, typed to the Forge himself the night of 2026-12-04 (loxley-rescue
+    # c84f7df, spec 40 ratified), in the Writer's words; the page waits only on his read of the final words by hash.
     'night_1': ("Each year for five years, about five months before your anniversary, we write to you. If your night is "
                 "still open, it's held for you for thirty days, to book as one night at what the treehouse cost on your "
                 "wedding night. If it's already taken, we offer the nearest open night that week. Christmas, December 23 "
