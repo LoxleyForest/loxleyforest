@@ -33,6 +33,21 @@
   })();
   function gw(k) { return GW[k] || ''; }
   function giftOf(stay) { return stay && stay.gift_card && Number(stay.gift_card.gift_cents) > 0 ? stay.gift_card : null; }
+  // THE DAWN TABLE (2026-12-04, the Chief's route; Mick's "Yes, yes, yes, and go"): the one extra, offered only here,
+  // to a booked guest, by the engine's /v1/stay/extras (loxley-rescue forge/dawn-table-sale), dark behind its switch:
+  // the GET answers 404 while off, or for a stay that cannot buy (a package, Christmas, a comp), and then nothing is
+  // shown. The words are scripts/site/pages/guest.py DAWN_WORDS (the Writer's drafts until Mick's yes names their
+  // hash), the JSON block lf-dawn-words; the seat_ lines are the page's own joins. Mornings inside 72 hours and
+  // Sundays cannot be bought; a Sunday takes an ask with one of five occasion words; cancel refunds in full before
+  // the line and is refused after it; the checkout is Stripe's embedded page, card, Apple Pay and Google Pay.
+  var DW = (function () {
+    try { var n = document.getElementById('lf-dawn-words'); return (n && JSON.parse(n.textContent)) || {}; } catch (e) { return {}; }
+  })();
+  function dw(k) { return DW[k] || ''; }
+  var longDay = G.longNoYear || G.long;
+  function dwFill(k, morning) { return dw(k).replace('{morning}', longDay(morning)); }
+  function whole(cents) { return money(cents).replace(/\.00$/, ''); }
+  var dawn = null;   // {view, picked, occasion: {date: word}, asked: {date: 1}, err, confirm, refunded}
 
   function call(path, body) { return G.api(API, path, body); }
   function show(nodes) { root.replaceChildren.apply(root, nodes.filter(Boolean)); root.removeAttribute('aria-busy'); }
@@ -140,6 +155,18 @@
     var tries = 0;
     (function load() {
       call('/v1/booked?session_id=' + encodeURIComponent(sid)).then(function (stay) {
+        // A Dawn Table bought on /manage (2026-12-04): the morning, set; no booking purchase is pushed.
+        if (stay.kind === 'extra_buy') {
+          var ex = stay.extra || {};
+          if (ex.state !== 'taken' && tries < 6) {
+            tries++;
+            if (title) title.textContent = 'Payment received';
+            show([el('div', { 'class': 'gh-summary' }, [el('p', { 'class': 'gh-lead gh-pulse', text: dw('seat_confirming') })])]);
+            setTimeout(load, 2500);
+            return;
+          }
+          return extraBought(stay, ex, sid);
+        }
         // A request to book (loxley-rescue GATEHOUSE-SPEC 20): nothing was charged, so no purchase.
         if (stay.kind === 'request') {
           var st = (stay.request || {}).status;
@@ -226,6 +253,32 @@
     });
   }
 
+  function extraBought(stay, ex, sid) {
+    if (title) title.textContent = dw('seat_bought_h1');
+    document.title = dw('seat_bought_title') + ' | Loxley Forest';
+    // The page's fixed "Things you can ask us for" names the Dawn Table they have just bought: not shown here.
+    var add = document.getElementById('add');
+    if (add) { add.hidden = true; add.style.display = 'none'; }
+    anonId(sid).then(function (id) {
+      var seen = 'gh_extra_' + (id || 'x');
+      try { if (sessionStorage.getItem(seen)) return; sessionStorage.setItem(seen, '1'); } catch (e) {}
+      var data = { gh_item: 'dawn_table', gh_morning: ex.morning || '' };
+      if (Number(ex.amount_cents) > 0) { data.value = ex.amount_cents / 100; data.currency = 'USD'; }
+      G.track('gh_extra_bought', data);
+    });
+    var tk = stay.manage_token || KEYS.token || '';
+    show([
+      stay.check_in && stay.check_out && typeof stay.total_cents === 'number' ? stayCard(stay, 'Your stay') : null,
+      el('section', { 'class': 'gh-panel gh-dawn', id: 'gh-dawn', 'aria-labelledby': 'gh-dawn-h' }, [
+        el('h2', { 'class': 'gh-eyebrow', id: 'gh-dawn-h', text: dw('title') }),
+        el('p', { 'class': 'gh-lead', text: ex.morning ? dwFill('seat_set', ex.morning) : dw('seat_bought_h1') }),
+        el('p', { 'class': 'gh-body', text: dw('lead_3') }),
+        el('p', { 'class': 'gh-fine', text: dw('policy') }),
+        tk ? el('a', { 'class': 'lf-btn gh-btn--quiet', href: manageLink(tk), text: 'Manage my stay' }) : null
+      ])
+    ]);
+  }
+
   var WELCOME = {
     difference: { h1: 'Your stay has moved.', title: 'Your stay has moved', eyebrow: 'Your new dates',
                   now: 'A note with your new dates is on its way to your inbox.' },
@@ -287,6 +340,7 @@
     token = KEYS.token || '';
     if (!token) return problem('This link is missing its key. Use the link in your confirmation email.');
     reload();
+    loadDawn();
   }
 
   function reload() {
@@ -308,6 +362,7 @@
       credit ? creditPanel(credit) : null,
       on ? owedPanel(stay) : null,
       on && stay.pay_early_cents > 0 ? payEarlyPanel(stay) : null,
+      on ? dawnPanel(stay) : null,
       on ? movePanel(stay) : null,
       on ? cancelPanel(stay) : null,
       on && giftOf(stay) ? el('section', { 'class': 'gh-panel', 'aria-labelledby': 'gh-gift-h' }, [
@@ -495,6 +550,135 @@
       err
     ]));
     return panel;
+  }
+
+  // ---- the Dawn Table on /manage -------------------------------------------------------
+
+  function loadDawn() {
+    if (!token) return;
+    call('/v1/stay/extras?token=' + encodeURIComponent(token)).then(function (v) {
+      if (!v || !Array.isArray(v.mornings)) return;
+      dawn = { view: v, picked: '', occasion: (dawn && dawn.occasion) || {}, asked: (dawn && dawn.asked) || {}, err: (dawn && dawn.err) || '', refunded: dawn ? dawn.refunded : false };
+      if (current) render();
+    }).catch(function () { dawn = null; if (current) render(); });   // a 404: the switch is off, or this stay cannot buy
+  }
+  function dawnRows(v) {
+    var rows = {};
+    (v.mornings || []).forEach(function (m) { if (m && m.date) rows[m.date] = { date: m.date, m: m }; });
+    (v.sunday_askable || []).forEach(function (d) { if (d && !rows[d]) rows[d] = { date: d, sunday: true }; });
+    return Object.keys(rows).sort().map(function (d) { return rows[d]; });
+  }
+  function dawnBought(v) { return (v.mornings || []).filter(function (m) { return m.state === 'taken'; })[0] || null; }
+
+  function dawnPanel(stay) {
+    if (!dawn || !dawn.view) return null;
+    var v = dawn.view, bought = dawnBought(v);
+    var panel = el('section', { 'class': 'gh-panel gh-dawn', id: 'gh-dawn', 'aria-labelledby': 'gh-dawn-h' }, [
+      el('h2', { 'class': 'gh-eyebrow', id: 'gh-dawn-h', text: dw('title') }),
+      el('p', { 'class': 'gh-body', text: dw('lead_1') }),
+      bought ? null : el('p', { 'class': 'gh-body', text: dw('lead_2') + ' ' + dw('lead_3') })   // a set table is past "pick a morning"
+    ]);
+    if (dawn.refunded) panel.appendChild(el('p', { 'class': 'gh-lead', role: 'status', text: dw('refund_made') }));
+    if (bought) dawnSet(panel, bought);
+    else dawnChoose(panel, v);
+    return panel;
+  }
+
+  // A morning they bought: set, and cancellable in full before the line; after it, the refusal sentence.
+  function dawnSet(panel, m) {
+    panel.appendChild(el('p', { 'class': 'gh-lead', text: dwFill('seat_set', m.date) }));
+    if (!m.cancel) { panel.appendChild(el('p', { 'class': 'gh-body', text: dwFill('cancel_refused', m.date) })); return; }
+    panel.appendChild(el('p', { 'class': 'gh-fine', text: dw('policy') }));
+    var err = el('p', { 'class': 'gh-error', role: 'alert', text: dawn.err || '' });
+    if (!dawn.confirm) {
+      panel.appendChild(el('button', { type: 'button', 'class': 'lf-btn gh-btn--quiet', id: 'gh-dawn-cancel', text: dw('seat_cancel'),
+        onclick: function () { dawn.confirm = true; dawn.err = ''; render(); var b = document.getElementById('gh-dawn-cancel-yes'); if (b) b.focus(); } }));
+      panel.appendChild(err);
+      return;
+    }
+    var yes = el('button', { type: 'button', id: 'gh-dawn-cancel-yes', 'class': 'lf-btn gh-btn--dark gh-cta', text: dw('seat_cancel_yes'), onclick: function () {
+      yes.disabled = true; err.textContent = '';
+      call('/v1/stay/extras/cancel', { token: token, morning: m.date }).then(function (nv) {
+        G.track('gh_extra_cancelled', { gh_item: 'dawn_table' });
+        dawn = { view: nv && Array.isArray(nv.mornings) ? nv : dawn.view, picked: '', occasion: dawn.occasion, asked: dawn.asked, err: '', refunded: true };
+        render();
+      }).catch(function (e) {
+        yes.disabled = false;
+        // Refused at the line after all: the Writer's sentence, and the view read again.
+        dawn.err = e.status === 422 ? dwFill('cancel_refused', m.date) : e.message;
+        dawn.confirm = false;
+        loadDawn();
+        render();
+      });
+    } });
+    panel.appendChild(el('div', { 'class': 'gh-confirm', role: 'alertdialog', 'aria-labelledby': 'gh-dawn-q' }, [
+      el('p', { 'class': 'gh-lead', id: 'gh-dawn-q', text: dw('policy') }),
+      yes,
+      el('button', { type: 'button', 'class': 'gh-link', text: dw('seat_cancel_no'), onclick: function () { dawn.confirm = false; render(); } }),
+      err
+    ]));
+  }
+
+  // The mornings to choose from: a radio each; inside the line, shown and off; a Sunday, its own row with the ask.
+  function dawnChoose(panel, v) {
+    var rows = dawnRows(v);
+    if (!rows.length) return;
+    panel.appendChild(el('p', { 'class': 'gh-eyebrow', text: dw('label') }));
+    var list = el('ul', { 'class': 'gh-mornings' });
+    rows.forEach(function (r) {
+      if (r.sunday) { list.appendChild(el('li', {}, [dawnSunday(r.date)])); return; }
+      var m = r.m, ok = m.state === 'available';
+      var input = el('input', { type: 'radio', name: 'gh-morning', value: m.date, disabled: !ok, checked: dawn.picked === m.date,
+        onchange: function () { dawn.picked = m.date; dawn.err = ''; var b = document.getElementById('gh-dawn-pay'); if (b) b.disabled = false; } });
+      list.appendChild(el('li', {}, [el('label', { 'class': ok ? 'is-on' : 'is-off' }, [input,
+        el('span', {}, [el('b', { text: longDay(m.date) }), ok ? null : el('small', { text: dw('seat_inside') })])])]));
+    });
+    panel.appendChild(list);
+    var err = el('p', { 'class': 'gh-error', role: 'alert', text: dawn.err || '' });
+    var box = el('div', { 'class': 'gh-pay' });
+    var price = Number(v.price_cents) > 0 ? whole(v.price_cents) : '';
+    var btn = el('button', { type: 'button', id: 'gh-dawn-pay', 'class': 'lf-btn gh-btn--dark gh-cta', disabled: !dawn.picked,
+      text: price ? 'Pay ' + price : dw('pay'), onclick: function () {
+        if (!dawn.picked) return;
+        btn.disabled = true; err.textContent = '';
+        G.track('gh_extra_pay_opened', { gh_item: 'dawn_table' });
+        call('/v1/stay/extras/checkout', { token: token, morning: dawn.picked }).then(function (res) {
+          return G.mountStripe(STRIPE_KEY, res.client_secret, box).then(function () { btn.hidden = true; });
+        }).catch(function (e) {
+          btn.disabled = false;
+          dawn.err = e.status === 409 ? dw('seat_busy') : e.message;
+          err.textContent = dawn.err;
+          if (e.status === 409 || e.status === 422) loadDawn();   // the view read again; the sentence stays
+        });
+      } });
+    panel.appendChild(btn);
+    panel.appendChild(el('p', { 'class': 'gh-fine', text: price ? price + ', tax included.' : dw('fine') }));
+    panel.appendChild(el('p', { 'class': 'gh-fine', text: dw('policy') }));
+    panel.appendChild(err);
+    panel.appendChild(box);
+  }
+
+  function dawnSunday(date) {
+    var box = el('div', { 'class': 'gh-sunday', id: 'gh-sunday-' + date }, [el('b', { text: longDay(date) }), el('p', { 'class': 'gh-body', text: dw('sunday') })]);
+    if (dawn.asked[date]) { box.appendChild(el('p', { 'class': 'gh-fine', role: 'status', text: dw('asked') })); return box; }
+    var occ = el('div', { 'class': 'gh-occasions', role: 'radiogroup', 'aria-label': dw('label') });
+    (DW.occasions || []).forEach(function (o) {
+      occ.appendChild(el('label', {}, [el('input', { type: 'radio', name: 'gh-occasion-' + date, value: o[0], checked: dawn.occasion[date] === o[0],
+        onchange: function () { dawn.occasion[date] = o[0]; var b = document.getElementById('gh-ask-' + date); if (b) b.disabled = false; } }), o[1]]));
+    });
+    box.appendChild(occ);
+    var err = el('p', { 'class': 'gh-error', role: 'alert' });
+    var ask = el('button', { type: 'button', id: 'gh-ask-' + date, 'class': 'lf-btn gh-btn--quiet', disabled: !dawn.occasion[date], text: dw('ask'), onclick: function () {
+      ask.disabled = true; err.textContent = '';
+      call('/v1/stay/extras/ask', { token: token, morning: date, occasion: dawn.occasion[date] }).then(function () {
+        G.track('gh_extra_asked', { gh_item: 'dawn_table_sunday' });
+        dawn.asked[date] = 1;
+        render();
+      }).catch(function (e) { ask.disabled = false; err.textContent = e.message; });
+    } });
+    box.appendChild(ask);
+    box.appendChild(err);
+    return box;
   }
 
   function helpPanel(on) {

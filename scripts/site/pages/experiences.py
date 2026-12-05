@@ -36,8 +36,21 @@ def ritual(img, alt, title, words, note):
 # The sunrise brunch on offer is the season's current one, the Dawn Table. Morning Moments is kept
 # only by guests who booked it before (Mick, 2026-10-19), so it is not offered here. This list is
 # also the one /booked shows (scripts/site/pages/guest.py).
+# FOR THE WINTER the Dawn Table is the only extra on offer (Mick, 2026-12-03, by the Chief: "I think for the
+# winter, the Dawn table is our only extra offering. If there's any other on the site take them off"; chief
+# docs/routes/loxleyforest/2026-12-03-winter-extras-dawn-table-only.md). The thirteen others are kept in
+# ADDONS_OFF_FOR_WINTER, not rendered anywhere, so they can come back in spring on his word. /booked
+# (guest.py) reads ADDONS, so it follows.
 ADDONS = [
     ('The Dawn Table', 'Breakfast carried across the bridge to your door.'),
+]
+# MIDDAY 2026-12-03 (Mick, by the Chief; chief docs/routes/loxleyforest/2026-12-03-extras-private-only.md): no
+# extra is offered on the public website, the Dawn Table included; extras reach a guest by a link after booking.
+# So this page no longer renders ADDONS at all; one general line stands in the list's place. ADDONS stays for
+# /booked (guest.py), which only a booked guest is sent, pending his word on that page. The line below is the
+# Chief's PROPOSED wording, live only on his yes to it.
+EXTRAS_LINE = "Looking for something extra? We keep a few special things in store. Tell us what you have in mind and we'll do everything we can to make it happen."
+ADDONS_OFF_FOR_WINTER = [
     ('Forest Tableau', 'Our signature evening on a white oak slab from our forest.'),
     ('The Flight Deck', 'Sommelier-curated wines. Four pours. No two ever the same.'),
     ('The Landing', 'Artisan cheese paired to the Flight Deck.'),
@@ -78,8 +91,9 @@ def page_experiences():
     ])
     rituals = ''.join([
         ritual('eq3a0337', 'The way onto the rope bridge in fall colour', 'TreeMail',
-               "Fresh morning pastries in the TreeMail box where you enter the bridges, around 8:30, every morning of your stay. Unless you've booked the Dawn Table or Morning Moments instead.",
-               'Every morning'),
+               # Mick's words (2026-12-03, by the Chief): a gift and a surprise, never a promise; the badge was "Every morning".
+               "There's a mailbox where you step onto the bridges. Peek inside between 8:30 and 9:00 in the morning. You may just find a little surprise from us.",
+               'Mornings'),
         ritual('eq3a0907', 'The treehouse canvas glowing at dusk with string lights', "Stars &amp; S'mores",
                'Graham crackers, chocolate, marshmallows, and a fire you built yourself. The stars do the rest.',
                'Every evening'),
@@ -129,7 +143,7 @@ def page_experiences():
         <div>
           <p class="lf-eyebrow lf-rise">Beyond the stay</p>
           <h2 class="lf-h2 lf-rise" id="mo-h">There's more <em>when you want it</em></h2>
-          <ul class="lf-acorns lf-addons lf-rise">{addons}</ul>
+          <p class="lf-body lf-rise">{EXTRAS_LINE}</p>
         </div>
         <div>
           <figure class="lf-photo lf-photo--tall lf-rise">{B.pic('img_2546', 'A treehouse deck with chairs above the forest', '(min-width: 900px) 50vw, 100vw')}</figure>

@@ -129,6 +129,8 @@
 .lf-pkg__price span { display: block; margin-top: 8px; font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.75; }
 .lf-pkg__when { margin: 18px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.35rem; line-height: 1.3; }
 .lf-pkg__gift { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid rgba(61, 50, 40, 0.16); font-size: 1.05rem; line-height: 1.55; }
+.lf-pkg__not { margin: 12px 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--stone, #6b6357); }
+.lf-pkg--featured .lf-pkg__not { color: rgba(247, 243, 237, 0.78); }
 .lf-pkg__lead { margin: 24px 0 0; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
 .lf-pkg__list { margin-top: 18px; gap: 10px; }
 .lf-pkg__list li { font-size: 1.08rem; }
@@ -525,9 +527,17 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 .gw-fields { border: 0; padding: 0; margin: 0; display: grid; gap: 22px; min-width: 0; }
 .gw-h2 { margin: 0 0 4px; padding: 0; }
 .lf-form label.gw-check { display: flex; gap: 12px; align-items: flex-start; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.5; color: var(--bark); cursor: pointer; }
-.lf-form .gw-check input[type="checkbox"] { width: 20px; height: 20px; margin: 4px 0 0; padding: 0; flex: none; accent-color: var(--forest-deep); }
+/* The browser draws the box and its tick (2026-11-13, an Instagram comment: "the boxes are not working").
+   `.lf-form input` above strips the native look from every input (appearance none, min-height 52px,
+   a border and a linen ground), so a ticked box looked empty and drew 20 by 52 px; a visitor tapped
+   twice and unticked the required box. Proven by scripts/site/check_boxes.js. */
+.lf-form .gw-check input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; margin: 4px 0 0; padding: 0; border: 0; background: none; flex: none; -webkit-appearance: checkbox; appearance: auto; accent-color: var(--forest-deep); }
 .gw-closed { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.3rem; line-height: 1.5; color: var(--stone); margin: 0; }
 .gw-closed + .gw-form { margin-top: 28px; }
+/* the next step (2026-11-14): the one line under the form on the rules page */
+.gw-next-line { margin: 26px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.5; color: var(--stone); }
+.gw-next-line a { color: var(--forest-deep); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.gw-next-line a:focus-visible { outline: 2px solid var(--forest-deep); outline-offset: 2px; }
 
 /* The invitation (js/giveaway-popup.js): a card at the corner on a desktop, a bottom sheet on a phone,
    never full screen; the folded line under the header after a dismissal; /book's quiet line. */
@@ -556,6 +566,19 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 .lf-stay { padding-top: clamp(40px, 6vw, 72px); }
 .lf-stay__in { max-width: 720px; margin: 0 auto; }
 .lf-stay__mail { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* The Dawn Table on /manage (2026-12-04): the mornings as a list of radios, a Sunday's row with its ask. */
+.gh-mornings { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.gh-mornings label { display: flex; gap: 12px; align-items: baseline; padding: 12px 14px; border: 1px solid rgba(30,30,27,.14); border-radius: 10px; background: #fff; cursor: pointer; }
+.gh-mornings label.is-off { opacity: .55; cursor: default; }
+.gh-mornings input[type="radio"] { width: 20px; height: 20px; accent-color: #1C2E22; flex: none; position: relative; top: 3px; }
+.gh-mornings b { font-weight: 600; }
+.gh-mornings small { display: block; font-size: .9em; opacity: .8; }
+.gh-sunday { padding: 12px 14px; border: 1px dashed rgba(30,30,27,.25); border-radius: 10px; }
+.gh-occasions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 12px; }
+.gh-occasions label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.gh-occasions input[type="radio"] { width: 18px; height: 18px; accent-color: #1C2E22; }
+.gh-dawn .gh-cta { margin-top: 14px; }
+.gh-dawn .gh-fine { margin-top: 8px; }
 
 /* ---- legal ---- */
 .lf-legal-top { padding-top: calc(var(--hdr-h) + clamp(44px, 8vw, 96px)); padding-bottom: clamp(48px, 7vw, 80px); }

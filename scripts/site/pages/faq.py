@@ -13,6 +13,9 @@ import re
 import build_v2 as B
 
 # (question, answer as HTML). Plain sentences, no em or en dashes.
+TREEMAIL = "TreeMail. There's a mailbox where you step onto the bridges. Peek inside between 8:30 and 9:00 in the morning. You may just find a little surprise from us."
+TRAILS = "Forty-two acres, and trails made by our forest friends. We don't cut paths through our trees. The deer and the other animals who live here make them, and we keep them natural and unmarked on purpose. Follow your adventurer's senses and they'll lead you to beautiful places, like the hidden waterfall. If a trail looks too tidy, you've found one of our service trails. These are wild footpaths over uneven ground, so bring shoes with good grip. Looking for something longer, more technical, or more traditionally cut and marked? Just let us know and we'll add the best nearby trails to your field guide."
+
 QA = [
     ('Is the rope bridge safe?',
      'Yes. It was engineered and built by an elite team of arborists and riggers, and Mick walks it daily. '
@@ -34,12 +37,18 @@ QA = [
      'We want every guest, two-legged and four-legged, to be safe and comfortable at sixty feet.'),
     ("What's included in my stay?",
      'Luxury linens and towels. Heat for the cold seasons, and the canopy\'s own cooling in summer. A fully '
-     'equipped kitchen. A private deck. A fire pit on the forest floor. Trails across 42 acres. TreeMail: fresh '
-     'morning pastries in the box where you enter the bridges, around 8:30 every morning, unless you\'ve booked '
-     "the Dawn Table or Morning Moments. And silence. We don't include televisions. On purpose."),
+     # TreeMail in Mick's words (2026-12-03, by the Chief: a gift and a surprise, never a promise, not included in
+     # the price; chief docs/routes/loxleyforest/2026-12-03-treemail-trails-thunder.md). The trails line is the
+     # seat's short form of his trails words below, PROPOSED for his yes: nothing may read as cut, marked trails.
+     'equipped kitchen. A private deck. A fire pit on the forest floor. Forty-two acres of wild, unmarked footpaths '
+     'made by the animals who live here. ' + TREEMAIL + ' '
+     "And silence. We don't include televisions. On purpose."),
     ('What should I bring?',
      'Comfortable shoes for the trails. Layers, because mountain weather changes. A book you\'ve been meaning to '
      'read. Groceries if you plan to cook. A willingness to do absolutely nothing.'),
+    # The trails, in Mick's words (2026-12-03, by the Chief): natural footpaths made by the animals, unmarked on
+    # purpose; a guest had expected cut, marked hiking trails.
+    ('What are the trails like?', TRAILS),
     ('Is the treehouse heated and air-conditioned?',
      'Heated for the cold seasons. In summer the canopy itself is the climate system: the cove forest runs cooler '
      'than the valley floor, and the windows open to a cross-breeze sixty feet up. No compressor hum, no recycled '
@@ -60,8 +69,10 @@ QA = [
     ('What is your cancellation policy?',
      'Your booking agreement, shown in full before you pay, covers changes and cancellations.'),
     ('Can I celebrate an anniversary or birthday here?',
-     "Possibly the best place to do it. We've hosted hundreds. Add our Romance Package or Celebration Package, "
-     'or ask about custom arrangements. <a href="/experiences">See the experiences</a>.'),
+     # 2026-12-03: the Romance and Celebration Packages came off the site for the winter (Mick, by the Chief);
+     # the clause is removed, the rest of the answer stands as it was.
+     "Possibly the best place to do it. We've hosted hundreds. "
+     'Ask about custom arrangements. <a href="/experiences">See the experiences</a>.'),
     ('Do you host elopements?',
      'Yes. Four packages and three ceremony spaces, the rope bridge among them. '
      '<a href="/elopements">See the elopements page</a> for details.'),

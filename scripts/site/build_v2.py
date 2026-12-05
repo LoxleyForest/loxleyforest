@@ -99,7 +99,9 @@ def pic(name, alt, sizes, eager=False, cls='', frame=None, phone=None):
     w, h = Image.open(os.path.join(ROOT, f'images/v2/{name}-800.webp')).size
     load = ' fetchpriority="high"' if eager else ' loading="lazy" decoding="async"'
     c = f' class="{cls}"' if cls else ''
-    img = f'<img src="images/v2/{name}-800.webp" srcset="{srcset}" sizes="{sizes}" width="{w}" height="{h}" alt="{alt}"{load}{c}>'
+    # Pinterest-ready (the Founding Year route, 2026-12-04): a pin takes data-pin-description for its words, else the
+    # alt; the same plain sentence serves both, so a pin never carries words the page does not.
+    img = f'<img src="images/v2/{name}-800.webp" srcset="{srcset}" sizes="{sizes}" width="{w}" height="{h}" alt="{alt}" data-pin-description="{alt}"{load}{c}>'
     if not has_big and not phone:
         return img
     small = framed(name, frame) if frame else (f'images/v2/{phone}-800.webp' if phone else f'images/v2/{name}-800.webp')
@@ -585,7 +587,6 @@ INCLUDED = '''          <ul class="lf-acorns lf-rise">
             <li>A queen bed framed by panoramic windows</li>
             <li>A private deck above the forest floor</li>
             <li><b>Fire &amp; Flour:</b> fresh dough and a wood-fired oven on your sky deck</li>
-            <li><b>TreeMail:</b> morning coffee and seasonal treats, delivered</li>
             <li>A pop-up projector for cinema night in the canopy</li>
             <li>A fire pit on the forest floor</li>
             <li>Heated for the cold seasons, with windows that open to the forest in summer</li>

@@ -60,7 +60,8 @@ DAY = [('3:00 PM', 'Turn off the paved road onto a gravel path through the fores
        ('8:30 PM', 'Build a fire. Roast marshmallows. Look up. The Milky Way is right there.'),
        ('10:00 PM', 'Fall asleep to absolute silence, sixty feet above the forest floor.'),
        # TreeMail arrives around 8:30 every morning (Mick's ruling); the old page said 7:00 AM.
-       ('8:30 AM', 'Wake up to birdsong. Check the TreeMail box at the entrance to your bridge. Something is waiting inside.')]
+       # 2026-12-03: TreeMail is a surprise, never a promise (Mick, by the Chief); this short form is PROPOSED for his yes.
+       ('8:30 AM', 'Wake up to birdsong. Peek in the TreeMail box where you step onto the bridges. You may just find a little surprise from us.')]
 
 
 # The hero's photograph (Mick, 2026-10-26: about 90 percent of visitors land on /book from Google
