@@ -116,8 +116,8 @@ def main():
     expected = []
     for name, price, tax in cards:
         if name == mod.FIRELIGHT_NAME:
-            expected.append((name + ', ' + mod.FIRELIGHT_WEEKDAYS, mod.FIRELIGHT_PRICE, tax, name))
-            expected.append((name + ', ' + mod.FIRELIGHT_WEEKEND, mod.FIRELIGHT_WEEKEND_PRICE, tax, name))
+            expected.append((name + ', Sunday to Thursday', mod.FIRELIGHT_PRICE, tax, name))
+            expected.append((name + ', Friday or Saturday', mod.FIRELIGHT_WEEKEND_PRICE, tax, name))
         else:
             expected.append((name, price, tax, name))
     for (oname, price, tax, name), o in zip(expected, offers):

@@ -58,12 +58,8 @@ FIRELIGHT_NAME = 'Firelight'
 FIRELIGHT_LIST = 'firelight-weekend'   # the form's list value; the weekend link that set it came off 2026-12-04 (below)
 FIRELIGHT_PRICE = '$2,500'             # Sunday to Thursday, plus tax (spec 23.1, loxley-rescue 2a668c2)
 FIRELIGHT_WEEKEND_PRICE = '$3,750'     # a Friday or Saturday, plus tax (Mick, 2026-12-04)
-# The days each price covers, written once: the card's line, the schema's two offer names, the Founding Year
-# page's price line and the guide's price cell all read these two, so a ruling on the days moves them together.
-FIRELIGHT_WEEKDAYS = 'Sunday to Thursday'
-FIRELIGHT_WEEKEND = 'Friday or Saturday'
 FIRELIGHT_ENDS = 'June 30, 2027'
-FIRELIGHT_NOTE = f'{FIRELIGHT_WEEKDAYS} nights, {FIRELIGHT_PRICE} plus tax. A {FIRELIGHT_WEEKEND}, {FIRELIGHT_WEEKEND_PRICE} plus tax. Through {FIRELIGHT_ENDS}.'
+FIRELIGHT_NOTE = f'Sunday to Thursday nights, {FIRELIGHT_PRICE} plus tax. A Friday or Saturday, {FIRELIGHT_WEEKEND_PRICE} plus tax. Through {FIRELIGHT_ENDS}.'
 
 
 def slug(name):
@@ -304,8 +300,8 @@ def schema_elopements():
         lines += [close] if isinstance(close, str) else list(close or [])
         if name == FIRELIGHT_NAME:
             # Two prices, two offers (2026-12-04): the weekday one and the Friday-or-Saturday one, each ending June 30, 2027.
-            offers.append(_offer(name + ', ' + FIRELIGHT_WEEKDAYS, FIRELIGHT_PRICE, lines, availabilityEnds='2027-06-30'))
-            offers.append(_offer(name + ', ' + FIRELIGHT_WEEKEND, FIRELIGHT_WEEKEND_PRICE, lines, availabilityEnds='2027-06-30'))
+            offers.append(_offer(name + ', Sunday to Thursday', FIRELIGHT_PRICE, lines, availabilityEnds='2027-06-30'))
+            offers.append(_offer(name + ', Friday or Saturday', FIRELIGHT_WEEKEND_PRICE, lines, availabilityEnds='2027-06-30'))
             continue
         offers.append(_offer(name, price, lines))
     w = WATERFALL
