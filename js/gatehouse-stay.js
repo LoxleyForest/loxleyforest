@@ -319,6 +319,8 @@
     ]);
     show([
       stayCard(stay, w.eyebrow),
+      // A stay with the Dawn Table inside (GATEHOUSE-SPEC 41): the Writer's line, once Mick's, under the card.
+      stay.plan === 'dawn' && BW ? el('p', { 'class': 'gh-lead gh-bundle-line', text: bw('booked_line') }) : null,
       el('div', { 'class': 'gh-actions' }, [
         calendarButton(stay, token),
         token ? el('a', { 'class': 'lf-btn gh-btn--quiet', href: manageLink(token), text: 'Manage my stay' }) : null
@@ -570,8 +572,87 @@
   }
   function dawnBought(v) { return (v.mornings || []).filter(function (m) { return m.state === 'taken'; })[0] || null; }
 
+  // ---- A stay with the Dawn Table inside (GATEHOUSE-SPEC 41, 2026-12-05; pages/bundle.py) ----
+  // The engine's view says included true for such a stay: the mornings to choose from at no charge,
+  // never a Sunday (the ask stays, the Chief's call), by 72 hours before; one table a morning. The
+  // words are the Writer's by Mick's hash (the block lf-bundle-words); until then the panel is not
+  // shown, and a stay with a Dawn Table bought on its own keeps its own panel (included false).
+  var BW = (function () {
+    try { var n = document.getElementById('lf-bundle-words'), j = n && JSON.parse(n.textContent); return j && j.ready === true ? j : null; } catch (e) { return null; }
+  })();
+  function bw(k, v) { return String((BW || {})[k] || '').replace(/\{\{(\w+)\}\}/g, function (m, x) { return v && v[x] !== undefined ? v[x] : m; }); }
+  // The view (the Forge, 2026-12-05): morning, set_by "guest" | "house" | "", change_until (the chosen
+  // morning's 72-hour line), house_sets_on, default_morning, served_at; each morning's state exactly
+  // "chosen" (theirs), "taken" (another stay's), "available" or "past the line"; no cancel, a change is
+  // only another choose, allowed while both the current and the new morning's lines are open.
+  function bundleChosen(v) { return (v.mornings || []).filter(function (m) { return m && m.state === 'chosen'; })[0] || null; }
+  function mayChange(v, chosen) {
+    var t = Date.parse(v.change_until || (chosen && chosen.order_until) || '');
+    return !isNaN(t) && Date.now() <= t;
+  }
+  function bundlePanel(stay, v) {
+    var chosen = bundleChosen(v);
+    var panel = el('section', { 'class': 'gh-panel gh-dawn gh-bundle', id: 'gh-dawn', 'aria-labelledby': 'gh-dawn-h' }, [
+      el('h2', { 'class': 'gh-eyebrow', id: 'gh-dawn-h', text: bw('panel_h') })
+    ]);
+    if (chosen && !dawn.changing) {
+      var house = v.set_by === 'house';
+      panel.appendChild(el('p', { 'class': 'gh-lead', id: house ? 'gh-bundle-house' : 'gh-bundle-set', text: house ? bw('house_set', { morning_long: longDay(chosen.date) }) : dwFill('seat_set', chosen.date) }));
+      if (mayChange(v, chosen)) {
+        if (!house) panel.appendChild(el('p', { 'class': 'gh-body gh-bundle-change', text: bw('change_line') }));
+        panel.appendChild(el('button', { type: 'button', 'class': 'lf-btn gh-btn--quiet', id: 'gh-bundle-change', text: bw('change_button'),
+          onclick: function () { dawn.changing = true; dawn.picked = ''; dawn.err = ''; render(); } }));
+      }
+      panel.appendChild(el('p', { 'class': 'gh-body', text: dw('lead_3') }));
+      return panel;
+    }
+    (BW.lead || []).forEach(function (line) { panel.appendChild(el('p', { 'class': 'gh-body gh-bundle-lead', text: line })); });
+    bundleChoose(panel, v, chosen);
+    return panel;
+  }
+  function bundleChoose(panel, v, chosen) {
+    var rows = dawnRows(v);
+    if (!rows.length) return;
+    panel.appendChild(el('p', { 'class': 'gh-eyebrow', text: dw('label') }));
+    var list = el('ul', { 'class': 'gh-mornings' });
+    rows.forEach(function (r) {
+      if (r.sunday) { list.appendChild(el('li', {}, [dawnSunday(r.date)])); return; }
+      var m = r.m;
+      // Another stay's morning (one table a morning) is not offered at all: no approved word says why, and
+      // the Writer's taken line (c6) is for the moment one is lost between the read and the press.
+      if (m.state === 'taken') return;
+      var ok = m.state === 'available' || m.state === 'chosen';
+      var input = el('input', { type: 'radio', name: 'gh-morning', value: m.date, disabled: !ok, checked: dawn.picked === m.date,
+        onchange: function () { dawn.picked = m.date; dawn.err = ''; var b = document.getElementById('gh-bundle-set-btn'); if (b) b.disabled = false; } });
+      list.appendChild(el('li', {}, [el('label', { 'class': ok ? 'is-on' : 'is-off' }, [input,
+        el('span', {}, [el('b', { text: longDay(m.date) }), ok ? null : el('small', { text: dw('seat_inside') })])])]));
+    });
+    panel.appendChild(list);
+    var err = el('p', { 'class': 'gh-error', id: 'gh-bundle-err', role: 'alert', text: dawn.err || '' });
+    var btn = el('button', { type: 'button', id: 'gh-bundle-set-btn', 'class': 'lf-btn gh-btn--dark gh-cta', disabled: !dawn.picked, text: bw('set_button'),
+      onclick: function () {
+        if (!dawn.picked || (chosen && dawn.picked === chosen.date)) { dawn.changing = false; render(); return; }
+        btn.disabled = true; err.textContent = '';
+        call('/v1/stay/extras/choose', { token: token, morning: dawn.picked }).then(function (nv) {
+          G.track('gh_morning_chosen', { gh_item: 'dawn_table' });
+          dawn = { view: nv && Array.isArray(nv.mornings) ? nv : dawn.view, picked: '', occasion: dawn.occasion, asked: dawn.asked, err: '', changing: false };
+          if (!(nv && Array.isArray(nv.mornings))) loadDawn();
+          render();
+        }).catch(function (e) {
+          btn.disabled = false;
+          dawn.err = e.status === 409 ? bw('taken') : e.message;
+          err.textContent = dawn.err;
+          if (e.status === 409 || e.status === 422) loadDawn();   // the mornings read again; the sentence stays
+        });
+      } });
+    panel.appendChild(btn);
+    if (chosen) panel.appendChild(el('button', { type: 'button', 'class': 'gh-link', text: dw('seat_cancel_no'), onclick: function () { dawn.changing = false; dawn.err = ''; render(); } }));
+    panel.appendChild(err);
+  }
+
   function dawnPanel(stay) {
     if (!dawn || !dawn.view) return null;
+    if (dawn.view.included === true) return BW ? bundlePanel(stay, dawn.view) : null;
     var v = dawn.view, bought = dawnBought(v);
     var panel = el('section', { 'class': 'gh-panel gh-dawn', id: 'gh-dawn', 'aria-labelledby': 'gh-dawn-h' }, [
       el('h2', { 'class': 'gh-eyebrow', id: 'gh-dawn-h', text: dw('title') }),

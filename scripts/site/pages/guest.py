@@ -131,6 +131,14 @@ NOSCRIPT = ('<noscript><p class="gh-lead">This page needs JavaScript to show you
             'everything, or call or text <a href="tel:+17065024823">706-502-4823</a>.</p></noscript>')
 
 
+def _bundle_words():
+    """The words for a stay with the Dawn Table inside (pages/bundle.py, GATEHOUSE-SPEC 41): /booked's line and
+    /manage's "Choose your morning" panel, shown once they are Mick's."""
+    import sys as _sys
+    mod = _sys.modules.get('lfpage_bundle')
+    return mod.words_block() if mod is not None else ''
+
+
 def page_booked():
     head, gtm = head_for('booked.html', 'Your booking | Loxley Forest')
     addons = ''.join(f'<li><b>{n}.</b> {d}</li>' for n, d in _addons())
@@ -143,6 +151,7 @@ def page_booked():
         </div>
         {_gift_words()}
         {dawn_words_block()}
+        {_bundle_words()}
       </div>
     </section>
 
@@ -176,6 +185,7 @@ def page_manage():
         </div>
         {_gift_words()}
         {dawn_words_block()}
+        {_bundle_words()}
       </div>
     </section>
 '''

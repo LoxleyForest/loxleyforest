@@ -586,6 +586,8 @@
     form: {},                // what the guest typed, kept across steps
     marker: { open: false, email: '', done: false, error: '' },
     pending: null,           // a checkout already opened for these exact details
+    plan: 'plain',           // 'plain' or 'dawn': the stay with the Dawn Table inside (GATEHOUSE-SPEC 41)
+    quotes: {},              // {plain, dawn}: the quote for each plan these dates allow; state.quote is the chosen one
     credit: null,            // {cents, expires_on} when spending one
     gift: null,              // the Golden Arrow on the link, while it is in play
     giftWhy: '',             // why it is not: 'missing', 'used' or 'void'
@@ -822,12 +824,15 @@
     var withGift = !!(state.gift && !(state.giftRefused && state.giftRefused.key === key));
     // With a credit held, the engine spends it in the quote: summary comes back net of it, and
     // credit_cents says how much it actually used on these dates. A gift comes off first.
-    call('/v1/quote?unit=' + encodeURIComponent(UNIT) + '&check_in=' + ci + '&check_out=' + co +
+    var quoteUrl = '/v1/quote?unit=' + encodeURIComponent(UNIT) + '&check_in=' + ci + '&check_out=' + co +
       (state.credit ? '&credit=' + encodeURIComponent(CREDIT) : '') + (HOLD ? '&hold=' + encodeURIComponent(HOLD) : '') +
-      (withGift ? '&gift=' + encodeURIComponent(GIFT) : '')).then(function (q) {
+      (withGift ? '&gift=' + encodeURIComponent(GIFT) : '');
+    call(quoteUrl).then(function (q) {
       if (quoteFor !== key) return;
       state.quote = q;
+      state.quotes = { plain: q, dawn: null };
       state.quoteGift = withGift;
+      dawnQuote(key, quoteUrl, q);
       if (!state.payMode || (q.modes || []).indexOf(state.payMode) < 0) state.payMode = (q.modes || [])[0];
       step('gh_dates_chosen', { gh_check_in: ci, gh_check_out: co, gh_nights: q.quote.nights, value: q.quote.total_cents / 100, currency: 'USD' });
     }).catch(function (e) {
@@ -895,6 +900,59 @@
     return 'Check-in is less than ' + lead + ' hours away, so this is a request to book. Your card is authorized for ' +
       money(q.quote.total_cents) + ' but not charged. We answer within ' + n + ' hour' + (n === 1 ? '' : 's') +
       ': if we approve, the charge goes through and you are booked; if not, the hold on your card is released and nothing is charged.';
+  }
+
+  // ---- A stay with the Dawn Table inside (GATEHOUSE-SPEC 41, 2026-12-05; pages/bundle.py) ----
+  // The words come from the page's block, "ready" only on Mick's hash; until then no second quote is
+  // asked and no second plan shown. With the words ready, every stay of two nights or more is quoted
+  // twice, plain and with plan "dawn"; the engine refuses the second where the plan is not offered
+  // (one night, a package, Christmas, a comp, an Airbnb or Hostfully stay, the switch off) and the page
+  // then shows the plain stay alone, as today. The Chief's call: each plan shows its own whole all-in
+  // total, plain first, never "+$285".
+  var BW = (function () {
+    try { var n = document.getElementById('lf-bundle-words'); return (n && JSON.parse(n.textContent)) || null; } catch (e) { return null; }
+  })();
+  var BUNDLE = !!(BW && BW.ready === true);
+  function bw(k, v) { return String((BW || {})[k] || '').replace(/\{\{(\w+)\}\}/g, function (m, x) { return v && v[x] !== undefined ? v[x] : m; }); }
+  function bundleOn() { return BUNDLE && state.plan === 'dawn' && !!state.quotes.dawn && state.quote === state.quotes.dawn; }
+  function dawnQuote(key, quoteUrl, plain) {
+    if (!BUNDLE || !plain || !plain.quote || Number(plain.quote.nights) < 2 || isRequest(plain)) { if (state.plan === 'dawn') state.plan = 'plain'; return; }
+    call(quoteUrl + '&plan=dawn').then(function (q2) {
+      if (quoteFor !== key || !q2 || !q2.quote) return;
+      state.quotes.dawn = q2;
+      if (state.plan === 'dawn') { state.quote = q2; if ((q2.modes || []).indexOf(state.payMode) < 0) state.payMode = (q2.modes || [])[0]; }
+      if (!state.busy) render();
+    }).catch(function () {
+      // Not offered for these dates (or the switch off): the plain stay alone, nothing said.
+      if (quoteFor !== key) return;
+      state.quotes.dawn = null;
+      if (state.plan === 'dawn') { state.plan = 'plain'; state.quote = state.quotes.plain; if (!state.busy) render(); }
+    });
+  }
+  function choosePlan(p) {
+    var q = state.quotes[p] || state.quotes.plain;
+    if (!q) return;
+    state.plan = p === 'dawn' && state.quotes.dawn ? 'dawn' : 'plain';
+    state.quote = q;
+    state.pending = null;
+    if ((q.modes || []).indexOf(state.payMode) < 0) state.payMode = (q.modes || [])[0];
+    render();
+  }
+  function planPicker(q) {
+    if (!BUNDLE || !state.quotes.dawn || !state.quotes.plain || isRequest(q)) return null;
+    var n = state.quotes.plain.quote.nights;
+    var fs = el('fieldset', { 'class': 'gh-options gh-plans2', id: 'gh-plans2' }, [el('legend', { text: 'Your stay' })]);
+    [['plain', state.quotes.plain, bw('plan_plain', { nights: n }), ''],
+     ['dawn', state.quotes.dawn, bw('plan_dawn', { nights: n }), bw('plan_dawn_line')]].forEach(function (p) {
+      var on = state.plan === p[0];
+      fs.appendChild(el('label', { 'class': 'gh-option' + (on ? ' is-on' : '') }, [
+        el('input', { type: 'radio', name: 'gh-plan', id: 'gh-plan-' + p[0], value: p[0], checked: on ? 'checked' : null,
+          onchange: function () { choosePlan(p[0]); } }),
+        el('span', {}, [el('strong', { 'class': 'gh-plan__title', text: p[2] }), el('span', { 'class': 'gh-plan__total', text: money(p[1].quote.total_cents) }),
+          p[3] ? el('span', { 'class': 'gh-plan__line', text: p[3] }) : null])
+      ]));
+    });
+    return fs;
   }
 
   function planLine(mode, q) {
@@ -1093,6 +1151,7 @@
       var sm = summaryFor(q, m); return creditUsed(q) + giftUsed(q) > 0 && !sm.today_cents && !sm.balance_cents;
     });
     return el('div', { 'class': 'gh-summary', 'aria-live': 'polite' }, stayHead(q).concat([
+      planPicker(q),
       lines(q),
       giftNotice(q),
       extendOffer(q),
@@ -1394,6 +1453,7 @@
       el('p', { 'class': 'gh-dates', text: span(cal.checkIn, cal.checkOut) }),
       el('p', { 'class': 'gh-times', text: 'Check-in from ' + CHECK_IN_TIME + ', ' + long(cal.checkIn) + '. Check-out by ' + CHECK_OUT_TIME + ', ' + long(cal.checkOut) + '.' }),
       dl,
+      bundleOn() ? el('p', { 'class': 'gh-fine gh-plan__summary', text: bw('summary_line') }) : null,
       changePassed(s.change_until, cal.checkIn) ? null : el('p', { 'class': 'gh-change' }, [el('span', { text: 'Last moment to move or cancel' }),
         el('strong', { text: changeUntil(s.change_until, cal.checkIn) })]),
       isRequest(q) ? el('p', { 'class': 'gh-fine gh-request', text: requestWords(q) }) : null,
@@ -1512,11 +1572,13 @@
     if (HOLD) { body.hold = HOLD; body.visit = VISIT; }   // the engine matches a hold to its visit
     // Only a page that showed the guest it is a request may start one (the engine refuses otherwise).
     if (isRequest(state.quote)) body.request = true;
+    // The stay with the Dawn Table inside: the plan the guest chose, quoted by the engine for these dates.
+    if (bundleOn()) body.plan = 'dawn';
     // Same details, same dates: reuse the checkout already opened, never a second claim
     // on the guest's own nights (a retry must not lock them out). heard_from and list_opt_in are
     // left out of the key on purpose: changing either after payment opened reuses the first
     // checkout, which keeps what was sent the first time.
-    var key =[cal.checkIn, cal.checkOut, state.payMode, v.email.toLowerCase(), v.guests, v.dogs, body.credit || '', body.gift || ''].join('|');
+    var key =[cal.checkIn, cal.checkOut, state.payMode, v.email.toLowerCase(), v.guests, v.dogs, body.credit || '', body.gift || '', body.plan || ''].join('|');
     btn.disabled = true;
     btn.textContent = coveredToday(state.quote, state.payMode) ? (body.gift ? gw('book_booking') : 'Booking with your credit…') : 'Opening secure payment…';
     // The booking system keeps a checkout's nights for about 35 minutes; reuse it well inside that.

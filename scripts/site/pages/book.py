@@ -32,6 +32,14 @@ def _gift_words():
     return mod.words_block(mod.BOOK_KEYS)
 
 
+def _bundle_words():
+    """The words for a stay with the Dawn Table inside (pages/bundle.py, GATEHOUSE-SPEC 41): the two plans
+    js/gatehouse.js shows once they are Mick's."""
+    import sys as _sys
+    mod = _sys.modules.get('lfpage_bundle')
+    return mod.words_block() if mod is not None else ''
+
+
 def tidy(head):
     """head_from adds a blank line before </head> on every build when there is no preload;
     keep it at one so a rebuild writes the same file (reported to the Forge)."""
@@ -110,6 +118,7 @@ def page_book():
       </div>
       {GATEHOUSE}
       {_gift_words()}
+      {_bundle_words()}
       <p class="lf-bk-contact">Questions? Call or text <a href="tel:+17065024823">706-502-4823</a>, or write to <a href="mailto:stay@loxleyforest.com">stay@loxleyforest.com</a>.</p>
     </section>
 
