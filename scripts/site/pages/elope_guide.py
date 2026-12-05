@@ -91,7 +91,7 @@ WORDS = {
     'way5_wrong': [
         'More than six guests. Each package is for the two of you and up to six.',
         'A reception. Nothing here is built for one.',
-        'A tight budget. Firelight is $2,500 plus tax, Sunday to Thursday. A park ceremony with an officiant alone costs less.',
+        'A tight budget. Firelight is $2,500 plus tax, Monday to Thursday. A park ceremony with an officiant alone costs less.',   # the Writer's re-cut of 2026-12-05 (Sunday a weekend night)
         'A fear of heights. Firelight\'s vows are on the forest floor, but the bed is across the bridge.',
     ],
     'way5_link': 'Our packages, and the form to ask about a date, are at',
@@ -132,7 +132,7 @@ def our_rows():
         gift = e.GIFTS_FIRELIGHT if name == e.FIRELIGHT_NAME else e.GIFTS
         lines = ([lead + ':'] if lead else []) + list(items) + [gift] + ([close] if isinstance(close, str) else list(close or []))
         # Firelight's price cell carries both prices (the Writer, 2026-12-04, spec 23.1), read from the card's constants.
-        cell = (f'{e.FIRELIGHT_PRICE} plus tax Sunday to Thursday; {e.FIRELIGHT_WEEKEND_PRICE} plus tax Friday or Saturday'
+        cell = (f'{e.FIRELIGHT_PRICE} plus tax {e.FIRELIGHT_WEEKDAYS}; {e.FIRELIGHT_WEEKEND_PRICE} plus tax {e.FIRELIGHT_WEEKEND}'
                 if name == e.FIRELIGHT_NAME else price + ' plus tax')
         rows.append(['Loxley Forest, ' + name, cell, ' '.join(lines), '/elopements', 'loxleyforest.com/elopements', 'the card today'])
     w = e.WATERFALL
