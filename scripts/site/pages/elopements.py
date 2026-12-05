@@ -101,6 +101,24 @@ GIFTS_FIRELIGHT = 'And from us: The Morning After, champagne brunch carried acro
 NOT_INCLUDED = "Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too."
 SHOW_NOT_INCLUDED = True
 
+# The head-count line under each card and the "Up to Twelve" card (the Writer, 2026-12-05, chief
+# docs/drafts/2026-12-05-sunday-recuts-cards-headcount.md; the Chief's route the night of 2026-12-04): an
+# optional variant for Mick's preview only. Off in every committed build; LF_PREVIEW_HEADCOUNT=1 at build
+# time turns both on for a capture. Nothing of it goes live without his yes by the hash the build prints.
+import os as _os
+SHOW_HEADCOUNT = _os.environ.get('LF_PREVIEW_HEADCOUNT') == '1'
+HEADCOUNT = {
+    FIRELIGHT_NAME: 'For the two of you. Up to six guests are welcome at the fire.',
+    'The Vow': 'Up to eight in all: the two of you and six guests.',
+    'The Crossing': ('Up to eight in all: the two of you and six guests. The bridge holds eight at once, everyone '
+                     'counted, your officiant and photographer too.'),
+}
+TWELVE = {'name': 'Up to Twelve',
+          'lines': ['Twelve around the fire is more than we host today.', "If that's your number, ask to join the list."],
+          'note': 'A list, not a booking: nothing is held or charged.',
+          'button': 'Ask to join the list'}
+TWELVE_LIST = 'twelve'   # the form's hidden list value the card's button would set (a new value: the Forge's list)
+
 # (name, bare price, the line under the price, lead, items, the closing line or lines[, the links]).
 # Bare prices: never "from" or "starting at", because no weekday price or seasonal premium exists
 # (table section 7). The links, when given, are (words, data-list or None) and each names the
@@ -238,7 +256,19 @@ def package(name, price, when, lead, items, close, links=None):
             <p class="lf-pkg__price">{price} <span>plus tax</span></p>
             {when_html}{lead_html}<ul class="lf-acorns lf-pkg__list">{lis}</ul>
             <p class="lf-pkg__gift">{GIFTS_FIRELIGHT if name == FIRELIGHT_NAME else GIFTS}</p>
-            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}{close_html}{go_html}
+            {'<p class="lf-pkg__heads">' + HEADCOUNT[name] + '</p>' if SHOW_HEADCOUNT and name in HEADCOUNT else ''}{'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}{close_html}{go_html}
+          </article>
+'''
+
+
+def twelve():
+    """The "Up to Twelve" card (preview only): no price, no date; its one button joins the list."""
+    t = TWELVE
+    lines = ''.join(f'<p class="lf-pkg__lead">{l}</p>' for l in t['lines'])
+    return f'''          <article class="lf-pkg lf-pkg--twelve lf-rise" aria-labelledby="pk-twelve">
+            <h3 class="lf-h3 lf-pkg__name" id="pk-twelve">{t['name']}</h3>
+            {lines}<p class="lf-pkg__note">{t['note']}</p>
+            <a href="#inquiry" class="lf-pkg__list-go" data-list="{TWELVE_LIST}" data-package="">{t['button']}</a>
           </article>
 '''
 
@@ -335,7 +365,7 @@ def page_elopements():
         f'<figure class="lf-space lf-rise">{B.pic(img, alt, "(min-width: 900px) 33vw, 100vw")}<figcaption>'
         f'<span class="lf-chapter__n">{kicker}</span><h3 class="lf-h3">{title}</h3><p>{words}</p><p class="lf-space__note">{note}</p></figcaption></figure>'
         for img, alt, title, kicker, words, note in SPACES)
-    packages = ''.join(package(*p) for p in ordered_packages()) + waterfall()
+    packages = ''.join(package(*p) for p in ordered_packages()) + waterfall() + (twelve() if SHOW_HEADCOUNT else '')
     faq = ''.join(f'<details class="lf-faq__item"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
     body = f'''
     <!-- ========== HERO: the aisle ========== -->
@@ -542,6 +572,7 @@ def firelight_sha256():
     return _hashlib.sha256(_json.dumps({'card': card, 'weekend': FIRELIGHT_WEEKEND_PRICE}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 print(f'firelight card sha256 {firelight_sha256()} (the weekend price ruling of 2026-12-04; dark until his yes)')
 print(f"not-included line sha256 {_hashlib.sha256(NOT_INCLUDED.encode('utf-8')).hexdigest()} ({'shown' if SHOW_NOT_INCLUDED else 'off'}; dark until his yes)")
+print(f"head-count words sha256 {_hashlib.sha256(_json.dumps({'heads': HEADCOUNT, 'twelve': TWELVE}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()} ({'ON for a preview build' if SHOW_HEADCOUNT else 'off'}; preview only)")
 
 PAGES = [page_elopements]
 
@@ -570,6 +601,9 @@ CSS = '''
 .lf-pkg__gift { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid rgba(61, 50, 40, 0.16); font-size: 1.05rem; line-height: 1.55; }
 .lf-pkg__not { margin: 12px 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--stone, #6b6357); }
 .lf-pkg--featured .lf-pkg__not { color: rgba(247, 243, 237, 0.78); }
+.lf-pkg__heads { margin: 12px 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--stone, #6b6357); }
+.lf-pkg--featured .lf-pkg__heads { color: rgba(247, 243, 237, 0.78); }
+.lf-pkg--twelve .lf-pkg__lead { margin-top: 14px; }
 .lf-pkg__lead { margin: 24px 0 0; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
 .lf-pkg__list { margin-top: 18px; gap: 10px; }
 .lf-pkg__list li { font-size: 1.08rem; }
