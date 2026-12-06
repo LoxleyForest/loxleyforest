@@ -555,7 +555,11 @@ ATTR_FIELDS = (
     '            <input type="hidden" name="wbraid" data-lf-attr="wbraid">\n'
     '            <input type="hidden" name="utm_source" data-lf-attr="utm_source">\n'
     '            <input type="hidden" name="utm_campaign" data-lf-attr="utm_campaign">\n'
-    '            <input type="hidden" name="landing_page" data-lf-attr="landing">')
+    '            <input type="hidden" name="landing_page" data-lf-attr="landing">\n'
+    # The road the visit came in by (the Marketer's finding of 2026-12-06, the Chief's route): the ?src= token the
+    # funnel beacon keeps for the visit (js/funnel.js), or google-ads for an ad click with no road named, so the
+    # inquiry Mick reads and the engine's count name it. Empty for a visit that carried none. Filled by js/global.js.
+    '            <input type="hidden" name="src" data-lf-attr="src">')
 
 
 def treehouse_two(photo=('img_2546', 'A treehouse deck with chairs above the forest')):
