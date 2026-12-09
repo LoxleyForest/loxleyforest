@@ -69,10 +69,29 @@
     }
   };
 
+  // The road the visit came in by (2026-12-06, the Marketer's finding: an ad click carries Google's
+  // click id, not a tag, so inquiries counted "none"; ?src= never reached the form). In order: the
+  // token js/funnel.js keeps for the visit (sessionStorage gh_entry, which already reads google-ads
+  // for an ad click); the ?src= on this page's own address; else google-ads when an ad click is on
+  // the address or kept from the visit's first click and no utm_source names the road. A plain
+  // token only, [a-z0-9_-]{1,40}: never a name or an id.
+  function roadSrc() {
+    var ok = function (s) { s = String(s || '').toLowerCase(); return /^[a-z0-9_-]{1,40}$/.test(s) ? s : ''; };
+    try { var e = JSON.parse(window.sessionStorage.getItem('gh_entry') || 'null'); if (e && ok(e.src)) return ok(e.src); } catch (err) {}
+    var q = null;
+    try { q = new URLSearchParams(window.location.search); } catch (err) {}
+    var s = q ? ok(q.get('src')) : '';
+    if (s) return s;
+    var clicked = (q && (q.get('gclid') || q.get('gbraid') || q.get('wbraid'))) || current.gclid || current.gbraid || current.wbraid;
+    var utm = (q && q.get('utm_source')) || current.utm_source;
+    return clicked && !utm ? 'google-ads' : '';
+  }
+
   function fill() {
     var inputs = document.querySelectorAll('input[data-lf-attr]');
     for (var i = 0; i < inputs.length; i++) {
-      var v = current[inputs[i].getAttribute('data-lf-attr')];
+      var attr = inputs[i].getAttribute('data-lf-attr');
+      var v = attr === 'src' ? roadSrc() : current[attr];
       if (v && !inputs[i].value) inputs[i].value = String(v).slice(0, 300);
     }
   }

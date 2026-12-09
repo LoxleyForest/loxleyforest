@@ -134,6 +134,8 @@ def page_book():
           <input type="hidden" name="utm_campaign" id="attr-utm_campaign">
           <input type="hidden" name="landing_page" id="attr-landing">
           <input type="hidden" name="referrer" id="attr-referrer">
+          <!-- The road the visit came in by (2026-12-06): js/global.js fills it from the visit's ?src= or google-ads. -->
+          <input type="hidden" name="src" data-lf-attr="src">
           <p style="display:none;"><label>Don't fill this out: <input name="bot-field"></label></p>
 
           <div class="lf-bk-field">
