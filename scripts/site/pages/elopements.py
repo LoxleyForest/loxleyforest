@@ -523,6 +523,13 @@ def page_elopements():
             if (pkg) pkg.value = go.getAttribute('data-package');
           }});
         }});
+        // A date carried in the link (?date=2027-10-15, the Founding Year's wall, 2026-12-04) fills the form's
+        // date field when it is empty; anything but a plain date is ignored.
+        try {{
+          var d = new URLSearchParams(location.search).get('date') || '';
+          var field = document.getElementById('el-date');
+          if (field && !field.value && /^\d{{4}}-\d{{2}}-\d{{2}}$/.test(d)) field.value = d;
+        }} catch (e) {{}}
       }})();
     </script>
 
