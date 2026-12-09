@@ -49,10 +49,14 @@ WORDS = {
     # them moves this line with the card; today "Sunday to Thursday" and "a Friday or Saturday".
     'price_shape': '{firelight}, {firelight_nights}, {firelight_price} {firelight_weekdays} or {firelight_weekend_price} on a {firelight_weekend}. {vow}, {vow_nights}, {vow_price}. Plus tax.',
     'fire_h': 'Fire is the thread',
-    'fire': ['Lanterns at the bridge.', 'Iron torches at the gate, on the path down.', 'And at the Fire Circle, a fire the two of you light together.',
+    # The torches at the Fire Circle (Mick's ruling, chief log 2026-12-04; no gate is on record): the Chief's re-cut of
+    # 2026-12-09 under his standing term W1 (build first, approve after). The fire photo's caption is the third line.
+    'fire': ['Lanterns at the bridge.', 'Iron torches at the Fire Circle.', 'And there, a fire the two of you light together.',
              'Fire is life. Here it lights your way, from the bridge to the two of you.'],
     'sky_h': '2027, by the sky',
-    'sky_lead': 'A few nights in 2027 bring something of their own: a full moon, the first frost, the leaves at their best. Each one goes to one couple.',
+    # The sky lead ("A few nights in 2027 bring something of their own ... Each one goes to one couple.") is cut whole
+    # (the Chief, 2026-12-09: it said "Each one goes to one couple" twice in a row with the line below); the wall's two
+    # lines now open the section in the lead's type.
     'wall_lead_1': 'Nights in 2027 when the sky or the forest does something on its own.',
     'wall_lead_2': 'Each one goes to one couple, and any other night is yours to ask about.',
     'kinds': {
@@ -87,21 +91,24 @@ WORDS = {
 # The fourteen dates (the Wonderwright, scene 2, 2026-12-04). kind as the Forge's contract names it; 'fact' is the sky's
 # own figure in Eastern time; 'src' its source and the day read. Peak leaf is an estimate until Mick sets it.
 USNO = 'USNO phases page, UT, converted to Eastern by the Wonderwright, read 2026-12-04'
+# A full moon whose exact moment falls in the daytime (the Chief, 2026-12-09: a morning or midday clock time reads oddly
+# for a night) says "The moon is full tonight." and keeps the moment in its source; an evening or night time stands.
+TONIGHT = 'The moon is full tonight.'
 DATES = [
-    {'date': '2027-01-22', 'kind': 'full-moon', 'fact': 'Full moon, 7:17 AM', 'src': USNO + ' (12:17 UT)'},
+    {'date': '2027-01-22', 'kind': 'full-moon', 'fact': TONIGHT, 'src': USNO + ' (12:17 UT, 7:17 AM Eastern)'},
     {'date': '2027-02-20', 'kind': 'full-moon', 'fact': 'Full moon, 6:23 PM', 'src': USNO + ' (23:23 UT)'},
-    {'date': '2027-03-22', 'kind': 'full-moon', 'fact': 'Full moon, 6:44 AM', 'src': USNO + ' (10:44 UT)'},
+    {'date': '2027-03-22', 'kind': 'full-moon', 'fact': TONIGHT, 'src': USNO + ' (10:44 UT, 6:44 AM Eastern)'},
     {'date': '2027-04-20', 'kind': 'full-moon', 'fact': 'Full moon, 6:27 PM', 'src': USNO + ' (22:27 UT)'},
-    {'date': '2027-05-20', 'kind': 'full-moon', 'fact': 'Full moon, 6:59 AM', 'src': USNO + ' (10:59 UT)'},
+    {'date': '2027-05-20', 'kind': 'full-moon', 'fact': TONIGHT, 'src': USNO + ' (10:59 UT, 6:59 AM Eastern)'},
     {'date': '2027-06-18', 'kind': 'full-moon', 'fact': 'Full moon, 8:44 PM', 'src': USNO + ' (00:44 UT Jun 19)'},
-    {'date': '2027-07-18', 'kind': 'full-moon', 'fact': 'Full moon, 11:45 AM', 'src': USNO + ' (15:45 UT)'},
+    {'date': '2027-07-18', 'kind': 'full-moon', 'fact': TONIGHT, 'src': USNO + ' (15:45 UT, 11:45 AM Eastern)'},
     {'date': '2027-08-16', 'kind': 'full-moon', 'fact': 'Full moon, 3:29 AM the next morning', 'src': USNO + ' (07:29 UT Aug 17)'},
     {'date': '2027-09-15', 'kind': 'full-moon', 'fact': 'Full moon, 7:03 PM', 'src': USNO + ' (23:03 UT)'},
-    {'date': '2027-10-15', 'kind': 'full-moon', 'fact': 'Full moon, 9:47 AM; it rises at 6:50 PM, twelve minutes before sunset', 'src': USNO + '; the one-day page for 34.5326 N, 83.9849 W (moonrise 6:50 PM, sunset 7:02 PM)'},
+    {'date': '2027-10-15', 'kind': 'full-moon', 'fact': TONIGHT + ' It rises at 6:50 PM, twelve minutes before sunset.', 'src': USNO + ' (13:47 UT, 9:47 AM Eastern); the one-day page for 34.5326 N, 83.9849 W (moonrise 6:50 PM, sunset 7:02 PM)'},
     {'date': '2027-10-19', 'kind': 'first-frost', 'fact': 'The average first frost', 'src': 'almanac.com/gardening/frostdates/GA/Dahlonega, read 2026-12-04: Oct 19, 30 percent probability, NOAA 1991 to 2020 normals, Cleveland GA station'},
     {'date': '2027-10-30', 'kind': 'peak-leaf', 'fact': 'Most years, the last week of October is when the color here is at its best.', 'src': "Mick, from his years on the land (2026-12-04 night, by the Chief; the Writer's line); gastateparks.org agrees the mountain parks usually peak in late October"},
     {'date': '2027-11-13', 'kind': 'full-moon', 'fact': 'Full moon, 10:26 PM', 'src': USNO + ' (03:26 UT Nov 14)'},
-    {'date': '2027-12-13', 'kind': 'full-moon', 'fact': 'Full moon, 11:09 AM', 'src': USNO + ' (16:09 UT)'},
+    {'date': '2027-12-13', 'kind': 'full-moon', 'fact': TONIGHT, 'src': USNO + ' (16:09 UT, 11:09 AM Eastern)'},
 ]
 
 
@@ -216,8 +223,7 @@ def page_founding():
       <div class="lf-wrap">
         <p class="lf-eyebrow lf-rise">{esc(w["sky_h"])}</p>
         <h2 class="lf-h2 lf-rise" id="fy-sky-h">{esc(w["sky_h"])}</h2>
-        <p class="lf-lead lf-rise">{esc(w["sky_lead"])}</p>
-        <p class="lf-body lf-rise">{esc(w["wall_lead_1"])} {esc(w["wall_lead_2"])}</p>
+        <p class="lf-lead lf-rise">{esc(w["wall_lead_1"])} {esc(w["wall_lead_2"])}</p>
         <ul class="lf-acorns fy-kinds lf-rise">{kinds}</ul>
         <ol class="fy-wall lf-rise" aria-label="The dates">{tiles}</ol>
       </div>

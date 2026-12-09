@@ -97,7 +97,21 @@ async function main() {
   check(/<figure class="fy-film__slot"><figcaption/.test(HTML), 'the film slot shows only its caption');
   check(!/\bvenue\b/i.test(text), '"venue" nowhere');
   check(!/[–—]/.test(text), 'no em dash');
-  check(/Lanterns at the bridge\. Iron torches at the gate, on the path down\. And at the Fire Circle, a fire the two of you light together\./.test(text), 'the fire thread in order: lanterns, torches, fire');
+  // The torches at the Fire Circle (Mick's ruling, chief log 2026-12-04; the Chief's re-cut of 2026-12-09), and the fire
+  // photo's caption is the thread's third line.
+  check(/Lanterns at the bridge\. Iron torches at the Fire Circle\. And there, a fire the two of you light together\./.test(text), 'the fire thread in order: lanterns at the bridge, torches at the Fire Circle, fire');
+  check(/<figcaption class="fy-cap">And there, a fire the two of you light together\.<\/figcaption>/.test(HTML) && !/at the gate/.test(text), 'the fire photo\'s caption is the third line; no gate anywhere');
+  // The sky section (the Chief, 2026-12-09): the old lead that repeated "Each one goes to one couple" is gone; the
+  // wall's two lines open the section once, in the lead's type.
+  check((text.match(/Each one goes to one couple/g) || []).length === 1 && !/A few nights in 2027 bring something of their own/.test(text), '"Each one goes to one couple" once on the page, the repeated lead cut');
+  check(/<h2 class="lf-h2 lf-rise" id="fy-sky-h">2027, by the sky<\/h2>\s*<p class="lf-lead lf-rise">Nights in 2027 when the sky or the forest does something on its own\. Each one goes to one couple, and any other night is yours to ask about\.<\/p>/.test(HTML), 'the wall\'s two lines open the sky section as its lead');
+  // Six full moons whose moment falls in the daytime say "The moon is full tonight." (Oct 15 keeps its moonrise as its
+  // own sentence); the six evening and night times stand.
+  const facts = Object.fromEntries([...HTML.matchAll(/<li class="fy-date" data-date="(\d{4}-\d{2}-\d{2})"[^>]*>[\s\S]*?<p class="fy-date__fact">([^<]*)<\/p>/g)].map((x) => [x[1], x[2]]));
+  check(['2027-01-22', '2027-03-22', '2027-05-20', '2027-07-18', '2027-12-13'].every((d) => facts[d] === 'The moon is full tonight.'), 'Jan 22, Mar 22, May 20, Jul 18 and Dec 13 read "The moon is full tonight."');
+  check(facts['2027-10-15'] === 'The moon is full tonight. It rises at 6:50 PM, twelve minutes before sunset.', 'Oct 15 reads the same, then its moonrise as its own sentence');
+  check(facts['2027-02-20'] === 'Full moon, 6:23 PM' && facts['2027-04-20'] === 'Full moon, 6:27 PM' && facts['2027-06-18'] === 'Full moon, 8:44 PM' && facts['2027-08-16'] === 'Full moon, 3:29 AM the next morning' && facts['2027-09-15'] === 'Full moon, 7:03 PM' && facts['2027-11-13'] === 'Full moon, 10:26 PM', 'the six evening and night times stand as they were');
+  check(!/Full moon, \d{1,2}:\d{2} AM(?! the next morning)/.test(guide), 'no daytime clock time left on a full moon (Aug 16\'s "3:29 AM the next morning" stands, by the Chief\'s rule)');
   const hashLine = (MOD.match(/words sha256/) || [])[0];
   check(!!hashLine, 'the build prints the words hash');
   check(/data-pin-description=/.test(HTML), 'the pictures carry pin descriptions');
@@ -145,7 +159,7 @@ async function main() {
       check(s.heroTop && /Your aisle is a hundred feet of rope bridge/.test(s.h1) && /two nights/.test(s.firstScreen) && /Plus tax/.test(s.firstScreen), 'the first screen: the bridge, the headline, the two nights and the price');
       check(s.states.length === 14 && s.states.every((x) => x[1] === '' && x[2] === '' && x[3]), 'the switch off (a 404): fourteen dates, no state label on any, every ask shown');
       check(s.asks.every((h) => /^\/elopements\?src=founding-year&date=2027-\d{2}-\d{2}#inquiry$/.test(h)), 'each ask carries its date to the elopement form with src=founding-year');
-      check(/Lanterns at/.test(s.order.split(' > ')[0]) && /Iron torches/.test(s.order.split(' > ')[1]) && /And at the F/.test(s.order.split(' > ')[2]), 'lanterns, torches, fire, in that order');
+      check(/Lanterns at/.test(s.order.split(' > ')[0]) && /Iron torches/.test(s.order.split(' > ')[1]) && /And there, a/.test(s.order.split(' > ')[2]), 'lanterns, torches, fire, in that order');
       check(outside.every((h) => !/book\.loxleyforest/.test(h)), 'no request left for any host but the page\'s own and the engine');
       check(errors.length === 0, 'no script errors' + (errors.length ? ' (' + errors.join('; ') + ')' : ''));
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'founding-year-' + width + '-top.png'), fullPage: false });
