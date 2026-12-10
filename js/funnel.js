@@ -12,16 +12,25 @@
      referrer  the host the visit arrived from, host only, kept for
                the visit
      src       when a link carried one (?src=instagram, ?src=ai)
+     house     1 when this browser is the house's own (below); the
+               engine keeps such a beacon apart and no count reads it
    Every beacon, this one and the booking calendar's (js/gatehouse.js,
    through window.lfFunnel), goes through scrub(): known fields only,
    short plain values, nothing shaped like a key. On /book, /booked and
    /manage the keys script in the head has already lifted any key out
    of the address before this runs.
+   THE HOUSE'S OWN WALKS (the Chief's route of 2026-12-07, the Forge's
+   spec, loxley-rescue 1802ad0: the CEO's check of /book added four
+   fake date picks and four fake checkout starts to a day's counts).
+   Any page opened with ?house=1 marks this browser as the house's
+   (localStorage lf_house = "1"); ?house=0 clears the mark. While it
+   stands, every beacon sent through here, whoever the caller, carries
+   house: 1. Nothing a guest sees; a guest's browser never has the mark.
    ============================================================ */
 (function () {
   var body = document.body;
   var API = ((body && body.getAttribute('data-lf-api')) || '').replace(/\/$/, '');
-  var FIELDS = ['visit', 'step', 'unit', 'src', 'path', 'referrer', 'check_in', 'mode', 'nights', 'value_cents', 'ms', 'reason'];
+  var FIELDS = ['visit', 'step', 'unit', 'src', 'path', 'referrer', 'check_in', 'mode', 'nights', 'value_cents', 'ms', 'reason', 'house'];
   var PLAIN = /^[A-Za-z0-9 ._:\/-]{1,120}$/;          // no = ? & # %: nothing that carries a key
   var KEYISH = /token|session|secret|credit|cs_(test|live)_/i;
   var OURS = /(^|\.)loxleyforest\.com$/i;
@@ -37,10 +46,22 @@
     return out;
   }
 
+  // The house's mark: set by ?house=1 on any page, cleared by ?house=0, kept in this browser.
+  try {
+    var houseQ = new URLSearchParams(location.search).get('house');
+    if (houseQ === '1') localStorage.setItem('lf_house', '1');
+    else if (houseQ === '0') localStorage.removeItem('lf_house');
+  } catch (e) {}
+  function isHouse() {
+    try { return localStorage.getItem('lf_house') === '1'; } catch (e) { return false; }
+  }
+
   function send(api, b) {
     api = String(api || API).replace(/\/$/, '');
     if (!api) return;
-    var data = JSON.stringify(scrub(b));
+    var clean = scrub(b);
+    if (isHouse()) clean.house = 1;
+    var data = JSON.stringify(clean);
     try {
       // text/plain keeps the beacon a "simple" request: no preflight.
       if (navigator.sendBeacon && navigator.sendBeacon(api + '/v1/funnel', new Blob([data], { type: 'text/plain' }))) return;

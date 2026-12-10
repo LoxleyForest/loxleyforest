@@ -230,14 +230,14 @@ KEYS_PAGES = ('book.html', 'booked.html', 'manage.html', 'gift-card.html', 'gift
               'elopement-offer.html')
 KEYS_SCRIPT = r"""  <!-- Booking keys: out of the address bar before anything loads -->
   <meta name="referrer" content="strict-origin">
-  <script>(function(){var N=['token','credit','session_id','hold','gift','code','offer'],k={},f=!1,st={},p=location.pathname.replace(/\.html$/,'').replace(/(.)\/$/,'$1');
+  <script>(function(){var N=['token','credit','session_id','hold','gift','code','offer','invite'],k={},f=!1,st={},p=location.pathname.replace(/\.html$/,'').replace(/(.)\/$/,'$1');
   try{st=JSON.parse(sessionStorage.getItem('gh_keys')||'{}')||{}}catch(e){}
   var q=new URLSearchParams(location.search),hp=location.hash.indexOf('=')>0,h=new URLSearchParams(hp?location.hash.slice(1):'');
   N.forEach(function(n){var v=h.get(n)||q.get(n);if(q.has(n)||h.has(n)){f=!0;q.delete(n);h.delete(n)}if(v)k[n]=v});
   if(f){st[p]=k;try{sessionStorage.setItem('gh_keys',JSON.stringify(st))}catch(e){}
   var s=q.toString(),t=hp?h.toString():location.hash.slice(1);history.replaceState(history.state,'',location.pathname+(s?'?'+s:'')+(t?'#'+t:''))}
   else{var nv=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};if(nv.type==='reload'||nv.type==='back_forward')k=st[p]||{};else if(st[p]){if(st[p].credit)k.credit=st[p].credit;if(st[p].gift)k.gift=st[p].gift}}
-  window.__ghKeys=k;addEventListener('hashchange',function(){if(/(^#|&)(token|credit|session_id|hold|gift|code|offer)=/.test(location.hash))location.reload()})})();</script>
+  window.__ghKeys=k;addEventListener('hashchange',function(){if(/(^#|&)(token|credit|session_id|hold|gift|code|offer|invite)=/.test(location.hash))location.reload()})})();</script>
   <!-- End booking keys -->
 """
 KEYS_RE = re.compile(r'  <!-- Booking keys: out of the address bar before anything loads -->\n.*?<!-- End booking keys -->\n', re.S)
@@ -556,8 +556,9 @@ ATTR_FIELDS = (
     '            <input type="hidden" name="utm_source" data-lf-attr="utm_source">\n'
     '            <input type="hidden" name="utm_campaign" data-lf-attr="utm_campaign">\n'
     '            <input type="hidden" name="landing_page" data-lf-attr="landing">\n'
-    # The road the visit came in by (the ?src= token the funnel beacon keeps, loxleyforest js/funnel.js), so the
-    # inquiry Mick reads names it (the Roadbuilder, 2026-12-04). Empty for a visit that carried none.
+    # The road the visit came in by (the Marketer's finding of 2026-12-06, the Chief's route): the ?src= token the
+    # funnel beacon keeps for the visit (js/funnel.js), or google-ads for an ad click with no road named, so the
+    # inquiry Mick reads and the engine's count name it. Empty for a visit that carried none. Filled by js/global.js.
     '            <input type="hidden" name="src" data-lf-attr="src">')
 
 
@@ -1016,7 +1017,7 @@ TALK_PAGES = ('book.html', 'elopements.html', 'proposals.html')
 GIFT_PAGES = ('gift.html', 'gift-card.html', 'gift-thanks.html', 'gift-manage.html')
 
 # An elopement package offer's private page (scripts/site/pages/offer.py, 2026-10-27).
-OFFER_PAGES = ('elopement-offer.html',)
+OFFER_PAGES = ('elopement-offer.html', 'your-day.html')
 
 # The January giveaway's invitation (js/giveaway-popup.js, the table of 2026-11-07): the pages the
 # card may show on, never a talk.js page, a form page or /giveaway itself; plus /book, where the
@@ -1074,7 +1075,7 @@ def build(page):
 # lose the logo and every script. These pages get root paths throughout.
 # The gift's card, thank-you and change page are served at /gift/card, /gift/thanks and
 # /gift/manage (netlify.toml), one folder deep, so they are rooted too.
-ROOTED_PAGES = ('404.html', 'gift-card.html', 'gift-thanks.html', 'gift-manage.html', 'elopement-offer.html')
+ROOTED_PAGES = ('404.html', 'gift-card.html', 'gift-thanks.html', 'gift-manage.html', 'elopement-offer.html', 'your-day.html')
 
 
 def rooted(html):
