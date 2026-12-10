@@ -697,8 +697,7 @@ def head(p):
   <link rel="stylesheet" href="css/v2.css">
   <link rel="stylesheet" href="css/v2-pages.css">
 
-{schema_blocks(p)}  <link rel="preload" as="image" type="image/webp" href="{big}" media="(min-width: 768px)" fetchpriority="high">
-  <link rel="preload" as="image" type="image/webp" href="{small}" media="(max-width: 767px)" fetchpriority="high">
+{schema_blocks(p)}  {B.hero_preload(p['hero']['photo'])}
 </head>
 '''
 
@@ -892,7 +891,7 @@ def body_html(data, p, linkable):
     out = f'''
     <!-- ========== A search landing page, built by scripts/site/pages/pseo.py from scripts/site/pseo/ ========== -->
     <section class="lf-hero lf-hero--page" aria-label="{attr(p["crumb"])}">
-      <div class="hero__media"><picture><source media="(max-width: 767px)" srcset="{small}" type="image/webp"><img src="{big}" width="{w}" height="{h}" alt="{attr(p["hero"]["alt"])}" fetchpriority="high"></picture></div>
+      <div class="hero__media">{B.hero_picture(p['hero']['photo'], attr(p['hero']['alt']))}</div>
       <div class="lf-hero__shade"></div>
       <div class="lf-hero__inner">
         <p class="lf-eyebrow">{esc(p["eyebrow"])}</p>

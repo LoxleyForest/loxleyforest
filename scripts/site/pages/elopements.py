@@ -329,7 +329,8 @@ def schema_elopements():
 
 
 def page_elopements():
-    head, gtm = B.head_from('elopements.html', '<link rel="preload" as="image" type="image/webp" href="images/v2/aerial-bridge-1600.webp" media="(min-width: 768px)" fetchpriority="high">\n  <link rel="preload" as="image" type="image/webp" href="images/v2/aerial-bridge-800.webp" media="(max-width: 767px)" fetchpriority="high">')
+    # The hero's preloads and picture share one source (build_v2.hero_preload, hero_picture): one file per screen.
+    head, gtm = B.head_from('elopements.html', B.hero_preload('aerial-bridge'))
     head = B.set_schema(head, schema_elopements())
     spaces = ''.join(
         f'<figure class="lf-space lf-rise">{B.pic(img, alt, "(min-width: 900px) 33vw, 100vw")}<figcaption>'
@@ -340,7 +341,7 @@ def page_elopements():
     body = f'''
     <!-- ========== HERO: the aisle ========== -->
     <section class="lf-hero lf-hero--page" aria-label="Elopements">
-      <div class="hero__media"><picture><source media="(max-width: 767px)" srcset="images/v2/aerial-bridge-800.webp" type="image/webp"><img src="images/v2/aerial-bridge-1600.webp" width="1600" height="1198" alt="From above: the hundred-foot rope bridge through the canopy at golden hour" fetchpriority="high"></picture></div>
+      <div class="hero__media">{B.hero_picture('aerial-bridge', 'From above: the hundred-foot rope bridge through the canopy at golden hour')}</div>
       <div class="lf-hero__shade"></div>
       <div class="lf-hero__inner">
         <p class="lf-eyebrow">Elopements at Loxley Forest</p>
@@ -523,13 +524,6 @@ def page_elopements():
             if (pkg) pkg.value = go.getAttribute('data-package');
           }});
         }});
-        // A date carried in the link (?date=2027-10-15, the Founding Year's wall, 2026-12-04) fills the form's
-        // date field when it is empty; anything but a plain date is ignored.
-        try {{
-          var d = new URLSearchParams(location.search).get('date') || '';
-          var field = document.getElementById('el-date');
-          if (field && !field.value && /^\d{{4}}-\d{{2}}-\d{{2}}$/.test(d)) field.value = d;
-        }} catch (e) {{}}
       }})();
     </script>
 
