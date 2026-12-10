@@ -101,6 +101,23 @@ GIFTS_FIRELIGHT = 'And from us: The Morning After, champagne brunch carried acro
 NOT_INCLUDED = "Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too."
 SHOW_NOT_INCLUDED = True
 
+# THE SEARCH IN THE FIRST WORDS (the Marketer's read of the Ads account, 2026-12-09: Google rates the landing page below
+# average on ten of eleven keywords; the H1 and the intro name no search a couple types, "elope in georgia" appears 0
+# times; the Chief's route of 2026-12-10, built dark for Mick's yes by hash). Two candidates in the house's voice, the
+# bridge as the aisle, never "venue"; the smallest change each way:
+#   'A': the H1 stands as approved; the lead opens with one sentence that names the search.
+#   'B': the H1 opens with the search; the approved aisle line follows it whole.
+#   None: the page as it stands today.
+# hero_sha256(v) hashes the first screen's words (eyebrow, H1, lead, as text); the build prints A's and B's.
+SEARCH_LINE = 'A'
+_H1 = 'Your aisle is a hundred feet long <em>and sixty feet in the air</em>'
+_LEAD = 'No ballrooms. No banquet chairs. No receiving line. Just two people, an ancient forest, and a ceremony as dramatic as the love that brought you here.'
+HERO = {
+    None: {'eyebrow': 'Elopements at Loxley Forest', 'h1': _H1, 'lead': _LEAD},
+    'A': {'eyebrow': 'Elopements at Loxley Forest', 'h1': _H1, 'lead': 'Elope in Georgia with the bridge as your aisle. ' + _LEAD},
+    'B': {'eyebrow': 'Elopements at Loxley Forest', 'h1': 'Elope in Georgia. ' + _H1, 'lead': _LEAD},
+}
+
 # (name, bare price, the line under the price, lead, items, the closing line or lines[, the links]).
 # Bare prices: never "from" or "starting at", because no weekday price or seasonal premium exists
 # (table section 7). The links, when given, are (words, data-list or None) and each names the
@@ -344,9 +361,9 @@ def page_elopements():
       <div class="hero__media">{B.hero_picture('aerial-bridge', 'From above: the hundred-foot rope bridge through the canopy at golden hour')}</div>
       <div class="lf-hero__shade"></div>
       <div class="lf-hero__inner">
-        <p class="lf-eyebrow">Elopements at Loxley Forest</p>
-        <h1 class="lf-h1">Your aisle is a hundred feet long <em>and sixty feet in the air</em></h1>
-        <p class="lf-lead">No ballrooms. No banquet chairs. No receiving line. Just two people, an ancient forest, and a ceremony as dramatic as the love that brought you here.</p>
+        <p class="lf-eyebrow">{HERO[SEARCH_LINE]['eyebrow']}</p>
+        <h1 class="lf-h1">{HERO[SEARCH_LINE]['h1']}</h1>
+        <p class="lf-lead">{HERO[SEARCH_LINE]['lead']}</p>
         <div class="lf-actions"><a href="#inquiry" class="lf-btn lf-btn--ghost">Inquire about your date</a><a href="#packages" class="lf-link">See the packages</a></div>
       </div>
     </section>
@@ -545,6 +562,15 @@ def firelight_sha256():
     return _hashlib.sha256(_json.dumps({'card': card, 'weekend': FIRELIGHT_WEEKEND_PRICE}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 print(f'firelight card sha256 {firelight_sha256()} (the weekend price ruling of 2026-12-04; dark until his yes)')
 print(f"not-included line sha256 {_hashlib.sha256(NOT_INCLUDED.encode('utf-8')).hexdigest()} ({'shown' if SHOW_NOT_INCLUDED else 'off'}; dark until his yes)")
+
+
+def hero_sha256(v):
+    """The first screen's words for variant v (eyebrow, H1 and lead as plain text, the em tags off), as canonical JSON."""
+    plain = {k: re.sub(r'</?em>', '', s) for k, s in HERO[v].items()}
+    return _hashlib.sha256(_json.dumps(plain, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+
+
+print(f"hero words: built {SEARCH_LINE!r}; A sha256 {hero_sha256('A')}; B sha256 {hero_sha256('B')}; today's {hero_sha256(None)} (dark until Mick's yes by hash)")
 
 PAGES = [page_elopements]
 
