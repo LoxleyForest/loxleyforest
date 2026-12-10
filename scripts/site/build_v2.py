@@ -108,6 +108,33 @@ def pic(name, alt, sizes, eager=False, cls='', frame=None, phone=None):
     return f'<picture><source media="(max-width: 767px)" srcset="{small}" type="image/webp">{img}</picture>'
 
 
+# A page's hero (the first screen's photograph, /elopements and the ad landing pages): one file per screen. A phone
+# (under 768 px) takes the 800 and nothing else, as pic() does; a desk takes the 1600 (or the 800 in a narrow 1x
+# window). The <img> declares both candidates with srcset and sizes, and the desk preload declares the same two with
+# imagesrcset and imagesizes, so the preload and the picture always agree on one file and no screen loads two (the
+# Marketer's read of 2026-12-09, routed by the Chief 2026-12-10: Google rates the ad landing page below average on
+# ten of eleven keywords, 88 percent of impressions on phones; measured here, a phone at 390 px loads the 800 alone).
+def hero_sources(name):
+    """(the phone's file, the desk's file, the srcset candidates); a hero with no 1600 serves its 800 everywhere."""
+    small, big = f'images/v2/{name}-800.webp', f'images/v2/{name}-1600.webp'
+    if not os.path.exists(os.path.join(ROOT, big)):
+        return small, small, f'{small} 800w'
+    return small, big, f'{small} 800w, {big} 1600w'
+
+
+def hero_preload(name):
+    small, big, candidates = hero_sources(name)
+    return (f'<link rel="preload" as="image" type="image/webp" href="{big}" imagesrcset="{candidates}" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">\n'
+            f'  <link rel="preload" as="image" type="image/webp" href="{small}" media="(max-width: 767px)" fetchpriority="high">')
+
+
+def hero_picture(name, alt):
+    small, big, candidates = hero_sources(name)
+    w, h = Image.open(os.path.join(ROOT, big)).size
+    return (f'<picture><source media="(max-width: 767px)" srcset="{small}" type="image/webp">'
+            f'<img src="{big}" srcset="{candidates}" sizes="100vw" width="{w}" height="{h}" alt="{alt}" data-pin-description="{alt}" fetchpriority="high"></picture>')
+
+
 FRAMED = {(4, 5): (684, 855)}
 
 
