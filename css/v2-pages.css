@@ -760,6 +760,10 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 .yd-back { margin: -10px 0 22px; font-size: 15px; }
 .yd-back a[hidden], .yd-four[hidden], .yd-how[hidden] { display: none; }
 .yd-four { margin: 30px 0 0; }
+/* Firelight on the picker (W1): its price is the card's two-price sentence, so it takes the row below the name, wrapping,
+   in plain case; the other packages keep their one short price beside the name. */
+.yd-pkg--long { grid-template-columns: 26px 1fr; }
+.yd-pkg--long .yd-pkg__price { grid-column: 2; white-space: normal; text-transform: none; letter-spacing: 0; font-size: 14px; line-height: 1.45; }
 .yd-ask .lf-eyebrow:empty, .yd-ask .lf-lead:empty { display: none; }
 
 /* ---- our_story ---- */

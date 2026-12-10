@@ -241,9 +241,12 @@ async function main() {
     await page.waitForTimeout(500);
     const visit = await page.evaluate(() => window.lfFunnel && window.lfFunnel.visit);
     await page.click('a[href="/your-day?package=the-vow"]');
-    await page.waitForURL(/\/your-day\?package=the-vow/, { timeout: 8000 });
+    // js/global.js's page transition rewrites /your-day to your-day.html (as it does every internal link) and, since
+    // 2026-12-10, keeps the query whole; before that fix ".html" landed on the query's last value.
+    await page.waitForURL(/\/your-day(\.html)?\?package=the-vow$/, { timeout: 8000 });
     await page.waitForTimeout(600);
-    check(/\/your-day\?package=the-vow$/.test(page.url()), 'the door lands on /your-day?package=the-vow exactly (' + page.url().replace(/^.*\/\/[^/]+/, '') + ')');
+    check(/\/your-day(\.html)?\?package=the-vow$/.test(page.url()), 'the door lands with its package whole, no ".html" on the query (' + page.url().replace(/^.*\/\/[^/]+/, '') + ')');
+    check(await page.isChecked('#yd-pkg-the-vow'), 'and The Vow is picked from the address');
     const b = rec.beacons.filter((x) => x.step === 'page' && x.path === '/your-day').pop();
     check(!!b && b.visit === visit && b.src === 'google-ads' && b.house === 1, '/your-day\'s beacon: the same visit, src google-ads, house 1 (' + JSON.stringify(b && { src: b.src, house: b.house }) + ')');
     await ctx.close();

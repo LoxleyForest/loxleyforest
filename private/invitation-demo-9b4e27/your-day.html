@@ -136,6 +136,10 @@
 .yd-back { margin: -10px 0 22px; font-size: 15px; }
 .yd-back a[hidden], .yd-four[hidden], .yd-how[hidden] { display: none; }
 .yd-four { margin: 30px 0 0; }
+/* Firelight on the picker (W1): its price is the card's two-price sentence, so it takes the row below the name, wrapping,
+   in plain case; the other packages keep their one short price beside the name. */
+.yd-pkg--long { grid-template-columns: 26px 1fr; }
+.yd-pkg--long .yd-pkg__price { grid-column: 2; white-space: normal; text-transform: none; letter-spacing: 0; font-size: 14px; line-height: 1.45; }
 .yd-ask .lf-eyebrow:empty, .yd-ask .lf-lead:empty { display: none; }
 </style>
 </head>
@@ -892,7 +896,8 @@
         var input = el('input', { type: 'radio', name: 'yd-pkg', value: p.key, id: 'yd-pkg-' + p.key,
           onchange: function () { pkg = p.key; setLead(); loadDates(); } });
         if (p.key === pkg) input.checked = true;
-        return el('label', { 'class': 'yd-pkg', 'for': input.id }, [input, el('span', { 'class': 'yd-pkg__name', text: p.name }),
+        // A price that is a sentence (Firelight's two prices, W1) takes the row below the name and wraps.
+        return el('label', { 'class': 'yd-pkg' + ((p.price || '').length > 24 ? ' yd-pkg--long' : ''), 'for': input.id }, [input, el('span', { 'class': 'yd-pkg__name', text: p.name }),
           el('span', { 'class': 'yd-pkg__price', text: p.price || '' })]);
       })));
       var falls = el('p', { 'class': 'yd-note', text: w('yd_falls_note') });
