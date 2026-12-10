@@ -1,0 +1,96 @@
+THE ONE /ELOPEMENTS HASH PAGE
+S2, the claims ledger, and the tier table's card changes, in one read.
+For Mick on the Thu Dec 17 evening page. Nothing here is live. A line not shown does not change.
+Tags: [R3] plan ruling 3. [T] the tier table's card change. [T2] tier table ruling 2. [L] a ledger correction on this same read; one word from you strikes it and the old line stays.
+
+/elopements
+
+1. [L] The aisle section.
+Was: "Most elopement venues give you a pretty backdrop. We give you a transformation."
+Now: "Not a pretty backdrop. A transformation."
+
+2. [R3] The Rope Bridge card.
+Was: "One hundred feet of suspended pathway between two ancient white oaks. The bridge becomes the aisle. The canopy becomes the cathedral. There is no other wedding aisle like this in the Southeast."
+Now: "One hundred feet of suspended pathway between two ancient white oaks. The bridge becomes the aisle. The canopy becomes the cathedral."
+("Ancient white oaks" stays only until we confirm the trees. This read does not approve it.)
+
+3. [L] The Fire Circle card, its small note.
+Was: "With every package."
+Now: "With The Vow and Firelight."
+
+4. [L] The Sky Deck card, its small note.
+Was: "With every package."
+Now: "With The Vow."
+
+5. [T] Under each card's name, one small new line.
+Firelight: "One night"
+The Vow: "Two nights"
+The Crossing: "Two nights"
+The Falls: "Three nights"
+
+6. [T2] The Vow card, one new line after "Your vows at the Fire Circle, or on the Sky Deck with the rope bridge as your aisle."
+New: "Meet in the middle of the bridge, or join it at the end."
+
+7. [R3] Questions: "What about weather?"
+Was: "Rain in the mountains is its own kind of magic, and your photographer will love it. Every couple receives a weather contingency plan."
+Now: "Rain in the mountains is its own kind of magic, and your photographer will love it. If weather turns, your vows move to another spot, hour or day of your stay. It never changes what you paid. If it stops your stay, we find you a new date within twelve months."
+
+8. [L] Questions: "Can we elope on a weekday?"
+Was: "Absolutely, and we'll love you for it. Weekday ceremonies get the best light and the quietest forest."
+Now: "Absolutely, and we'll love you for it. The Vow is the same price any night of the week. Firelight is $2,500 plus tax Monday to Thursday, through June 30, 2027."
+
+9. [L] On this page, after the form is sent.
+Was: "The forest knows you're coming. We'll be in touch soon."
+Now: "The forest knows you're coming. Watch your inbox for our answer."
+
+10. [R3] The small print at the foot of the page.
+Was: "Loxley Forest is a luxury treehouse accommodation where couples celebrate life's most meaningful moments: elopements, anniversaries, proposals, and intimate family gatherings, surrounded by 42 acres of mountain forest, 60 feet in the air. Our elopement experience add-ons transform your treehouse stay into something sacred. Simple. Beautiful. Intentional."
+Now: taken down. Nothing in its place.
+
+11. [T] The page's hidden search listing.
+The Crossing's description opens with "Two nights." Every other word in the listing follows items 2 and 6 by itself.
+
+12. [L] Guest stories.
+Quotes 1, 3 and 7 of the 14 are swapped for three other guest quotes that name no food made by the house and no add-ons, each proved word for word against the reviews file. Two praise food from the house kitchen, which is not permitted for paying guests; one praises the add-ons item 10 takes down. The rating line does not change.
+
+/success-elopement (the thank-you page)
+
+13. [L] The hidden search snippet.
+Was: "Your message has reached us. We'll be in touch soon."
+Now: "Your message has reached us."
+
+14. [L] Under "The forest knows you're coming."
+Was: "We'll be in touch soon."
+Now, when the page cannot know the date: "Watch your inbox for our answer."
+Now, when the ask came from /your-day and the door's own read, made when the ask is sent, clears every gate for that date:
+  a page: "Your page, with your day, your price and a Hold, reaches your inbox inside the hour."
+  a letter: "Your letter, with your day and your price, reaches your inbox inside the hour."
+  by hand: "We'll write back with where your date stands."
+The page and letter lines are ruling 2's own words in a second place. Your yes to ruling 2 does not put them here; this item does. Strike it and every state reads "Watch your inbox for our answer," except by hand.
+
+/llms.txt (what AI assistants read)
+
+15. [L] Line 9.
+Was: "One treehouse, with a canvas peak, sixty feet up in living oaks. A second treehouse is coming soon and cannot be booked yet."
+Now: "One treehouse, with a canvas peak, sixty feet up in living oaks."
+The same "A second treehouse is coming soon." leaves the home page's hidden search listing.
+
+16. [L] Line 24.
+Was: "unless the Dawn Table or Morning Moments is booked instead."
+Now: "unless the Dawn Table is booked instead."
+
+17. [T2] Line 33.
+Was: "The Vow, $4,500 plus tax: two nights; vows at the Fire Circle, or on the Sky Deck with the rope bridge as the aisle."
+Now: "The Vow, $4,500 plus tax: two nights; vows at the Fire Circle, or on the Sky Deck with the rope bridge as the aisle; meet in the middle of the bridge, or join it at the end."
+
+18. [T] Line 34.
+Was: "The Crossing, $6,500 plus tax: vows out on the rope bridge at golden hour; a private dinner carried across the bridge; two hours of photographs; the day planned with Mick, hour by hour; the Builder's Tour."
+Now: "The Crossing, $6,500 plus tax: two nights; vows out on the rope bridge at golden hour; a private dinner carried across the bridge; two hours of photographs; the day planned with Mick, hour by hour; the Builder's Tour."
+
+If you answer otherwise on this same read
+- Ruling 3, option B: "A private dinner carried across the bridge to your door." reads "A private dinner from a permitted caterer, arranged with you." on The Crossing and The Falls cards and in the search listing; llms.txt lines 34 and 35 say the same; the engine's hashed words change and are re-hashed. The plan's word was "licensed". Georgia permits the kitchen, not the chef (Counsel, 2026-12-05).
+- Tier ruling 1, yes: "Two nights" in items 5, 11 and 18 reads "Three nights" for The Crossing. The price stays $6,500. The engine's words change and are re-hashed.
+- No to tier ruling 2: items 6 and 17 drop out.
+- Ruling 2's by-hand line on /your-day, "Ask for this date. Mick answers this one himself", is close to your canon law 5, which bans "I answer everything myself" or anything like it (voice.md:36-38). To keep law 5, it reads: "Ask for this date. We'll write back with where it stands."
+
+What does not change on these pages: every price and name; "personally coordinated"; The Crossing card's lines, its new nights line aside, including "Your day planned with Mick, hour by hour" and the dinner under option A; "a champagne toast" (waiting on the attorney); "half reserves your date; the rest is due thirty days before you arrive"; "The bridge is rated for eight people at one time"; the rating and the other eleven quotes.

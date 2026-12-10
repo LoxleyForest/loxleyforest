@@ -63,11 +63,42 @@ SUCCESS_CANONICAL = '<link rel="canonical" href="https://loxleyforest.com/succes
 
 
 def page_success_elopement():
+    import json
+    import w1
     head, gtm = B.head_from('success.html')
     assert SUCCESS_CANONICAL in head, 'success.html lost its canonical; /success-elopement takes its head from it'
     head = tidy(head.replace(SUCCESS_CANONICAL, SUCCESS_CANONICAL.replace('/success', '/success-elopement'), 1))
-    body = note('Received', "The forest knows you're coming.", "We'll be in touch soon.", [],
-                B.pic('aerial-bridge', 'From above: the hundred-foot rope bridge through the canopy at golden hour', '(min-width: 900px) 50vw, 100vw', eager=True))
+    photo = B.pic('aerial-bridge', 'From above: the hundred-foot rope bridge through the canopy at golden hour', '(min-width: 900px) 50vw, 100vw', eager=True)
+    if not w1.on():
+        body = note('Received', "The forest knows you're coming.", "We'll be in touch soon.", [], photo)
+        return 'success-elopement.html', head, gtm, body, '/book', False
+    # W1 (the ledger, items 13 and 14; scripts/site/w1.py): "soon" is a time promise the by-hand route never makes. The
+    # snippet loses it; the line under "The forest knows you're coming." reads the default, and when the ask came from
+    # /your-day with the door's own read (js/offer.js keeps `next` in sessionStorage at the Ask, nothing in the address)
+    # it reads that state's line: ruling 2's page or letter words in a second place, or the by-hand line.
+    su = w1.WORDS['success']
+    old = "Your message has reached us. We'll be in touch soon."
+    assert old in head, 'success.html\'s snippet moved; items 13 and 14 read it'
+    head = head.replace(old, su['meta'])
+    body = note('Received', "The forest knows you're coming.", su['default'], [], photo)
+    body = body.replace('<p class="lf-lead">', '<p class="lf-lead" data-w1-answer>', 1)
+    lines = json.dumps({k: su[k] for k in ('page', 'letter', 'by_hand')}, ensure_ascii=False).replace('</', '<\\/')
+    body += f'''
+    <script type="application/json" id="lf-w1-success">{lines}</script>
+    <script>
+      (function(){{
+        // The door's read, kept by /your-day at the Ask (sessionStorage yd_next: page, letter or by_hand); shown once,
+        // then forgotten. Any other arrival keeps the default line.
+        try {{
+          var next = sessionStorage.getItem('yd_next') || '';
+          sessionStorage.removeItem('yd_next');
+          var lines = JSON.parse(document.getElementById('lf-w1-success').textContent);
+          var p = document.querySelector('[data-w1-answer]');
+          if (p && lines[next]) p.textContent = lines[next];
+        }} catch (e) {{}}
+      }})();
+    </script>
+'''
     return 'success-elopement.html', head, gtm, body, '/book', False
 
 

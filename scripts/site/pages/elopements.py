@@ -34,6 +34,9 @@ crossing walk (js/crossing.js) is not on this page by ruling; it is a later deci
 import re
 
 import build_v2 as B
+# W1, the open door (scripts/site/w1.py): every changed public line on this page under its one hash. With it off
+# (every committed build until Mick's yes), this page builds byte-identical to before.
+import w1
 
 ACORN = B.ACORN
 
@@ -84,6 +87,20 @@ SPACES = [
      'An intimate ceremony on the private deck of your treehouse, sixty feet in the air. Just you, your partner, your officiant, and the sky.',
      'With every package.'),
 ]
+
+
+def spaces_rows():
+    """SPACES as the page shows them. Under W1 (the ledger, items 2 to 4): the bridge's unproven "no other wedding aisle
+    like this in the Southeast" comes off; the Fire Circle's note names The Vow and Firelight, the Sky Deck's The Vow
+    (both said "With every package", false for The Crossing's bridge vows and The Falls' waterfall)."""
+    if not w1.on():
+        return SPACES
+    e = w1.WORDS['elopements']
+    rows = [list(r) for r in SPACES]
+    rows[0][4] = e['bridge_words']
+    rows[1][5] = e['fire_note']
+    rows[2][5] = e['deck_note']
+    return [tuple(r) for r in rows]
 
 # The gifts, in every card: said as given, never priced, no dollar figure beside them (Letter Law 1;
 # Mick, 2026-10-28 ~07:30 ET). "And from us:" comes before them.
@@ -200,6 +217,44 @@ FAQ = [
 ]
 
 
+def faq_rows():
+    """FAQ as the page shows it. Under W1 (the ledger, items 7 and 8): the weather answer carries the agreement's own
+    rule in place of "a weather contingency plan" nobody has; the weekday answer loses "the best light" (the sun is the
+    same on any weekday) for the two true prices."""
+    if not w1.on():
+        return FAQ
+    e = w1.WORDS['elopements']
+    swap = {'What about weather?': e['faq_weather'], 'Can we elope on a weekday?': e['faq_weekday']}
+    return [(q, swap.get(q, a)) for q, a in FAQ]
+
+
+def card_items(name, items):
+    """A card's list as shown and as the schema reads it. Under W1 The Vow gains its bridge line after its vows line
+    (the ledger, item 6; tiers ruling 2, Mick's own words from the Founding Year page)."""
+    if w1.on() and name == 'The Vow':
+        items = list(items)
+        items.insert(2, w1.WORDS['elopements']['vow_bridge_line'])
+    return list(items)
+
+
+def nights_html(name):
+    """The small nights line under a card's price (the ledger, item 5; four-offers-sheet.md): its own class, never in
+    the h3 (check_packages reads the name there) and never lf-pkg__when (the engine's Falls test reads that)."""
+    if not w1.on():
+        return ''
+    label = w1.WORDS['elopements']['nights'].get(name, '')
+    return f'<p class="lf-pkg__nights">{label}</p>' if label else ''
+
+
+def door_html(name):
+    """The plan's "See your day" under a card, to /your-day set to its own package (open-door.md 1.5): only for the
+    packages the picker carries (The Vow, Firelight; The Crossing follows ruling 3 and gets none here). Bare
+    package key, nothing else on the address: no src, no utm."""
+    if not w1.on() or slug(name) not in ('the-vow', 'firelight'):
+        return ''
+    return f'<a href="/your-day?package={slug(name)}" class="lf-link lf-pkg__day">{w1.WORDS["elopements"]["door"]}</a>'
+
+
 # The cards' order (the Critic's site-audit sheet and the Marketer, 2026-11-08: high to low, Crossing,
 # Vow, Firelight, the Falls after as the card that takes no date yet; Mick placed Firelight second on
 # 2026-11-02, so this waits for his ear). False: Vow, Firelight, Crossing, as he placed them. One line.
@@ -221,7 +276,7 @@ def package(name, price, when, lead, items, close, links=None):
     featured = name == 'The Crossing'
     when_html = f'<p class="lf-pkg__when">{when}</p>' if when else ''
     lead_html = f'<p class="lf-pkg__lead">{lead}:</p>' if lead else ''
-    lis = ''.join(f'<li>{i}</li>' for i in items)
+    lis = ''.join(f'<li>{i}</li>' for i in card_items(name, items))
     notes = [close] if isinstance(close, str) else (close or [])
     close_html = ''.join(f'<p class="lf-pkg__note">{n}</p>' for n in notes)
     if links:
@@ -236,9 +291,9 @@ def package(name, price, when, lead, items, close, links=None):
     return f'''          <article class="lf-pkg{' lf-pkg--featured' if featured else ''} lf-rise">
             <h3 class="lf-h3 lf-pkg__name">{name}</h3>
             <p class="lf-pkg__price">{price} <span>plus tax</span></p>
-            {when_html}{lead_html}<ul class="lf-acorns lf-pkg__list">{lis}</ul>
+            {nights_html(name)}{when_html}{lead_html}<ul class="lf-acorns lf-pkg__list">{lis}</ul>
             <p class="lf-pkg__gift">{GIFTS_FIRELIGHT if name == FIRELIGHT_NAME else GIFTS}</p>
-            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}{close_html}{go_html}
+            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}{close_html}{go_html}{door_html(name)}
           </article>
 '''
 
@@ -254,7 +309,7 @@ def waterfall():
             <div class="lf-pkg__shade">
             <h3 class="lf-h3 lf-pkg__name" id="pk-water">{WATERFALL_NAME}</h3>
             <p class="lf-pkg__price">{w['price']} <span>plus tax</span></p>
-            <p class="lf-pkg__when">{w['about']}</p>
+            {nights_html(WATERFALL_NAME)}<p class="lf-pkg__when">{w['about']}</p>
             <p class="lf-pkg__lead">{w['lead']}:</p><ul class="lf-acorns lf-pkg__list">{lis}</ul>
             <p class="lf-pkg__gift">{GIFTS}</p>
             {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}<p class="lf-pkg__note">{w['close']}</p>
@@ -301,7 +356,11 @@ def schema_elopements():
     offers = []
     for name, price, when, lead, items, close, *_ in ordered_packages():
         # Firelight's gift is The Morning After alone (Mick, 2026-12-02), so its offer says what its card says.
-        lines = ([when] if when else []) + ([lead + ':'] if lead else []) + list(items) + [GIFTS_FIRELIGHT if name == FIRELIGHT_NAME else GIFTS]
+        # Under W1 (the ledger, item 11) The Crossing's listing opens with its nights, which its list never says; The
+        # Vow's and Firelight's lists already open with theirs. Everything else follows the card's own lines.
+        nights = w1.WORDS['elopements']['nights'].get(name, '') if w1.on() else ''
+        opening = [nights + '.'] if nights and not any(x.lower().startswith(nights.lower()) for x in items) else []
+        lines = opening + ([when] if when else []) + ([lead + ':'] if lead else []) + card_items(name, items) + [GIFTS_FIRELIGHT if name == FIRELIGHT_NAME else GIFTS]
         lines += [close] if isinstance(close, str) else list(close or [])
         if name == FIRELIGHT_NAME:
             # Two prices, two offers (2026-12-04): the weekday one and the Friday-or-Saturday one, each ending June 30, 2027.
@@ -335,9 +394,29 @@ def page_elopements():
     spaces = ''.join(
         f'<figure class="lf-space lf-rise">{B.pic(img, alt, "(min-width: 900px) 33vw, 100vw")}<figcaption>'
         f'<span class="lf-chapter__n">{kicker}</span><h3 class="lf-h3">{title}</h3><p>{words}</p><p class="lf-space__note">{note}</p></figcaption></figure>'
-        for img, alt, title, kicker, words, note in SPACES)
+        for img, alt, title, kicker, words, note in spaces_rows())
     packages = ''.join(package(*p) for p in ordered_packages()) + waterfall()
-    faq = ''.join(f'<details class="lf-faq__item"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
+    faq = ''.join(f'<details class="lf-faq__item"><summary>{q}</summary><p>{a}</p></details>' for q, a in faq_rows())
+    # W1's lines on this page (scripts/site/w1.py), each empty with W1 off so the page builds as before.
+    e = w1.WORDS['elopements']
+    statement = e['statement'] if w1.on() else 'Most elopement venues give you a pretty backdrop. We give you a transformation.'
+    shared_line = f'\n          <p class="lf-lead lf-rise lf-pkgs__shared">{e["shared_line"]}</p>' if w1.on() else ''
+    after_send = e['after_send'] if w1.on() else "The forest knows you're coming. We'll be in touch soon."
+    # The front door (the route of 2026-12-10): the hero's third link, and under the cards the strip and the button, only
+    # with every slot worded (w1.front_door_on). Bare /your-day: no query, no src, no utm, nothing for the tag manager.
+    fd = w1.WORDS['front_door']
+    hero_door = f'<a href="/your-day" class="lf-link lf-door">{fd["door"]}</a>' if w1.front_door_on() else ''
+    strip = ''
+    if w1.front_door_on():
+        strip = ('\n        <ul class="lf-four lf-rise">' + ''.join(f'<li>{fd[k]}</li>' for k in ('answer', 'price', 'hold', 'yours')) + '</ul>'
+                 f'\n        <p class="lf-actions lf-rise lf-four__go"><a href="/your-day" class="lf-btn">{ACORN}{fd["door"]}</a></p>')
+    reviews = B.reviews_section(review_list()) if w1.on() else B.REVIEWS
+    legal = '' if (w1.on() and e['legal_footer_down']) else f'''
+    <!-- ========== THE SMALL PRINT ========== -->
+    <section class="lf-el-legal" aria-label="About Loxley Forest elopements">
+      <p>Loxley Forest is a luxury treehouse accommodation where couples celebrate life's most meaningful moments: elopements, anniversaries, proposals, and intimate family gatherings, surrounded by 42 acres of mountain forest, 60 feet in the air. Our elopement experience add-ons transform your treehouse stay into something sacred. Simple. Beautiful. Intentional.</p>
+    </section>
+'''
     body = f'''
     <!-- ========== HERO: the aisle ========== -->
     <section class="lf-hero lf-hero--page" aria-label="Elopements">
@@ -347,7 +426,7 @@ def page_elopements():
         <p class="lf-eyebrow">Elopements at Loxley Forest</p>
         <h1 class="lf-h1">Your aisle is a hundred feet long <em>and sixty feet in the air</em></h1>
         <p class="lf-lead">No ballrooms. No banquet chairs. No receiving line. Just two people, an ancient forest, and a ceremony as dramatic as the love that brought you here.</p>
-        <div class="lf-actions"><a href="#inquiry" class="lf-btn lf-btn--ghost">Inquire about your date</a><a href="#packages" class="lf-link">See the packages</a></div>
+        <div class="lf-actions"><a href="#inquiry" class="lf-btn lf-btn--ghost">Inquire about your date</a><a href="#packages" class="lf-link">See the packages</a>{hero_door}</div>
       </div>
     </section>
 
@@ -355,7 +434,7 @@ def page_elopements():
     <section class="lf-sec lf-light lf-center" aria-labelledby="ai-h">
       <div class="lf-wrap">
         <p class="lf-eyebrow lf-rise" id="ai-h">The aisle</p>
-        <p class="lf-statement lf-rise">Most elopement venues give you a pretty backdrop. We give you a transformation.</p>
+        <p class="lf-statement lf-rise">{statement}</p>
         <div class="lf-body lf-rise">
           <p>Your ceremony begins on solid ground. You walk together toward the rope bridge: a hundred feet of suspended pathway over the forest floor, swaying gently between two ancient white oaks. Every step is a choice. Every step is toward each other. By the time you reach the other side, the ordinary world is behind you, and you're standing in the canopy, sixty feet above the earth, in a place that was built for exactly this moment.</p>
           <p>Say your vows on the deck of a treehouse a family built with their own hands. Exchange rings beside a fire pit set at the four compass points. Let the forest witness it. Let the silence hold it.</p>
@@ -379,15 +458,15 @@ def page_elopements():
         <div class="lf-center">
           <p class="lf-eyebrow lf-rise">Elopement packages</p>
           <h2 class="lf-h2 lf-rise" id="pk-h">Four tiers. <em>One unforgettable beginning.</em></h2>
-          <p class="lf-lead lf-rise">{PACKAGES_LEAD}</p>
+          <p class="lf-lead lf-rise">{PACKAGES_LEAD}</p>{shared_line}
         </div>
         <div class="lf-pkgs">
 {packages}        </div>
-        <p class="lf-pkgs__small lf-rise">{UNDER_CARDS}</p>
+        <p class="lf-pkgs__small lf-rise">{UNDER_CARDS}</p>{strip}
       </div>
     </section>
 
-{B.REVIEWS}
+{reviews}
     <!-- ========== QUESTIONS ========== -->
     <section class="lf-sec lf-light" aria-labelledby="fq-h">
       <div class="lf-wrap lf-faq">
@@ -497,7 +576,7 @@ def page_elopements():
           <p class="lf-inq__talk">Prefer to talk? Call us at <a href="tel:+17065024823">706-502-4823</a> or email <a href="mailto:stay@loxleyforest.com">stay@loxleyforest.com</a></p>
 
           <div id="elopement-success" class="lf-inq__done" role="status" hidden>
-            <p>The forest knows you're coming. We'll be in touch soon.</p>
+            <p>{after_send}</p>
             <p class="lf-inq__sig">Mick &amp; Livy</p>
           </div>
         </div>
@@ -527,13 +606,17 @@ def page_elopements():
         }});
       }})();
     </script>
-
-    <!-- ========== THE SMALL PRINT ========== -->
-    <section class="lf-el-legal" aria-label="About Loxley Forest elopements">
-      <p>Loxley Forest is a luxury treehouse accommodation where couples celebrate life's most meaningful moments: elopements, anniversaries, proposals, and intimate family gatherings, surrounded by 42 acres of mountain forest, 60 feet in the air. Our elopement experience add-ons transform your treehouse stay into something sacred. Simple. Beautiful. Intentional.</p>
-    </section>
-'''
+{legal}'''
     return 'elopements.html', head, gtm, body, '/book', False
+
+
+def review_list():
+    """The carousel's fourteen, with W1 on: quotes 1, 3 and 7 (food cooked in the house kitchen, which cannot be
+    permitted for paying guests; the add-ons item 10 takes down) swapped for the three in w1.py, in their places."""
+    out = list(B.REVIEW_LIST)
+    for slot, (_id, quote, credit) in zip((0, 2, 6), w1.WORDS['elopements']['quotes']):
+        out[slot] = (quote, credit)
+    return out
 
 
 import hashlib as _hashlib
@@ -544,10 +627,25 @@ def firelight_sha256():
     return _hashlib.sha256(_json.dumps({'card': card, 'weekend': FIRELIGHT_WEEKEND_PRICE}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 print(f'firelight card sha256 {firelight_sha256()} (the weekend price ruling of 2026-12-04; dark until his yes)')
 print(f"not-included line sha256 {_hashlib.sha256(NOT_INCLUDED.encode('utf-8')).hexdigest()} ({'shown' if SHOW_NOT_INCLUDED else 'off'}; dark until his yes)")
+print(f"W1 words sha256 {w1.sha256()} ({'ON' if w1.on() else 'off'}{', preview' if w1.PREVIEW else ''}; "
+      f"front door {'on' if w1.front_door_on() else 'off, words missing: ' + ', '.join(w1.missing_door_words())})")
+for _rule in w1.check_words():
+    raise SystemExit('W1 WORDS BREAK A RULE: ' + _rule)
 
 PAGES = [page_elopements]
 
 CSS = '''
+/* W1, the open door (scripts/site/w1.py): the nights line under a card's price, the "See your day" link under a card,
+   the shared line above the cards, and the four-item strip with its button (off until worded). */
+.lf-pkg__nights { margin: -6px 0 10px; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest-deep); }
+.lf-pkg--featured .lf-pkg__nights, .lf-pkg--soon .lf-pkg__nights { color: var(--on-dark-muted, #cfc7b8); }
+.lf-pkg__day { display: inline-block; margin-top: 10px; min-height: 44px; line-height: 44px; }
+.lf-pkgs__shared { margin-top: 14px; }
+.lf-four { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; }
+.lf-four li { padding: 14px 16px; background: var(--cream, #faf6ee); border: 1px solid rgba(61, 50, 40, 0.16); border-radius: 12px; font-size: 1.05rem; line-height: 1.5; }
+.lf-four__go { margin-top: 18px; justify-content: center; }
+.lf-door { min-height: 44px; display: inline-flex; align-items: center; }
+@media (min-width: 900px) { .lf-four { grid-template-columns: repeat(4, 1fr); } }
 .lf-el-coda { margin: 34px auto 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.3; color: var(--forest-deep); }
 
 .lf-spaces { display: grid; gap: 48px; margin-top: 44px; }

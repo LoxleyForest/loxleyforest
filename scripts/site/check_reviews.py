@@ -67,6 +67,36 @@ def main():
 
     page_bad = 0
     reviews = by_id(raw)
+
+    # W1 (scripts/site/w1.py, the ledger's item 12): /elopements swaps carousel quotes 1, 3 and 7 for three guests' words
+    # that name no food made by the house and no add-ons. Each must be verbatim in the review its id names, a five-star
+    # review, credited to that reviewer, and name no platform, like every quote above.
+    sys.path.insert(0, HERE)
+    import w1  # noqa: E402
+    w1_bad = 0
+    for rid, quote, credit in w1.WORDS["elopements"]["quotes"]:
+        problems = []
+        if rid not in reviews:
+            problems.append("no such id in all.md")
+        else:
+            heading, paras = reviews[rid]
+            body = " ".join(paras)
+            if not re.search(r"\b5 stars\b", heading):
+                problems.append("not a five-star review")
+            if not re.match(re.escape(credit.split(" · ")[0]) + "(, | · )", heading):
+                problems.append("credit's name is not the reviewer's")
+            for part in quote.split(" ... "):
+                if part not in body:
+                    problems.append("not verbatim in %s: %s" % (rid, part[:60]))
+        if PLATFORM.search(quote + " " + credit):
+            problems.append("names a platform")
+        if re.search(r"pastr|breakfast|cook|treats|add-on|food", quote, re.I):
+            problems.append("names food made by the house or an add-on, which the swap exists to take off")
+        for pr in problems:
+            print("W1 QUOTE %s (%s): %s" % (rid, credit, pr))
+        w1_bad += bool(problems)
+    print("W1's three quotes for /elopements: %d checked, %d failing" % (len(w1.WORDS["elopements"]["quotes"]), w1_bad))
+    bad += w1_bad
     page = block(open(os.path.join(HERE, "reviews_data.py"), encoding="utf-8").read(), "REVIEWS")
     seen = set()
     for rid, body, credit, month in page:

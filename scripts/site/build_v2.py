@@ -530,14 +530,17 @@ def quote_card():
             f'<figcaption>{escape(by, quote=False)}</figcaption></figure></div></template>')
 
 
-def _reviews():
+def _reviews(review_list=None):
+    """The carousel. A page may pass its own list of (quote, credit): /elopements swaps three quotes under W1
+    (scripts/site/w1.py, the ledger's item 12); every list is proved verbatim by check_reviews.py."""
     from html import escape
-    n = len(REVIEW_LIST)
+    review_list = review_list or REVIEW_LIST
+    n = len(review_list)
     cards = ''.join(
         f'\n            <figure class="lf-rv__card" role="group" aria-roledescription="review" aria-label="{i} of {n}">'
         f'<blockquote class="lf-rv__quote"><p>“{escape(q, quote=False)}”</p></blockquote>'
         f'<figcaption class="lf-rv__by">{escape(a, quote=False)}</figcaption></figure>'
-        for i, (q, a) in enumerate(REVIEW_LIST, 1))
+        for i, (q, a) in enumerate(review_list, 1))
     chev = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
     # The controls come before the track in the page: above the cards on phones (clear of the fixed
     # Book button), moved below them from 768 px by CSS order.
@@ -568,6 +571,7 @@ def _reviews():
 
 
 REVIEWS = _reviews()
+reviews_section = _reviews
 
 
 # The ad click on every inquiry form (2026-11-02, loxley-rescue GATEHOUSE-SPEC 22): Google's click id
@@ -675,13 +679,17 @@ TREEHOUSE_FEATURES = [feature(n) for n in (
 
 
 def schema_home():
+    # "A second treehouse is coming soon." leaves the listing under W1 (the ledger, item 15: Treehouse 2 waits on the 2027
+    # calendar selling out, slow-build.md:136-138); scripts/site/w1.py, off until Mick's yes by hash.
+    import w1
+    second = '' if w1.on() else ' A second treehouse is coming soon.'
     return {
         '@context': 'https://schema.org', '@type': 'LodgingBusiness', '@id': SITE + '/#lodging',
         'name': 'Loxley Forest', 'url': SITE,
         'description': ('A hand-built luxury treehouse sixty feet up in the canopy of a North Georgia cove forest, reached by a '
                          'hundred-foot suspended rope bridge, on 42 acres at 1,470 feet in Dahlonega, Georgia, just over an hour '
                          'from Atlanta. One treehouse; it sleeps 4 comfortably and up to 6 guests. Children and up to two '
-                         'well-behaved dogs are welcome. No smoking. A second treehouse is coming soon.'),
+                         'well-behaved dogs are welcome. No smoking.' + second),
         'email': 'stay@loxleyforest.com', 'telephone': '+1-706-502-4823',
         'image': [SITE + '/images/EQ3A0906.webp'],
         'address': ADDRESS, 'checkinTime': '15:00', 'checkoutTime': '11:00',

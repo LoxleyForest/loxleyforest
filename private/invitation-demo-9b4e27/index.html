@@ -141,6 +141,16 @@
 .yd-cal .gh-hint { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; letter-spacing: 0; text-transform: none; color: var(--forest-deep); }
 .yd-cal .gh-day { min-height: 46px; }
 .yd-ask .lf-inq { max-width: 640px; margin: 0 auto; }
+/* W1, the open door: the line under the price from the engine's routing read; the front door's slots (off until worded). */
+.eo-next { margin: 0; padding: 12px 16px; border-left: 3px solid var(--forest-deep); background: var(--white); font-size: 17px; line-height: 1.5; color: var(--forest-deep); }
+.yd-how { margin-top: 14px; }
+.yd-back { margin: -10px 0 22px; font-size: 15px; }
+.yd-back a[hidden], .yd-four[hidden], .yd-how[hidden] { display: none; }
+.yd-four { margin: 30px 0 0; }
+/* Firelight on the picker (W1): its price is the card's two-price sentence, so it takes the row below the name, wrapping,
+   in plain case; the other packages keep their one short price beside the name. */
+.yd-pkg--long { grid-template-columns: 26px 1fr; }
+.yd-pkg--long .yd-pkg__price { grid-column: 2; white-space: normal; text-transform: none; letter-spacing: 0; font-size: 14px; line-height: 1.45; }
 .yd-ask .lf-eyebrow:empty, .yd-ask .lf-lead:empty { display: none; }
 </style>
 </head>
@@ -298,6 +308,14 @@
   })();
   var DEMO = !PUBLIC && W.demo && typeof W.demo === 'object' ? W.demo : null;
   var DEMO_PUBLIC = PUBLIC && W.demo_public && typeof W.demo_public === 'object' ? W.demo_public : null;
+  // W1, the open door (scripts/site/w1.py, the block lf-w1-words, written only when W1 is on; public mode only): the
+  // picker's heading, Firelight's own lead, the line under the price from the engine's routing read (`next`: page,
+  // letter or by_hand), ?package= and ?date= on the address, a day inside two weeks with its Ask, the front door's
+  // slots, and `next` kept for the thank-you page. Without the block, nothing below changes.
+  var W1 = (function () {
+    try { var n = document.getElementById('lf-w1-words'); var v = n && JSON.parse(n.textContent); return PUBLIC && v && v.ready === true ? v : null; } catch (e) { return null; }
+  })();
+  var ISO = /^\d{4}-\d{2}-\d{2}$/;
   var keys = window.__ghKeys || {};
   var wait = root.querySelector('[data-eo-wait]');
   var body = root.querySelector('[data-eo-body]');
@@ -534,7 +552,9 @@
     if (!form) return;
     function set(name, value) { var f = form.querySelector('[name="' + name + '"]'); if (f) f.value = value; }
     set('preferred_date', vars.dates);
-    set('check_in', /^\d{4}-\d{2}-\d{2}$/.test(o.check_in || '') ? o.check_in : '');
+    set('check_in', ISO.test(o.check_in || '') ? o.check_in : '');
+    // The door's read, for the thank-you page's line (W1): kept in this tab only, never on the address.
+    try { if (W1) sessionStorage.setItem('yd_next', typeof o.next === 'string' ? o.next : ''); } catch (e) {}
     var pd = form.querySelector('[name="preferred_date"]');
     if (pd && !pd.hasAttribute('data-clears-check-in')) {
       pd.setAttribute('data-clears-check-in', '');
@@ -592,10 +612,14 @@
     if (pub) {
       // The public door: how the money would go, the open days near it, and the one button, which
       // fills the form below and asks Mick. Nothing held, nothing charged.
+      // W1: under the price, one line from the engine's own routing read (open-door.md 1.1), in its three states; a
+      // missing or unknown `next` shows no line, never a fallback. In the by-hand state the call line stays off.
+      var nextLine = W1 && W1.next && typeof W1.next[o.next] === 'string' && W1.next[o.next] ? el('p', { 'class': 'eo-next', text: W1.next[o.next] }) : null;
       var askBox = part('eo-ask-h', w('yd_ask_h'), [el('p', { 'class': 'eo-hold', text: w('yd_ask_line') })]);
       var askBtn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-askbtn', text: w('yd_ask_button'),
         onclick: function () { fillForm(o); } });
-      show(common.concat([plan, openDatesBlock(o, 'public', null), askBox, el('section', { 'class': 'eo-part eo-sign', 'aria-label': askBtn.textContent }, [askBtn]), call]));
+      show(common.concat([nextLine, plan, openDatesBlock(o, 'public', null), askBox, el('section', { 'class': 'eo-part eo-sign', 'aria-label': askBtn.textContent }, [askBtn]),
+        W1 && o.next === 'by_hand' ? null : call]));
       return;
     }
 
@@ -703,10 +727,31 @@
     var PK = (function () { try { var n = document.getElementById('lf-yd-packages'); return (n && JSON.parse(n.textContent)) || []; } catch (e) { return []; } })();
     var pickBox = root.querySelector('[data-yd-pick]');
     var pkg = PK[0] && PK[0].key || '', open = [], month = null, picked = null;
+    // W1 (open-door.md 1.5): ?package= names a package the picker carries (anything else is ignored and the first
+    // stands); ?date= is a day the page reads at once, open or not. Nothing else on the address is read.
+    var wantDate = '';
+    if (W1) {
+      try {
+        var q = new URLSearchParams(location.search);
+        var wantPkg = q.get('package') || '';
+        if (PK.some(function (p) { return p.key === wantPkg; })) pkg = wantPkg;
+        if (ISO.test(q.get('date') || '')) wantDate = q.get('date');
+      } catch (e) {}
+    }
     top.eyebrow.textContent = w('yd_eyebrow');
     top.h1.textContent = w('yd_h1');
-    top.lead.textContent = w('yd_lead');
+    // Firelight's own lead (W1, the approved letter's words); every other package the bridge lead.
+    function setLead() { top.lead.textContent = W1 && pkg === 'firelight' && W1.yd_lead_firelight ? W1.yd_lead_firelight : w('yd_lead'); }
+    setLead();
     top.lead.hidden = false;
+    // The front door's slots (W1, the route of 2026-12-10), only with every word in: the cold-arrival line, the link
+    // back to the packages, the four-item strip.
+    if (W1 && W1.door_ready && W1.door) {
+      var how = document.querySelector('[data-yd-how]'), back = document.querySelector('[data-yd-back]'), four = document.querySelector('[data-yd-four]');
+      if (how) { how.textContent = W1.door.yd_how; how.hidden = false; }
+      if (back) { back.textContent = W1.door.yd_back; back.hidden = false; }
+      if (four) { ['answer', 'price', 'hold', 'yours'].forEach(function (k) { four.appendChild(el('li', { text: W1.door[k] })); }); four.hidden = false; }
+    }
     var fe = document.querySelector('[data-yd-form-eyebrow]'), fh = document.querySelector('[data-yd-form-h]'), fl = document.querySelector('[data-yd-form-lead]');
     if (fe) fe.textContent = w('yd_ask_h');
     if (fh) fh.textContent = w('yd_form_h');
@@ -735,7 +780,11 @@
         month = open.length ? open[0].slice(0, 7) : null;
         wait.hidden = true; wait.textContent = '';
         if (!open.length) { wait.hidden = false; wait.textContent = w('yd_no_dates'); }
+        // W1: the day the link asked for, read once; the calendar opens on its month when it is open.
+        var ask = wantDate; wantDate = '';
+        if (ask && open.indexOf(ask) >= 0) month = ask.slice(0, 7);
         drawPick();
+        if (ask) pick(ask);
       }).catch(function () {
         wait.hidden = false; wait.textContent = [w('failure'), w('questions')].join(' ');
         drawPick();
@@ -743,17 +792,20 @@
     }
     function drawPick() {
       pickBox.textContent = '';
-      var pk = el('fieldset', { 'class': 'yd-pkgs' }, [el('legend', { 'class': 'yd-pick__h', text: w('yd_package_h') })].concat(PK.map(function (p) {
+      var pk = el('fieldset', { 'class': 'yd-pkgs' }, [el('legend', { 'class': 'yd-pick__h', text: (W1 && W1.yd_package_h) || w('yd_package_h') })].concat(PK.map(function (p) {
         var input = el('input', { type: 'radio', name: 'yd-pkg', value: p.key, id: 'yd-pkg-' + p.key,
-          onchange: function () { pkg = p.key; loadDates(); } });
+          onchange: function () { pkg = p.key; setLead(); loadDates(); } });
         if (p.key === pkg) input.checked = true;
-        return el('label', { 'class': 'yd-pkg', 'for': input.id }, [input, el('span', { 'class': 'yd-pkg__name', text: p.name }),
+        // A price that is a sentence (Firelight's two prices, W1) takes the row below the name and wraps.
+        return el('label', { 'class': 'yd-pkg' + ((p.price || '').length > 24 ? ' yd-pkg--long' : ''), 'for': input.id }, [input, el('span', { 'class': 'yd-pkg__name', text: p.name }),
           el('span', { 'class': 'yd-pkg__price', text: p.price || '' })]);
       })));
       var falls = el('p', { 'class': 'yd-note', text: w('yd_falls_note') });
+      // W1, ruling 3 option A: a note for The Crossing while it is off the picker (the Writer's words, w1.CROSSING_NOTE).
+      var crossing = W1 && W1.crossing_on_picker === false && W1.crossing_note ? el('p', { 'class': 'yd-note', text: W1.crossing_note }) : null;
       var cal = el('div', { 'class': 'yd-cal' }, [el('h2', { 'class': 'yd-pick__h', text: w('yd_date_h') }),
         month ? calendar() : null, el('p', { 'class': 'yd-note', text: month ? w('yd_date_hint') : '' })]);
-      pickBox.appendChild(el('div', { 'class': 'yd-pick__pkg' }, [pk, falls]));
+      pickBox.appendChild(el('div', { 'class': 'yd-pick__pkg' }, [pk, falls, crossing]));
       pickBox.appendChild(cal);
     }
     // One month of open arrival days, in the booking calendar's own clothes (css/gatehouse.css).
@@ -789,6 +841,20 @@
         : G.api(API, '/v1/your-day', { package: pkg, check_in: day }, 20000);
       got.then(function (o) {
         if (!o || o.available === false) {
+          // W1 (open-door.md 1.5): a day inside two weeks shows the by-hand line and the Ask for that very date, in
+          // place of yd_too_soon's phone number; the questions line is dropped. F2's answer carries next by_hand and
+          // the stay's check_in and check_out; an older engine's does not, and the tapped day stands in.
+          if (W1 && o && o.reason === 'too_soon' && W1.next) {
+            var ci = ISO.test(o.check_in || '') ? o.check_in : day;
+            var co = ISO.test(o.check_out || '') ? o.check_out : '';
+            vars.dates = co ? dates(ci, co) : G.long(ci);
+            var soon = { package: { key: pkg }, check_in: ci, check_out: co, next: 'by_hand' };
+            var soonBtn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-askbtn', text: w('yd_ask_button'),
+              onclick: function () { fillForm(soon); } });
+            show([el('p', { 'class': 'eo-next', role: 'alert', text: W1.next[o.next] || W1.next.by_hand }), openDatesBlock(o, 'public', null),
+              el('section', { 'class': 'eo-part eo-sign', 'aria-label': soonBtn.textContent }, [soonBtn])]);
+            return;
+          }
           var why = o && o.reason === 'too_soon' ? w('yd_too_soon') : w('yd_not_open');
           show([el('p', { 'class': 'eo-lead-in', role: 'alert', text: why }), openDatesBlock(o || {}, 'public', null), el('p', { 'class': 'eo-call', text: w('questions') })]);
           return;
