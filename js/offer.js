@@ -504,7 +504,10 @@
       var got = DEMO_PUBLIC ? Promise.resolve({ dates: (DEMO_PUBLIC.open || {})[pkg] || [] })
         : G.api(API, '/v1/your-day/dates?package=' + encodeURIComponent(pkg), null, 20000);
       got.then(function (r) {
-        open = (Array.isArray(r) ? r : (r && r.dates) || []).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort();
+        // The engine answers {package, from, to, dates: [{check_in, check_out}]} (gatehouse/your_day.py, live 2026-12-05);
+        // a bare list of ISO days is read the same way.
+        open = (Array.isArray(r) ? r : (r && r.dates) || []).map(function (d) { return d && typeof d === 'object' ? d.check_in : d; })
+          .filter(function (d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort();
         month = open.length ? open[0].slice(0, 7) : null;
         wait.hidden = true; wait.textContent = '';
         if (!open.length) { wait.hidden = false; wait.textContent = w('yd_no_dates'); }
