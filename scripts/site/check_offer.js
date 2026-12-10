@@ -165,8 +165,8 @@ function statics() {
   // yes by hash, or the preview build). Off, the old rule holds: no page links /your-day. On, only the allow-list does
   // (the front-door route's edit of these lines), each door bare or carrying only its package.
   const w1m = /<script type="application\/json" id="lf-w1-words">([\s\S]*?)<\/script>/.exec(yd);
-  const W1 = w1m ? JSON.parse(w1m[1].replace(/<\\\//g, '</')) : null;
-  const W1_ON = !!(W1 && W1.ready === true);
+  W1 = w1m ? JSON.parse(w1m[1].replace(/<\\\//g, '</')) : null;
+  W1_ON = !!(W1 && W1.ready === true);
   const ALLOW = ['elopements.html', 'elope-in-dahlonega.html', 'eloping-from-atlanta.html', 'christmas-new-years-elopement.html'];
   const linkingYd = fs.readdirSync(ROOT).filter((n) => n.endsWith('.html') && n !== 'your-day.html').filter((n) => /href="\/?your-day[^"]*"/.test(read(n)));
   if (!W1_ON) check(linkingYd.length === 0, '/your-day is linked from no page' + (linkingYd.length ? ': ' + linkingYd.join(', ') : ''));
@@ -196,6 +196,9 @@ function statics() {
     'while they wait, /book\'s own live line');
   check(has(h, 'book-hero-phone-828') && has(h, 'lf-bk-top'), 'the dusk photograph from /book');
 }
+
+// W1's state, read from the built /your-day in statics() (scripts/site/w1.py): on only with Mick's yes or the preview build.
+let W1 = null, W1_ON = false;
 
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -528,7 +531,8 @@ async function main() {
     await page.goto(BASE + '/your-day');
     await until(() => visible(page, '.yd-pkg'));
     check((await text(page, '[data-eo-h1]')) === WORDS.yd_h1 && (await text(page, '[data-eo-lead]')) === WORDS.yd_lead, 'the page\'s own words over the photograph');
-    check((await page.$$eval('.yd-pkg', (l) => l.length)) === 2 && (await page.isChecked('#yd-pkg-the-crossing')), 'two packages, the first chosen');
+    const want = W1_ON ? (W1.crossing_on_picker ? 3 : 2) : 2;
+    check((await page.$$eval('.yd-pkg', (l) => l.length)) === want && (await page.isChecked(W1_ON && !W1.crossing_on_picker ? '#yd-pkg-the-vow' : '#yd-pkg-the-crossing')), want + ' packages, the first chosen');
     check(has(await text(page, '.yd-pkg__price'), 'plus tax'), 'each package with its card\'s price');
     await until(() => visible(page, '.yd-cal .gh-day'));
     check(rec.dateReads.join() === 'the-crossing' && rec.dayReads.length === 0, 'the open days read for the chosen package, nothing else asked');
@@ -555,9 +559,16 @@ async function main() {
     check(rec.checkouts.length === 0 && rec.asks.length === 0 && rec.holds.length === 0, 'nothing posted to the engine by the button: the form is the ask');
     // a day the engine refuses, from the open dates
     await page.click('.yd-cal [data-day="2027-04-23"]');
-    await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), WORDS.yd_too_soon));
-    check(rec.dayReads.length === 2 && !(await visible(page, '#eo-askbtn')) && (await page.$$eval('.eo-dates-list .eo-date', (l) => l.length)) === 3,
-      'a day the engine refuses: its own line, no button, the open days near it');
+    if (!W1_ON) {
+      await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), WORDS.yd_too_soon));
+      check(rec.dayReads.length === 2 && !(await visible(page, '#eo-askbtn')) && (await page.$$eval('.eo-dates-list .eo-date', (l) => l.length)) === 3,
+        'a day the engine refuses: its own line, no button, the open days near it');
+    } else {
+      // W1 (open-door.md 1.5): a day inside two weeks shows the by-hand line and the Ask for that date (check_w1.js proves it).
+      await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), W1.next.by_hand));
+      check(rec.dayReads.length === 2 && (await visible(page, '#eo-askbtn')) && (await page.$$eval('.eo-dates-list .eo-date', (l) => l.length)) === 3,
+        'W1 on: a day the engine refuses as too soon: the by-hand line, the Ask, the open days near it');
+    }
     // another package reloads the days (The Vow: Firelight is off the public page since 2026-12-04)
     await page.click('label[for="yd-pkg-the-vow"]');
     await until(() => rec.dateReads.length === 2);

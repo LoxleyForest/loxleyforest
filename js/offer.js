@@ -572,7 +572,8 @@
         var input = el('input', { type: 'radio', name: 'yd-pkg', value: p.key, id: 'yd-pkg-' + p.key,
           onchange: function () { pkg = p.key; setLead(); loadDates(); } });
         if (p.key === pkg) input.checked = true;
-        return el('label', { 'class': 'yd-pkg', 'for': input.id }, [input, el('span', { 'class': 'yd-pkg__name', text: p.name }),
+        // A price that is a sentence (Firelight's two prices, W1) takes the row below the name and wraps.
+        return el('label', { 'class': 'yd-pkg' + ((p.price || '').length > 24 ? ' yd-pkg--long' : ''), 'for': input.id }, [input, el('span', { 'class': 'yd-pkg__name', text: p.name }),
           el('span', { 'class': 'yd-pkg__price', text: p.price || '' })]);
       })));
       var falls = el('p', { 'class': 'yd-note', text: w('yd_falls_note') });

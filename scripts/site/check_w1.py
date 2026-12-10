@@ -63,8 +63,10 @@ def main():
     yd_html = read('your-day.html')
     m = re.search(r'<script type="application/json" id="lf-w1-words">(.*?)</script>', yd_html, re.S)
     built_on = bool(m and json.loads(m.group(1).replace('<\\/', '</')).get('ready') is True)
-    print(f'  W1 words sha256: {w1.sha256()} (built {"ON" if built_on else "off"}; module {"on" if w1.on() else "off"})')
-    check(built_on == w1.on(), 'the build and the module agree on whether W1 is on')
+    # The build decides the state: a preview build (LF_PREVIEW_W1=1) is on while this process's module reads off.
+    print(f'  W1 words sha256: {w1.sha256()} (built {"ON" if built_on else "off"}{"; approved" if w1.APPROVED_SHA256 == w1.sha256() else ""})')
+    check(w1.APPROVED_SHA256 is None or w1.APPROVED_SHA256 == w1.sha256(), 'APPROVED_SHA256 is None or names the current hash')
+    front_door_on = built_on and not w1.missing_door_words()
 
     # always
     s2 = open(w1.S2_BLOCK, encoding='utf-8').read()
@@ -82,7 +84,7 @@ def main():
     check(llms[33] == '- ' + w1.WORDS['llms']['line34'], 'llms.txt line 34: The Crossing with its two nights (item 18)')
     flat = json.dumps(w1.WORDS, ensure_ascii=False)
     check('—' not in flat and 'venue' not in flat.lower(), 'no em dash and no "venue" anywhere in W1\'s words')
-    check(not w1.front_door_on() or not w1.missing_door_words(), 'the front door is on only with every slot worded')
+    check(not front_door_on or not w1.missing_door_words(), 'the front door is on only with every slot worded')
 
     el = read('elopements.html')
     pages = ['elopements.html', 'your-day.html', 'success-elopement.html', 'index.html', 'elope-in-dahlonega.html', 'eloping-from-atlanta.html', 'christmas-new-years-elopement.html']
@@ -109,14 +111,14 @@ def main():
         check(e['faq_weekday'] in t and 'best light' not in t, 'item 8: the weekday answer')
         check(e['after_send'] in el and "We'll be in touch soon" not in el, 'item 9: after the form is sent')
         check('lf-el-legal' not in el and 'add-ons transform' not in t, 'item 10: the small print is down')
-        check('Two nights.' in el and json.dumps(e['nights']['The Crossing'] + '.') in el, 'item 11: the listing\'s Crossing offer opens with its nights')
+        check('"description": "Two nights. As in The Vow' in el, 'item 11: the listing\'s Crossing offer opens with its nights')
         olds = ['breakfast experience cooked by Livy', "Livy's treats were wonderful", 'Their experience add-ons were amazing']
         check(all(o not in el for o in olds) and all(q.split(' ... ')[0] in el for _, q, _ in e['quotes']), 'item 12: the three quotes swapped')
         check(e['shared_line'] in t, 'sheet ruling 5: the shared line above the cards')
         doors = re.findall(r'href="/your-day[^"]*"', el)
-        check(sorted(doors) == ['href="/your-day?package=firelight"', 'href="/your-day?package=the-vow"'] or (w1.front_door_on() and sorted(doors) == ['href="/your-day"', 'href="/your-day"', 'href="/your-day?package=firelight"', 'href="/your-day?package=the-vow"']),
-              f'the doors on /elopements: The Vow\'s and Firelight\'s cards{", and the front door twice" if w1.front_door_on() else ""} ({len(doors)})')
-        check(('lf-four' in el) == w1.front_door_on(), 'the strip is on the page only with the front door on')
+        check(sorted(doors) == ['href="/your-day?package=firelight"', 'href="/your-day?package=the-vow"'] or (front_door_on and sorted(doors) == ['href="/your-day"', 'href="/your-day"', 'href="/your-day?package=firelight"', 'href="/your-day?package=the-vow"']),
+              f'the doors on /elopements: The Vow\'s and Firelight\'s cards{", and the front door twice" if front_door_on else ""} ({len(doors)})')
+        check(('<ul class="lf-four' in el) == front_door_on, 'the strip is on the page only with the front door on')
         check(e['door'] in t and 'venue' not in t.lower(), 'the door label on the page; "venue" nowhere on /elopements')
         for name in ('elope-in-dahlonega.html', 'eloping-from-atlanta.html', 'christmas-new-years-elopement.html'):
             check(read(name).count('href="/your-day?package=the-vow"') == 1, f'{name}: one door to The Vow')
@@ -131,7 +133,8 @@ def main():
         pk = json.loads(re.search(r'id="lf-yd-packages">(.*?)</script>', yd_html, re.S).group(1))
         keys = [p['key'] for p in pk]
         check('firelight' in keys and ('the-crossing' in keys) == w1.CROSSING_ON_PICKER, f'the picker carries Firelight{" and The Crossing" if w1.CROSSING_ON_PICKER else ", The Crossing off (ruling 3A)"} ({", ".join(keys)})')
-        check(yd['yd_description'] in yd_html and 'the sunset, ' not in yd_html, 'the snippet drops "the sunset, "')
+        meta = re.search(r'<meta name="description" content="([^"]*)"', yd_html)
+        check(bool(meta) and meta.group(1) == yd['yd_description'] and 'the sunset, ' not in meta.group(1), 'the snippet drops "the sunset, "')
         check(('data-yd-how' in yd_html) and ('data-yd-four' in yd_html), 'the front door\'s slots are on /your-day, hidden until worded')
 
     print(f'{len(fails)} failed')
