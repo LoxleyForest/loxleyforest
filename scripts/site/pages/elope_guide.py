@@ -10,10 +10,16 @@ wrote them. The Morning After line is the Writer's re-cut of 2026-12-04 (Firelig
 Nothing goes live without Mick's yes by the hash words_sha256() prints at build: until APPROVED_SHA256
 names it the page is noindex, in no nav, no sitemap and linked from nowhere.
 
-Still open before it can go live, whatever the hash: the Lumpkin County Probate Court's page read live
-(the {{COURT_READ}} marks; the workshop cannot reach the site), a Georgia attorney's read of the
-license lines, the rival rows and the "Not a wedding venue" line (Counsel), Mick's word on "No one
-paid to appear", and every rival quote re-read on its own page the day it publishes.
+Counsel's ship-now edits of 2026-12-10 (chief docs/briefs/2026-12-10-counsel-guide-ship-now.md, section 4,
+seventeen of them, applied by the Chief's route under Mick's standing term W1, build first, approve after)
+made the page need no attorney and no court call: every legal line is the code's words, the judges'
+council's or the Supreme Court's, and each points the couple to the court; no court-page placeholder is
+left; "Not a wedding venue" is cut (a legal label, not a fact; the page never says "venue"); the chapel row
+and the two lines Counsel could not re-read are cut; the five rivals' quotes were re-read word for word on
+December 9, 2026 and are dated so. Still open: Mick's yes by the hash, and one fact his alone, whether any
+business named here paid, was paid or has a deal with the house: until he confirms, the "paid" line is off
+(PAID_LINE_ON); on his yes it returns as PAID_LINE, a one-line change. Every rival quote is re-read on its
+own page the day it publishes.
 """
 import hashlib
 import html
@@ -27,7 +33,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SLUG = 'eloping-in-north-georgia'
 URL = B.SITE + '/' + SLUG
 APPROVED_SHA256 = None   # Mick's yes names the hash the build prints; until then the page is noindex and dark
-READ = 'November 11, 2026'   # the day the Scout read every rival's page; re-read and re-dated on publish day
+READ = 'December 9, 2026'   # the day Counsel re-read every rival's page, word for word (23:11 ET); re-read and re-dated on publish day
+# Whether any business named here paid, was paid or has a deal with the house is Mick's fact alone (Counsel, section 3).
+# Off until he confirms it; on his yes, PAID_LINE_ON = True puts the sentence back, word for word.
+PAID_LINE = 'No business named here paid to be listed, and we have no deal with any of them.'
+PAID_LINE_ON = False
 
 WORDS = {
     'title': 'Eloping in North Georgia: Costs, Places, License | Loxley Forest',
@@ -36,21 +46,21 @@ WORDS = {
     'h1': 'Eloping in North Georgia',
     'h1_em': 'a plain guide',
     'intro_1': ('You can elope in north Georgia at a state park, a chapel, a castle, a rented cabin, or a private treehouse like ours. '
-                'Published prices, read on November 11, 2026, run from an outdoor ceremony at Amicalola Falls Lodge "at no additional charge with prior approval" '
+                'Published prices, read on December 9, 2026, run from an outdoor ceremony at Amicalola Falls Lodge "at no additional charge with prior approval" '
                 'to $10,500 plus tax for our three-night package.'),
     'intro_2': 'Loxley Forest wrote this guide and sells packages in it.',
     'cost_h': 'What it costs',
-    'cost_lead': 'Prices as each business published them, linked, read on November 11, 2026. Ask them before you book.',
+    'cost_lead': 'Prices as each business published them, linked, read on December 9, 2026. Ask them before you book.',
     'cost_cols': ['Option', 'Published price', 'What it includes, in their words', 'Source', 'Read'],
     # (option, price, includes, source url, source label, read day). Each rival's words are the Scout's exact quotes
-    # of 2026-11-11; the castle's pages are undated and only the castle can confirm its prices.
+    # of 2026-11-11, re-read word for word by Counsel on 2026-12-09 (all 21 strings matched). The Juliette Chapel row
+    # is cut (Counsel, edit 4): its WeddingWire listing refused the workshop (403) and could not be re-read; it returns
+    # only when a browser read on publish day matches both quotes.
     'rivals': [
         ['Amicalola Falls Lodge', '"at no additional charge with prior approval"', 'An outdoor ceremony; the wedding party "limited to ten people"',
          'https://www.amicalolafallslodge.com/wedding-venues/', 'amicalolafallslodge.com', READ],
-        ['Juliette Chapel & Events, Dahlonega', '"$2,400 starting price"; "Ceremony: $300 starting price"', 'What each price covers is not stated on its listing',
-         'https://www.weddingwire.com/biz/juliette-chapel-events-dahlonega/3bac1b90df4410ae.html', 'Its WeddingWire listing', READ],
         ['Cavender Castle, near Dahlonega', '"$695" / "$1595" / "$2295"; all-inclusive "Starting at $4495"',
-         '"The couple, and up to four guests" / "up to ten guests" / "up to 25 guests"; the all-inclusive with "Two nights lodging at luxury hotel, or B&B near Dahlonega for the couple". Its pages are undated; only the castle can confirm the prices.',
+         '"The couple, and up to four guests" / "up to ten guests" / "up to 25 guests"; the all-inclusive with "Two nights lodging at luxury hotel, or B&B near Dahlonega for the couple". Only the castle can confirm its prices.',
          'https://cavendercastle.com/cheap-elopement-packages/', 'cavendercastle.com', READ],
         ['Ceremonies by Ben, officiant, Blairsville', '"Starts at $250."', '"a 10- 15 minute quick ceremony for just the two of you"',
          'https://gazelle-grasshopper-9fbk.squarespace.com/north-georgia-wedding-officiant-services', 'Its own page', READ],
@@ -64,26 +74,26 @@ WORDS = {
     'after_table': ('Each of our four is for the two of you and up to six guests, and each comes with The Morning After: champagne brunch carried across the bridge. '
                     'The Vow, The Crossing and The Falls add a small cake. Ours are plus tax. For anyone else\'s, ask whether tax is in.'),
     'law_h': 'The marriage license in Georgia',
-    'law_lead': "The law lines below quote Georgia's code or a court's own words.",
+    'law_lead': "The law lines below quote Georgia's code. For your own license, ask the court.",
     'law': [
         ['Who issues it.', 'The statute says marriage licenses "shall be issued only by the judge of the probate court or his clerk" (O.C.G.A. § 19-3-30(a)).'],
         ['Where.', 'The statute says that if one of you is a Georgia resident, "the license may be issued in any county of this state" (§ 19-3-30(b)(2)). '
                    'The statute says that if neither of you is a Georgia resident, "the license shall be issued in the county in which the ceremony is to be performed" (§ 19-3-30(b)(2)). Loxley Forest is in Lumpkin County.'],
         ['What you swear and bring.', 'The statute says the application is "verified by oath of the applicants" (§ 19-3-33(a)), and "The judge shall require all applicants to furnish the court with documentary evidence of proof of age" (§ 19-3-36). Ask the court what else to bring.'],
-        ['Cost.', "What a license costs, with and without a premarital course, is on the court's page: lumpkincounty.gov/218/Probate-Court, read {{COURT_READ}}."],
+        ['Cost.', "Ask the probate court what a license costs. Lumpkin County's court is at lumpkincounty.gov/218/Probate-Court, the site Georgia's probate judges' council lists for it."],
     ],
-    'law_note': "This page quotes Georgia's code and the Lumpkin County Probate Court's own page, read on {{COURT_READ}}. It is general information, not legal advice. For your own situation, ask the court or a lawyer.",
+    'law_note': "This page quotes Georgia's code, read on December 9, 2026. It is general information, not legal advice. For your own situation, ask the court or a lawyer.",
     'ways_h': 'Five ways to do it',
     'ways': [
         ['A state park or a park lodge, on your own',
-         'Amicalola Falls Lodge publishes an outdoor ceremony "at no additional charge with prior approval." Vogel State Park and Unicoi publish no price. The Chattahoochee-Oconee National Forest\'s permits page publishes no wedding rule and says to "contact the local district."',
+         'Amicalola Falls Lodge publishes an outdoor ceremony "at no additional charge with prior approval." The Chattahoochee-Oconee National Forest\'s permits page, read December 9, 2026, does not mention weddings and says to "contact the local district."',
          'the place itself can cost nothing.', 'you find the officiant, the photographer and the bed yourselves, in a public place.'],
-        ['A chapel', '', 'a roof if it rains, and a set place and time.', 'ask what "$2,400 starting price" covers, and where you will sleep.'],
+        ['A chapel', '', 'a roof if it rains, and a set place and time.', 'ask what the price covers, and where you will sleep.'],
         ['An all-in package at a hotel or castle', '', 'one booking, and room for up to 25 guests at the castle.',
          'the castle\'s all-inclusive puts your nights at a "luxury hotel, or B&B near Dahlonega," so you marry in one place and sleep in another.'],
         ['A cabin, with a traveling officiant and photographer', '', 'you choose every person.',
-         'three or four bookings to line up. An officiant from $250 and a photographer from $2,500 come on top of the cabin; the state\'s own tourism listing shows a two-bedroom cabin near Blairsville at $230 a night. Ask the owner, in writing, whether a ceremony is allowed.'],
-        ['A private treehouse stay', "That's us. Not a wedding venue. You stay with us, and your ceremony is part of your stay.",
+         'three or four bookings to line up. An officiant from $250 and a photographer from $2,500 come on top of the cabin. Ask the owner, in writing, whether a ceremony is allowed.'],
+        ['A private treehouse stay', "That's us. You stay with us, and your ceremony is part of your stay.",
          'you marry where you sleep, and the rest is in one price, plus tax.', ''],
     ],
     'way5_walk': 'You park, walk five to ten minutes through the forest, and cross a hundred feet of suspended bridge to a treehouse 60 feet up. That bridge is the front door. In The Vow, it can be your aisle.',
@@ -98,18 +108,19 @@ WORDS = {
     'way5_link_text': 'loxleyforest.com/elopements',
     'faq_h': 'Questions couples ask',
     'faq': [
-        ['How much does it cost to elope in Georgia?', "In what we read: officiants from $250, photographers from $2,500, and packages with a stay from $2,500 plus tax. The license price is on the court's page."],
+        ['How much does it cost to elope in Georgia?', 'In what we read: officiants from $250, photographers from $2,500, and packages with a stay from $2,500 plus tax. For the license price, ask the probate court.'],
         ['Where can we elope in north Georgia?', 'A state park, a chapel, a castle, a rented cabin, or a private stay like ours. See the five ways above.'],
-        ['Can we get married the same day we get the license?', 'The statute says a license "may be issued immediately and without any waiting period" (§ 19-3-35). The court\'s hours are on its page.'],
-        ['Do we need a blood test?', 'Georgia\'s probate judges\' council says: "As of July 1, 2003, premarital blood tests are no longer required."'],
-        ['Can a friend marry us?', 'The statute says the license is directed to officials it names, among them judges and magistrates, and to a "minister, or other person of any religious society or sect authorized by the rules of such society to perform the marriage ceremony" (§ 19-3-30(c)). Whether your friend fits those words is a question for the court or a lawyer. With us, we arrange your officiant.'],
+        ['Can we get married the same day we get the license?', 'The statute says a license "may be issued immediately and without any waiting period" (§ 19-3-35). Ask the court when it issues licenses.'],
+        ['Do we need a blood test?', 'Georgia\'s probate judges\' council says, on its marriage license page read December 9, 2026: "As of July 1, 2003, premarital blood tests are no longer required."'],
+        ['Can a friend marry us?', 'The statute says the license is directed to officials it names, among them judges and magistrates, and to a "minister, or other person of any religious society or sect authorized by the rules of such society to perform the marriage ceremony" (§ 19-3-30(c)). Whether your friend fits those words is a question for the court or a lawyer.'],
         ['Can same-sex couples elope in Georgia?', 'The Supreme Court says: "The Court, in this decision, holds same-sex couples may exercise the fundamental right to marry in all States." (Obergefell v. Hodges, 576 U.S. 644 (2015)).'],
         ['Can our family come?', 'Amicalola Falls Lodge limits the wedding party to ten people. Cavender Castle\'s tiers go to 25 guests. Ours are for the two of you and up to six.'],
         ['Will you get the license for us?', 'No. Your license is yours: we do not handle licenses and cannot get one for you.'],
     ],
     'close': [
-        'Prices as each business published them, linked, read on November 11, 2026. Ask them before you book.',
-        'Loxley Forest wrote this guide and sells packages in it. No one paid to appear.',
+        'Prices as each business published them, linked, read on December 9, 2026. Ask them before you book.',
+        # "No one paid to appear." is cut (Counsel, edit 17) until Mick confirms the fact; then PAID_LINE, on his yes.
+        'Loxley Forest wrote this guide and sells packages in it.' + (' ' + PAID_LINE if PAID_LINE_ON else ''),
         'Names belong to their owners, used only to compare. No affiliation or endorsement.',
     ],
 }

@@ -6,8 +6,11 @@
 Prints the words hash the build prints, and fails (exit 1) when the page breaks a rule it must keep:
   - the page is written, with Tag Manager and the FAQPage schema in its head
   - noindex until Mick's hash names the words; never in sitemap.xml and linked from no root page until then
-  - no {{...}} placeholder left when the page is called ready (the court's live read dates it)
-  - the word "venue" nowhere but in Counsel's one sentence, "Not a wedding venue"
+  - no {{...}} placeholder left at all (Counsel's ship-now edits of 2026-12-10 took the court's page off the page)
+  - the word "venue" nowhere (Counsel, 2026-12-10: "Not a wedding venue" is cut, a legal label, not a fact)
+  - Counsel's seventeen edits hold: no "November 11", no "court's page", no chapel row, no Vogel or Unicoi line, no
+    $230 cabin, no "we arrange your officiant", no "paid to appear"; the five rivals dated December 9, 2026; the
+    blood test dated; the "paid" line present only when PAID_LINE_ON, and then word for word
   - no "free", "no fee" or "waived" within reach of "license" (Counsel's bar, C29:38)
   - every row in the price table carries a source link and the day it was read
   - the Scout's four fixes present: "no additional charge", "limited to ten people", "luxury hotel, or B&B near
@@ -79,16 +82,26 @@ def main():
     else:
         ok('linked from no page before approval' if not ready else f'linked from {len(linked)} page(s)')
     n = G.placeholders()
-    if ready and n:
-        fail(f'{n} placeholder(s) in approved words')
-    else:
-        ok(f'{n} placeholder(s) still to fill (the court\'s live read)' if n else 'no placeholder left')
+    ok('no placeholder left') if n == 0 and '{{' not in text else fail(f'{n} placeholder(s) left (Counsel\'s edits leave none)')
 
     venue = re.findall(r'[^.]*\bvenue\b[^.]*\.', text, flags=re.I)
-    if all('Not a wedding venue' in v for v in venue) and len(venue) <= 1:
-        ok('"venue" only in Counsel\'s one sentence' if venue else '"venue" nowhere')
+    ok('"venue" nowhere') if not venue else fail('"venue" on the page: ' + ' | '.join(v.strip()[:80] for v in venue))
+    # Counsel's seventeen edits (chief docs/briefs/2026-12-10-counsel-guide-ship-now.md, section 4), each held.
+    for gone in ['November 11', "court's page", 'Juliette', 'Vogel', 'Unicoi', '$230', 'we arrange your officiant', 'paid to appear', 'Not a wedding',
+                 'publishes no wedding rule', '"$2,400 starting price" covers', 'Its pages are undated']:
+        ok(f'gone: "{gone}"') if gone not in text else fail(f'still on the page: "{gone}"')
+    for kept in ['read on December 9, 2026', 'For your own license, ask the court.', 'Ask the probate court what a license costs.',
+                 "the site Georgia's probate judges' council lists for it", 'For the license price, ask the probate court.', 'Ask the court when it issues licenses.',
+                 'on its marriage license page read December 9, 2026:', 'permits page, read December 9, 2026, does not mention weddings',
+                 'ask what the price covers, and where you will sleep.', 'Only the castle can confirm its prices.', "That's us. You stay with us,"]:
+        ok(f'reads: "{kept}"') if kept in text else fail(f'missing Counsel\'s words: "{kept}"')
+    rivals_read = [r[5] for r in G.WORDS['rivals']]
+    ok(f'{len(rivals_read)} rival rows, every one read December 9, 2026') if rivals_read and all(d == 'December 9, 2026' for d in rivals_read) else fail('a rival row is not dated December 9, 2026: ' + ', '.join(rivals_read))
+    paid = G.PAID_LINE in text
+    if G.PAID_LINE_ON:
+        ok('the "paid" line is on, word for word') if paid and G.WORDS['close'][1].endswith(G.PAID_LINE) else fail('PAID_LINE_ON but the line is not on the page word for word')
     else:
-        fail('"venue" elsewhere: ' + ' | '.join(v.strip()[:80] for v in venue))
+        ok('the "paid" line is off until Mick confirms the fact') if not paid and 'paid' not in text.lower() else fail('a "paid" line on the page without Mick\'s confirmation')
     near = [m.group(0) for m in re.finditer(r'.{0,60}\blicen[cs]e\b.{0,60}', text, flags=re.I) if re.search(r'\bfree\b|no fee|waived', m.group(0), flags=re.I)]
     ok('no free, no fee or waived near license') if not near else fail('near license: ' + near[0])
     for s in ['no additional charge', 'limited to ten people', 'luxury hotel, or B&B near Dahlonega', 'Up to 4 hours']:
