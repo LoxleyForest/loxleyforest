@@ -79,7 +79,7 @@ def main():
     check(page.count('THE ONE /ELOPEMENTS HASH PAGE') == 1, 'one hash page, not two')
     llms = read('llms.txt').split('\n')
     check(llms[8] == '- ' + w1.WORDS['llms']['line9'], 'llms.txt line 9: the second treehouse is off (item 15)')
-    check(llms[23].endswith(w1.WORDS['llms']['line24_tail']) and 'Morning Moments' not in read('llms.txt'), 'llms.txt line 24: Morning Moments is off (item 16)')
+    check(llms[23] == '- ' + w1.WORDS['llms']['line24'] and 'Morning Moments' not in read('llms.txt') and 'pastries' not in llms[23], 'llms.txt line 24: TreeMail in the FAQ\'s words, Morning Moments and the pastries promise off (items 16 and 29)')
     check(llms[32] == '- ' + w1.WORDS['llms']['line33'], 'llms.txt line 33: The Vow with the bridge line (item 17)')
     check(llms[33] == '- ' + w1.WORDS['llms']['line34'], 'llms.txt line 34: The Crossing with its two nights (item 18)')
     flat = json.dumps(w1.WORDS, ensure_ascii=False)

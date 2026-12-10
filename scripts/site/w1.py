@@ -93,7 +93,10 @@ WORDS = {
     # llms.txt, hand-authored, items 15 to 18 (the branch is their gate; check_w1.py holds the file to these lines).
     'llms': {
         'line9': 'One treehouse, with a canvas peak, sixty feet up in living oaks.',
-        'line24_tail': 'unless the Dawn Table is booked instead.',
+        # Item 29 (the Chief, 2026-12-10, the pastries seam): TreeMail has been a surprise since Dec 3, in the FAQ's approved
+        # words (pages/faq.py); the Dawn Table clause goes with the promise it qualified.
+        'line24': ("TreeMail: there's a mailbox where you step onto the bridges. Peek inside between 8:30 and 9:00 in the morning. "
+                   'You may just find a little surprise from us.'),
         'line33': ('The Vow, $4,500 plus tax: two nights; vows at the Fire Circle, or on the Sky Deck with the rope bridge as the '
                    'aisle; meet in the middle of the bridge, or join it at the end.'),
         'line34': ('The Crossing, $6,500 plus tax: two nights; vows out on the rope bridge at golden hour; a private dinner carried '

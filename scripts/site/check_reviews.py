@@ -97,6 +97,16 @@ def main():
         w1_bad += bool(problems)
     print("W1's three quotes for /elopements: %d checked, %d failing" % (len(w1.WORDS["elopements"]["quotes"]), w1_bad))
     bad += w1_bad
+
+    # /your-day (the scorecard, 2026-12-10: any new surface is added here before a quote goes there). It carries no guest's
+    # words today; the day one lands there, this line fails until the surface is proved like the four above.
+    yd = open(os.path.join(HERE, "..", "..", "your-day.html"), encoding="utf-8").read()
+    yd_quotes = len(re.findall(r"<blockquote|lf-rv__quote|“", re.sub(r"<script.*?</script>", "", yd, flags=re.S)))
+    if yd_quotes:
+        print("/your-day: %d quote mark(s) on a surface this check does not prove" % yd_quotes)
+        bad += 1
+    else:
+        print("/your-day: no guest's words on it (a new quote there must be proved here first)")
     page = block(open(os.path.join(HERE, "reviews_data.py"), encoding="utf-8").read(), "REVIEWS")
     seen = set()
     for rid, body, credit, month in page:
