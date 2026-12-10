@@ -912,8 +912,22 @@ def body_html(data, p, linkable):
     out += facts_html(data, p) + faq_html(p)
     if p['form'] == 'booking':
         out += '\n' + B.final_call('/book')
-    out += inquiry(data, p) + related_html(data, p, linkable)
+    out += door_html(p) + inquiry(data, p) + related_html(data, p, linkable)
     return out
+
+
+def door_html(p):
+    """W1's "See your day" door on the three landing pages the plan names (open-door.md 1.5; scripts/site/w1.py
+    DOOR_PAGES), to /your-day set to The Vow: the package key alone on the address, no src, no utm. Off, nothing."""
+    import w1
+    if not (w1.on() and p['form'] == 'elopement' and p['slug'] in w1.DOOR_PAGES):
+        return ''
+    return f'''
+    <!-- ========== THE DOOR: /your-day, set to The Vow (W1) ========== -->
+    <section class="lf-sec lf-light lf-center ps-door" aria-label="{attr(w1.WORDS['elopements']['door'])}">
+      <div class="lf-wrap"><p class="lf-actions lf-rise"><a href="/your-day?package=the-vow" class="lf-btn">{B.ACORN}{esc(w1.WORDS['elopements']['door'])}</a></p></div>
+    </section>
+'''
 
 
 def page_fn(data, p, linkable, banner=None):
@@ -982,6 +996,8 @@ PAGES = [page_fn(DATA, p, _LINKABLE) for p in BUILT]
 AFTER = [lambda: report(VERDICT), write_sitemap, take_down]
 
 CSS = '''
+.ps-door { padding-top: 0; }
+.ps-door .lf-actions { justify-content: center; }
 .ps-crumbs { background: var(--linen); border-bottom: 1px solid rgba(61, 50, 40, 0.12); padding: 0 var(--pad-x); }
 .ps-crumbs ol { list-style: none; max-width: 1200px; margin: 0 auto; padding: 10px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-family: 'Montserrat', sans-serif; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone); }
 .ps-crumbs li + li::before { content: '/'; margin-right: 10px; opacity: 0.5; }

@@ -161,8 +161,20 @@ function statics() {
   const yd = read('your-day.html');
   check(has(yd, 'GTM-5N4BX66K') && has(yd, 'noindex') && /data-mode="public"/.test(yd) && /src="\/js\/offer\.js"/.test(yd), '/your-day: Tag Manager, noindex, the public mode, the shared script by its root path');
   check(!/your-day/.test(read('sitemap.xml')), '/your-day is not in sitemap.xml');
-  const linkingYd = fs.readdirSync(ROOT).filter((n) => n.endsWith('.html') && n !== 'your-day.html').filter((n) => /href="\/?your-day"/.test(read(n)));
-  check(linkingYd.length === 0, '/your-day is linked from no page' + (linkingYd.length ? ': ' + linkingYd.join(', ') : ''));
+  // W1, the open door (scripts/site/w1.py): the built page carries lf-w1-words with ready true only when W1 is on (Mick's
+  // yes by hash, or the preview build). Off, the old rule holds: no page links /your-day. On, only the allow-list does
+  // (the front-door route's edit of these lines), each door bare or carrying only its package.
+  const w1m = /<script type="application\/json" id="lf-w1-words">([\s\S]*?)<\/script>/.exec(yd);
+  const W1 = w1m ? JSON.parse(w1m[1].replace(/<\\\//g, '</')) : null;
+  const W1_ON = !!(W1 && W1.ready === true);
+  const ALLOW = ['elopements.html', 'elope-in-dahlonega.html', 'eloping-from-atlanta.html', 'christmas-new-years-elopement.html'];
+  const linkingYd = fs.readdirSync(ROOT).filter((n) => n.endsWith('.html') && n !== 'your-day.html').filter((n) => /href="\/?your-day[^"]*"/.test(read(n)));
+  if (!W1_ON) check(linkingYd.length === 0, '/your-day is linked from no page' + (linkingYd.length ? ': ' + linkingYd.join(', ') : ''));
+  else {
+    check(linkingYd.length > 0 && linkingYd.every((n) => ALLOW.includes(n)), 'W1 on: /your-day is linked only from the allow-list (' + linkingYd.join(', ') + ')');
+    const doors = linkingYd.reduce((a, n) => a.concat(read(n).match(/href="\/your-day[^"]*"/g) || []), []);
+    check(doors.length > 0 && doors.every((h) => /^href="\/your-day(\?package=(the-vow|firelight))?"$/.test(h)), 'W1 on: every door is bare /your-day or carries only its package (' + doors.length + ' doors)');
+  }
   const ydForm = /<form class="lf-form lf-form--light" name="elopement-inquiry"[^>]*action="\/success-elopement\.html">[\s\S]*?<\/form>/.exec(yd);
   check(!!ydForm && has(ydForm[0], 'name="page" value="/your-day"') && has(ydForm[0], 'name="gclid"') && has(ydForm[0], 'name="preferred_date"')
     && has(ydForm[0], 'name="package"') && has(ydForm[0], 'name="guest_count"'),
@@ -173,8 +185,11 @@ function statics() {
   const pkRows = pks ? JSON.parse(pks[1]) : [];
   // Firelight stays off the public page (the Writer, 2026-12-04): its opening is not this page's, and the page must never
   // show $2,500 for a Friday or Saturday (spec 23.1).
-  check(pkRows.map((p) => p.key).join() === 'the-crossing,the-vow' && pkRows.every((p) => /^\$[\d,]+ plus tax$/.test(p.price)),
+  if (!W1_ON) check(pkRows.map((p) => p.key).join() === 'the-crossing,the-vow' && pkRows.every((p) => /^\$[\d,]+ plus tax$/.test(p.price)),
     'the two packages in the cards\' order with the cards\' prices, Firelight off the public page');
+  else check(pkRows.map((p) => p.key).join() === (W1.crossing_on_picker ? 'the-crossing,the-vow,firelight' : 'the-vow,firelight')
+    && pkRows.every((p) => p.key === 'firelight' ? /^Monday to Thursday nights, \$2,500 plus tax\. A Friday, Saturday or Sunday, \$3,750 plus tax\.$/.test(p.price) : /^\$[\d,]+ plus tax$/.test(p.price)),
+    'W1 on: Firelight on the picker with the card\'s own two-price sentence, the others at their cards\' prices');
   check(['the-crossing', 'the-vow', 'firelight', 'the-falls'].every((k) => has(yd, 'data-eo-photos="' + k + '"')), '/your-day carries the photograph sets');
   check(JSON.parse(BLOCK.exec(yd)[1]).demo_public === undefined && BUILT.demo_public === undefined, 'neither live page carries the public demo');
   check(BUILT.not_ready === NOT_READY && has(read('book.html'), 'Questions? Call or text <a href="tel:+17065024823">706-502-4823</a>, or write to'),
@@ -549,7 +564,8 @@ async function main() {
     await until(() => visible(page, '.yd-cal .gh-day'));
     const fdays = await page.$$eval('.yd-cal .gh-day', (l) => l.filter((b) => !b.disabled).map((b) => b.getAttribute('data-day')));
     check(rec.dateReads[1] === 'the-vow' && fdays.join() === '2027-04-16,2027-04-30' && !(await visible(page, '[data-eo-body]')), 'another package: its own open days, the day cleared');
-    check(!(await page.$('label[for="yd-pkg-firelight"]')) && !/\$2,500/.test(await page.evaluate(() => document.getElementById('eo').innerText)), 'Firelight is off the public picker, and no $2,500 is on the page');
+    if (!W1_ON) check(!(await page.$('label[for="yd-pkg-firelight"]')) && !/\$2,500/.test(await page.evaluate(() => document.getElementById('eo').innerText)), 'Firelight is off the public picker, and no $2,500 is on the page');
+    else check(!!(await page.$('label[for="yd-pkg-firelight"]')), 'W1 on: Firelight is on the public picker (check_w1.js proves its page)');
     check(!/\{\{|\[WRITER|\[MICK/.test(await page.evaluate(() => document.body.innerText)), 'no merge field or placeholder left on the page');
     check(await noSideways(page), 'no sideways scroll at 390');
     clean(rec, 'your day');

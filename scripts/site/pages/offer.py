@@ -35,6 +35,9 @@ import sys
 from html import escape
 
 import build_v2 as B
+# W1, the open door (scripts/site/w1.py): /your-day's added lines ride a second block, lf-w1-words, read by js/offer.js in
+# public mode only, so WORDS and the Invitation's approved hash below never move.
+import w1
 
 PHONE = '706-502-4823'
 URL = 'https://loxleyforest.com/elopement/offer'
@@ -334,11 +337,24 @@ def packages_block():
     (read from that page's own data, so the two never differ), as JSON for js/offer.js."""
     el = sys.modules.get('lfpage_elopements')
     assert el is not None, 'pages/elopements.py loads before pages/offer.py'
-    # Firelight stays off the public page for now (the Writer, 2026-12-04): its opening is not this page's, and the page
-    # must never show $2,500 for a Friday or Saturday (spec 23.1).
-    rows = [{'key': el.slug(p[0]), 'name': p[0], 'price': p[1] + ' plus tax'} for p in el.ordered_packages() if p[0] != el.FIRELIGHT_NAME]
+    # Firelight stays off the public page until W1 (the Writer, 2026-12-04: its opening is not this page's, and the page
+    # must never show $2,500 for a Friday or Saturday, spec 23.1). Under W1 (open-door.md 1.3 and 1.5) Firelight joins
+    # the picker with its own lead and only its published prices, the card's own sentence beside its name; The Crossing
+    # follows ruling 3 (w1.picker_keys).
+    keys = w1.picker_keys(el)
+    firelight_price = f'{el.FIRELIGHT_WEEKDAYS} nights, {el.FIRELIGHT_PRICE} plus tax. A {el.FIRELIGHT_WEEKEND}, {el.FIRELIGHT_WEEKEND_PRICE} plus tax.'
+    rows = [{'key': el.slug(p[0]), 'name': p[0], 'price': firelight_price if p[0] == el.FIRELIGHT_NAME else p[1] + ' plus tax'}
+            for p in el.ordered_packages() if el.slug(p[0]) in keys]
     body = json.dumps(rows, ensure_ascii=False).replace('</', '<\\/')
     return f'<script type="application/json" id="lf-yd-packages">{body}</script>'
+
+
+def w1_block():
+    """W1's words for /your-day, as JSON in the page (js/offer.js, public mode); written only when W1 is on (page_your_day),
+    so with it off the page is byte-identical to before. The three hidden slots the script fills (data-yd-how, data-yd-back,
+    data-yd-four) are written the same way."""
+    body = json.dumps(w1.block_data(), ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
+    return f'<script type="application/json" id="lf-w1-words">{body}</script>'
 
 
 def inquiry_form():
@@ -401,10 +417,14 @@ def page_your_day():
     the offer page); without script, /book's line."""
     book = _book()
     ready = APPROVED_SHA256 is not None and words_sha256() == APPROVED_SHA256
-    h, gtm = sys.modules['lfpage_gift'].head_for(WORDS['yd_title'] if ready else 'Loxley Forest',
-                                                 WORDS['yd_description'] if ready else 'Loxley Forest, Dahlonega, Georgia.',
-                                                 YD_URL, noindex=True)
+    # The hidden search snippet: W1's cut of "the sunset, " (open-door.md 1.5) once W1 is on; the Invitation's words untouched.
+    description = w1.WORDS['your_day']['yd_description'] if (ready and w1.on()) else WORDS['yd_description'] if ready else 'Loxley Forest, Dahlonega, Georgia.'
+    h, gtm = sys.modules['lfpage_gift'].head_for(WORDS['yd_title'] if ready else 'Loxley Forest', description, YD_URL, noindex=True)
     h = h.replace('</head>', '  ' + book.HERO_PRELOAD + '\n</head>', 1)
+    # W1's three slots and its block are written only with W1 on, so the page off is byte-identical to before.
+    slot_how = '\n        <p class="lf-lead yd-how" data-yd-how hidden></p>' if w1.on() else ''
+    slot_back = '\n        <p class="yd-back"><a data-yd-back href="/elopements#packages" class="lf-link" hidden></a></p>' if w1.on() else ''
+    slot_four = '\n        <ul class="lf-four yd-four" data-yd-four hidden></ul>' if w1.on() else ''
     body = f'''
     <!-- ========== YOUR DAY: the dusk photograph; the words come with the script, once approved ========== -->
     <section class="lf-sec lf-dark lf-center lf-bk-top eo-top" aria-labelledby="eo-h">
@@ -412,7 +432,7 @@ def page_your_day():
       <div class="lf-wrap">
         <p class="lf-eyebrow" data-eo-eyebrow>Dahlonega, Georgia</p>
         <h1 class="lf-h1" id="eo-h" data-eo-h1>Loxley Forest</h1>
-        <p class="lf-lead" data-eo-lead hidden></p>
+        <p class="lf-lead" data-eo-lead hidden></p>{slot_how}
       </div>
     </section>
 
@@ -420,10 +440,10 @@ def page_your_day():
          POST /v1/your-day. A read; nothing is held and nothing is charged. ========== -->
     <section class="lf-sec lf-parch eo" id="eo" data-api="{B.API}" data-phone="{PHONE}" data-mode="public" aria-live="polite">
       <div class="eo__in">
-        <div class="yd-pick" data-yd-pick></div>
+        <div class="yd-pick" data-yd-pick></div>{slot_back}
         <p class="eo-wait" role="status" data-eo-wait></p>
         <noscript><p class="eo-noscript">{escape(NOT_READY, quote=False)}</p></noscript>
-        <div class="eo-body" data-eo-body hidden></div>
+        <div class="eo-body" data-eo-body hidden></div>{slot_four}
       </div>
     </section>
 
@@ -442,7 +462,7 @@ def page_your_day():
     </section>
     {packages_block()}
     {photo_templates()}
-    {words_block()}
+    {words_block()}{(chr(10) + '    ' + w1_block()) if w1.on() else ''}
 '''
     return 'your-day.html', h, gtm, body, '/book', True
 
@@ -598,5 +618,11 @@ CSS = '''
 .yd-cal .gh-hint { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; letter-spacing: 0; text-transform: none; color: var(--forest-deep); }
 .yd-cal .gh-day { min-height: 46px; }
 .yd-ask .lf-inq { max-width: 640px; margin: 0 auto; }
+/* W1, the open door: the line under the price from the engine's routing read; the front door's slots (off until worded). */
+.eo-next { margin: 0; padding: 12px 16px; border-left: 3px solid var(--forest-deep); background: var(--white); font-size: 17px; line-height: 1.5; color: var(--forest-deep); }
+.yd-how { margin-top: 14px; }
+.yd-back { margin: -10px 0 22px; font-size: 15px; }
+.yd-back a[hidden], .yd-four[hidden], .yd-how[hidden] { display: none; }
+.yd-four { margin: 30px 0 0; }
 .yd-ask .lf-eyebrow:empty, .yd-ask .lf-lead:empty { display: none; }
 '''
