@@ -577,8 +577,13 @@
           el('span', { 'class': 'yd-pkg__price', text: p.price || '' })]);
       })));
       var falls = el('p', { 'class': 'yd-note', text: w('yd_falls_note') });
-      // W1, ruling 3 option A: a note for The Crossing while it is off the picker (the Writer's words, w1.CROSSING_NOTE).
-      var crossing = W1 && W1.crossing_on_picker === false && W1.crossing_note ? el('p', { 'class': 'yd-note', text: W1.crossing_note }) : null;
+      // W1, ruling 3 option A: a note for The Crossing while it is off the picker (the Writer's words, w1.CROSSING_NOTE);
+      // its "elopements page" is a link to the cards.
+      var crossing = null;
+      if (W1 && W1.crossing_on_picker === false && W1.crossing_note) {
+        var cn = String(W1.crossing_note), at = cn.indexOf('elopements page');
+        crossing = el('p', { 'class': 'yd-note' }, at < 0 ? [cn] : [cn.slice(0, at), el('a', { href: '/elopements#packages', text: 'elopements page' }), cn.slice(at + 'elopements page'.length)]);
+      }
       var cal = el('div', { 'class': 'yd-cal' }, [el('h2', { 'class': 'yd-pick__h', text: w('yd_date_h') }),
         month ? calendar() : null, el('p', { 'class': 'yd-note', text: month ? w('yd_date_hint') : '' })]);
       pickBox.appendChild(el('div', { 'class': 'yd-pick__pkg' }, [pk, falls, crossing]));
