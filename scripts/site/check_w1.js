@@ -127,6 +127,8 @@ async function main() {
   const eoText = (page) => page.evaluate(() => (document.getElementById('eo') || {}).innerText || '');
   const noSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   async function shot(page, name, full) { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name), fullPage: !!full }); }
+  // A block's own picture (the day with its line under the price, the picker): what Mick needs to see, not the page top.
+  async function shotOf(page, sel, name) { if (!SHOTS) return; const h = await page.$(sel); if (h) await h.screenshot({ path: path.join(SHOTS, name) }); else await shot(page, name); }
 
   console.log('/elopements, the doors');
   {
@@ -165,6 +167,7 @@ async function main() {
     await until(() => visible(page, '.yd-cal .gh-day'));
     check((await text(page, '[data-eo-lead]')) === W1.yd_lead_firelight, 'Firelight picked: its own lead over the photograph');
     await shot(page, 'w1-your-day-390-firelight.png');
+    await shotOf(page, '#eo', 'w1-your-day-390-picker.png');
     await page.click('.yd-cal [data-day="2027-04-19"]');
     await until(() => visible(page, '#eo-askbtn'));
     check((await text(page, '.eo-next')) === W1.next.letter, 'a Firelight day: the letter line under the price');
@@ -182,7 +185,7 @@ async function main() {
     check(rec.dayReads.length === 1 && rec.dayReads[0].check_in === '2027-04-16' && rec.dayReads[0].package === 'the-vow', '?date= reads that day at once');
     check((await text(page, '.eo-next')) === W1.next.page, 'the page state: ' + JSON.stringify(W1.next.page));
     check(await visible(page, '.eo-call'), 'the call line stays in the page state');
-    await shot(page, 'w1-your-day-390-page-state.png');
+    await shotOf(page, '[data-eo-body]', 'w1-your-day-390-page-state.png');
     await page.click('#eo-askbtn');
     await page.waitForTimeout(600);
     const filled = await page.evaluate(() => { const f = document.querySelector('form[name="elopement-inquiry"]'); const v = (n) => f.querySelector('[name="' + n + '"]').value;
@@ -205,7 +208,7 @@ async function main() {
     await page.goto(BASE + '/your-day?package=the-vow&date=2027-05-14', { waitUntil: 'load' });
     await until(() => visible(page, '#eo-askbtn'), 10000);
     check((await text(page, '.eo-next')) === W1.next.by_hand && !(await visible(page, '.eo-call')), 'the by-hand state, the call line off');
-    await shot(page, 'w1-your-day-390-by-hand.png');
+    await shotOf(page, '[data-eo-body]', 'w1-your-day-390-by-hand.png');
     await page.click('#eo-askbtn');
     await page.waitForTimeout(400);
     check((await page.evaluate(() => sessionStorage.getItem('yd_next'))) === 'by_hand', 'the Ask keeps by_hand');
@@ -221,7 +224,7 @@ async function main() {
     const soon = await eoText(page);
     check(soon.indexOf(W1.next.by_hand) >= 0 && !/706-502-4823|inside two weeks/.test(soon), 'a day inside two weeks: the by-hand line, no phone number');
     check((await page.$$eval('.eo-dates-list .eo-date', (l) => l.length)) === 1 && !(await page.$('.eo-call')), 'the open dates near it, no call line');
-    await shot(page, 'w1-your-day-390-too-soon.png');
+    await shotOf(page, '#eo', 'w1-your-day-390-too-soon.png');
     await page.click('#eo-askbtn');
     await page.waitForTimeout(500);
     const soonFill = await page.evaluate(() => { const f = document.querySelector('form[name="elopement-inquiry"]'); const v = (n) => f.querySelector('[name="' + n + '"]').value; return { ci: v('check_in'), date: v('preferred_date'), pkg: v('package') }; });
