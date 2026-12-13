@@ -41,7 +41,9 @@ APPROVED_SHA256 = None   # Mick's yes names the hash the build prints
 # picker until a permitted caterer is under contract; then CROSSING_NOTE must carry the Writer's note (as
 # yd_falls_note does for The Falls), or the build refuses. Not a word: Mick's ruling, set here when he gives it.
 CROSSING_ON_PICKER = True
-CROSSING_NOTE = ''
+# The Writer's note for option A (front-door-slots.md, 2026-12-10, the chosen line): "elopements page" is a link to
+# /elopements#packages (js/offer.js wraps that phrase).
+CROSSING_NOTE = 'To ask for The Crossing on your date, use its card on the elopements page.'
 
 # The three landing pages that get the plan's "See your day" door (open-door.md 1.5), each to The Vow.
 DOOR_PAGES = ('elope-in-dahlonega', 'eloping-from-atlanta', 'christmas-new-years-elopement')
@@ -93,7 +95,10 @@ WORDS = {
     # llms.txt, hand-authored, items 15 to 18 (the branch is their gate; check_w1.py holds the file to these lines).
     'llms': {
         'line9': 'One treehouse, with a canvas peak, sixty feet up in living oaks.',
-        'line24_tail': 'unless the Dawn Table is booked instead.',
+        # Item 29 (the Chief, 2026-12-10, the pastries seam): TreeMail has been a surprise since Dec 3, in the FAQ's approved
+        # words (pages/faq.py); the Dawn Table clause goes with the promise it qualified.
+        'line24': ("TreeMail: there's a mailbox where you step onto the bridges. Peek inside between 8:30 and 9:00 in the morning. "
+                   'You may just find a little surprise from us.'),
         'line33': ('The Vow, $4,500 plus tax: two nights; vows at the Fire Circle, or on the Sky Deck with the rope bridge as the '
                    'aisle; meet in the middle of the bridge, or join it at the end.'),
         'line34': ('The Crossing, $6,500 plus tax: two nights; vows out on the rope bridge at golden hour; a private dinner carried '
@@ -116,8 +121,16 @@ WORDS = {
         },
         'crossing_note': CROSSING_NOTE,
     },
-    # The front door (the route): the door label and the slots that wait on the Writer.
-    'front_door': {'door': 'See your day', 'answer': '', 'price': '', 'hold': '', 'yours': '', 'yd_how': '', 'yd_back': ''},
+    # The front door (the route): the door label (the plan's words) and the six slots, the Writer's chosen lines of
+    # 2026-12-10 (chief docs/builds/2026-12-10-overnight/front-door-slots.md, two reads, every line run through
+    # check_words below with 0 hits). Their alternates are on the hash page.
+    'front_door': {'door': 'See your day',
+                   'answer': 'See your day and your price before you write to us.',
+                   'price': 'Your price to the dollar, taxes and fees counted in.',
+                   'hold': 'If we send your page, it can hold your date 48 hours, nothing charged.',
+                   'yours': 'The treehouse is yours alone.',
+                   'yd_how': 'Pick a package and a date. The day comes up as it runs, with its price. Looking holds nothing and charges nothing.',
+                   'yd_back': 'What each package includes'},
 }
 
 # Held for Mick's choice on the hash page, never rendered.
@@ -282,7 +295,32 @@ def hash_page():
         lines += [f'NOT BUILT: the Writer\'s file carries no words for {", ".join(missing)}. The hero link, the strip and the two',
                   '/your-day lines stay off, even in the preview, until the Writer\'s words land and this page is re-hashed. The per-card',
                   'and landing-page doors (items 20 and 21) stand on their own.']
+    else:
+        lines += [
+            'The strip, four items in this order (the Writer\'s chosen lines; each alternate in brackets):',
+            f'  answer: "{fd["answer"]}"  [Your day and your price, before you write to us.]',
+            f'  price: "{fd["price"]}"  [The price to the dollar, taxes and fees counted in.]',
+            f'  hold: "{fd["hold"]}"  [A date can be held 48 hours on your page from us, nothing charged.]',
+            f'  yours: "{fd["yours"]}"  [One celebration at a time. The treehouse is yours alone.]',
+            'On /your-day, under the lead, what the page does:',
+            f'  "{fd["yd_how"]}"  [Pick a package and a date to see the day as it runs, with its price. Looking holds nothing and charges nothing.]',
+            f'The small link beside the picker, to the packages: "{fd["yd_back"]}"  [See the packages]',
+            'Two notes from the Writer, yours to accept or strike: the answer line is not true for The Falls, which takes no date until',
+            'October 2027 and is never on the picker (its own card says "From October 2027", and /your-day\'s Falls note catches a tap through);',
+            'the price line rests on the tax rule the accountant has not yet confirmed (pricing.md:106-107), as the live /your-day\'s',
+            '"All in" line already does.',
+        ]
+    if CROSSING_NOTE:
+        lines += ['', f'Ruling 3 option A\'s note on /your-day, while The Crossing is off the picker: "{CROSSING_NOTE}"',
+                  '("elopements page" is a link to the cards.)  [For The Crossing, ask for your date with its card on the elopements page.]']
     lines += [
+        '',
+        '/llms.txt, one more ledger correction (the Chief, Dec 10)',
+        '',
+        '29. [L] Line 24. TreeMail has been a surprise since Dec 3, in the words you approved for the FAQ; "every morning" and the pastries are no longer true.',
+        'Was: "TreeMail: fresh morning pastries in the TreeMail box where you enter the bridges, around 8:30, every morning of the stay, unless the Dawn Table or Morning Moments is booked instead."',
+        f'Now: "{w["llms"]["line24"]}"',
+        '(Item 16 above, which only took "or Morning Moments" off this line, is folded into it.)',
         '',
         'Held as an alternate, not built (the plan\'s "Not doing", the-plan.md:123):',
         f'  The Writer\'s hour line for /elopements, Version A: "{ALTERNATES["hour_line_elopements"]}"',
