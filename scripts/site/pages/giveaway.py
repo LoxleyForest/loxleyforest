@@ -55,7 +55,7 @@ OPEN = True
 # ET; RESULT, after the draw ("pulse <outputValue> index <i>; N entries; winning entry W; alternates
 # A, B, C"). Both are values outside the words' hash. None: not yet.
 FROZEN = '111 entries, at 2026-12-14 10:41:33 UTC'
-RESULT = None
+RESULT = 'pulse bf400aac78dec782d71950ca0d1ee0a4fe1c64ff1c7e7a001d9d3bba620631ee5abe86774f0ccdd8eb9a85402d6e031873dee36cd45f8feac7bf899f01355c42 index 2063422; 111 entries; winning entry 43; alternates 44, 45, 46'
 # The check-it-yourself line under the result (Mick's yes, 2026-12-14 morning, by the Chief: "Yea sure why not. For a
 # time period of your choice though eh? Not forever?"; the Chief's period: the result and this line stay up through
 # Sun Jan 31, 2027, the last prize weekend, then the page is retired or reduced, put to the Chief the last week of
