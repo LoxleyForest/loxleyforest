@@ -54,7 +54,7 @@ OPEN = True
 # FROZEN, the count fixed before the pulse ("N entries, at <time UTC>"), published here before noon
 # ET; RESULT, after the draw ("pulse <outputValue> index <i>; N entries; winning entry W; alternates
 # A, B, C"). Both are values outside the words' hash. None: not yet.
-FROZEN = None
+FROZEN = '111 entries, at 2026-12-14 10:41:33 UTC'
 RESULT = None
 # The sponsor's mailing address, required by O.C.G.A. 10-1-393(b)(16) (Counsel, 2026-11-07, chief
 # docs/briefs/2026-11-07-counsel-giveaway-champagne.md): the LLC's registered office on file with the
