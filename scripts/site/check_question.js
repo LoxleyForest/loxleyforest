@@ -35,6 +35,7 @@ const main = text.slice(text.indexOf('Ask the question sixty feet up.'), text.in
 check(/content="noindex/.test(html), 'noindex');
 check(linking.join() === 'where-to-propose-north-georgia.html', 'linked only from the guide (' + linking.join(', ') + ')');
 check(guide.includes(NEW) && !guide.includes(OLD), 'the guide line carries its weather word');
+check(guide.includes('the silence. On a dry, calm day, that is a good place to ask.') && !guide.includes('That is a good place to ask.'), 'and so does the sentence before it');
 check(!/venue|sunset|golden hour|laurel|champagne|[–—]/i.test(main), 'no venue, sunset, golden hour, laurel grove, champagne or dash on the page');
 check(!/lights up below you|at two that afternoon/.test(main), 'the two lines the house cannot keep today are off');
 check(/You bring the ring\. We'll have the rest ready\./.test(main) && /same night, same price\./.test(main) && /If either of you says no, they are gone\./.test(main) && /Somebody did\./.test(main), 'the lead, the weather line, the camera line, the last line');

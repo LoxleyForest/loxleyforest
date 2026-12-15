@@ -82,10 +82,14 @@ WORDS = {
     'sign_2': 'Loxley Forest · Dahlonega, Georgia',
     # The live guide's line, fixed, and the words of the guide's link to this page (the offer's own name).
     'guide_new': 'Ask by the fire after dark, or on the deck with nothing around you but trees. In dry, calm weather, halfway across the bridge.',
+    # New since the first hash (the Chief, 2026-12-15): the sentence before it carries the weather word too. The seat's
+    # proposal, the smallest change: five words in front, the sentence otherwise whole.
+    'guide_new_before': 'On a dry, calm day, that is a good place to ask.',
     'guide_link': 'The Question',
 }
 GUIDE_SLUG = 'where-to-propose-north-georgia'
 GUIDE_BLOCK = 'propose-here'
+GUIDE_OLD_BEFORE = 'That is a good place to ask.'
 GUIDE_OLD = 'Ask on the bridge at golden hour, by the fire after dark, or on the deck with nothing around you but trees.'
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -131,6 +135,12 @@ def hash_page():
         '',
         f'Was: "{GUIDE_OLD}"',
         f'Now: "{w["guide_new"]}"',
+        '',
+        'NEW SINCE THE FIRST HASH (ae7a060f...), the sentence just before it, which told a reader the middle of the bridge is a good place to ask with no weather word:',
+        f'Was: "Halfway across the bridge, you stop noticing the height and start noticing the silence. {GUIDE_OLD_BEFORE}"',
+        f'Now: "Halfway across the bridge, you stop noticing the height and start noticing the silence. {w["guide_new_before"]}"',
+        '(The seat\'s proposal, the smallest change. It sits one line above "In dry, calm weather, halfway across the bridge.", so the two say it twice; your ear.)',
+        '',
         f'And under that block, one link to this page: "{w["guide_link"]}"',
         'Why: the live line tells a reader to ask on the bridge with no word on weather, in frost season; nobody stops on the bridge in frost, rain or gusts over 15 mph.',
         '',
@@ -139,15 +149,14 @@ def hash_page():
         '1. LEFT OUT, the house cannot do it today: "When the answer comes, the forest lights up below you. Lanterns come on through the trees, one after another, down to a fire laid and waiting, greenery on the benches, lanterns all around it." The draft\'s own table: true only after the January rehearsal proves the cue. One switch (CUE_PROVEN) puts the paragraph back whole.',
         '2. LEFT OUT, open: "We make that call at two that afternoon and text you, and only you." It waits on the Forge\'s answer that the engine never writes to anyone but the asker. One switch (TEXT_AT_TWO).',
         '3. LEFT OUT, as the route says: "or in the laurel grove up the trail", until you have walked the grove. One switch (LAUREL_GROVE).',
-        '4. With 1 out, "Light that fire together." now follows the portrait paragraph; its fire is the one named in "you ask by the fire". It still reads, but the fire laid and waiting is no longer described. Your ear.',
-        '5. THE FORM is /book\'s own request form, unchanged, with Proposal picked. It asks "Your name", email, phone, check-in and check-out dates, and "Anything else?". The draft\'s form asked first name, the night or the week, weeknight or weekend, bridge or fire, and one required box: "I\'ll tell my partner about the dusk portrait." None of those four is on the existing form, and Netlify reads forms sharing a name as one definition, so adding them needs its own form name, which is a new name for the Forge. Until then the portrait box, which Counsel\'s reading leans on, is NOT asked on the page.',
-        '6. The draft\'s line "[the form ...]" fields aside, the form also shows /book\'s own "Which treehouse?" with "Treehouse 2 (Coming Soon)", live on /book today.',
+        '4. FOR YOUR EAR: with 1 out, "Light that fire together." follows the portrait paragraph; its fire is the one named in "you ask by the fire", and the fire laid and waiting is no longer described. Left as it reads.',
+        '5. THE FORM is /book\'s own request form, unchanged, with Proposal picked. THE PAGE DOES NOT ASK ABOUT THE PORTRAIT. Your first reply does, by hand, before any date is held (the drafted reply, chief docs/builds/2026-12-14-february/first-reply-question.md). The draft\'s form also asked the night or the week, weeknight or weekend, and bridge or fire; the existing form asks check-in and check-out dates and "Anything else?" instead. If you want the portrait box on the page, it needs its own form, "proposal-inquiry", a new name for the Forge.',
+        '6. The draft\'s line "[the form ...]" fields aside, the form also shows /book\'s own "Which treehouse?" with "Treehouse 2 (Coming Soon)", live on /book today; left as it is, /book\'s seam, noted for the W1 ledger.',
         '7. The headline is the Writer\'s pick: A as the headline, B\'s line as the first sentence; "The Question" is the eyebrow over it and the name on each card.',
         '8. The page\'s browser title and hidden search snippet are the seat\'s, from the page\'s own words: "' + w['title'] + '" and "' + w['meta'] + '" The page stays noindex until you say otherwise.',
         '9. "plus tax" stands beside each price as on the elopement cards.',
         '10. The first screen\'s one button reads "The one step" (the draft\'s own heading, without its period) and goes to the form; the draft names no button.',
-        '11. NOT CHANGED on the guide, for your ear: the sentence before the fixed line still reads "Halfway across the bridge, you stop noticing the height and start noticing the silence. That is a good place to ask." with no weather word. The fixed line right after it carries "In dry, calm weather".',
-        '12. NOT CHANGED, not live: the held /proposals page\'s block still says "Golden hour on the bridge or a fire after dark" and "champagne on ice"; it needs the same care before that page is ever heard.',
+        '11. NOT CHANGED, not live: the held /proposals page\'s block still says "Golden hour on the bridge or a fire after dark" and "champagne on ice"; it needs the same care before that page is ever heard.',
         '',
         'Still resting on things not yet settled (kept, as the draft has them): the portrait and both partners\' yes is Counsel\'s reading, no attorney yet; the small oak box needs making, one a sale; "something cold to toast with" promises no alcohol; "the light leaves the holler" has no measured minute for February.',
         '',

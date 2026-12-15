@@ -926,6 +926,9 @@ def question_fix(p, name, html):
     old = esc(tie(Q.GUIDE_OLD))
     assert html.count(old) == 1, 'the guide line The Question fixes has moved'
     html = html.replace(old, esc(tie(Q.WORDS['guide_new'])), 1)
+    before = esc(tie(Q.GUIDE_OLD_BEFORE))
+    assert html.count(before) == 1, 'the sentence before the guide line has moved'
+    html = html.replace(before, esc(tie(Q.WORDS['guide_new_before'])), 1)
     return html + f'''
     <section class="lf-sec lf-light lf-center ps-question" aria-label="{attr(Q.WORDS['guide_link'])}">
       <div class="lf-wrap"><p class="lf-actions lf-rise"><a href="/the-question" class="lf-btn">{B.ACORN}{esc(Q.WORDS['guide_link'])}</a></p></div>
