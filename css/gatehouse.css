@@ -76,6 +76,8 @@
 .gh-day--taken { background: transparent; color: var(--driftwood); }
 .gh-day--taken .gh-num { text-decoration: line-through; }
 .gh-day:disabled { cursor: default; }
+/* a night kept for couples: closed to a plain stay but tappable, so the tap can say when it opens */
+.gh-day--kept { cursor: pointer; }
 .gh-day--endable { color: var(--bark); background: var(--linen); }
 .gh-day--range { background: var(--parchment); }
 .gh-day--edge { background: var(--forest); color: var(--white); }

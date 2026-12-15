@@ -263,6 +263,23 @@
     return box;
   }
 
+  // ---------------------------------------------- weekends kept for couples
+  // (the Chief's route of 2026-12-15, Mick's ruling: two February weekends kept for couples and released to plain
+  // stays 14 days out). The engine names a kept night apart from a taken one; on the booking calendar it stays
+  // tappable, and a tap says it is kept and when it opens, in the Writer's line (scripts/site/kept.py, the block
+  // lf-kept-words, on the page only once Mick's hash names it), and tells our own server the pick was turned away:
+  // the existing refusal step with the reason "kept" and the night, no name and no address. Without the engine's
+  // list or without the words, nothing here changes: a kept night is a night that is not open, as today.
+  var KEPT_FIELD = 'kept', KEPT_UNTIL = 'release';   // the engine's names (the Forge, 2026-12-15): release is the first day open to a plain stay
+  var KEPT = {};
+  var KEPT_LINE = (function () {
+    try { var n = document.getElementById('lf-kept-words'); var v = n && JSON.parse(n.textContent); return (v && typeof v.line === 'string' && v.line) || ''; } catch (e) { return ''; }
+  })();
+  function keptNight(day) { return !!(KEPT_LINE && Object.prototype.hasOwnProperty.call(KEPT, day)); }
+  // The kept night a sentence is about, when the sentence is a kept night's own line (a refusal's reason is read from it).
+  function keptOf(why) { var hit = ''; Object.keys(KEPT).some(function (d) { if (KEPT_LINE && keptLine(d) === why) { hit = d; return true; } return false; }); return hit; }
+  function keptLine(day) { return KEPT_LINE.replace(/\{\{until\}\}/g, KEPT[day] ? long(KEPT[day]) : ''); }
+
   // ------------------------------------------------------------ calendar
 
   // One calendar for /book, the home and treehouse pages, and a move on /manage.
@@ -289,7 +306,7 @@
       if (first.min_stay && n < first.min_stay && !(n === 1 && first.gap && first.min_stay <= 2)) return 'A stay starting ' + short(ci) + ' is at least ' + nightsWord(first.min_stay) + '.';
       if (first.max_stay && n > first.max_stay) return 'A stay starting ' + short(ci) + ' is at most ' + nightsWord(first.max_stay) + '.';
       for (var d = ci; d < co; d = addDays(d, 1)) {
-        if (!c.nights[d]) return short(d) + ' is already taken. Try nights before it, or other dates.';
+        if (!c.nights[d]) return opts.kept && keptNight(d) ? keptLine(d) : short(d) + ' is already taken. Try nights before it, or other dates.';
       }
       return '';
     };
@@ -350,6 +367,13 @@
     }
 
     c.pick = function (day) {
+      // A night kept for couples (opts.kept, the booking calendar only): told so at the tap, and counted. A kept night
+      // that can end a stay already begun (they leave that morning) is a check-out like any other.
+      if (opts.kept && keptNight(day) && !(c.checkIn && !c.checkOut && day > c.checkIn && !c.stayOk(c.checkIn, day))) {
+        c.note = keptLine(day);
+        if (opts.onKept) opts.onKept(day);
+        opts.onChange(c, true); return;
+      }
       // An offered stay keeps its arrival: a later tap lengthens it instead of starting over.
       if (!c.checkIn || (c.checkOut && !c.offered) || day <= c.checkIn) {
         if (!c.nights[day]) return;
@@ -409,10 +433,11 @@
         var isEdge = day === c.checkIn || day === c.checkOut;
         // A check-out day may fall on a night someone else has: they leave that morning.
         var endable = c.checkIn && !c.checkOut && day > c.checkIn && !c.stayOk(c.checkIn, day);
-        var usable = day >= t && (night || endable);
+        var kept = !night && opts.kept && day >= t && keptNight(day);
+        var usable = day >= t && (night || endable || kept);
         var priced = night && night.rate_cents && day >= t;
         var cls = 'gh-day' + (night ? '' : ' gh-day--taken') + (night && night.own ? ' gh-day--own' : '') + (inRange ? ' gh-day--range' : '') +
-          (isEdge ? ' gh-day--edge' : '') + (endable ? ' gh-day--endable' : '');
+          (isEdge ? ' gh-day--edge' : '') + (endable ? ' gh-day--endable' : '') + (kept ? ' gh-day--kept' : '');
         // The minimum on an arrival night, before the tap (OFFER_STAY): "2+" in the corner.
         var minimum = OFFER_STAY && priced && night.min_stay > 1 && !night.gap && !night.no_arrival ? night.min_stay : 0;
         var sr = long(day) + (priced ? ', ' + money(night.rate_cents) + ' a night' : night && night.own ? ', one of your nights' : endable ? ', check-out' : ', not available')
@@ -453,6 +478,10 @@
     return api(base, '/v1/availability?unit=' + encodeURIComponent(unit) + '&from=' + from + '&to=' + to + (extra || '')).then(function (r) {
       var nights = {};
       (r.nights || []).forEach(function (n) { nights[n.night] = n; });
+      // Nights kept for couples (the engine's "kept" list, the Forge's forge/kept-for-couples; absent while its
+      // switch is off): never in nights, so they are closed to a plain stay; remembered apart with the day each opens.
+      KEPT = {};
+      (r[KEPT_FIELD] || []).forEach(function (k) { if (k && isDay(k.night) && !nights[k.night]) KEPT[k.night] = isDay(k[KEPT_UNTIL]) ? k[KEPT_UNTIL] : ''; });
       return nights;
     });
   }
@@ -648,7 +677,8 @@
 
   // The check-in date rides on these three (the flywheel contract, 2026-10-20), so weekends and
   // weeknights can be told apart.
-  var WITH_CHECK_IN = { dates_chosen: 1, begin_checkout: 1, add_payment_info: 1, handoff: 1, quote_shown: 1, pay_reopened: 1 };
+  var WITH_CHECK_IN = { dates_chosen: 1, begin_checkout: 1, add_payment_info: 1, handoff: 1, quote_shown: 1, pay_reopened: 1,
+    quote_refused: 1 };   // a refusal carries a night only for a kept night's tap (the one caller that passes it)
   // Microsoft Clarity, when the Tag Manager has loaded it: a custom event and its tags, so the two
   // counters that matter this week (quote_shown, script_error) can be read there by browser before
   // the engine's step list changes. Nothing when Clarity is not on the page.
@@ -674,7 +704,12 @@
     }
     return 'other';
   }
-  function refused(why, ci) { step('gh_quote_refused', { gh_reason: refusedCode(why, ci) }); }
+  function refused(why, ci) {
+    // A stay refused for a kept night it holds: the reason "kept" and that night, as a kept night's own tap sends.
+    var k = keptOf(why);
+    if (k) { step('gh_quote_refused', { gh_reason: 'kept', gh_check_in: k }); return; }
+    step('gh_quote_refused', { gh_reason: refusedCode(why, ci) });
+  }
 
   function step(event, data) {
     data = data || {};
@@ -835,9 +870,14 @@
       // The engine refused the gift, not the dates: say its sentence and quote them at full price.
       if (withGift && giftRefusal(e, key)) return 'again';
       quoteFor = '';
-      if (e.status === 409) refused(e.message, ci);   // the engine refused the dates; not a lost connection
+      // The engine refused the stay for a night kept for couples (409, code kept_for_couples, with the night and its
+      // release day): the Writer's line in the engine's sentence's place, when the page has it.
+      var kb = e.status === 409 && e.body && e.body.code === 'kept_for_couples' && isDay(e.body.night) && KEPT_LINE ? e.body : null;
+      if (kb) KEPT[kb.night] = isDay(kb.release) ? kb.release : '';
+      var said = kb ? keptLine(kb.night) : e.message;
+      if (e.status === 409) refused(said, ci);   // the engine refused the dates; not a lost connection
       cal.set(ci, null);
-      cal.note = e.message;
+      cal.note = said;
       writeUrl(false);
     }).then(function (r) {
       if (r === 'again') { quoteFor = ''; return getQuote(thenPay); }
@@ -1721,7 +1761,8 @@
     state.gift = (res[3] && res[3].gift) || null;
     state.giftWhy = (res[3] && res[3].why) || '';
     state.giftSentence = (res[3] && res[3].sentence) || '';
-    cal = Calendar({ nights: res[0], onChange: onCalendar, onRefuse: refused });
+    cal = Calendar({ nights: res[0], onChange: onCalendar, onRefuse: refused, kept: true,
+      onKept: function (day) { step('gh_quote_refused', { gh_reason: 'kept', gh_check_in: day }); } });
     root.classList.remove('gh-loading');
     root.removeAttribute('aria-busy');
     applyUrl();
