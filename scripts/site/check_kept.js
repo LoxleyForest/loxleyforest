@@ -126,6 +126,51 @@ srv.listen(0, '127.0.0.1', async () => {
     await show(page, FRI); const b = await btn(page, FRI);
     check(b.off && !/gh-day--kept/.test(b.cls) && kept(rec).length === 0, 'nothing is kept: the Friday is a closed day'); await ctx.close(); }
 
+  // /manage, a guest's own move (the Chief, 2026-12-15): the same slot line at the tap and on the engine's refusal.
+  console.log('on: a guest\'s own move on /manage');
+  for (const words of [true, false]) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const STAY = { status: 'reserved', check_in: day(F + 9), check_out: day(F + 11), guests: 2, total_cents: 150000, paid_cents: 37500, payments: [],
+      can_move: true, can_cancel: true, reschedules_used: 0, change_until: day(F + 2), manage_token: 'T' };
+    const beacons = [];
+    await ctx.route('**/*', async (route) => {
+      const req = route.request(), u = new URL(req.url());
+      if (u.origin === BASE) {
+        if (words && u.pathname === '/manage') { const r = await route.fetch(); return route.fulfill({ response: r, body: (await r.text()).replace('</body>', BLOCK + '</body>') }); }
+        return route.continue();
+      }
+      if (u.hostname === 'book.loxleyforest.com') {
+        const json = (x, st) => route.fulfill({ status: st || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(x) });
+        if (u.pathname === '/v1/funnel') { try { beacons.push(JSON.parse(req.postData() || '{}')); } catch (e) {} return route.fulfill({ status: 204, body: '' }); }
+        if (u.pathname === '/v1/stay') return json(STAY);
+        if (u.pathname === '/v1/availability') return json(nights(true));
+        if (u.pathname === '/v1/move/quote') return json({ error: long(SUN) + ' is not open for booking.', code: 'kept_for_couples', night: SUN, release: REL }, 409);
+        return json({ error: 'not found' }, 404);
+      }
+      return route.fulfill({ status: 200, contentType: /\.js|gtm|gtag/.test(u.pathname) ? 'text/javascript' : 'text/plain', body: '' });
+    });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push('manage: ' + e.message));
+    await page.goto(BASE + '/manage#token=T', { waitUntil: 'load' });
+    await page.waitForSelector('#gh-move button', { timeout: 15000 });
+    await page.click('#gh-move button');
+    await page.waitForSelector('#gh-move .gh-calendar', { timeout: 15000 });
+    await show(page, FRI);
+    const b = await btn(page, FRI);
+    if (words) {
+      check(!b.off && /gh-day--kept/.test(b.cls), '/manage: a kept night is tappable on the move calendar');
+      await page.click('#gh-move .gh-calendar [data-day="' + FRI + '"]'); await page.waitForTimeout(300);
+      check((await page.$eval('#gh-move .gh-note', (n) => n.textContent)) === LINE.replace('{{until}}', long(REL)), '/manage: the tap shows the same line');
+      await page.click('#gh-move .gh-calendar [data-day="' + SUN + '"]'); await page.waitForTimeout(200);
+      await page.click('#gh-move .gh-calendar [data-day="' + day(F + 3) + '"]'); await page.waitForTimeout(800);
+      check((await page.$eval('#gh-move .gh-error', (n) => n.textContent).catch(() => '')) === LINE.replace('{{until}}', long(REL)), '/manage: a move the engine refuses as kept shows the line, read from the code');
+      check(beacons.filter((x) => x.reason === 'kept').length === 0, '/manage: no beacon from a move (the count is the plain-stay picker\'s)');
+    } else {
+      check(b.off && !/gh-day--kept/.test(b.cls), '/manage without the words: a kept night is a closed day, as today');
+    }
+    await ctx.close();
+  }
+
   check(errors.length === 0, 'no script errors' + (errors.length ? ' (' + errors.join('; ') + ')' : ''));
   await browser.close(); srv.close();
   console.log('check_kept: ' + ok + ' ok, ' + bad + ' failed');

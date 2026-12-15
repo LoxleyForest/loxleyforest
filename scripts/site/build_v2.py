@@ -1091,7 +1091,7 @@ def render(page):
             + ('  <script src="js/gift.js" defer></script>\n' if name in GIFT_PAGES else '')
             + ('  <script src="js/offer.js" defer></script>\n' if name in OFFER_PAGES else '')
             + popup_block(name)
-            + (kept_block() if gatehouse and 'id="gatehouse"' in body else '')
+            + (kept_block() if gatehouse and ('id="gatehouse"' in body or name == 'manage.html') else '')
             + '</body>\n</html>\n')
     if name in ROOTED_PAGES:
         html = rooted(html)

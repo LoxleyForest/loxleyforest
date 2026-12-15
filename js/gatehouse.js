@@ -278,6 +278,13 @@
   function keptNight(day) { return !!(KEPT_LINE && Object.prototype.hasOwnProperty.call(KEPT, day)); }
   // The kept night a sentence is about, when the sentence is a kept night's own line (a refusal's reason is read from it).
   function keptOf(why) { var hit = ''; Object.keys(KEPT).some(function (d) { if (KEPT_LINE && keptLine(d) === why) { hit = d; return true; } return false; }); return hit; }
+  // The line for a refusal the engine answers with the code kept_for_couples (a quote, a checkout, a guest's own move): ''
+  // when the body is not one, or the page has no words yet, so the caller keeps the engine's sentence.
+  function keptSaid(body) {
+    if (!KEPT_LINE || !body || body.code !== 'kept_for_couples' || !isDay(body.night)) return '';
+    KEPT[body.night] = isDay(body.release) ? body.release : '';
+    return keptLine(body.night);
+  }
   function keptLine(day) { return KEPT_LINE.replace(/\{\{until\}\}/g, KEPT[day] ? long(KEPT[day]) : ''); }
 
   // ------------------------------------------------------------ calendar
@@ -563,7 +570,7 @@
     money: money, short: short, shortYear: shortYear, long: long, longNoYear: longNoYear, span: span,
     nightsWord: nightsWord, moment: moment, changeUntil: changeUntil, giftLine: giftLine, plain: plain,
     api: api, track: track, Calendar: Calendar, availability: availability, mountStripe: mountStripe,
-    addToCalendar: addToCalendar, icsFile: icsFile, markdown: markdown, releaseText: releaseText
+    addToCalendar: addToCalendar, icsFile: icsFile, markdown: markdown, releaseText: releaseText, keptSaid: keptSaid
   };
 
   // ======================================================== the booking page

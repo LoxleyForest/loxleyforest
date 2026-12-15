@@ -452,7 +452,8 @@
         if (!nights[d]) nights[d] = { night: d, rate_cents: 0, min_stay: 1, max_stay: 30, own: true };
       }
       move.loading = false;
-      move.cal = G.Calendar({ nights: nights, label: 'Choose your new nights', hint: 'Tap your new first night', onChange: onMovePick });
+      move.cal = G.Calendar({ nights: nights, label: 'Choose your new nights', hint: 'Tap your new first night', onChange: onMovePick,
+        kept: true });   // a night kept for couples says so at the tap (js/gatehouse.js; nothing until Mick's hash names the line)
       render();
       var p = document.getElementById('gh-move');
       if (p && p.scrollIntoView) p.scrollIntoView({ block: 'start' });
@@ -467,10 +468,11 @@
       call('/v1/move/quote?token=' + encodeURIComponent(token) + '&check_in=' + c.checkIn + '&check_out=' + c.checkOut).then(function (q) {
         if (move.busy !== key) return;
         move.busy = null;
-        if (q.ok === false) { move.err = G.plain(q.reason) || 'Those dates cannot take this stay.'; }
+        // A move onto a night kept for couples: the Writer's line in the engine's sentence's place, when the page has it.
+        if (q.ok === false) { move.err = G.keptSaid(q) || G.plain(q.reason) || 'Those dates cannot take this stay.'; }
         else move.quote = q;
         render();
-      }).catch(function (e) { if (move.busy !== key) return; move.busy = null; move.err = e.message; render(); });
+      }).catch(function (e) { if (move.busy !== key) return; move.busy = null; move.err = G.keptSaid(e && e.body) || e.message; render(); });
     }
     render();
   }
