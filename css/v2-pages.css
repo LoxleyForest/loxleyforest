@@ -827,3 +827,15 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 }
 .lf-gr__quote p + p { margin-top: 0.8em; }
 .lf-gr__by { font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.16em; line-height: 1.7; text-transform: uppercase; color: var(--stone); border-top: 1px solid rgba(107, 99, 87, 0.22); padding-top: 16px; }
+
+/* ---- the_question ---- */
+/* The Question (scripts/site/question.py) */
+.tq-story p { margin: 0 0 1.1em; font-size: 1.2rem; line-height: 1.6; }
+.tq-ways { grid-template-columns: 1fr; max-width: 900px; margin-left: auto; margin-right: auto; }
+@media (min-width: 900px) { .tq-ways { grid-template-columns: 1fr 1fr; } }
+.tq-way { margin: 12px 0 0; font-size: 1.1rem; line-height: 1.55; }
+.tq-notes { max-width: 44rem; margin: 36px auto 0; }
+.tq-notes p { margin: 0 0 1em; }
+.tq-sign { margin-top: 28px; }
+.ps-question { padding-top: 0; }
+.ps-question .lf-actions { justify-content: center; }

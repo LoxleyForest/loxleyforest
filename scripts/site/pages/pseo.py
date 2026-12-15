@@ -904,7 +904,7 @@ def body_html(data, p, linkable):
     <nav class="ps-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="{attr(p["hub"])}">{esc(NAMES[p["hub"]])}</a></li><li aria-current="page">{esc(p["crumb"])}</li></ol></nav>
 '''
     for i, name in enumerate(p['blocks']):
-        out += block_html(data, name, i)
+        out += question_fix(p, name, block_html(data, name, i))
         if i == 1 and p['quote']:
             out += quote_html(p)
     if len(p['blocks']) < 2 and p['quote']:
@@ -914,6 +914,23 @@ def body_html(data, p, linkable):
         out += '\n' + B.final_call('/book')
     out += inquiry(data, p) + related_html(data, p, linkable)
     return out
+
+
+def question_fix(p, name, html):
+    """The Question's fix of the live guide line (scripts/site/question.py; behind its switch, by Mick's hash): on the
+    guide page the block's bridge sentence gains its weather word, and one link to /the-question follows the block. Off,
+    the block is returned as it is."""
+    import question as Q
+    if not (Q.on() and p['slug'] == Q.GUIDE_SLUG and name == Q.GUIDE_BLOCK):
+        return html
+    old = esc(tie(Q.GUIDE_OLD))
+    assert html.count(old) == 1, 'the guide line The Question fixes has moved'
+    html = html.replace(old, esc(tie(Q.WORDS['guide_new'])), 1)
+    return html + f'''
+    <section class="lf-sec lf-light lf-center ps-question" aria-label="{attr(Q.WORDS['guide_link'])}">
+      <div class="lf-wrap"><p class="lf-actions lf-rise"><a href="/the-question" class="lf-btn">{B.ACORN}{esc(Q.WORDS['guide_link'])}</a></p></div>
+    </section>
+'''
 
 
 def page_fn(data, p, linkable, banner=None):
