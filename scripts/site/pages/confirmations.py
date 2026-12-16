@@ -82,8 +82,11 @@ def page_success_elopement():
     head = head.replace(old, su['meta'])
     body = note('Received', "The forest knows you're coming.", su['default'], [], photo)
     body = body.replace('<p class="lf-lead">', '<p class="lf-lead" data-w1-answer>', 1)
-    lines = json.dumps({k: su[k] for k in ('page', 'letter', 'by_hand')}, ensure_ascii=False).replace('</', '<\\/')
-    body += f'''
+    # The lighter W1 (2026-12-16): the three states wait for the engine's routing read (w1.NEXT_LINES); without them
+    # the page says the one default line to every ask and carries no script.
+    if w1.NEXT_LINES:
+        lines = json.dumps({k: su[k] for k in ('page', 'letter', 'by_hand')}, ensure_ascii=False).replace('</', '<\\/')
+        body += f'''
     <script type="application/json" id="lf-w1-success">{lines}</script>
     <script>
       (function(){{

@@ -167,6 +167,7 @@ function statics() {
   const w1m = /<script type="application\/json" id="lf-w1-words">([\s\S]*?)<\/script>/.exec(yd);
   W1 = w1m ? JSON.parse(w1m[1].replace(/<\\\//g, '</')) : null;
   W1_ON = !!(W1 && W1.ready === true);
+  W1_LIGHT = W1_ON && !W1.next;   // the lighter cut of 2026-12-16: no next lines, Firelight off the picker
   const ALLOW = ['elopements.html', 'elope-in-dahlonega.html', 'eloping-from-atlanta.html', 'christmas-new-years-elopement.html'];
   const linkingYd = fs.readdirSync(ROOT).filter((n) => n.endsWith('.html') && n !== 'your-day.html').filter((n) => /href="\/?your-day[^"]*"/.test(read(n)));
   if (!W1_ON) check(linkingYd.length === 0, '/your-day is linked from no page' + (linkingYd.length ? ': ' + linkingYd.join(', ') : ''));
@@ -185,7 +186,7 @@ function statics() {
   const pkRows = pks ? JSON.parse(pks[1]) : [];
   // Firelight stays off the public page (the Writer, 2026-12-04): its opening is not this page's, and the page must never
   // show $2,500 for a Friday or Saturday (spec 23.1).
-  if (!W1_ON) check(pkRows.map((p) => p.key).join() === 'the-crossing,the-vow' && pkRows.every((p) => /^\$[\d,]+ plus tax$/.test(p.price)),
+  if (!W1_ON || W1_LIGHT) check(pkRows.map((p) => p.key).join() === (W1_LIGHT && !W1.crossing_on_picker ? 'the-vow' : 'the-crossing,the-vow') && pkRows.every((p) => /^\$[\d,]+ plus tax$/.test(p.price)),
     'the two packages in the cards\' order with the cards\' prices, Firelight off the public page');
   else check(pkRows.map((p) => p.key).join() === (W1.crossing_on_picker ? 'the-crossing,the-vow,firelight' : 'the-vow,firelight')
     && pkRows.every((p) => p.key === 'firelight' ? /^Monday to Thursday nights, \$2,500 plus tax\. A Friday, Saturday or Sunday, \$3,750 plus tax\.$/.test(p.price) : /^\$[\d,]+ plus tax$/.test(p.price)),
@@ -198,7 +199,7 @@ function statics() {
 }
 
 // W1's state, read from the built /your-day in statics() (scripts/site/w1.py): on only with Mick's yes or the preview build.
-let W1 = null, W1_ON = false;
+let W1 = null, W1_ON = false, W1_LIGHT = false;
 
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -531,7 +532,7 @@ async function main() {
     await page.goto(BASE + '/your-day');
     await until(() => visible(page, '.yd-pkg'));
     check((await text(page, '[data-eo-h1]')) === WORDS.yd_h1 && (await text(page, '[data-eo-lead]')) === WORDS.yd_lead, 'the page\'s own words over the photograph');
-    const want = W1_ON ? (W1.crossing_on_picker ? 3 : 2) : 2;
+    const want = W1_ON ? (W1.crossing_on_picker ? 3 : 2) - (W1_LIGHT ? 1 : 0) : 2;
     check((await page.$$eval('.yd-pkg', (l) => l.length)) === want && (await page.isChecked(W1_ON && !W1.crossing_on_picker ? '#yd-pkg-the-vow' : '#yd-pkg-the-crossing')), want + ' packages, the first chosen');
     check(has(await text(page, '.yd-pkg__price'), 'plus tax'), 'each package with its card\'s price');
     await until(() => visible(page, '.yd-cal .gh-day'));
@@ -559,7 +560,7 @@ async function main() {
     check(rec.checkouts.length === 0 && rec.asks.length === 0 && rec.holds.length === 0, 'nothing posted to the engine by the button: the form is the ask');
     // a day the engine refuses, from the open dates
     await page.click('.yd-cal [data-day="2027-04-23"]');
-    if (!W1_ON) {
+    if (!W1_ON || W1_LIGHT) {
       await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), WORDS.yd_too_soon));
       check(rec.dayReads.length === 2 && !(await visible(page, '#eo-askbtn')) && (await page.$$eval('.eo-dates-list .eo-date', (l) => l.length)) === 3,
         'a day the engine refuses: its own line, no button, the open days near it');
@@ -575,7 +576,7 @@ async function main() {
     await until(() => visible(page, '.yd-cal .gh-day'));
     const fdays = await page.$$eval('.yd-cal .gh-day', (l) => l.filter((b) => !b.disabled).map((b) => b.getAttribute('data-day')));
     check(rec.dateReads[1] === 'the-vow' && fdays.join() === '2027-04-16,2027-04-30' && !(await visible(page, '[data-eo-body]')), 'another package: its own open days, the day cleared');
-    if (!W1_ON) check(!(await page.$('label[for="yd-pkg-firelight"]')) && !/\$2,500/.test(await page.evaluate(() => document.getElementById('eo').innerText)), 'Firelight is off the public picker, and no $2,500 is on the page');
+    if (!W1_ON || W1_LIGHT) check(!(await page.$('label[for="yd-pkg-firelight"]')) && !/\$2,500/.test(await page.evaluate(() => document.getElementById('eo').innerText)), 'Firelight is off the public picker, and no $2,500 is on the page');
     else check(!!(await page.$('label[for="yd-pkg-firelight"]')), 'W1 on: Firelight is on the public picker (check_w1.js proves its page)');
     check(!/\{\{|\[WRITER|\[MICK/.test(await page.evaluate(() => document.body.innerText)), 'no merge field or placeholder left on the page');
     check(await noSideways(page), 'no sideways scroll at 390');

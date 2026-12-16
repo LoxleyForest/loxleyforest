@@ -47,6 +47,7 @@ const YD = read('your-day.html');
 const W1M = /<script type="application\/json" id="lf-w1-words">([\s\S]*?)<\/script>/.exec(YD);
 const W1 = W1M ? JSON.parse(W1M[1].replace(/<\\\//g, '</')) : null;
 if (!W1 || W1.ready !== true) { console.log('check_w1: the build has W1 off (no lf-w1-words block ready); build with LF_PREVIEW_W1=1 to prove the door. Nothing checked.'); process.exit(0); }
+const LIGHT = !W1.next;   // the lighter cut of 2026-12-16: no next lines, Firelight off the picker (w1.py NEXT_LINES, FIRELIGHT_ON_PICKER)
 const WORDS_BLOCK = /<script type="application\/json" id="lf-offer-words">([\s\S]*?)<\/script>/;
 const WORDS = JSON.parse(WORDS_BLOCK.exec(YD)[1].replace(/<\\\//g, '</'));
 
@@ -136,8 +137,9 @@ async function main() {
     await page.goto(BASE + '/elopements', { waitUntil: 'load' });
     await page.waitForTimeout(500);
     const doors = await page.$$eval('a[href^="/your-day"]', (l) => l.map((a) => [a.getAttribute('href'), a.getBoundingClientRect().height, a.textContent.trim()]));
-    check(doors.map((d) => d[0]).sort().join() === (W1.door_ready ? '/your-day,/your-day,/your-day?package=firelight,/your-day?package=the-vow' : '/your-day?package=firelight,/your-day?package=the-vow'),
-      'the doors: The Vow\'s and Firelight\'s cards' + (W1.door_ready ? ', and the front door twice' : '') + ' (' + doors.map((d) => d[0]).join(', ') + ')');
+    const cardDoors = LIGHT ? '/your-day?package=the-vow' : '/your-day?package=firelight,/your-day?package=the-vow';
+    check(doors.map((d) => d[0]).sort().join() === (W1.door_ready ? '/your-day,/your-day,' + cardDoors : cardDoors),
+      'the doors: The Vow\'s' + (LIGHT ? ' card alone (the lighter cut: no door on Firelight\'s)' : ' and Firelight\'s cards') + (W1.door_ready ? ', and the front door twice' : '') + ' (' + doors.map((d) => d[0]).join(', ') + ')');
     check(doors.every((d) => d[1] >= 44 && d[2] === W1.door.door), 'each door at least 44 px tall and labelled ' + JSON.stringify(W1.door.door));
     check(doors.every((d) => !/src=|utm_/.test(d[0])), 'no door carries src or utm');
     check((await page.$$eval('.lf-pkg__nights', (l) => l.map((n) => n.textContent))).join() === 'Two nights,Two nights,One night,Three nights', 'the four nights labels under the prices');
@@ -155,12 +157,20 @@ async function main() {
     await until(() => visible(page, '.yd-pkg'));
     check((await text(page, '.yd-pkgs legend')) === W1.yd_package_h, 'the picker\'s heading reads ' + JSON.stringify(W1.yd_package_h));
     const keys = await page.$$eval('.yd-pkg input', (l) => l.map((i) => i.value));
-    check(keys.join() === (W1.crossing_on_picker ? 'the-crossing,the-vow,firelight' : 'the-vow,firelight'), 'the picker: ' + keys.join(', '));
-    const fire = await page.$eval('label[for="yd-pkg-firelight"] .yd-pkg__price', (n) => n.textContent);
-    check(/Monday to Thursday nights, \$2,500 plus tax\. A Friday, Saturday or Sunday, \$3,750 plus tax\./.test(fire) && !/^\$2,500 plus tax$/.test(fire), 'Firelight at its published prices, the card\'s own sentence, never a bare $2,500');
+    check(keys.join() === (W1.crossing_on_picker ? 'the-crossing,the-vow' : 'the-vow') + (LIGHT ? '' : ',firelight'), 'the picker: ' + keys.join(', ') + (LIGHT ? ' (the lighter cut: Firelight is not on it)' : ''));
+    if (!LIGHT) {
+      const fire = await page.$eval('label[for="yd-pkg-firelight"] .yd-pkg__price', (n) => n.textContent);
+      check(/Monday to Thursday nights, \$2,500 plus tax\. A Friday, Saturday or Sunday, \$3,750 plus tax\./.test(fire) && !/^\$2,500 plus tax$/.test(fire), 'Firelight at its published prices, the card\'s own sentence, never a bare $2,500');
+    } else check(!(await page.$('label[for="yd-pkg-firelight"]')) && !/Firelight/.test(await text(page, '.yd-pkgs')), 'no Firelight anywhere on the picker');
     check((await text(page, '[data-eo-lead]')) === WORDS.yd_lead && (await page.isChecked('#yd-pkg-' + keys[0])), 'the bridge lead and the first package chosen, as before');
     check(await noSideways(page), 'no sideways scroll at 390');
     await shot(page, 'w1-your-day-390-cold.png');
+    if (LIGHT) {
+      await page.click('.yd-cal [data-day="' + OPEN[keys[0]][0] + '"]');
+      await until(() => visible(page, '#eo-askbtn'));
+      check(!(await page.$('.eo-next')), 'a day picked: no line under the price about a page or a letter, though this stand-in engine sends `next`');
+      await shotOf(page, '#eo', 'w1-your-day-390-picker.png');
+    } else {
     // Firelight picked: its own lead, its own days
     await page.click('label[for="yd-pkg-firelight"]');
     await until(() => rec.dateReads.indexOf('firelight') >= 0);
@@ -173,6 +183,7 @@ async function main() {
     check((await text(page, '.eo-next')) === W1.next.letter, 'a Firelight day: the letter line under the price');
     const dayText = (await eoText(page)).replace(/\s+/g, ' ');
     check(!/\$2,500/i.test(dayText.replace(/Monday to Thursday nights, \$2,500 plus tax\. A Friday, Saturday or Sunday, \$3,750 plus tax\./i, '')), 'no $2,500 beside a day but the card\'s own sentence on the picker');
+    }
     await ctx.close();
   }
 
@@ -183,6 +194,30 @@ async function main() {
     await until(() => visible(page, '#eo-askbtn'), 10000);
     check(await page.isChecked('#yd-pkg-the-vow') && rec.dateReads[0] === 'the-vow', '?package=the-vow picks The Vow');
     check(rec.dayReads.length === 1 && rec.dayReads[0].check_in === '2027-04-16' && rec.dayReads[0].package === 'the-vow', '?date= reads that day at once');
+    if (LIGHT) {
+      // The lighter cut: no state line anywhere, one thank-you line for every ask, and a day inside two weeks as today.
+      check(!(await page.$('.eo-next')) && await visible(page, '.eo-call'), 'the day from the link: no line about a page or a letter; the call line stays');
+      await shotOf(page, '[data-eo-body]', 'w1-your-day-390-day.png');
+      await page.click('#eo-askbtn');
+      await page.waitForTimeout(600);
+      const filled = await page.evaluate(() => { const f = document.querySelector('form[name="elopement-inquiry"]'); const v = (n) => f.querySelector('[name="' + n + '"]').value; return { date: v('preferred_date'), ci: v('check_in'), pkg: v('package') }; });
+      check(filled.ci === '2027-04-16' && filled.date === 'Friday, April 16 to Sunday, April 18, 2027' && filled.pkg === 'the-vow', 'the Ask fills check_in (ISO) and preferred_date (words)');
+      await page.type('#el-date', ' or May', { delay: 10 });
+      check((await page.$eval('[name="check_in"]', (n) => n.value)) === '', 'typing in preferred_date clears check_in');
+      await page.goto(BASE + '/success-elopement', { waitUntil: 'load' });
+      check((await text(page, '[data-w1-answer]')) === W1.success.default && !(await page.$('#lf-w1-success')), '/success-elopement: the one line for every ask, ' + JSON.stringify(W1.success.default) + ', and no state script');
+      await shot(page, 'w1-success-390-default.png');
+      await page.reload({ waitUntil: 'load' });
+      check((await text(page, '[data-w1-answer]')) === W1.success.default, 'and the same on a second visit');
+      await page.goto(BASE + '/your-day?package=the-vow&date=2027-04-23', { waitUntil: 'load' });
+      await until(() => visible(page, '.eo-lead-in'), 10000);
+      const soon = await eoText(page);
+      check(/inside two weeks/.test(soon) && !(await page.$('.eo-next')) && !(await page.$('#eo-askbtn')), 'a day inside two weeks: the line it has today, no by-hand line');
+      await page.goto(BASE + '/your-day?package=firelight&date=2027-05-03', { waitUntil: 'load' });
+      await until(() => visible(page, '.yd-pkg'));
+      await page.waitForTimeout(800);
+      check(!(await page.$('label[for="yd-pkg-firelight"]')) && rec.dayReads.every((r) => r.package !== 'firelight'), '?package=firelight is not a package here: nothing is asked of the engine for it');
+    } else {
     check((await text(page, '.eo-next')) === W1.next.page, 'the page state: ' + JSON.stringify(W1.next.page));
     check(await visible(page, '.eo-call'), 'the call line stays in the page state');
     await shotOf(page, '[data-eo-body]', 'w1-your-day-390-page-state.png');
@@ -229,6 +264,7 @@ async function main() {
     await page.waitForTimeout(500);
     const soonFill = await page.evaluate(() => { const f = document.querySelector('form[name="elopement-inquiry"]'); const v = (n) => f.querySelector('[name="' + n + '"]').value; return { ci: v('check_in'), date: v('preferred_date'), pkg: v('package') }; });
     check(soonFill.ci === '2027-04-23' && soonFill.date === 'Friday, April 23 to Sunday, April 25, 2027' && soonFill.pkg === 'the-vow', 'its Ask posts that very date');
+    }
     // an unknown package is ignored
     await page.goto(BASE + '/your-day?package=the-falls', { waitUntil: 'load' });
     await until(() => visible(page, '.yd-pkg'));

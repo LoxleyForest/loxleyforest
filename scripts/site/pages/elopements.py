@@ -250,7 +250,8 @@ def door_html(name):
     """The plan's "See your day" under a card, to /your-day set to its own package (open-door.md 1.5): only for the
     packages the picker carries (The Vow, Firelight; The Crossing follows ruling 3 and gets none here). Bare
     package key, nothing else on the address: no src, no utm."""
-    if not w1.on() or slug(name) not in ('the-vow', 'firelight'):
+    # The lighter W1 (2026-12-16): Firelight's door waits for the engine to show Firelight on /your-day (w1.FIRELIGHT_ON_PICKER).
+    if not w1.on() or slug(name) not in (('the-vow', 'firelight') if w1.FIRELIGHT_ON_PICKER else ('the-vow',)):
         return ''
     return f'<a href="/your-day?package={slug(name)}" class="lf-link lf-pkg__day">{w1.WORDS["elopements"]["door"]}</a>'
 

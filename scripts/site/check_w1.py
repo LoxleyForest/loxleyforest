@@ -71,7 +71,7 @@ def main():
     # always
     s2 = open(w1.S2_BLOCK, encoding='utf-8').read()
     check(hashlib.sha256(s2.encode('utf-8')).hexdigest() == w1.S2_BLOCK_SHA256, 'the S2 block is carried unchanged (its checksum)')
-    check(s2.count('\n') == 96 and 'THE ONE /ELOPEMENTS HASH PAGE' in s2 and s2.rstrip().endswith('the rating and the other eleven quotes.'), 'the S2 block is whole: 96 lines, its head and its last line')
+    check(s2.count('\n') == (96 if w1.NEXT_LINES else 90) and 'THE ONE /ELOPEMENTS HASH PAGE' in s2 and s2.rstrip().endswith('the rating and the other eleven quotes.'), 'the S2 block is whole: 96 lines (90 in the lighter cut), its head and its last line')
     rules = w1.check_words()
     check(not rules, 'W1\'s words keep their rules' + ('' if not rules else ': ' + '; '.join(rules)))
     page = open(w1.HASH_PAGE, encoding='utf-8').read() if os.path.exists(w1.HASH_PAGE) else ''
@@ -116,8 +116,9 @@ def main():
         check(all(o not in el for o in olds) and all(q.split(' ... ')[0] in el for _, q, _ in e['quotes']), 'item 12: the three quotes swapped')
         check(e['shared_line'] in t, 'sheet ruling 5: the shared line above the cards')
         doors = re.findall(r'href="/your-day[^"]*"', el)
-        check(sorted(doors) == ['href="/your-day?package=firelight"', 'href="/your-day?package=the-vow"'] or (front_door_on and sorted(doors) == ['href="/your-day"', 'href="/your-day"', 'href="/your-day?package=firelight"', 'href="/your-day?package=the-vow"']),
-              f'the doors on /elopements: The Vow\'s and Firelight\'s cards{", and the front door twice" if front_door_on else ""} ({len(doors)})')
+        cards = ['href="/your-day?package=firelight"', 'href="/your-day?package=the-vow"'] if w1.FIRELIGHT_ON_PICKER else ['href="/your-day?package=the-vow"']
+        check(sorted(doors) == cards or (front_door_on and sorted(doors) == ['href="/your-day"', 'href="/your-day"'] + cards),
+              f'the doors on /elopements: The Vow\'s card{" and Firelight\'s" if w1.FIRELIGHT_ON_PICKER else " alone (the lighter cut)"}{", and the front door twice" if front_door_on else ""} ({len(doors)})')
         check(('<ul class="lf-four' in el) == front_door_on, 'the strip is on the page only with the front door on')
         check(e['door'] in t and 'venue' not in t.lower(), 'the door label on the page; "venue" nowhere on /elopements')
         for name in ('elope-in-dahlonega.html', 'eloping-from-atlanta.html', 'christmas-new-years-elopement.html'):
@@ -125,11 +126,14 @@ def main():
         others = [n for n in sorted(os.listdir(ROOT)) if n.endswith('.html') and n not in pages and re.search(r'href="/?your-day[^"]*"', read(n))]
         check(not others, 'no other page links /your-day' + (': ' + ', '.join(others) if others else ''))
         se = read('success-elopement.html')
-        check(su['meta'] in se and "We'll be in touch soon" not in se and su['default'] in se and 'lf-w1-success' in se, 'items 13 and 14: the thank-you page')
-        check(all(su[k] in se for k in ('page', 'letter', 'by_hand')), 'the three state lines ride the thank-you page for the door\'s read')
+        check(su['meta'] in se and "We'll be in touch soon" not in se and su['default'] in se and ('lf-w1-success' in se) == w1.NEXT_LINES, 'items 13 and 14: the thank-you page' + ('' if w1.NEXT_LINES else ' (the lighter cut: one line, no state script)'))
+        if w1.NEXT_LINES:
+            check(all(su[k] in se for k in ('page', 'letter', 'by_hand')), 'the three state lines ride the thank-you page for the door\'s read')
+        else:
+            check(not any(x in se for x in ('inside the hour', 'where your date stands')), 'the lighter cut: no state line rides the thank-you page')
         check('second treehouse' not in read('index.html').lower(), 'item 15: the home listing no longer says a second treehouse is coming')
         blk = json.loads(m.group(1).replace('<\\/', '</'))
-        check(blk['next'] == yd['next'] and blk['yd_package_h'] == yd['yd_package_h'] and blk['yd_lead_firelight'] == yd['yd_lead_firelight'], '/your-day\'s block carries ruling 2\'s lines')
+        check(blk['next'] == yd.get('next') and blk['yd_package_h'] == yd['yd_package_h'] and blk['yd_lead_firelight'] == yd.get('yd_lead_firelight', ''), '/your-day\'s block carries ruling 2\'s lines' + ('' if w1.NEXT_LINES else ' (the lighter cut: no next lines, no Firelight lead)'))
         pk = json.loads(re.search(r'id="lf-yd-packages">(.*?)</script>', yd_html, re.S).group(1))
         keys = [p['key'] for p in pk]
         check('firelight' in keys and ('the-crossing' in keys) == w1.CROSSING_ON_PICKER, f'the picker carries Firelight{" and The Crossing" if w1.CROSSING_ON_PICKER else ", The Crossing off (ruling 3A)"} ({", ".join(keys)})')

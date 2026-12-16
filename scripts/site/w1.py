@@ -134,6 +134,22 @@ WORDS = {
 }
 
 # Held for Mick's choice on the hash page, never rendered.
+# THE LIGHTER W1 (the Chief, 2026-12-16, on the Forge's read that day): the live engine returns neither `next` nor
+# Firelight's dates on /your-day, on main or any branch; the engine half (F1, the routing read; F2, Firelight on the
+# page) was never built. So the two things that need it are switched off, and their words are taken out of WORDS, so
+# the one hash covers nothing that cannot show: Firelight on the picker with its lead, and the three next lines on
+# /your-day with their copies on /success-elopement. A day inside two weeks keeps today's line. The door from
+# /elopements to /your-day, the picker's heading, the front door and every /elopements and llms.txt line stay.
+# When the engine half exists: put the words back (git history, 76f0844), flip the switch, re-hash, a new page.
+FIRELIGHT_ON_PICKER = False
+NEXT_LINES = False
+if not FIRELIGHT_ON_PICKER:
+    WORDS['your_day'].pop('yd_lead_firelight')
+if not NEXT_LINES:
+    WORDS['your_day'].pop('next')
+    for _k in ('page', 'letter', 'by_hand'):
+        WORDS['success'].pop(_k)
+
 ALTERNATES = {
     # The ledger's law-5 form of ruling 2's by-hand line (claims-ledger.md, "If you answer otherwise"; voice.md:36-38).
     'by_hand_law5': "Ask for this date. We'll write back with where it stands.",
@@ -142,11 +158,13 @@ ALTERNATES = {
     'hour_line_elopements': 'For a date more than a month out, we usually answer inside the hour, with your day and your price.',
 }
 
-S2_BLOCK_SHA256 = '663595c03e67ce88e460a4903beb468bacdbdffa87edbed835fd618558c0f849'
+# The lighter block (the Chief's re-cut of 2026-12-16: item 14's three states and the by-hand bullet removed, no other
+# byte changed; the block as it was is docs/briefs/2026-12-10-s2-hash-block.txt, 663595c0...).
+S2_BLOCK_SHA256 = '00b7d710986375f9073de4e3e586c3232696ef2943c2bd033616b1697c539d8f'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-S2_BLOCK = os.path.join(ROOT, 'docs', 'briefs', '2026-12-10-s2-hash-block.txt')
-HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-10-w1-hash-page.md')
+S2_BLOCK = os.path.join(ROOT, 'docs', 'briefs', '2026-12-16-s2-hash-block-lighter.txt')
+HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-16-w1-lighter-hash-page.md')
 
 
 def sha256():
@@ -171,8 +189,10 @@ def picker_keys(el):
     """The packages the /your-day picker carries, in the cards' order: with W1 on, Firelight joins; under ruling 3A The
     Crossing leaves (and its note must exist)."""
     keys = [el.slug(p[0]) for p in el.ordered_packages()]
+    if not on() or not FIRELIGHT_ON_PICKER:
+        keys = [k for k in keys if k != el.slug(el.FIRELIGHT_NAME)]
     if not on():
-        return [k for k in keys if k != el.slug(el.FIRELIGHT_NAME)]
+        return keys
     if not CROSSING_ON_PICKER:
         if not CROSSING_NOTE:
             raise SystemExit("W1: ruling 3 option A takes The Crossing off the picker, but CROSSING_NOTE has no words; the Writer's line first")
@@ -185,8 +205,8 @@ def block_data(force_on=False):
     the checks, which inject it into a build that has W1 off."""
     yd = WORDS['your_day']
     return {'ready': on() or force_on, 'door_ready': front_door_on() or (force_on and not missing_door_words()),
-            'crossing_on_picker': CROSSING_ON_PICKER, 'yd_package_h': yd['yd_package_h'], 'yd_lead_firelight': yd['yd_lead_firelight'],
-            'next': yd['next'], 'crossing_note': yd['crossing_note'], 'door': WORDS['front_door'], 'success': WORDS['success']}
+            'crossing_on_picker': CROSSING_ON_PICKER, 'yd_package_h': yd['yd_package_h'], 'yd_lead_firelight': yd.get('yd_lead_firelight', ''),
+            'next': yd.get('next'), 'crossing_note': yd['crossing_note'], 'door': WORDS['front_door'], 'success': WORDS['success']}
 
 
 def check_words():
@@ -225,6 +245,26 @@ def check_words():
     return bad
 
 
+def _engine_items(yd):
+    """Items 23 to 25 of the appendix, as they read with the engine half (kept for the day it exists)."""
+    return [
+        '23. [ruling 2] Firelight joins the picker, at its published price only (the card\'s own sentence beside its name:',
+        '"Monday to Thursday nights, $2,500 plus tax. A Friday, Saturday or Sunday, $3,750 plus tax."), never the drop.',
+        'When Firelight is picked the line over the photograph reads, in place of the bridge lead:',
+        f'"{yd["yd_lead_firelight"]}" (the approved Firelight letter\'s words, hash 556a101e).',
+        '',
+        '24. [ruling 2] Under the price, one line from the engine\'s own routing read, in three states; no line when the engine sends none:',
+        f'  a page: "{yd["next"]["page"]}"',
+        f'  a letter: "{yd["next"]["letter"]}"',
+        f'  by hand: "{yd["next"]["by_hand"]}"',
+        f'  If you answer otherwise (canon law 5): the by-hand line reads "{ALTERNATES["by_hand_law5"]}"',
+        '',
+        '25. [ruling 2] A day inside two weeks. Was: "That day is inside two weeks. Call or text Mick for it: 706-502-4823."',
+        'Now: the by-hand line above, and the Ask button, which asks for that very date. No phone number pushed.',
+        '',
+    ]
+
+
 def hash_page():
     """The one combined /elopements hash page: the S2 block, carried unchanged, and W1's appendix."""
     s2 = open(S2_BLOCK, encoding='utf-8').read()
@@ -234,7 +274,7 @@ def hash_page():
     yd, fd, su = w['your_day'], w['front_door'], w['success']
     missing = missing_door_words()
     lines = [
-        '# The one combined /elopements hash page · W1, the open door · for Mick on the Thu Dec 17 evening page',
+        '# The one combined /elopements hash page · W1, the open door, the lighter cut of Dec 16 · for Mick on the Thu Dec 17 evening page',
         '',
         f'Branch w1-open-door. Nothing here is live. **The one hash for your yes: `{sha256()}`.** A yes to this page approves',
         'every line below as one; one word strikes any item and the old line stays. Items 1 to 18 are the claims ledger\'s block,',
@@ -252,9 +292,12 @@ def hash_page():
         f'"{w["elopements"]["shared_line"]}"',
         '(The Crossing keeps "Your day planned with Mick, hour by hour." on its card.)',
         '',
-        '20. [ruling 2] On The Vow\'s card and on Firelight\'s card, one small link under "Inquire for your date":',
-        f'"{w["elopements"]["door"]}" · each to /your-day set to its own package. The Crossing and The Falls carry none (The Falls takes',
-        'no date; The Crossing follows ruling 3).',
+        *(['20. [ruling 2] On The Vow\'s card and on Firelight\'s card, one small link under "Inquire for your date":',
+           f'"{w["elopements"]["door"]}" · each to /your-day set to its own package. The Crossing and The Falls carry none (The Falls takes',
+           'no date; The Crossing follows ruling 3).'] if FIRELIGHT_ON_PICKER else
+          ['20. [ruling 2] On The Vow\'s card, one small link under "Inquire for your date":',
+           f'"{w["elopements"]["door"]}" · to /your-day set to The Vow. Firelight, The Crossing and The Falls carry none (the engine does not',
+           'yet show Firelight on /your-day; The Falls takes no date; The Crossing follows ruling 3).']),
         '',
         '21. [ruling 2] On /elope-in-dahlonega, /eloping-from-atlanta and the Christmas page, one button before the form:',
         f'"{w["elopements"]["door"]}" · to /your-day set to The Vow.',
@@ -263,28 +306,19 @@ def hash_page():
         '',
         f'22. [ruling 2] The picker\'s heading. Was: "Pick a package and a date". Now: "{yd["yd_package_h"]}"',
         '',
-        '23. [ruling 2] Firelight joins the picker, at its published price only (the card\'s own sentence beside its name:',
-        '"Monday to Thursday nights, $2,500 plus tax. A Friday, Saturday or Sunday, $3,750 plus tax."), never the drop.',
-        'When Firelight is picked the line over the photograph reads, in place of the bridge lead:',
-        f'"{yd["yd_lead_firelight"]}" (the approved Firelight letter\'s words, hash 556a101e).',
-        '',
-        '24. [ruling 2] Under the price, one line from the engine\'s own routing read, in three states; no line when the engine sends none:',
-        f'  a page: "{yd["next"]["page"]}"',
-        f'  a letter: "{yd["next"]["letter"]}"',
-        f'  by hand: "{yd["next"]["by_hand"]}"',
-        f'  If you answer otherwise (canon law 5): the by-hand line reads "{ALTERNATES["by_hand_law5"]}"',
-        '',
-        '25. [ruling 2] A day inside two weeks. Was: "That day is inside two weeks. Call or text Mick for it: 706-502-4823."',
-        'Now: the by-hand line above, and the Ask button, which asks for that very date. No phone number pushed.',
-        '',
+        *(_engine_items(yd) if FIRELIGHT_ON_PICKER and NEXT_LINES else
+          ['23 to 25. NOT IN THIS BUILD (the Chief, Dec 16): Firelight on the picker, and the line under the price that says a page or a',
+           'letter is coming inside the hour, wait for the engine to carry them. The picker stays The Vow and The Crossing; a day inside',
+           'two weeks keeps the line it has today. Their words are not in this hash.', '']),
         f'26. [ruling 2] The page\'s hidden search snippet. Was: "{"Pick a package and an arrival day, and see your elopement day hour by hour: the sunset, what is provided, the price to the dollar, and the open days near it."}"',
         f'Now: "{yd["yd_description"]}"',
         '',
-        '27. [ruling 2] A link to /your-day may carry ?package= (the-vow or firelight) and ?date= (a day), so the ad lands set to a',
+        f'27. [ruling 2] A link to /your-day may carry ?package= ({"the-vow or firelight" if FIRELIGHT_ON_PICKER else "the-vow"}) and ?date= (a day), so the ad lands set to a',
         'package and a day. Nothing else rides the address; our own links carry no src and no utm.',
         '',
-        '/success-elopement, item 14 above: the state line comes from the door\'s read kept at the Ask; otherwise',
-        f'"{su["default"]}". The by-hand state reads "{su["by_hand"]}".',
+        *(['/success-elopement, item 14 above: the state line comes from the door\'s read kept at the Ask; otherwise',
+           f'"{su["default"]}". The by-hand state reads "{su["by_hand"]}".'] if NEXT_LINES else
+          [f'/success-elopement, item 14 above: one line for every ask, "{su["default"]}"']),
         '',
         'The front door (the route of Dec 10):',
         '',

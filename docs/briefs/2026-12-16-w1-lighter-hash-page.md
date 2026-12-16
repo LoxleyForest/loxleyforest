@@ -1,8 +1,8 @@
-# The one combined /elopements hash page · W1, the open door · for Mick on the Thu Dec 17 evening page
+# The one combined /elopements hash page · W1, the open door, the lighter cut of Dec 16 · for Mick on the Thu Dec 17 evening page
 
-Branch w1-open-door. Nothing here is live. **The one hash for your yes: `0c79b2eb8b766d4161e3c3008885113f77480230e824a24571dde7a1b38c191e`.** A yes to this page approves
+Branch w1-open-door. Nothing here is live. **The one hash for your yes: `3069e672c37b14e57fa3117dd384986d5354932c4b14e2ebbad2a5335be476d7`.** A yes to this page approves
 every line below as one; one word strikes any item and the old line stays. Items 1 to 18 are the claims ledger's block,
-carried character for character (its own checksum 663595c0...). Items 19 on are W1's additions, the open door.
+carried character for character (its own checksum 00b7d710...). Items 19 on are W1's additions, the open door.
 
 ```
 THE ONE /ELOPEMENTS HASH PAGE
@@ -68,12 +68,7 @@ Now: "Your message has reached us."
 
 14. [L] Under "The forest knows you're coming."
 Was: "We'll be in touch soon."
-Now, when the page cannot know the date: "Watch your inbox for our answer."
-Now, when the ask came from /your-day and the door's own read, made when the ask is sent, clears every gate for that date:
-  a page: "Your page, with your day, your price and a Hold, reaches your inbox inside the hour."
-  a letter: "Your letter, with your day and your price, reaches your inbox inside the hour."
-  by hand: "We'll write back with where your date stands."
-The page and letter lines are ruling 2's own words in a second place. Your yes to ruling 2 does not put them here; this item does. Strike it and every state reads "Watch your inbox for our answer," except by hand.
+Now: "Watch your inbox for our answer."
 
 /llms.txt (what AI assistants read)
 
@@ -98,7 +93,6 @@ If you answer otherwise on this same read
 - Ruling 3, option B: "A private dinner carried across the bridge to your door." reads "A private dinner from a permitted caterer, arranged with you." on The Crossing and The Falls cards and in the search listing; llms.txt lines 34 and 35 say the same; the engine's hashed words change and are re-hashed. The plan's word was "licensed". Georgia permits the kitchen, not the chef (Counsel, 2026-12-05).
 - Tier ruling 1, yes: "Two nights" in items 5, 11 and 18 reads "Three nights" for The Crossing. The price stays $6,500. The engine's words change and are re-hashed.
 - No to tier ruling 2: items 6 and 17 drop out.
-- Ruling 2's by-hand line on /your-day, "Ask for this date. Mick answers this one himself", is close to your canon law 5, which bans "I answer everything myself" or anything like it (voice.md:36-38). To keep law 5, it reads: "Ask for this date. We'll write back with where it stands."
 
 What does not change on these pages: every price and name; "personally coordinated"; The Crossing card's lines, its new nights line aside, including "Your day planned with Mick, hour by hour" and the dinner under option A; "a champagne toast" (waiting on the attorney); "half reserves your date; the rest is due thirty days before you arrive"; "The bridge is rated for eight people at one time"; the rating and the other eleven quotes.
 ```
@@ -111,9 +105,9 @@ What does not change on these pages: every price and name; "personally coordinat
 "Included with every stay: a call with Mick to walk through your day, start to finish."
 (The Crossing keeps "Your day planned with Mick, hour by hour." on its card.)
 
-20. [ruling 2] On The Vow's card and on Firelight's card, one small link under "Inquire for your date":
-"See your day" · each to /your-day set to its own package. The Crossing and The Falls carry none (The Falls takes
-no date; The Crossing follows ruling 3).
+20. [ruling 2] On The Vow's card, one small link under "Inquire for your date":
+"See your day" · to /your-day set to The Vow. Firelight, The Crossing and The Falls carry none (the engine does not
+yet show Firelight on /your-day; The Falls takes no date; The Crossing follows ruling 3).
 
 21. [ruling 2] On /elope-in-dahlonega, /eloping-from-atlanta and the Christmas page, one button before the form:
 "See your day" · to /your-day set to The Vow.
@@ -122,28 +116,17 @@ no date; The Crossing follows ruling 3).
 
 22. [ruling 2] The picker's heading. Was: "Pick a package and a date". Now: "See your day and your price"
 
-23. [ruling 2] Firelight joins the picker, at its published price only (the card's own sentence beside its name:
-"Monday to Thursday nights, $2,500 plus tax. A Friday, Saturday or Sunday, $3,750 plus tax."), never the drop.
-When Firelight is picked the line over the photograph reads, in place of the bridge lead:
-"Firelight is built around one fire. You say your vows at the Fire Circle, a ring of boulders out in the forest, with its fire lit for your ceremony. Then it's back across the bridge, a hundred feet strung with small warm lights, to the treehouse door." (the approved Firelight letter's words, hash 556a101e).
-
-24. [ruling 2] Under the price, one line from the engine's own routing read, in three states; no line when the engine sends none:
-  a page: "Your page, with your day, your price and a Hold, reaches your inbox inside the hour."
-  a letter: "Your letter, with your day and your price, reaches your inbox inside the hour."
-  by hand: "Ask for this date. Mick answers this one himself."
-  If you answer otherwise (canon law 5): the by-hand line reads "Ask for this date. We'll write back with where it stands."
-
-25. [ruling 2] A day inside two weeks. Was: "That day is inside two weeks. Call or text Mick for it: 706-502-4823."
-Now: the by-hand line above, and the Ask button, which asks for that very date. No phone number pushed.
+23 to 25. NOT IN THIS BUILD (the Chief, Dec 16): Firelight on the picker, and the line under the price that says a page or a
+letter is coming inside the hour, wait for the engine to carry them. The picker stays The Vow and The Crossing; a day inside
+two weeks keeps the line it has today. Their words are not in this hash.
 
 26. [ruling 2] The page's hidden search snippet. Was: "Pick a package and an arrival day, and see your elopement day hour by hour: the sunset, what is provided, the price to the dollar, and the open days near it."
 Now: "Pick a package and an arrival day, and see your elopement day hour by hour: what is provided, the price to the dollar, and the open days near it."
 
-27. [ruling 2] A link to /your-day may carry ?package= (the-vow or firelight) and ?date= (a day), so the ad lands set to a
+27. [ruling 2] A link to /your-day may carry ?package= (the-vow) and ?date= (a day), so the ad lands set to a
 package and a day. Nothing else rides the address; our own links carry no src and no utm.
 
-/success-elopement, item 14 above: the state line comes from the door's read kept at the Ask; otherwise
-"Watch your inbox for our answer.". The by-hand state reads "We'll write back with where your date stands.".
+/success-elopement, item 14 above: one line for every ask, "Watch your inbox for our answer."
 
 The front door (the route of Dec 10):
 
@@ -182,4 +165,4 @@ for a Crossing note on /your-day, as The Falls has; the build refuses A without 
 What does not change: everything the ledger's page says does not change; offer.py's approved Invitation words (hash 731cdb6e...);
 every price; the Firelight card (hash 76512c0e...); the not-included line; the form's fields (check_in rides hidden, live since Dec 10).
 
-Words hash, again: 0c79b2eb8b766d4161e3c3008885113f77480230e824a24571dde7a1b38c191e
+Words hash, again: 3069e672c37b14e57fa3117dd384986d5354932c4b14e2ebbad2a5335be476d7
