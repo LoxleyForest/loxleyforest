@@ -540,6 +540,10 @@ document.addEventListener('DOMContentLoaded', () => {
   var INQUIRE_FAB = true;
   var PAGES = { '/elopements': '#inquiry' };
   var body = document.body;
+  // The presentation route's D13 (scripts/site/presentation.py; the Chief's call of 2026-12-16, which ends the wait
+  // above), only on a page built with its mark (body data-lf-pr): the three elopement landing pages' button points at
+  // their form too, in the page's own ask words. Without the mark, /elopements alone, as above.
+  if (body && body.getAttribute('data-lf-pr')) ['/elope-in-dahlonega', '/eloping-from-atlanta', '/christmas-new-years-elopement'].forEach(function (p) { PAGES[p] = '#inquiry'; });
   if (!INQUIRE_FAB || !body) return;
   var target = PAGES[body.getAttribute('data-lf-path') || ''];
   var fab = document.querySelector('.book-fab');

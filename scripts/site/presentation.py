@@ -58,6 +58,77 @@ C_PHOTOS = {
     'firelight': [C_FIRE, C_DECK, C_BRIDGE_DUSK, A_ROOM],
 }
 
+# ---- D. The landing pages (scripts/site/pseo/pages.json and blocks.json; this overlay is laid over the data as it is
+# read, so the two files stay main's while the switch is off). Each landing page's share picture follows its hero.
+D_HEROES = {   # slug: (file, alt, a phone's focus)
+    'elope-in-dahlonega': ('pk-holler-bridge', 'The rope bridge crossing the holler to the treehouse, fall color all around', '52% 48%'),          # D1
+    'eloping-from-atlanta': ('pk-dusk-treehouse', 'The treehouse glowing at dusk at the end of the lit rope bridge, fall leaves around it', '52% 45%'),   # D3 (also live by itself on branch atlanta-hero)
+    'christmas-new-years-elopement': ('hero-bridge', 'The treehouse canvas glowing at night beside the lit rope bridge', ''),                      # D6: the hero and the December block change places
+    'where-to-propose-north-georgia': ('ra-aerial-dusk', 'The canvas glowing at dusk, level with the treetops', ''),                               # D8
+}
+D_BLOCKS = {   # block: (file or None for no picture, alt, focus)
+    'treehouse': ('pk-room-day-wide', 'The bed under the canvas peak, triangle windows full of sunlit oaks', '78% 60%'),                           # D2
+    'bridge': ('pk-holler-reveal', 'From the air: the rope bridge spanning the holler to the treehouse, yellow leaves framing it', '40% 50%'),     # D4
+    'who-we-are': ('ra-bridge-end', 'Where the rope bridge meets the deck: the oak through the floor, the beam, the canvas peak', ''),             # D5
+    'december': ('eq3a8862', 'The treehouse canvas in thick fog among bare trees', ''),                                                            # D6
+    'christmas-fire': A_SPACES['The Fire Circle'],                                                                                                 # D7: the A4 cut
+    'propose-sunrise': (None, '', ''),                                                                                                             # D9: Loxley's own trail under another place's name
+    'propose-water': (None, '', ''),                                                                                                               # D9: Loxley's own creek under another place's name
+    'propose-here': ('ra-bridge-dusk', 'The rope bridge at dusk, strung with lights, the treehouse canvas glowing at its end', ''),                # D10
+}
+D_ORDER = {'elope-in-dahlonega': ['dahlonega-aisle', 'treehouse', 'dahlonega-found', 'dahlonega-town', 'how-it-works']}   # D11: the aisle is screen 2
+D_LINKS = {'where-to-propose-north-georgia': '/elopements'}                                                              # D14: "Read on" offers the elopements page
+D_FAB = ('/elope-in-dahlonega', '/eloping-from-atlanta', '/christmas-new-years-elopement')                               # D13: js/global.js names the same three
+# D15, A STALE FACT, and a visitor's word: The Elevation is off sale since Oct 30 (loxley-rescue docs/pricing.md), yet
+# two written pages still name it. This is a change to words a visitor reads, so it has its own yes: it shows in a
+# preview, and in a real build only once ELEVATION_APPROVED is set on Mick's hash (the same line is built on branch
+# roadbuilder-fixes, 9951267; whichever merges first, the other becomes a no-change).
+D_ELEVATION = ('The Crossing and The Elevation include our signature rope bridge ceremony.', 'The Crossing includes our signature rope bridge ceremony.')
+ELEVATION_APPROVED = False
+
+
+def apply_pseo(data):
+    """Section D over the landing pages' data, on only. The files on disk are not touched."""
+    if not on():
+        return data
+    for page in data['pages']:
+        slug = page['slug']
+        if slug in D_HEROES:
+            name, alt, focus = D_HEROES[slug]
+            page['hero'] = {'photo': name, 'alt': alt}
+        if slug in D_ORDER:
+            assert sorted(D_ORDER[slug]) == sorted(page['blocks']), slug + ': D11 must keep the same blocks'
+            page['blocks'] = list(D_ORDER[slug])
+        if slug in D_LINKS and D_LINKS[slug] not in page['links_to']:
+            page['links_to'] = [D_LINKS[slug]] + list(page['links_to'])
+    for name, (photo, alt, focus) in D_BLOCKS.items():
+        block = data['blocks'][name]
+        if photo is None:
+            block.pop('photo', None)
+            block.pop('alt', None)
+            continue
+        block['photo'], block['alt'] = photo, alt
+        if focus:
+            block['focus'] = focus
+    if PREVIEW or ELEVATION_APPROVED:
+        old, new = D_ELEVATION
+        hits = 0
+
+        def walk(x):
+            nonlocal hits
+            if isinstance(x, dict):
+                return {k: walk(v) for k, v in x.items()}
+            if isinstance(x, list):
+                return [walk(v) for v in x]
+            if isinstance(x, str) and old in x:
+                hits += 1
+                return x.replace(old, new)
+            return x
+        data['pages'], data['blocks'] = walk(data['pages']), walk(data['blocks'])
+        assert hits, 'D15: the Elevation line is no longer in the data'
+    return data
+
+
 ALTS = {
     'A1 /elopements hero': A_HERO[1],
     'A3 the Rope Bridge card': A_SPACES['The Rope Bridge'][1],
@@ -68,6 +139,10 @@ ALTS = {
     'A8 the lit bridge, at the bottom form': A_ASK[1],
     'C1 and C4 /your-day, the last planks': C_PLANKS[1],
     'C2 /your-day, the Fire Circle in the afternoon': C_FIRE_AFTERNOON[1],
+    'D1 Elope in Dahlonega, hero': D_HEROES['elope-in-dahlonega'][1],
+    'D2 Dahlonega, the treehouse block': D_BLOCKS['treehouse'][1],
+    'D3 Eloping from Atlanta, hero': D_HEROES['eloping-from-atlanta'][1],
+    'D4 the bridge block (Atlanta, the romantic page)': D_BLOCKS['bridge'][1],
 }
 
 
@@ -120,6 +195,13 @@ def hold(focus):
     """The style that carries a picture's focus point to its frame."""
     return f' style="--lf-focus: {focus}"' if focus else ''
 
+
+CSS_PSEO = '''
+/* ---- presentation, the landing pages: a block's picture and a phone's hero held at their focus points ---- */
+.ps-block .lf-photo img { object-position: var(--lf-focus, 50% 50%); }
+@media (max-width: 767px) {
+''' + ''.join(f'  .v2[data-lf-path="/{slug}"] .lf-hero .hero__media picture img {{ object-position: {focus}; }}\n' for slug, (_, _, focus) in D_HEROES.items() if focus) + '''}
+''' if on() else ''
 
 CSS_OFFER = '''
 /* ---- presentation, /your-day's picker: each picture held at its focus point ---- */

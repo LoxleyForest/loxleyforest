@@ -146,6 +146,45 @@ srv.listen(0, '127.0.0.1', async () => {
     check(setPics.length === 16 && setPics.every((p) => p.w === 800 && p.alt), 'C: all sixteen frames load, each with its alt');
     await v.ctx.close();
 
+    // ================= D. the landing pages
+    const EL = ['elopements.html', 'your-day.html', 'elope-in-dahlonega.html', 'eloping-from-atlanta.html', 'christmas-new-years-elopement.html'];
+    check(EL.every((n) => !/img_1717|img_2546/.test(read(n))), 'C and D: neither phone snapshot is on any elopement page (/elopements, /your-day, the three landing pages)');
+    const heroOf = (n) => { const h = read(n); const m = h.match(/<section class="lf-hero[\s\S]*?<img src="images\/v2\/([a-z0-9_-]+)-(?:800|1600)\.webp"/); const og = h.match(/og:image" content="https:\/\/loxleyforest\.com\/images\/v2\/([a-z0-9_-]+)-(?:800|1600)\.webp"/); return [m && m[1], og && og[1]]; };
+    const heroes = { 'elope-in-dahlonega.html': 'pk-holler-bridge', 'eloping-from-atlanta.html': 'pk-dusk-treehouse', 'christmas-new-years-elopement.html': 'hero-bridge', 'where-to-propose-north-georgia.html': 'ra-aerial-dusk' };
+    for (const n in heroes) { const [h, og] = heroOf(n); check(h === heroes[n] && og === heroes[n], 'D: ' + n + ' opens on ' + heroes[n] + ', and its share picture follows'); }
+    const heroList = Object.keys(heroes).map((n) => heroOf(n)[0]).concat(['pk-dusk-bridge']);
+    check(new Set(heroList).size === heroList.length, 'rule 8: no elopement page\'s hero is another\'s');
+    const dah = read('elope-in-dahlonega.html'), atl = read('eloping-from-atlanta.html'), xmas = read('christmas-new-years-elopement.html'), prop = read('where-to-propose-north-georgia.html');
+    check(!/eq3a0154|img_0831/.test(dah) && /pk-room-day-wide/.test(dah), 'D1, D2: Dahlonega drops the trunk and the phone shot of the bed; the room by day is in the treehouse block');
+    check(!/aerial-canopy|aerial-bridge|eq3a2149/.test(atl) && /pk-holler-reveal/.test(atl) && /ra-bridge-end/.test(atl), 'D3 to D5: Atlanta drops the people on the deck, the old aerial and the tarp');
+    check(/eq3a8862/.test(xmas) && /pk-fire-circle-chairs/.test(xmas) && xmas.indexOf('hero-bridge') < xmas.indexOf('eq3a8862'), 'D6, D7: Christmas opens on the lit canvas, the fog is in the December block, the two chairs at the fire');
+    check(!/ridge-sunset|eq3a0272|aerial-creek|img_2726/.test(prop) && /ra-bridge-dusk/.test(prop), 'D8 to D10: Where to propose shows no Loxley picture under another place\'s name');
+    check(!/Which treehouse|Coming Soon/.test(prop) && /name="treehouse" value=""/.test(prop) && /href="\/elopements"><span>/.test(prop), 'D14: the stay form asks no "Which treehouse?", and "Read on" offers the elopements page');
+    const all = fs.readdirSync(ROOT).filter((n) => n.endsWith('.html'));
+    check(all.every((n) => !/The Elevation/.test(read(n))), 'D15 (shown in a preview; a real build waits on his hash): no built page names The Elevation');
+    v = await open('/elope-in-dahlonega', true); page = v.page;
+    const dd = await page.evaluate(() => { const blocks = document.querySelectorAll('.ps-block'); const top = (e) => Math.round(e.getBoundingClientRect().top + window.scrollY); const form = document.querySelector('#inquiry'), facts = document.querySelector('[aria-labelledby="ps-facts-h"]'); return { first: blocks[0].querySelector('img') ? blocks[0].querySelector('img').getAttribute('src') : '', aisle: top(blocks[0]), form: top(form), factsAfter: !!(form.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING), fields: document.querySelectorAll('#inquiry form [name]:not([type=hidden])').length }; });
+    check(/eq3a0160/.test(dd.first) && dd.aisle < 844 * 2, 'D11: the aisle block is screen 2 on a phone (it begins at ' + dd.aisle + ' px)');
+    check(dd.factsAfter, 'D12: the facts and their sources come after the form (the form begins at ' + dd.form + ' px, ' + (dd.form / 844).toFixed(1) + ' screens)');
+    await shots(page, 'dahlonega-phone', 2);
+    await v.ctx.close();
+    for (const slug of ['elope-in-dahlonega', 'eloping-from-atlanta', 'christmas-new-years-elopement']) {
+      const w = await open('/' + slug, true);
+      await go(w.page, 2400); await go(w.page, 2200);
+      const f = await w.page.evaluate(() => { const f = document.querySelector('.book-fab'); return { href: f.getAttribute('href'), text: f.textContent.trim(), hidden: f.classList.contains('is-hidden') }; });
+      await w.page.tap('.book-fab'); await w.page.waitForTimeout(1700);
+      const landed = await w.page.evaluate(() => { const r = document.querySelector('#inquiry').getBoundingClientRect(); return r.top < window.innerHeight * 0.6 && r.bottom > 0 && !/\/book/.test(location.pathname); });
+      check(f.href === '#inquiry' && f.text === 'Inquire about your date' && !f.hidden && landed, 'D13: on /' + slug + ' the fixed button lands on the form, not /book');
+      if (slug !== 'elope-in-dahlonega') await shots(w.page, slug.split('-')[0] === 'eloping' ? 'atlanta-phone' : 'christmas-phone', 1);   // after the tap: shots() hides the button
+      await w.ctx.close();
+    }
+    v = await open('/where-to-propose-north-georgia', true); page = v.page;
+    check(await page.evaluate(() => document.querySelector('.book-fab').getAttribute('href')) === '/book', 'D13: a stay page keeps its Book button');
+    await shots(page, 'propose-phone', 1);
+    const seenFields = await page.evaluate(() => Array.prototype.filter.call(document.querySelectorAll('#inquiry form input, #inquiry form select, #inquiry form textarea'), (e) => e.type !== 'hidden' && e.name !== 'bot-field' && e.getClientRects().length).length);
+    check(seenFields === 8, 'D14: eight fields a guest sees (' + seenFields + ')');
+    await v.ctx.close();
+
     check(errors.length === 0, 'no script error (' + errors.join(' | ') + ')');
   } catch (e) { bad++; console.log('  FAIL the check itself: ' + (e && e.stack || e)); }
   await browser.close(); srv.close();
