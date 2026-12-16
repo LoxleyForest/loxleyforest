@@ -280,16 +280,20 @@
     };
     c.month = c.checkIn ? parse(c.checkIn.slice(0, 8) + '01') : c.first;
     // The presentation route's G1 (scripts/site/presentation.py; the Chief, 2026-12-16), only on a page built with its
-    // mark (body data-lf-pr) and only on the pages a guest books from: when this month has five or fewer open nights
-    // left, the calendar opens on the next month, the arrow back to this one; and a day already past is drawn plain,
-    // not struck through as a taken night is (still not tappable). A month or dates in the link still decide the month
-    // (applyUrl, after this). Without the mark, exactly as above.
+    // mark (body data-lf-pr) and only on the pages a guest books from: the calendar opens on the next month, the arrow
+    // back to this one, when this month's open nights left are five or fewer AND fewer than half of the nights left
+    // in it from today (so a month's last week, all open, stays: a last-minute guest wants this week), and only where
+    // one month is on screen (a wider screen shows this month and the next together already). And a day already past
+    // is drawn plain, not struck through as a taken night is (still not tappable). A month or dates in the link still
+    // decide the month (applyUrl, after this). Without the mark, exactly as above.
     var body = document.body, PR_MONTH = { '/': 1, '/book': 1, '/treehouses': 1, '/romantic-getaways-near-atlanta': 1 };
     c.plainPast = !!(body && body.getAttribute('data-lf-pr') && PR_MONTH[body.getAttribute('data-lf-path') || '']);
-    if (c.plainPast && !c.checkIn && c.first < c.last) {
+    var oneMonth = !(window.matchMedia && matchMedia('(min-width: 720px)').matches);   // css/gatehouse.css shows two from 720 px
+    if (c.plainPast && oneMonth && !c.checkIn && c.first < c.last) {
       var ym = now.slice(0, 7), open = 0, any = false;
+      var left = new Date(c.first.getFullYear(), c.first.getMonth() + 1, 0).getDate() - parse(now).getDate() + 1;   // nights left this month, tonight counted
       for (var k in c.nights) { any = true; if (k.slice(0, 7) === ym && k >= now && c.nights[k] && c.nights[k].rate_cents) open++; }
-      if (any && open <= 5) c.month = new Date(c.first.getFullYear(), c.first.getMonth() + 1, 1);
+      if (any && open <= 5 && open * 2 < left) c.month = new Date(c.first.getFullYear(), c.first.getMonth() + 1, 1);
     }
 
     c.stayOk = function (ci, co) {
