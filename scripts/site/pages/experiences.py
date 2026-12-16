@@ -100,7 +100,8 @@ def page_experiences():
         ritual('img_2752', 'The sky deck with its screen down, two chairs and the pizza oven', 'Cinema Night',
                'A 101-inch screen rolls down from the sky deck ceiling, and back up when the stars win.',
                'Any night'),
-        ritual('aerial-canopy', 'The treehouse and its decks from above, in the canopy', 'The Letter',
+        # The drone frame of people on the deck (aerial-canopy) came off for their privacy: no yes on file (the Chief, 2026-12-16).
+        ritual('pk-treemail-box', 'The TreeMail box on its post where the bridges begin', 'The Letter',
                'On the desk: stationery, a pen and an envelope. Write to yourself, to your partner, to who you want to be a year from now. Seal it and leave it with us. In twelve months it arrives at your door.',
                'The hidden chapter'),
     ])

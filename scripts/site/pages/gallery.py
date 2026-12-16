@@ -62,7 +62,8 @@ ROOMS = [
         ('img_0650', 'Mountain laurel in pink bloom beside the rope bridge', 'Spring. Mountain laurel in bloom.'),
     ]),
     ('above', 'From above', [
-        ('aerial-canopy', 'From above in summer: the treehouse deck and canvas among green treetops', 'From above, it disappears into the forest. By design.'),
+        # The drone frame of people on the deck (aerial-canopy) came off for their privacy: no yes on file (the Chief, 2026-12-16).
+        ('pk-peaks-from-above', 'From above in fall: the two canvas peaks among orange and yellow leaves', 'From above, it disappears into the forest. By design.'),
         ('aerial-fall', 'From above in fall: the treehouse canvas showing through a canopy of orange, red and gold', 'Forty-two acres of cove forest.'),
         ('aerial-sunset', 'The sun low over a ridge of fall trees under a clear sky', 'Sunset over the mountains.'),
     ]),
