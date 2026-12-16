@@ -16,8 +16,10 @@ seat's checks and a preview; never a committed build, and plainly not words.
 
 THE POST (the Forge's answer by the Chief, 2026-12-16, read from the first reply's code): the same Netlify form,
 "elopement-inquiry", landing on /success-elopement as the full form does, so the conversion fires as today. Keys:
-  names           a first name, or both; letters, spaces and "&" only, checked on the page before it sends, because a
-                  digit or an odd mark lands the ask on Mick by hand (a field called first_name is not read at all)
+  names           a first name, or both; letters (accented too), spaces, a hyphen, an apostrophe and "&" only, checked on
+                  the page before it sends, because a digit or an odd mark lands the ask on Mick by hand (a field called
+                  first_name is not read at all). The Forge's greeted cases: "Anne-Marie", "O'Neil", "D’Arcy",
+                  "Anne-Marie & Seán".
   email
   preferred_date  a day, a month, or EMPTY; the "not sure yet" box empties it, since those words in the field go to
                   him by hand; an empty date gets the reply with no dates paragraph
@@ -216,10 +218,12 @@ def script():
           } catch (e) {}
         }
 
-        // The name: letters, spaces and "&" only (the engine greets by it; anything else lands the ask on Mick by hand).
+        // The name: what the engine greets (the Forge ran them through the first reply, 2026-12-16): letters, accented
+        // ones too, spaces, a hyphen, an apostrophe straight or curly, and "&" or "and" between two names. A digit, an
+        // emoji or any other mark lands the ask on Mick by hand, so it shows the kind line instead.
         var names = form.querySelector('input[name="names"]');
         var help = document.getElementById('ask-names-help');
-        var NAME = /^[\\p{L}][\\p{L} &]*$/u;
+        var NAME = /^[\\p{L}][\\p{L}\\p{M} &'\u2019-]*$/u;
         function nameOk() { return NAME.test(names.value.trim()); }
         function showHelp(bad) { if (help) help.hidden = !bad; names.setAttribute('aria-invalid', bad ? 'true' : 'false'); }
         names.addEventListener('input', function(){ if (help && !help.hidden && nameOk()) showHelp(false); });

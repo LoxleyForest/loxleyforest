@@ -128,6 +128,10 @@ srv.listen(0, '127.0.0.1', async () => {
       check(v.rec.posts.length === 0, 'on: a name with a digit posts nothing');
       check(await page.evaluate(() => !document.getElementById('ask-names-help').hidden), 'on: the kind line shows');
       check(v.rec.steps().indexOf('ask_sent') === -1, 'on: ask_sent is not sent for a stopped send');
+      // what the engine greets passes; a mark it does not, does not (the Forge's cases, 2026-12-16)
+      const judge = async (name) => { await page.fill('#ask-names', name); return page.evaluate(() => { const f = document.querySelector('#ask form'); const ev = new Event('submit', { cancelable: true }); const stop = (e) => e.preventDefault(); f.addEventListener('submit', stop); f.dispatchEvent(ev); f.removeEventListener('submit', stop); return document.getElementById('ask-names-help').hidden; }); };
+      for (const name of ['Anne-Marie', "O'Neil", 'D\u2019Arcy', 'Anne-Marie & Se\u00e1n', 'Anwen and Rhys']) check(await judge(name), 'on: "' + name + '" is let through');
+      for (const name of ['Anwen 2', 'Anwen \u{1F33F}', 'Anwen + Rhys', 'A.R.', '-']) check(!(await judge(name)), 'on: "' + name + '" shows the kind line');
       await page.fill('#ask-names', '  Anwen  &  Rhys ');
       check(await page.evaluate(() => document.getElementById('ask-names-help').hidden), 'on: the kind line leaves when the name is good');
 
