@@ -8,7 +8,8 @@
 
    OFF: the page carries no band, no short ask and none of its rules; the hero's button and the phone's fixed button
    point at the bottom form; no ask_ step is sent.
-   ON, at 390 px: the band is the section directly under the hero, eight picture slots, the lead first; the short ask has
+   ON, at 390 px: the band is the section directly under the hero; the lead picture, then the short ask, then the other
+   picture slots; the short ask has
    three fields a visitor can see; a good send posts elopement-inquiry to /success-elopement with names, email and
    preferred_date, the five other keys present and empty, the hidden fields as the full form's; "not sure yet" posts an
    EMPTY date, once; a name with a digit is stopped on the page with the kind line and nothing is posted; the hero's
@@ -90,6 +91,9 @@ srv.listen(0, '127.0.0.1', async () => {
       const slots = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#wedding .lf-wed__pic'), (f) => f.getAttribute('data-slot') || 'picture'));
       check(slots.length >= 6 && slots.length <= 8, 'on: six to eight pictures or slots (' + slots.length + ')');
       check(await page.evaluate(() => document.querySelector('#wedding .lf-wed__pic').classList.contains('lf-wed__pic--lead')), 'on: the lead is first');
+      const order = await page.evaluate(() => { const lead = document.querySelector('#wedding .lf-wed__pic--lead'), ask = document.getElementById('ask'), grid = document.querySelector('#wedding .lf-wed__grid'); const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); return { ok: after(lead, ask) && after(ask, grid) && !grid.querySelector('.lf-wed__pic--lead'), top: Math.round(ask.getBoundingClientRect().top + window.scrollY), screen: window.innerHeight }; });
+      check(order.ok, 'on: the order is the lead picture, the short ask, then the other pictures');
+      check(order.top < order.screen * 2, 'on: the short ask begins within two phone screens of the top (' + (order.top / order.screen).toFixed(2) + ' screens down)');
       check(await page.evaluate(() => !document.querySelector('#wedding img')) === /PICTURE SLOT/.test(PAGE), 'on: a preview carries boxes, never a picture of the couple');
       const seen = await page.evaluate(() => Array.prototype.filter.call(document.querySelectorAll('#ask form input, #ask form select, #ask form textarea'), (e) => e.getClientRects().length && e.type !== 'hidden').map((e) => e.name || e.id));
       check(JSON.stringify(seen) === JSON.stringify(['names', 'email', 'preferred_date', 'ask-unsure']), 'on: the visitor sees three fields and the not-sure box (' + seen.join(', ') + ')');

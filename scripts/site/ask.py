@@ -1,5 +1,5 @@
 """A real wedding here, and the short ask (the Chief's build-day route of 2026-12-16, rulings 1 to 6, W1): on
-/elopements, directly under the hero, a band of six to eight pictures of the Dec 12 wedding and under it a three-field
+/elopements, directly under the hero, a band of six to eight pictures of the Dec 12 wedding and, right under its lead picture, a three-field
 ask (a first name, an email, a date or month), so a couple arriving from an Instagram ad sees it happened and meets a
 door near the top. With it on, the phone's one fixed button (js/global.js INQUIRE_FAB, live since 2026-11-08, its
 approved words kept) points at the short ask instead of the bottom form, and the page counts four steps through
@@ -128,7 +128,10 @@ def band(page='/elopements'):
     if not on():
         return ''
     import build_v2 as B
-    pictures = ''.join(_picture(*p) for p in PICTURES)
+    # The order (the Chief, 2026-12-16: proof, then the door, inside about a screen and a half): the headline, the lead
+    # picture, the short ask, then the other pictures two across, then the caption.
+    lead = _picture(*PICTURES[0])
+    pictures = ''.join(_picture(*p) for p in PICTURES[1:])
     caption = f'\n        <p class="lf-wed__cap lf-rise">{_word("band_caption")}</p>' if _word('band_caption') else ''
     heading = f'\n          <p class="lf-ask__head">{_word("ask_heading")}</p>' if _word('ask_heading') else ''
     note = f'\n            <p class="lf-ask__note">{_word("ask_note")}</p>' if _word('ask_note') else ''
@@ -137,8 +140,8 @@ def band(page='/elopements'):
     <section class="lf-sec lf-parch lf-wed" id="wedding" aria-labelledby="wd-h">
       <div class="lf-wrap">
         <h2 class="lf-h2 lf-center lf-rise" id="wd-h">{_word('band_headline')}</h2>
-        <div class="lf-wed__grid">{pictures}</div>{caption}
-
+        <div class="lf-wed__top">
+        {lead}
         <div class="lf-ask lf-rise" id="ask">{heading}
           <form class="lf-form lf-form--light" name="elopement-inquiry" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="/success-elopement.html" data-lf-ask>
             <input type="hidden" name="form-name" value="elopement-inquiry">
@@ -173,6 +176,8 @@ def band(page='/elopements'):
             <button type="submit" class="lf-btn lf-btn--forest">{_word('ask_button')}</button>{note}
           </form>
         </div>
+        </div>
+        <div class="lf-wed__grid">{pictures}</div>{caption}
       </div>
     </section>
 '''
@@ -269,29 +274,33 @@ def script():
 
 
 _CSS = '''
-.lf-wed__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 36px; }
+.lf-wed__top { margin-top: 24px; }
+/* A phone: the door inside the second screen (the Chief, 2026-12-16). The hero is 1.24 screens by itself, so the band
+   opens tighter than a section does and the lead is cut square here (upright on a desk); if a pick loses a face to the
+   square, give that picture an object-position or put 4 / 5 back, and the ask moves down about 86 px. The rule is
+   the phone block further down, after the slot's own. */
+.lf-wed__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 44px; }
 .lf-wed__pic { margin: 0; overflow: hidden; }
 .lf-wed__pic img { display: block; width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
-.lf-wed__pic--lead { grid-column: 1 / -1; }
 .lf-wed__pic--lead img { aspect-ratio: 4 / 5; }
 .lf-wed__pic--slot { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; padding: 14px; border: 2px dashed var(--stone, #6b6357); background: repeating-linear-gradient(45deg, rgba(61, 50, 40, 0.05) 0 12px, transparent 12px 24px); }
 .lf-wed__pic--slot.lf-wed__pic--lead { aspect-ratio: 4 / 5; }
 .lf-wed__pic--slot p { margin: 0; text-align: center; font: 500 0.75rem/1.5 'Montserrat', sans-serif; letter-spacing: 0.06em; color: var(--stone, #6b6357); }
 /* An odd small one at the end (six or eight pictures in all) takes the row, so a phone shows no hole. */
-@media (max-width: 899px) { .lf-wed__pic:last-child:nth-child(even) { grid-column: 1 / -1; } .lf-wed__pic:last-child:nth-child(even) img, .lf-wed__pic--slot:last-child:nth-child(even) { aspect-ratio: 2 / 1; } }
+@media (max-width: 899px) { .lf-wed__pic:last-child:nth-child(odd) { grid-column: 1 / -1; } .lf-wed__pic:last-child:nth-child(odd) img, .lf-wed__pic--slot:last-child:nth-child(odd) { aspect-ratio: 2 / 1; } }
 .lf-wed__cap { max-width: 40rem; margin: 22px auto 0; text-align: center; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.3rem; line-height: 1.45; color: var(--stone); }
-.lf-ask { max-width: 640px; margin: 44px auto 0; padding: 28px 22px; background: var(--cream, #fff); border: 1px solid rgba(61, 50, 40, 0.14); scroll-margin-top: 96px; }
+.lf-ask { max-width: 640px; margin: 22px auto 0; padding: 28px 22px; background: var(--cream, #fff); border: 1px solid rgba(61, 50, 40, 0.14); scroll-margin-top: 96px; }
 .lf-ask__head { margin: 0 0 20px; text-align: center; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.7rem; line-height: 1.3; color: var(--forest-deep); }
 .lf-form .lf-ask__unsure { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 2px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 1.12rem; letter-spacing: 0; text-transform: none; color: var(--bark); cursor: pointer; }
 .lf-form.lf-form--light .lf-ask__unsure input[type] { flex: none; width: 22px; min-height: 0; height: 22px; padding: 0; -webkit-appearance: auto; appearance: auto; accent-color: var(--forest-deep); }
 .lf-form.lf-form--light input[name="preferred_date"]:disabled { opacity: 0.45; }
 .lf-ask__help { font-style: normal; color: #8a3324; }
 .lf-ask__note { margin: 0; text-align: center; font-size: 1rem; font-style: italic; line-height: 1.55; color: var(--stone); }
+@media (max-width: 899px) { .lf-sec.lf-wed { padding-top: 52px; } .lf-wed__top .lf-wed__pic--lead img, .lf-wed__top .lf-wed__pic--slot.lf-wed__pic--lead { aspect-ratio: 1 / 1; } }
 @media (min-width: 900px) {
-  .lf-wed__grid { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 52px; }
-  .lf-wed__pic--lead { grid-column: span 2; grid-row: span 2; }
-  .lf-wed__pic--lead img, .lf-wed__pic--slot.lf-wed__pic--lead { aspect-ratio: auto; height: 100%; }
-  .lf-ask { padding: 36px 40px; }
+  .lf-wed__top { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-top: 52px; }
+  .lf-wed__grid { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 56px; }
+  .lf-ask { margin: 0; padding: 36px 40px; }
 }
 '''
 CSS = _CSS if on() else ''
