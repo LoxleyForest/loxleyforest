@@ -33,8 +33,8 @@ crossing walk (js/crossing.js) is not on this page by ruling; it is a later deci
 """
 import re
 
-import ask   # scripts/site/ask.py: the wedding band and the short ask, dark until Mick's hash (2026-12-16)
 import build_v2 as B
+import presentation as P   # scripts/site/presentation.py: the pictures and order, dark behind one switch (2026-12-16)
 
 ACORN = B.ACORN
 
@@ -72,6 +72,10 @@ def slug(name):
     """'The Falls' -> 'the-falls', the form's option value."""
     return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
 
+
+# The hero's photograph and its alt (the presentation route's A1 takes its place while that switch is on).
+HERO_PICTURE = ('aerial-bridge', 'From above: the hundred-foot rope bridge through the canopy at golden hour')
+SHARE_PICTURE = 'images/EQ3A0906.webp'   # the share card (og:image) as the page has had it
 
 SPACES = [
     ('eq3a0154', 'The rope bridge from the side, an oak trunk in the foreground', 'The Rope Bridge', 'The crossing',
@@ -208,18 +212,22 @@ PACKAGE_ORDER_V2 = True
 ORDER_V2 = ('The Crossing', 'The Vow', FIRELIGHT_NAME)
 
 
-def ordered_packages():
-    """PACKAGES in the order the page shows them: as placed, or high to low behind the switch."""
-    if not PACKAGE_ORDER_V2:
+def ordered_packages(cards=True):
+    """PACKAGES in the order the page shows them: as placed, or high to low behind the switch. cards=False is the
+    order without the presentation route's B1: /your-day's picker (pages/offer.py) keeps it, since B1 is routed for
+    this page's cards only and the picker opens on its first package."""
+    pr = P.on() and cards
+    if not PACKAGE_ORDER_V2 and not pr:
         return list(PACKAGES)
+    order = P.B_ORDER if pr else ORDER_V2   # B1 (the presentation route): The Vow first
     by_name = {p[0]: p for p in PACKAGES}
-    assert set(by_name) == set(ORDER_V2), 'ORDER_V2 must name every card once'
-    return [by_name[n] for n in ORDER_V2]
+    assert set(by_name) == set(order), 'the order must name every card once'
+    return [by_name[n] for n in order]
 
 
 def package(name, price, when, lead, items, close, links=None):
     # The Crossing keeps the dark card; no badge, no claim on it.
-    featured = name == 'The Crossing'
+    featured = name == (P.B_FEATURED if P.on() else 'The Crossing')   # B1: the dark card moves to The Vow
     when_html = f'<p class="lf-pkg__when">{when}</p>' if when else ''
     lead_html = f'<p class="lf-pkg__lead">{lead}:</p>' if lead else ''
     lis = ''.join(f'<li>{i}</li>' for i in items)
@@ -239,7 +247,7 @@ def package(name, price, when, lead, items, close, links=None):
             <p class="lf-pkg__price">{price} <span>plus tax</span></p>
             {when_html}{lead_html}<ul class="lf-acorns lf-pkg__list">{lis}</ul>
             <p class="lf-pkg__gift">{GIFTS_FIRELIGHT if name == FIRELIGHT_NAME else GIFTS}</p>
-            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}{close_html}{go_html}
+            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED and not P.on() else ''}{close_html}{go_html}
           </article>
 '''
 
@@ -258,7 +266,7 @@ def waterfall():
             <p class="lf-pkg__when">{w['about']}</p>
             <p class="lf-pkg__lead">{w['lead']}:</p><ul class="lf-acorns lf-pkg__list">{lis}</ul>
             <p class="lf-pkg__gift">{GIFTS}</p>
-            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}<p class="lf-pkg__note">{w['close']}</p>
+            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED and not P.on() else ''}<p class="lf-pkg__note">{w['close']}</p>
             </div>
             <a href="#inquiry" class="lf-pkg__list-go" data-list="{WATERFALL_LIST}" data-package="{slug(WATERFALL_NAME)}">{w['banner']}</a>
           </article>
@@ -320,7 +328,7 @@ def schema_elopements():
         '@context': 'https://schema.org', '@type': 'Service', '@id': B.SITE + '/elopements#elopement-stay',
         'name': 'Elopements at Loxley Forest', 'serviceType': 'Elopement stay', 'url': B.SITE + '/elopements',
         'description': PACKAGES_LEAD + ' ' + UNDER_CARDS,
-        'image': [B.SITE + '/images/v2/aerial-bridge-1600.webp'],
+        'image': [B.SITE + f'/images/v2/{P.A_HERO[0] if P.on() else HERO_PICTURE[0]}-1600.webp'],
         'provider': {'@type': 'LodgingBusiness', '@id': B.SITE + '/#lodging', 'name': 'Loxley Forest', 'url': B.SITE,
                      'address': B.ADDRESS, 'telephone': '+1-706-502-4823', 'sameAs': B.SAME_AS},
         'areaServed': {'@type': 'City', 'name': 'Dahlonega', 'containedInPlace': {'@type': 'State', 'name': 'Georgia'}},
@@ -331,27 +339,50 @@ def schema_elopements():
 
 def page_elopements():
     # The hero's preloads and picture share one source (build_v2.hero_preload, hero_picture): one file per screen.
-    head, gtm = B.head_from('elopements.html', B.hero_preload('aerial-bridge'))
+    hero, hero_alt = (P.A_HERO[0], P.A_HERO[1]) if P.on() else HERO_PICTURE
+    head, gtm = B.head_from('elopements.html', B.hero_preload(hero))
     head = B.set_schema(head, schema_elopements())
-    spaces = ''.join(
-        f'<figure class="lf-space lf-rise">{B.pic(img, alt, "(min-width: 900px) 33vw, 100vw")}<figcaption>'
-        f'<span class="lf-chapter__n">{kicker}</span><h3 class="lf-h3">{title}</h3><p>{words}</p><p class="lf-space__note">{note}</p></figcaption></figure>'
-        for img, alt, title, kicker, words, note in SPACES)
+    # A2: the page's own share picture, the hero's frame cut 1200 x 630. The head is read from the file on disk, so the
+    # share card is written in both states (as build_v2 does for the treehouse page): off, the one the page has had.
+    share = P.A_SHARE if P.on() else SHARE_PICTURE
+    sw, sh = B.Image.open(B.os.path.join(B.ROOT, share)).size
+    head = re.sub(r'(<meta property="og:image" content=")[^"]*(">)', rf'\g<1>{B.SITE}/{share}\g<2>', head, count=1)
+    head = re.sub(r'(<meta property="og:image:width" content=")\d+(">)', rf'\g<1>{sw}\g<2>', head, count=1)
+    head = re.sub(r'(<meta property="og:image:height" content=")\d+(">)', rf'\g<1>{sh}\g<2>', head, count=1)
+
+    def space(img, alt, title, kicker, words, note):
+        focus = ''
+        if P.on():
+            img, alt, focus = P.A_SPACES[title]   # A3 to A5: the picks in place of the phone snapshots
+        return (f'<figure class="lf-space lf-rise"{P.hold(focus)}>{B.pic(img, alt, "(min-width: 900px) 33vw, 100vw")}<figcaption>'
+                f'<span class="lf-chapter__n">{kicker}</span><h3 class="lf-h3">{title}</h3><p>{words}</p><p class="lf-space__note">{note}</p></figcaption></figure>')
+    spaces = ''.join(space(*s) for s in SPACES)
+    # A6: the room, under the coda; A7: the treehouse at dusk, full width between the cards and the reviews; A8: the lit
+    # bridge at the bottom form. All three below the first screen, loaded lazily. '' while off.
+    room = wide = ask_pic = not_once = ''
+    reviews = B.REVIEWS
+    if P.on():
+        # B8: the not-included line once, under the cards (the same words; a move). B9: this page's own order of the reviews.
+        not_once = f'\n        <p class="lf-pkgs__not lf-rise">{NOT_INCLUDED}</p>' if SHOW_NOT_INCLUDED else ''
+        reviews = B._reviews(P.reviews_for_elopements(B.REVIEW_LIST))
+        room = f'\n        <figure class="lf-pr-room lf-rise"{P.hold(P.A_ROOM[2])}>{B.pic(P.A_ROOM[0], P.A_ROOM[1], "(min-width: 600px) 520px, 100vw")}</figure>'
+        wide = f'    <figure class="lf-pr-wide">{B.pic(P.A_WIDE[0], P.A_WIDE[1], "100vw", phone=P.A_WIDE[2])}</figure>\n\n'
+        ask_pic = f'\n        <figure class="lf-pr-ask lf-rise"{P.hold(P.A_ASK[2])}>{B.pic(P.A_ASK[0], P.A_ASK[1], "(min-width: 900px) 40vw, 100vw")}</figure>'
     packages = ''.join(package(*p) for p in ordered_packages()) + waterfall()
     faq = ''.join(f'<details class="lf-faq__item"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
     body = f'''
     <!-- ========== HERO: the aisle ========== -->
     <section class="lf-hero lf-hero--page" aria-label="Elopements">
-      <div class="hero__media">{B.hero_picture('aerial-bridge', 'From above: the hundred-foot rope bridge through the canopy at golden hour')}</div>
+      <div class="hero__media">{B.hero_picture(hero, hero_alt)}</div>
       <div class="lf-hero__shade"></div>
       <div class="lf-hero__inner">
         <p class="lf-eyebrow">Elopements at Loxley Forest</p>
         <h1 class="lf-h1">Your aisle is a hundred feet long <em>and sixty feet in the air</em></h1>
         <p class="lf-lead">No ballrooms. No banquet chairs. No receiving line. Just two people, an ancient forest, and a ceremony as dramatic as the love that brought you here.</p>
-        <div class="lf-actions"><a href="{ask.target()}" class="lf-btn lf-btn--ghost">Inquire about your date</a><a href="#packages" class="lf-link">See the packages</a></div>
+        <div class="lf-actions"><a href="#inquiry" class="lf-btn lf-btn--ghost">Inquire about your date</a><a href="#packages" class="lf-link">See the packages</a></div>
       </div>
     </section>
-{ask.band('/elopements')}
+
     <!-- ========== THE AISLE ========== -->
     <section class="lf-sec lf-light lf-center" aria-labelledby="ai-h">
       <div class="lf-wrap">
@@ -361,7 +392,7 @@ def page_elopements():
           <p>Your ceremony begins on solid ground. You walk together toward the rope bridge: a hundred feet of suspended pathway over the forest floor, swaying gently between two ancient white oaks. Every step is a choice. Every step is toward each other. By the time you reach the other side, the ordinary world is behind you, and you're standing in the canopy, sixty feet above the earth, in a place that was built for exactly this moment.</p>
           <p>Say your vows on the deck of a treehouse a family built with their own hands. Exchange rings beside a fire pit set at the four compass points. Let the forest witness it. Let the silence hold it.</p>
         </div>
-        <p class="lf-el-coda lf-rise">Then stay the night. <em>Wake up married in the sky.</em></p>
+        <p class="lf-el-coda lf-rise">Then stay the night. <em>Wake up married in the sky.</em></p>{room}
       </div>
     </section>
 
@@ -382,13 +413,13 @@ def page_elopements():
           <h2 class="lf-h2 lf-rise" id="pk-h">Four tiers. <em>One unforgettable beginning.</em></h2>
           <p class="lf-lead lf-rise">{PACKAGES_LEAD}</p>
         </div>
-        <div class="lf-pkgs">
+        <div class="lf-pkgs{' lf-pkgs--pr' if P.on() else ''}">
 {packages}        </div>
-        <p class="lf-pkgs__small lf-rise">{UNDER_CARDS}</p>
+        <p class="lf-pkgs__small lf-rise">{UNDER_CARDS}</p>{not_once}
       </div>
     </section>
 
-{B.REVIEWS}
+{wide}{reviews}
     <!-- ========== QUESTIONS ========== -->
     <section class="lf-sec lf-light" aria-labelledby="fq-h">
       <div class="lf-wrap lf-faq">
@@ -400,7 +431,7 @@ def page_elopements():
 
     <!-- ========== INQUIRY: the Netlify form "elopement-inquiry", kept exactly ========== -->
     <section class="lf-sec lf-parch" id="inquiry" aria-labelledby="iq-h">
-      <div class="lf-wrap lf-inq">
+      <div class="lf-wrap lf-inq{' lf-inq--pic' if P.on() else ''}">{ask_pic}
         <div class="lf-center">
           <p class="lf-eyebrow lf-rise">Inquire</p>
           <h2 class="lf-h2 lf-rise" id="iq-h">Your marriage deserves a beginning <em>this dramatic</em></h2>
@@ -528,7 +559,7 @@ def page_elopements():
         }});
       }})();
     </script>
-{ask.script()}
+
     <!-- ========== THE SMALL PRINT ========== -->
     <section class="lf-el-legal" aria-label="About Loxley Forest elopements">
       <p>Loxley Forest is a luxury treehouse accommodation where couples celebrate life's most meaningful moments: elopements, anniversaries, proposals, and intimate family gatherings, surrounded by 42 acres of mountain forest, 60 feet in the air. Our elopement experience add-ons transform your treehouse stay into something sacred. Simple. Beautiful. Intentional.</p>
@@ -641,5 +672,5 @@ CSS = '''
 .lf-el-legal p { max-width: 46rem; margin: 0 auto; padding-top: 28px; border-top: 1px solid rgba(61, 50, 40, 0.16); text-align: center; font-size: 0.95rem; line-height: 1.6; color: var(--stone); }
 '''
 
-# The band's and the short ask's rules ride only while it is on (ask.CSS is '' while off), so css/v2-pages.css is main's.
-CSS += ask.CSS
+# The presentation route's rules for this page ride only while its switch is on ('' while off).
+CSS += P.CSS_ELOPEMENTS + P.CSS_CALENDAR
