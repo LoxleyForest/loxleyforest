@@ -136,7 +136,8 @@ def main():
         check(blk['next'] == yd.get('next') and blk['yd_package_h'] == yd['yd_package_h'] and blk['yd_lead_firelight'] == yd.get('yd_lead_firelight', ''), '/your-day\'s block carries ruling 2\'s lines' + ('' if w1.NEXT_LINES else ' (the lighter cut: no next lines, no Firelight lead)'))
         pk = json.loads(re.search(r'id="lf-yd-packages">(.*?)</script>', yd_html, re.S).group(1))
         keys = [p['key'] for p in pk]
-        check('firelight' in keys and ('the-crossing' in keys) == w1.CROSSING_ON_PICKER, f'the picker carries Firelight{" and The Crossing" if w1.CROSSING_ON_PICKER else ", The Crossing off (ruling 3A)"} ({", ".join(keys)})')
+        check(('firelight' in keys) == w1.FIRELIGHT_ON_PICKER and 'the-vow' in keys and ('the-crossing' in keys) == w1.CROSSING_ON_PICKER,
+              f'the picker carries The Vow, {"Firelight" if w1.FIRELIGHT_ON_PICKER else "no Firelight (the lighter cut)"}{", and The Crossing" if w1.CROSSING_ON_PICKER else ", The Crossing off (ruling 3A)"} ({", ".join(keys)})')
         meta = re.search(r'<meta name="description" content="([^"]*)"', yd_html)
         check(bool(meta) and meta.group(1) == yd['yd_description'] and 'the sunset, ' not in meta.group(1), 'the snippet drops "the sunset, "')
         check(('data-yd-how' in yd_html) and ('data-yd-four' in yd_html), 'the front door\'s slots are on /your-day, hidden until worded')
