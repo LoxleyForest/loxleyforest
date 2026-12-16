@@ -185,6 +185,25 @@ srv.listen(0, '127.0.0.1', async () => {
     check(seenFields === 8, 'D14: eight fields a guest sees (' + seenFields + ')');
     await v.ctx.close();
 
+    // ================= E. home
+    const home = read('index.html');
+    check(!/img_0831|img_0828|eq3a0943|eq3a0160|img_2546/.test(home), 'E1, E2, E3, E5, E6: the home page names none of the five old pictures (two phone shots of the bed, the third lit bridge, the soft fall bridge, Treehouse one under "Treehouse two")');
+    const at = (t) => home.indexOf(t);
+    check(at('lf-reviews"') < at('<!-- ========== ELOPEMENTS') && at('<!-- ========== ELOPEMENTS') < at('<!-- ========== WHAT\'S INCLUDED') && (at('<!-- ========== GIVE A STAY') === -1 || at('<!-- ========== ELOPEMENTS') < at('<!-- ========== GIVE A STAY')), 'E4: the Elopements section comes straight after the reviews, before Give a Stay');
+    check((home.match(/class="lf-rv__card"/g) || []).length === 12 && /aria-label="1 of 12"><blockquote class="lf-rv__quote"><p>[^<]*10th anniversary/.test(home) && /data-rv-at>1<\/b> \/ 12/.test(home), 'E7: twelve reviews on the home page, the tenth anniversary first, the counter "1 / 12"');
+    check(!/Livy\\?'s treats|breakfast experience cooked by Livy/.test(home.slice(at('lf-reviews"'), at('<!-- ========== ELOPEMENTS'))), 'E7: cards 1 and 3 are off the home page');
+    check(all.every((n) => !/giveaway-popup\.js|lf-gw-words/.test(read(n))), 'E9: the closed giveaway\'s block and script are on no page');
+    check(/<a href="\/gift">Give a Stay<\/a><\/nav>/.test(home) && /<a href="\/gift">Give a Stay<\/a><\/nav>/.test(read('elopements.html')) && !/The Golden Arrow<\/a><\/nav>/.test(home), 'E9: the footer and the menu say the same name for /gift');
+    v = await open('/index', true); page = v.page;
+    await walk(page);
+    const hp = await pics(page, '.lf-pr-e1, .lf-pr-e3, .lf-pr-e5, .lf-pr-e6');
+    check(hp.length === 4 && hp.every((p) => p.w > 0 && p.alt) && hp.map((p) => p.pos).join(' | ') === '50% 50% | 62% 50% | 50% 55% | 50% 45%', 'E: the four held pictures load, each at its focus point (' + hp.map((p) => p.src.replace('v2/', '').replace('-800.webp', '')).join(', ') + ')');
+    const elTop = await page.evaluate(() => { const e = Array.prototype.filter.call(document.querySelectorAll('.lf-eyebrow'), (x) => x.textContent.trim() === 'Elopements')[0]; return e ? Math.round(e.getBoundingClientRect().top + window.scrollY) : -1; });
+    check(elTop > 0 && elTop < 844 * 6.5, 'E4: on a phone the "Elopements" eyebrow is at screen ' + (elTop / 844).toFixed(1));
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && v.st.missing.length === 0, 'E: nothing runs off the side of a phone, no file missing');
+    if (SHOTS) { await page.addStyleTag({ content: '.lf-rise{opacity:1!important;transform:none!important}.book-fab,.lf-talk{display:none!important}' }); for (const n of [6, 7]) { await go(page, (n - 1) * 844); await page.waitForTimeout(250); await page.screenshot({ path: path.join(SHOTS, 'home-phone-0' + n + '.png') }); } }
+    await v.ctx.close();
+
     check(errors.length === 0, 'no script error (' + errors.join(' | ') + ')');
   } catch (e) { bad++; console.log('  FAIL the check itself: ' + (e && e.stack || e)); }
   await browser.close(); srv.close();

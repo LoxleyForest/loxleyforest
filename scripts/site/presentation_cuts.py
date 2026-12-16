@@ -52,7 +52,7 @@ def write(im, name):
         os.unlink(t.name)
 
 
-def heal(im, box, blue=0.62, grow=11):
+def heal(im, box, blue=0.62, grow=11, floor=70):
     """Paint out a thin pale thing (a white cord) inside box (left, top, right, bottom, in pixels): every pixel there
     that is pale against the wood is filled from the wood around it, ring by ring from the edge in, then given the
     grain's own fine noise back so the patch does not read smooth."""
@@ -61,7 +61,7 @@ def heal(im, box, blue=0.62, grow=11):
     reg = a[t:b, l:r]
     # Pale against the wood: on the red-brown bed and the oak floor blue is far under red; on the cord, even in its
     # own shadow, it is not.
-    mask = (reg[..., 2] > blue * reg[..., 0]) & (reg[..., 0] > 70)
+    mask = (reg[..., 2] > blue * reg[..., 0]) & (reg[..., 0] > floor)
     m = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * grow + 1))
     mask = np.asarray(m) > 0
     mask[0, :] = mask[-1, :] = False
@@ -184,7 +184,34 @@ def d4():
     write(im.crop((0, round(h * 0.30), w, round(h * 0.30) + round(w * 3 / 4))), 'pk-holler-reveal')
 
 
-CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4}
+def e1():
+    """E1 (and F8, F11, the gallery) the wide room (4W6A7946-HDR), the frame images/v2/ra-room-wide is cut from, with
+    the white cord and the power strip at the bed's right foot painted out. A new file: ra-room-wide stays as main
+    serves it."""
+    im = load(os.path.join(MEDIA, 'romantic-atlanta-summer-2026', 'originals', 'photos', '4W6A7946-HDR.jpg'))
+    # Here the cord lies in warm light on a dark floor, so it is told by its brightness more than its colour.
+    im, n = heal(im, (5600, 4240, 6180, 4640), blue=0.2, floor=120)
+    print('e1: healed', n, 'pixels at the bed foot')
+    write(im, 'pk-room-wide')
+
+
+def e3():
+    """E3 the bridge at eye level by day (5P3A3706): the whole upright frame."""
+    write(load(os.path.join(PICKS, '8-best-of', '07-fall-bridge-at-eye-level-5P3A3706.jpg')), 'pk-bridge-eye-level')
+
+
+def h_above():
+    """The gallery's "From above" lead (DJI_0055): the two canvas peaks among fall leaves, 16:9 as shot. Also on branch
+    atlanta-hero, where it takes the place of the drone frame of people on the deck."""
+    write(load(os.path.join(PICKS, '8-best-of', '12-fall-peaks-from-above-DJI_20261103061244_0055_D.jpg')), 'pk-peaks-from-above')
+
+
+def f23():
+    """F23 the TreeMail box (images/treemail-box.webp, Mick's own, 1080 x 1620): the -800 only."""
+    write(load(os.path.join(ROOT, 'images', 'treemail-box.webp')), 'pk-treemail-box')
+
+
+CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E1': e1, 'E3': e3, 'F23': f23, 'HA': h_above}
 
 if __name__ == '__main__':
     for key in (sys.argv[1:] or list(CUTS)):

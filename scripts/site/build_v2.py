@@ -108,6 +108,19 @@ def pic(name, alt, sizes, eager=False, cls='', frame=None, phone=None):
     return f'<picture><source media="(max-width: 767px)" srcset="{small}" type="image/webp">{img}</picture>'
 
 
+def pr_pic(slot, name, alt, sizes, **kw):
+    """pic(), unless the presentation route (scripts/site/presentation.py) names another photograph for this slot while
+    its switch is on: then that one, with its alt, held in the frame at its focus point (so no centred phone cut)."""
+    import presentation as P
+    if not P.on() or slot not in P.SLOTS:
+        return pic(name, alt, sizes, **kw)
+    name, alt, focus = P.SLOTS[slot]
+    if focus:
+        kw.pop('frame', None)
+        kw['cls'] = (kw.get('cls', '') + ' lf-pr-' + slot.lower()).strip()
+    return pic(name, alt, sizes, **kw)
+
+
 # A page's hero (the first screen's photograph, /elopements and the ad landing pages): one file per screen. A phone
 # (under 768 px) takes the 800 and nothing else, as pic() does; a desk takes the 1600 (or the 800 in a narrow 1x
 # window). The <img> declares both candidates with srcset and sizes, and the desk preload declares the same two with
@@ -610,7 +623,7 @@ def treehouse_two(photo=('img_2546', 'A treehouse deck with chairs above the for
             <p class="lf-signup__done" role="status" hidden>You're on the list. We'll write when the first nights open.</p>
           </form>
         </div>
-        <figure class="lf-photo lf-photo--tall lf-rise">{pic(photo[0], photo[1], '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{pr_pic('E6', photo[0], photo[1], '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
       </div>
     </section>
 '''
@@ -778,7 +791,7 @@ def page_index():
     <!-- ========== WHAT'S INCLUDED ========== -->
     <section class="lf-sec lf-light" aria-labelledby="inc-h">
       <div class="lf-wrap lf-split">
-        <figure class="lf-photo lf-photo--tall lf-rise">{pic('img_0831', 'The bed beneath the treehouse windows', '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{pr_pic('E1', 'img_0831', 'The bed beneath the treehouse windows', '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
         <div>
           <p class="lf-eyebrow lf-rise">The treehouse</p>
           <h2 class="lf-h2 lf-rise" id="inc-h">Everything you need. <em>Nothing you don't.</em></h2>
@@ -807,8 +820,8 @@ def page_index():
         <p class="lf-eyebrow lf-rise">The Loxley experience</p>
         <h2 class="lf-h2 lf-rise" id="ch-h">Your stay is a story, <em>not a checklist</em></h2>
         <div class="lf-chapters">
-          <figure class="lf-chapter lf-rise">{pic('eq3a0943', 'The rope bridge at night, strung with warm lights', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter one</span><h3 class="lf-h3">The Crossing</h3><p>Your first steps across the rope bridge.</p></figcaption></figure>
-          <figure class="lf-chapter lf-rise">{pic('img_0828', 'The bed beneath the treehouse windows in warm light', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter two</span><h3 class="lf-h3">First Light</h3><p>Dawn breaking through the canopy, from your pillow.</p></figcaption></figure>
+          <figure class="lf-chapter lf-rise">{pr_pic('E3', 'eq3a0943', 'The rope bridge at night, strung with warm lights', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter one</span><h3 class="lf-h3">The Crossing</h3><p>Your first steps across the rope bridge.</p></figcaption></figure>
+          <figure class="lf-chapter lf-rise">{pr_pic('E2', 'img_0828', 'The bed beneath the treehouse windows in warm light', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter two</span><h3 class="lf-h3">First Light</h3><p>Dawn breaking through the canopy, from your pillow.</p></figcaption></figure>
           <figure class="lf-chapter lf-rise">{pic('eq3a0222', 'The pizza oven on the sky deck', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter three</span><h3 class="lf-h3">Fire &amp; Flour</h3><p>Pizza you made yourself on the sky deck.</p></figcaption></figure>
           <figure class="lf-chapter lf-rise">{pic('eq3a0907', 'The treehouse canvas glowing at dusk with string lights', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter four</span><h3 class="lf-h3">After Dark</h3><p>The stars you forgot existed, framed by the canopy.</p></figcaption></figure>
         </div>
@@ -833,7 +846,7 @@ def page_index():
     <!-- ========== ELOPEMENTS ========== -->
     <section class="lf-sec lf-light" aria-labelledby="el-h">
       <div class="lf-wrap lf-split lf-split--flip">
-        <figure class="lf-photo lf-photo--tall lf-rise">{pic('eq3a0160', 'The rope bridge to the treehouse in fall colour', '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{pr_pic('E5', 'eq3a0160', 'The rope bridge to the treehouse in fall colour', '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
         <div>
           <p class="lf-eyebrow lf-rise">Elopements</p>
           <h2 class="lf-h2 lf-rise" id="el-h">The most dramatic aisle <em>in the Southeast</em></h2>
@@ -863,6 +876,8 @@ def page_index():
     </section>
 
 {final_call('/book')}'''
+    import presentation
+    body = presentation.home(body, REVIEW_LIST, _reviews, REVIEWS)   # section E: order and the reviews' set, on only
     return 'index.html', set_schema(head, schema_home()), gtm, body, '/book', True
 
 
@@ -1062,6 +1077,9 @@ def popup_block(name):
         return ''
     mod = sys.modules.get('lfpage_giveaway')
     words = mod.popup_words_block() if mod and hasattr(mod, 'popup_words_block') else ''
+    import presentation
+    if presentation.on():
+        return ''   # E9: the giveaway closed itself on Dec 13; its words block and script come off every page
     return words + '  <script src="js/giveaway-popup.js" defer></script>\n'
 
 

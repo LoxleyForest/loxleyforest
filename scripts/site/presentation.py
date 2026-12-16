@@ -129,6 +129,35 @@ def apply_pseo(data):
     return data
 
 
+# ---- E. Home, and the slots other pages share with it (build_v2.pr_pic reads SLOTS: slot -> (file, alt, focus)).
+SLOTS = {
+    # E1 "Everything you need": the wide room in place of a phone shot of a rumpled bed. The frame is cut 4:5 and held
+    # at 62% across, which keeps the bed and leaves the cord at its right foot outside the frame (no clone needed here).
+    'E1': ('ra-room-wide', 'The queen bed under the ring chandelier, triangle windows onto the forest', '62% 50%'),
+    'E2': A_ROOM,                                                                                                   # Chapter Two, First Light: the A6 cut
+    'E3': ('pk-bridge-eye-level', 'Eye level down the rope bridge in fall, leaves on the planks', '50% 55%'),       # Chapter One: no third showing of the lit bridge at night
+    'E5': ('ra-bridge-end', 'Where the rope bridge meets the deck: the oak through the floor, the beam, the canvas peak', '50% 50%'),   # the Elopements picture, until the band's lead clears its gates
+    'E6': ('eq3a1665', 'A hollow of tall hardwoods in yellow and orange fall color', '50% 45%'),                     # "Treehouse two": not Treehouse one's Sky Deck (also F9, /treehouses)
+}
+# E7: the home page's reviews, by the cards' numbers in build_v2.REVIEW_LIST: this order; 1 and 3 leave the home page
+# (they name a family member cooking) and stay on /reviews. Order and set only.
+E_REVIEWS = (2, 9, 4, 6, 14, 11, 5, 12, 8, 13, 7, 10)
+
+
+def home(body, review_list, render_reviews, shipped_reviews):
+    """Section E on the home page's body, on only: E7 its reviews' order and set; E4 the Elopements section moved to
+    straight after the reviews, before Give a Stay."""
+    if not on():
+        return body
+    assert body.count(shipped_reviews) == 1, 'home: the reviews block is not where it was'
+    body = body.replace(shipped_reviews, render_reviews([review_list[i - 1] for i in E_REVIEWS]))
+    start = body.index('    <!-- ========== ELOPEMENTS ========== -->')
+    end = body.index('</section>\n', start) + len('</section>\n')
+    block, body = body[start:end], body[:start] + body[end:].lstrip('\n')
+    at = body.index('</section>\n', body.index('class="lf-sec lf-parch lf-reviews"')) + len('</section>\n')
+    return body[:at] + block + body[at:]
+
+
 ALTS = {
     'A1 /elopements hero': A_HERO[1],
     'A3 the Rope Bridge card': A_SPACES['The Rope Bridge'][1],
@@ -139,6 +168,8 @@ ALTS = {
     'A8 the lit bridge, at the bottom form': A_ASK[1],
     'C1 and C4 /your-day, the last planks': C_PLANKS[1],
     'C2 /your-day, the Fire Circle in the afternoon': C_FIRE_AFTERNOON[1],
+    'E3 home, Chapter One': SLOTS['E3'][1],
+    'E6 home and /treehouses, Treehouse two': SLOTS['E6'][1],
     'D1 Elope in Dahlonega, hero': D_HEROES['elope-in-dahlonega'][1],
     'D2 Dahlonega, the treehouse block': D_BLOCKS['treehouse'][1],
     'D3 Eloping from Atlanta, hero': D_HEROES['eloping-from-atlanta'][1],
@@ -175,6 +206,10 @@ def after_render(name, html):
     # THE MARK: every page of a switched-on build carries data-lf-pr on its body. The shared scripts (js/talk.js B5,
     # js/global.js B6) take their new paths only where they find it; without it they do exactly what main's do.
     html = html.replace('<body class="v2" data-lf-path=', '<body class="v2" data-lf-pr="1" data-lf-path=', 1)
+    # E9: the footer's link to /gift reads as the menu's does while Give a Stay is on (build_v2.GIVE_LINK): one name.
+    import build_v2 as B
+    if B.GIVE_A_STAY and html.count(B.GIFT_LINK + '</nav>') == 1:
+        html = html.replace(B.GIFT_LINK + '</nav>', B.GIVE_LINK + '</nav>')
     if name not in B_HEADER_PAGES:
         return html
     href, words = B_HEADER_PAGES[name]
@@ -201,6 +236,11 @@ CSS_PSEO = '''
 .ps-block .lf-photo img { object-position: var(--lf-focus, 50% 50%); }
 @media (max-width: 767px) {
 ''' + ''.join(f'  .v2[data-lf-path="/{slug}"] .lf-hero .hero__media picture img {{ object-position: {focus}; }}\n' for slug, (_, _, focus) in D_HEROES.items() if focus) + '''}
+''' if on() else ''
+
+CSS_HOME = '''
+/* ---- presentation, section E: each swapped picture held at its focus point ---- */
+''' + ''.join(f'.lf-pr-{slot.lower()} {{ object-position: {focus}; }}\n' for slot, (_, _, focus) in SLOTS.items() if focus) + '''
 ''' if on() else ''
 
 CSS_CALENDAR = '''

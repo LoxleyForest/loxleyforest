@@ -673,4 +673,4 @@ CSS = '''
 '''
 
 # The presentation route's rules for this page ride only while its switch is on ('' while off).
-CSS += P.CSS_ELOPEMENTS + P.CSS_CALENDAR
+CSS += P.CSS_ELOPEMENTS + P.CSS_CALENDAR + P.CSS_HOME
