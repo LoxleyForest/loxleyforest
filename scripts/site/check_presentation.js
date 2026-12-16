@@ -78,6 +78,52 @@ srv.listen(0, '127.0.0.1', async () => {
     await shots(page, 'elopements-desk', 1);
     await v.ctx.close();
 
+    // ================= B. /elopements: order and the buttons
+    check((read('elopements.html').match(/Not included:/g) || []).length === 1, 'B8: one "Not included" line on the page');
+    check(/<body class="v2" data-lf-pr="1"/.test(read('elopements.html')) && /<body class="v2" data-lf-pr="1"/.test(read('index.html')), 'the mark the scripts wait for is on the built pages');
+    v = await open('/elopements', true); page = v.page;
+    const cards = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#packages .lf-pkg'), (c) => ({ name: c.querySelector('.lf-pkg__name').textContent, featured: c.classList.contains('lf-pkg--featured') })));
+    check(cards.map((c) => c.name).join(', ') === 'The Vow, The Crossing, Firelight, The Falls', 'B1: the cards read The Vow, The Crossing, Firelight, The Falls');
+    check(cards[0].featured && cards.filter((c) => c.featured).length === 1, 'B1: The Vow is the one featured card');
+    check(await page.evaluate(() => { const not = document.querySelector('.lf-pkgs__not'); return !!not && !document.querySelector('.lf-pkg .lf-pkg__not') && !!(document.querySelector('.lf-pkgs').compareDocumentPosition(not) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'B8: the line sits under the cards, on none of them');
+    check(await page.evaluate(() => getComputedStyle(document.querySelector('.lf-statement + .lf-body')).textAlign === 'left' && getComputedStyle(document.querySelector('.lf-statement')).textAlign === 'center'), 'B7: on a phone the aisle paragraphs read from the left, the statement centred');
+    const rv = await page.evaluate(() => ({ n: document.querySelectorAll('.lf-rv__card').length, first: document.querySelector('.lf-rv__card').textContent, count: document.querySelector('.lf-rv__count').textContent.replace(/\s+/g, ' ').trim() }));
+    check(rv.n === 12 && /honeymoon/.test(rv.first) && rv.count === '1 / 12', 'B9: the carousel opens on the honeymoon stay, twelve cards (' + rv.count + ')');
+    // B6: the fixed button while the thumb moves down
+    const vh = 844; let shown = 0, away = 0; const total = await page.evaluate(() => document.documentElement.scrollHeight);
+    const formTop = await page.evaluate(() => document.querySelector('#inquiry').getBoundingClientRect().top + window.scrollY);
+    for (let n = 3; n <= 11; n++) { await go(page, (n - 1) * vh - 60); await go(page, (n - 1) * vh); const f = await page.evaluate(() => { const f = document.querySelector('.book-fab'); return { hidden: f.classList.contains('is-hidden'), away: f.classList.contains('is-away') }; }); if ((n - 1) * vh + vh > formTop) { away += f.away ? 1 : 0; continue; } if (!f.hidden && !f.away) shown++; else console.log('       screen ' + n + ': ' + JSON.stringify(f)); }
+    const before = Math.min(11, Math.floor((formTop - vh) / vh) + 1) - 2;
+    check(shown === before, 'B6: scrolling down, the fixed button shows on every screen from 3 until the form (' + shown + ' of ' + before + ')');
+    await go(page, 0); await go(page, 300);
+    check(await page.evaluate(() => document.querySelector('.book-fab').classList.contains('is-hidden')), 'B6: it still waits over the first screen');
+    await v.ctx.close();
+    // B5: the talk card. A fresh visit lingers on the hero for 61 s: no card. Then 60% of the page: the card.
+    v = await open('/elopements', true); page = v.page;
+    await page.waitForTimeout(61000);
+    check(await page.evaluate(() => !document.querySelector('.lf-talk')), 'B5: 61 s on the hero raises no card');
+    const H = await page.evaluate(() => document.documentElement.scrollHeight);
+    await go(page, Math.round(H * 0.4)); await page.waitForTimeout(1500);
+    check(await page.evaluate(() => !document.querySelector('.lf-talk')), 'B5: nor does 45% of the page');
+    await go(page, Math.round(H * 0.62) - 844 + 100); await go(page, Math.round(H * 0.62) - 844 + 160); await page.waitForTimeout(2500);
+    check(await page.evaluate(() => { const c = document.querySelector('.lf-talk'); return !!c && c.classList.contains('is-in'); }), 'B5: 60% of the page raises it');
+    await go(page, 0); await page.waitForTimeout(900);
+    check(await page.evaluate(() => { const c = document.querySelector('.lf-talk'); if (!c || !c.classList.contains('is-in') || c.classList.contains('is-away')) return true; const a = c.getBoundingClientRect(), h = document.querySelector('main h1').getBoundingClientRect(); return !(a.left < h.right && a.right > h.left && a.top < h.bottom && a.bottom > h.top); }), 'B5: back at the top, the card is not over the headline');
+    await v.ctx.close();
+    // a desk
+    v = await open('/elopements', false); page = v.page;
+    const hb = await page.evaluate(() => { const b = document.querySelector('.lf-hdr__book'); const r = b.getBoundingClientRect(), n = document.querySelector('.lf-hdr__nav').getBoundingClientRect(); return { href: b.getAttribute('href'), text: b.textContent.trim(), clear: r.left >= n.right - 1 && r.right <= window.innerWidth }; });
+    check(hb.href === '#inquiry' && hb.text === 'Inquire about your date' && hb.clear, 'B3: a desk header\'s gold button reads the ask words, points at the ask, and fits beside the nav');
+    await page.click('.lf-hdr__book'); await page.waitForTimeout(1800);
+    check(await page.evaluate(() => { const r = document.querySelector('#inquiry').getBoundingClientRect(); return r.top < window.innerHeight * 0.5 && r.bottom > 0 && location.pathname === '/elopements'; }), 'B3: a click lands on the ask, never /book');
+    const lay = await page.evaluate(() => { const c = Array.prototype.map.call(document.querySelectorAll('#packages .lf-pkg'), (e) => e.getBoundingClientRect()); const g = document.querySelector('.lf-pkgs').getBoundingClientRect(); return { row: Math.abs(c[0].top - c[1].top) < 2 && Math.abs(c[1].top - c[2].top) < 2, falls: Math.abs(c[3].width - g.width) < 2 && c[3].top > c[0].bottom - 1, even: Math.abs(c[0].height - c[2].height) < 2 }; });
+    check(lay.row && lay.falls && lay.even, 'B2: on a desk the three cards share a row and The Falls runs full width under them');
+    const nav = await page.evaluate(() => { window.scrollTo(0, 0); return Array.prototype.map.call(document.querySelectorAll('.lf-hdr__nav a'), (a) => a.textContent.trim()).join(', '); });
+    check(/Elopements/.test(nav) && /Local Guide/.test(nav), 'B4: the nav is there to be read over the hero (' + nav + '); no gradient added, by eye on elopements-desk-01.png');
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'B: nothing runs off the side of a desk');
+    await v.ctx.close();
+    for (const w of [1024, 1180]) { const ctx = await browser.newContext({ viewport: { width: w, height: 800 } }); await ctx.route('**/*', (r) => r.request().url().startsWith(BASE) ? r.continue() : r.abort()); const pg = await ctx.newPage(); await pg.goto(BASE + '/elopements'); await pg.waitForTimeout(500); check(await pg.evaluate(() => { const b = document.querySelector('.lf-hdr__book').getBoundingClientRect(), n = document.querySelector('.lf-hdr__nav').getBoundingClientRect(); const shown = getComputedStyle(document.querySelector('.lf-hdr__nav')).display !== 'none'; return (!shown || b.left >= n.right - 1) && b.right <= window.innerWidth && document.documentElement.scrollWidth <= window.innerWidth; }), 'B3: the longer button fits the header at ' + w + ' px'); await ctx.close(); }
+
     check(errors.length === 0, 'no script error (' + errors.join(' | ') + ')');
   } catch (e) { bad++; console.log('  FAIL the check itself: ' + (e && e.stack || e)); }
   await browser.close(); srv.close();

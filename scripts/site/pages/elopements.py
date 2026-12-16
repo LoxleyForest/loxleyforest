@@ -214,16 +214,17 @@ ORDER_V2 = ('The Crossing', 'The Vow', FIRELIGHT_NAME)
 
 def ordered_packages():
     """PACKAGES in the order the page shows them: as placed, or high to low behind the switch."""
-    if not PACKAGE_ORDER_V2:
+    if not PACKAGE_ORDER_V2 and not P.on():
         return list(PACKAGES)
+    order = P.B_ORDER if P.on() else ORDER_V2   # B1 (the presentation route): The Vow first
     by_name = {p[0]: p for p in PACKAGES}
-    assert set(by_name) == set(ORDER_V2), 'ORDER_V2 must name every card once'
-    return [by_name[n] for n in ORDER_V2]
+    assert set(by_name) == set(order), 'the order must name every card once'
+    return [by_name[n] for n in order]
 
 
 def package(name, price, when, lead, items, close, links=None):
     # The Crossing keeps the dark card; no badge, no claim on it.
-    featured = name == 'The Crossing'
+    featured = name == (P.B_FEATURED if P.on() else 'The Crossing')   # B1: the dark card moves to The Vow
     when_html = f'<p class="lf-pkg__when">{when}</p>' if when else ''
     lead_html = f'<p class="lf-pkg__lead">{lead}:</p>' if lead else ''
     lis = ''.join(f'<li>{i}</li>' for i in items)
@@ -243,7 +244,7 @@ def package(name, price, when, lead, items, close, links=None):
             <p class="lf-pkg__price">{price} <span>plus tax</span></p>
             {when_html}{lead_html}<ul class="lf-acorns lf-pkg__list">{lis}</ul>
             <p class="lf-pkg__gift">{GIFTS_FIRELIGHT if name == FIRELIGHT_NAME else GIFTS}</p>
-            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}{close_html}{go_html}
+            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED and not P.on() else ''}{close_html}{go_html}
           </article>
 '''
 
@@ -262,7 +263,7 @@ def waterfall():
             <p class="lf-pkg__when">{w['about']}</p>
             <p class="lf-pkg__lead">{w['lead']}:</p><ul class="lf-acorns lf-pkg__list">{lis}</ul>
             <p class="lf-pkg__gift">{GIFTS}</p>
-            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED else ''}<p class="lf-pkg__note">{w['close']}</p>
+            {'<p class="lf-pkg__not">' + NOT_INCLUDED + '</p>' if SHOW_NOT_INCLUDED and not P.on() else ''}<p class="lf-pkg__note">{w['close']}</p>
             </div>
             <a href="#inquiry" class="lf-pkg__list-go" data-list="{WATERFALL_LIST}" data-package="{slug(WATERFALL_NAME)}">{w['banner']}</a>
           </article>
@@ -355,8 +356,12 @@ def page_elopements():
     spaces = ''.join(space(*s) for s in SPACES)
     # A6: the room, under the coda; A7: the treehouse at dusk, full width between the cards and the reviews; A8: the lit
     # bridge at the bottom form. All three below the first screen, loaded lazily. '' while off.
-    room = wide = ask_pic = ''
+    room = wide = ask_pic = not_once = ''
+    reviews = B.REVIEWS
     if P.on():
+        # B8: the not-included line once, under the cards (the same words; a move). B9: this page's own order of the reviews.
+        not_once = f'\n        <p class="lf-pkgs__not lf-rise">{NOT_INCLUDED}</p>' if SHOW_NOT_INCLUDED else ''
+        reviews = B._reviews(P.reviews_for_elopements(B.REVIEW_LIST))
         room = f'\n        <figure class="lf-pr-room lf-rise"{P.hold(P.A_ROOM[2])}>{B.pic(P.A_ROOM[0], P.A_ROOM[1], "(min-width: 600px) 520px, 100vw")}</figure>'
         wide = f'    <figure class="lf-pr-wide">{B.pic(P.A_WIDE[0], P.A_WIDE[1], "100vw", phone=P.A_WIDE[2])}</figure>\n\n'
         ask_pic = f'\n        <figure class="lf-pr-ask lf-rise"{P.hold(P.A_ASK[2])}>{B.pic(P.A_ASK[0], P.A_ASK[1], "(min-width: 900px) 40vw, 100vw")}</figure>'
@@ -405,13 +410,13 @@ def page_elopements():
           <h2 class="lf-h2 lf-rise" id="pk-h">Four tiers. <em>One unforgettable beginning.</em></h2>
           <p class="lf-lead lf-rise">{PACKAGES_LEAD}</p>
         </div>
-        <div class="lf-pkgs">
+        <div class="lf-pkgs{' lf-pkgs--pr' if P.on() else ''}">
 {packages}        </div>
-        <p class="lf-pkgs__small lf-rise">{UNDER_CARDS}</p>
+        <p class="lf-pkgs__small lf-rise">{UNDER_CARDS}</p>{not_once}
       </div>
     </section>
 
-{wide}{B.REVIEWS}
+{wide}{reviews}
     <!-- ========== QUESTIONS ========== -->
     <section class="lf-sec lf-light" aria-labelledby="fq-h">
       <div class="lf-wrap lf-faq">

@@ -15,7 +15,10 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-ALLOWED = (r'scripts/site/', r'images/v2/pk-[a-z0-9-]+\.(webp|jpg)$', r'docs/briefs/', r'NEXT-SESSION\.md$')
+# Script files that may differ in bytes: each new path in them is behind the mark only a switched-on build writes
+# (body data-lf-pr); their off-build proof is the browser checks named beside each (the Chief's ruling, 2026-12-16).
+SCRIPTS = {'js/talk.js': 'check_talk.js', 'js/global.js': 'check_inquire_fab.js, check_src.js, check_house.js'}
+ALLOWED = tuple(re.escape(k) + '$' for k in SCRIPTS) + (r'scripts/site/', r'images/v2/pk-[a-z0-9-]+\.(webp|jpg)$', r'docs/briefs/', r'NEXT-SESSION\.md$')
 
 
 def git(*a):
@@ -42,6 +45,11 @@ named = [p for pat in ('*.html', 'private/*/*.html', 'css/*.css', 'js/*.js') for
          if 'images/v2/pk-' in open(p, encoding='utf-8', errors='replace').read() or 'lf-pr-' in open(p, encoding='utf-8', errors='replace').read()]
 check(not named, f'no built page, stylesheet or script names a cut picture or a presentation rule ({len(named)})')
 pk = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, 'images', 'v2', 'pk-*')))
+marked = [p for p in glob.glob(os.path.join(ROOT, '*.html')) if 'data-lf-pr' in open(p, encoding='utf-8', errors='replace').read()]
+check(not marked, f'no built page carries the mark the scripts wait for ({len(marked)})')
+for k, v in SCRIPTS.items():
+    if k in changed:
+        print(f'  note {k} differs from main in bytes; every new path waits for the mark; off-build proof: {v}')
 print(f'  note {len(pk)} cut pictures on the branch, linked from nowhere while off')
 print(f'check_presentation (off): {fails} failed')
 sys.exit(1 if fails else 0)

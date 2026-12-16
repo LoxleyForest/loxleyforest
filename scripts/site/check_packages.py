@@ -44,6 +44,10 @@ SHIPPED_ON = shipped == ['True']
 
 mod = load()
 want = {False: ['The Vow', 'Firelight', 'The Crossing'], True: ['The Crossing', 'The Vow', 'Firelight']}
+# The presentation route's B1 (scripts/site/presentation.py), while its switch is on: The Vow first, whatever the
+# older switch says. Off, the two orders above stand.
+if mod.P.on():
+    want = {False: list(mod.P.B_ORDER), True: list(mod.P.B_ORDER)}
 for on in (False, True):
     mod.PACKAGE_ORDER_V2 = on
     names = [p[0] for p in mod.ordered_packages()]
