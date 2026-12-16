@@ -30,7 +30,6 @@ SHADOW: noindex, not in sitemap.xml, linked from no nav; Mick says "live" and th
 """
 import hashlib
 import json
-import os
 import sys
 from html import escape
 
@@ -275,7 +274,7 @@ ENTERED_DOORS = False
 def next_line_html():
     """The one line under the form on the rules page, outside the form's wrapper so it stays when
     the form gives way to the closed line."""
-    merged = drawn('next_form_line', RULES_TAG) or w('next_form_line', **{k: tagged(href, RULES_TAG) for k, href in NEXT_FORM_HREFS.items()})
+    merged = w('next_form_line', **{k: tagged(href, RULES_TAG) for k, href in NEXT_FORM_HREFS.items()})
     return f'\n        <p class="gw-next-line">{merged}</p>'
 # The SHA-256 of WORDS (words_sha256) once Mick has approved every word. None: not yet.
 # Mick's yes, 2026-11-08 about 22:35 ET by the Chief, to the page as he read it on his phone.
@@ -284,48 +283,6 @@ def next_line_html():
 # line under the form on the rules page; asked to say yes to adec35af; "Yes". Before it, 2026-11-08:
 # 4de06ad37e1a5fb1a723e5ce507344506999fbc92278cd0ee28037ebdd215766.
 APPROVED_SHA256 = 'adec35af2e50e8703a6fad588a8cddf5514d538a5be4a18aeb8226d7fb3ff291'
-
-
-# ---- AFTER THE DRAW (the Chief's route of 2026-12-16, chief docs/builds/2026-12-16-build-day/site-presentation/
-# words-for-his-hash.md, section 3, the words exactly as written there): on Friday Dec 18 a letter sends people to this
-# page, which still read "Free to enter" over a form that is gone. DRAWN is the page's top, its two lines about the
-# close and the nights, and its meta, as they read once the draw is done. It is its own block with its own hash, so
-# WORDS and its approved hash (the rules as entered under) are not touched. Nothing here shows until DRAWN_APPROVED_SHA256
-# names the hash the build prints (Mick's yes, relayed by the Chief), or LF_PREVIEW_DRAWN=1 is set for a preview copy;
-# off, the page is byte for byte as it was. "Drawn", not "won": it stays true if the weekend passes to an alternate.
-# THE OPEN NIGHTS LINE is true only while January has open nights: re-read the engine's January the day this goes live
-# and whenever January fills; set DRAWN_OPEN_NIGHTS False and the line comes off (it is inside the hash either way).
-JANUARY = '/book?month=2027-01'
-DRAWN = {
-    'eyebrow': 'The January giveaway',
-    'h1': 'Drawn on December 14: <em>entry 43.</em>',
-    'lead': 'Thank you to all 111 of you who entered. The number came from a public beacon nobody can pick, and every step is below for anyone to check.',
-    'open_nights': 'The treehouse has open nights through January. <a href="{nights}">See them, each with its price.</a>',
-    'closed_after': 'Entries closed on Sunday, December 13, and the draw was on Monday, December 14.',
-    'next_form_line': 'Here for the treehouse itself? See <a href="{nights}">January\'s open nights</a>.',
-    'desc': 'The January giveaway was drawn on December 14: entry 43 of 111. Every step of the draw, for anyone to check.',
-}
-DRAWN_OPEN_NIGHTS = True
-DRAWN_APPROVED_SHA256 = None
-DRAWN_PREVIEW = os.environ.get('LF_PREVIEW_DRAWN') == '1'
-# The two numbers in the words are the draw's own: they cannot drift from the result printed under them.
-assert 'winning entry 43;' in RESULT and FROZEN.startswith('111 entries'), 'DRAWN names entry 43 of 111; the result says otherwise'
-
-
-def drawn_sha256():
-    return hashlib.sha256(json.dumps(DRAWN, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
-
-
-def drawn_on():
-    return DRAWN_PREVIEW or (DRAWN_APPROVED_SHA256 is not None and DRAWN_APPROVED_SHA256 == drawn_sha256())
-
-
-def drawn(key, tag=SITE_TAG):
-    """A line of DRAWN, its link to January's nights carrying the road's tag; '' while off."""
-    return DRAWN[key].format(nights=tagged(JANUARY, tag)) if drawn_on() else ''
-
-
-print(f'giveaway, after the draw: words sha256 {drawn_sha256()}; {"ON" if drawn_on() else "off"}{", preview" if DRAWN_PREVIEW else ""}; the open-nights line {"in" if DRAWN_OPEN_NIGHTS else "OFF (January filled)"}')
 
 
 def words_sha256(words=None):
@@ -418,7 +375,7 @@ def form_html(open_now):
 
 
 def page_giveaway():
-    head, gtm = sys.modules['lfpage_gift'].head_for(WORDS['title'], drawn('desc') or WORDS['desc'], URL, noindex=True)
+    head, gtm = sys.modules['lfpage_gift'].head_for(WORDS['title'], WORDS['desc'], URL, noindex=True)
     open_now = ready()
     if not open_now:
         other = 'A' if NEXT_VERSION == 'B' else 'B'
@@ -432,13 +389,12 @@ def page_giveaway():
               f'\n      <p class="gw-result">{e("result", result=RESULT)}</p>'
               f'\n      <p class="gw-result">{CHECK_LINE.format(address=f"""<a href="https://{PULSE_ADDRESS}" rel="nofollow noopener" target="_blank">{PULSE_ADDRESS}</a>""")}</p>' if RESULT else '')
     closed_soon = '' if open_now else f'\n        <p class="gw-closed" id="gw-soon">{e("closed_soon")}</p>'
-    nights_line = f'\n        <p class="lf-lead gw-drawn-nights">{drawn("open_nights")}</p>' if drawn_on() and DRAWN_OPEN_NIGHTS else ''
     body = f'''
     <section class="lf-sec lf-dark lf-legal-top gw-top" aria-labelledby="gw-h">
       <div class="lf-wrap">
-        <p class="lf-eyebrow">{drawn('eyebrow') or e('eyebrow')}</p>
-        <h1 class="lf-h1" id="gw-h">{drawn('h1') or e('h1')}</h1>
-        <p class="lf-lead">{drawn('lead') or e('lead')}</p>{nights_line}
+        <p class="lf-eyebrow">{e('eyebrow')}</p>
+        <h1 class="lf-h1" id="gw-h">{e('h1')}</h1>
+        <p class="lf-lead">{e('lead')}</p>
         <figure class="gw-bridge">{B.pic(BRIDGE_PHOTO[0], BRIDGE_PHOTO[1], '(min-width: 900px) 60vw, 100vw', eager=True, phone=BRIDGE_PHONE)}</figure>
       </div>
     </section>
@@ -467,7 +423,7 @@ def page_giveaway():
       <p class="lf-legal-sign">{e('sponsor', address=ADDRESS or ADDRESS_PLACEHOLDER)}</p>
       </div>
       <div class="gw-entry">{closed_soon}
-        <p class="gw-closed" id="gw-after" hidden>{drawn('closed_after') or e('closed_after')}</p>{form_html(open_now)}{next_line_html()}
+        <p class="gw-closed" id="gw-after" hidden>{e('closed_after')}</p>{form_html(open_now)}{next_line_html()}
       </div>
     </section>
     <section class="lf-sec lf-parch" aria-label="{e('doors_h')}">
@@ -557,9 +513,3 @@ CSS = '''
 .lf-gw-line { margin: 18px auto 0; max-width: 36rem; font-size: 1.05rem; line-height: 1.5; color: var(--on-dark-muted); }
 .lf-gw-line a { color: var(--on-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 '''
-
-# The open-nights line's link, on the dark top (only while the after-the-draw words are on; '' while off).
-CSS += '''
-.gw-drawn-nights { margin-top: 14px; }
-.gw-drawn-nights a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-''' if drawn_on() else ''

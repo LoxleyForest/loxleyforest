@@ -530,14 +530,16 @@ def quote_card():
             f'<figcaption>{escape(by, quote=False)}</figcaption></figure></div></template>')
 
 
-def _reviews():
+def _reviews(items=None):
+    """The carousel; items, when given, is a page's own order and set of REVIEW_LIST's cards (the quotes unchanged)."""
     from html import escape
-    n = len(REVIEW_LIST)
+    items = REVIEW_LIST if items is None else items
+    n = len(items)
     cards = ''.join(
         f'\n            <figure class="lf-rv__card" role="group" aria-roledescription="review" aria-label="{i} of {n}">'
         f'<blockquote class="lf-rv__quote"><p>“{escape(q, quote=False)}”</p></blockquote>'
         f'<figcaption class="lf-rv__by">{escape(a, quote=False)}</figcaption></figure>'
-        for i, (q, a) in enumerate(REVIEW_LIST, 1))
+        for i, (q, a) in enumerate(items, 1))
     chev = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
     # The controls come before the track in the page: above the cards on phones (clear of the fixed
     # Book button), moved below them from 768 px by CSS order.
@@ -1086,6 +1088,8 @@ def render(page):
             + ('  <script src="js/offer.js" defer></script>\n' if name in OFFER_PAGES else '')
             + popup_block(name)
             + '</body>\n</html>\n')
+    import presentation   # scripts/site/presentation.py: '' and no change while its switch is off
+    html = presentation.after_render(name, html)
     if name in ROOTED_PAGES:
         html = rooted(html)
     return name, html
