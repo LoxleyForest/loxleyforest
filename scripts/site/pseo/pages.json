@@ -47,7 +47,7 @@
     "faq": [
       {
         "q": "Where can we say our vows?",
-        "a": "On the rope bridge, beside the Fire Circle on the forest floor, or on the private deck of your treehouse, sixty feet in the air. The Crossing and The Elevation include our signature rope bridge ceremony.",
+        "a": "On the rope bridge, beside the Fire Circle on the forest floor, or on the private deck of your treehouse, sixty feet in the air. The Crossing includes our signature rope bridge ceremony.",
         "sources": [
           "loxleyforest/scripts/site/pages/elopements.py:14-22",
           "loxleyforest/scripts/site/pages/elopements.py:33"
@@ -72,7 +72,7 @@
       },
       {
         "q": "How many people can be on the bridge?",
-        "a": "The bridge is rated for eight people at one time, everyone counted: on the bridge that is the two of you, your officiant, and up to five more, your photographer among them.",
+        "a": "We keep the bridge to eight people at a time, everyone counted: the two of you, your officiant, and up to five more, your photographer among them.",
         "sources": [
           "loxleyforest/scripts/site/pages/elopements.py:55",
           "loxley-rescue/canon/agreements/elopement-hosting.md:23"
@@ -454,7 +454,7 @@
       },
       {
         "q": "How many people can be on the bridge?",
-        "a": "It is rated for eight people at one time, everyone counted, your officiant and photographer too.",
+        "a": "We keep the bridge to eight people at a time, everyone counted: the two of you, your officiant, and up to five more, your photographer among them.",
         "sources": [
           "loxley-rescue/canon/agreements/elopement-hosting.md:23"
         ]

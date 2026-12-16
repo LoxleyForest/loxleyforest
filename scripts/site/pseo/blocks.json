@@ -45,7 +45,7 @@
     "eyebrow": "The bridge",
     "heading": "One hundred feet",
     "heading_em": "between two white oaks",
-    "text": "A hundred feet long. Sixty feet up. It hangs between two white oaks over the holler, strung with small warm lights that come on at dark and burn for two or three hours. The planks are white oak, salvaged and milled from standing dead trees on this land. A crew of riggers from North Carolina strung its first cables.\n\nIt sways. That's by design. The ropes are chest-high and the planks are solid. It's rated for eight people at one time, everyone counted, and that number is the engineer's, not ours.\n\nEvery guest crosses it. It isn't optional. It's the way home.",
+    "text": "A hundred feet long. Sixty feet up. It hangs between two white oaks over the holler, strung with small warm lights that come on at dark and burn for two or three hours. The planks are white oak, salvaged and milled from standing dead trees on this land. A crew of riggers from North Carolina strung its first cables.\n\nIt sways. That's by design. The ropes are chest-high and the planks are solid. We keep it to eight people at a time, everyone counted.\n\nEvery guest crosses it. It isn't optional. It's the way home.",
     "sources": [
       "loxley-rescue/docs/briefs/2026-10-29-writer-pseo-copy.md:37-41 (the Writer's \"The bridge\"; \"or the altar\" left out: words Mick has not heard; \"For a wedding it's the aisle.\" left out: the bridge ceremony is The Crossing's and The Elevation's, the Critic, 2026-10-29)",
       "loxley-rescue/canon/voice.md:75-76",
@@ -323,7 +323,7 @@
     "eyebrow": "Without the city",
     "heading": "No ballrooms.",
     "heading_em": "No receiving line.",
-    "text": "No ballrooms. No banquet chairs. No receiving line. Just two people, an ancient forest, and a ceremony as dramatic as the love that brought you here.\n\nLoxley Forest is a private home on forty-two private acres, and you are coming as our overnight guests. Your ceremony is an experience we host as part of your stay.\n\nSay your vows on the bridge, beside the Fire Circle on the forest floor, or on the private deck of your treehouse, sixty feet in the air. The Crossing and The Elevation include our signature rope bridge ceremony.",
+    "text": "No ballrooms. No banquet chairs. No receiving line. Just two people, an ancient forest, and a ceremony as dramatic as the love that brought you here.\n\nLoxley Forest is a private home on forty-two private acres, and you are coming as our overnight guests. Your ceremony is an experience we host as part of your stay.\n\nSay your vows on the bridge, beside the Fire Circle on the forest floor, or on the private deck of your treehouse, sixty feet in the air. The Crossing includes our signature rope bridge ceremony.",
     "sources": [
       "loxleyforest/scripts/site/pages/elopements.py:100",
       "loxley-rescue/canon/agreements/elopement-hosting.md:9",
@@ -409,7 +409,7 @@
     "eyebrow": "The other day",
     "heading": "A threshold,",
     "heading_em": "not a gimmick",
-    "text": "The hundred-foot rope bridge isn't a gimmick. It's a threshold. The moment you step onto it, you leave the ground behind. By the time you reach the other side, something in your chest has shifted.\n\nThe bridge is rated for eight people at one time, everyone counted: on the bridge that is the two of you, your officiant, and up to five more, your photographer among them.\n\nNot included: hair and makeup, though we are glad to point you toward artists we trust; your marriage license; and food and drink beyond the champagne toast.",
+    "text": "The hundred-foot rope bridge isn't a gimmick. It's a threshold. The moment you step onto it, you leave the ground behind. By the time you reach the other side, something in your chest has shifted.\n\nWe keep the bridge to eight people at a time, everyone counted: the two of you, your officiant, and up to five more, your photographer among them.\n\nNot included: hair and makeup, though we are glad to point you toward artists we trust; your marriage license; and food and drink beyond the champagne toast.",
     "sources": [
       "loxleyforest/scripts/site/build_v2.py:674",
       "loxleyforest/scripts/site/pages/elopements.py:55",
