@@ -1063,12 +1063,6 @@ def popup_block(name):
     return words + '  <script src="js/giveaway-popup.js" defer></script>\n'
 
 
-def kept_block():
-    """The kept-weekends line for the booking calendar (scripts/site/kept.py); '' until Mick's hash names the Writer's words."""
-    import kept
-    return kept.block()
-
-
 def render(page):
     """The page's whole file, (name, html). build() writes it; scripts/site/check_pseo.py
     compares it with the file on disk."""
@@ -1091,7 +1085,6 @@ def render(page):
             + ('  <script src="js/gift.js" defer></script>\n' if name in GIFT_PAGES else '')
             + ('  <script src="js/offer.js" defer></script>\n' if name in OFFER_PAGES else '')
             + popup_block(name)
-            + (kept_block() if gatehouse and 'id="gatehouse"' in body else '')
             + '</body>\n</html>\n')
     if name in ROOTED_PAGES:
         html = rooted(html)
