@@ -582,6 +582,10 @@ ATTR_FIELDS = (
     '            <input type="hidden" name="wbraid" data-lf-attr="wbraid">\n'
     '            <input type="hidden" name="utm_source" data-lf-attr="utm_source">\n'
     '            <input type="hidden" name="utm_campaign" data-lf-attr="utm_campaign">\n'
+    # The ad's medium and its content (the Chief's plumbing route, 2026-12-16): two Instagram posts share a campaign
+    # and a src, and only utm_content tells them apart. js/global.js already keeps both from the first ad click.
+    '            <input type="hidden" name="utm_medium" data-lf-attr="utm_medium">\n'
+    '            <input type="hidden" name="utm_content" data-lf-attr="utm_content">\n'
     '            <input type="hidden" name="landing_page" data-lf-attr="landing">\n'
     # The road the visit came in by (the Marketer's finding of 2026-12-06, the Chief's route): the ?src= token the
     # funnel beacon keeps for the visit (js/funnel.js), or google-ads for an ad click with no road named, so the

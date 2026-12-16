@@ -70,6 +70,11 @@ def main():
             if not re.search(r"<input\b[^>]*\bname=[\"']gclid[\"']", whole, re.I):
                 print("FORM DROPS THE AD CLICK: %s form %r has no hidden gclid field" % (name, form))
                 bad += 1
+            # Every form that keeps the ad click also keeps which ad it was (the Chief's plumbing route, 2026-12-16):
+            # one utm_medium and one utm_content field, or two posts in one campaign cannot be told apart.
+            elif any(len(re.findall(r"<input\b[^>]*\bname=[\"']%s[\"']" % f, whole, re.I)) != 1 for f in ("utm_medium", "utm_content")):
+                print("FORM DROPS WHICH AD: %s form %r lacks one utm_medium and one utm_content field" % (name, form))
+                bad += 1
     print("check_forms: %d inquiry forms checked, %d would not count or carry the ad click; %d other forms kept off /success"
           % (checked, bad, kept_off))
     return 1 if bad else 0

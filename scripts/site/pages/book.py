@@ -131,6 +131,7 @@ def page_book():
           <input type="hidden" name="fbclid" id="attr-fbclid">
           <input type="hidden" name="utm_source" id="attr-utm_source">
           <input type="hidden" name="utm_medium" id="attr-utm_medium">
+          <input type="hidden" name="utm_content" id="attr-utm_content">
           <input type="hidden" name="utm_campaign" id="attr-utm_campaign">
           <input type="hidden" name="landing_page" id="attr-landing">
           <input type="hidden" name="referrer" id="attr-referrer">
@@ -223,6 +224,7 @@ def page_book():
           put('attr-fbclid', pick('fbclid'));
           put('attr-utm_source', pick('utm_source'));
           put('attr-utm_medium', pick('utm_medium'));
+          put('attr-utm_content', pick('utm_content'));
           put('attr-utm_campaign', pick('utm_campaign'));
           put('attr-landing', saved.landing || window.location.pathname);
           put('attr-referrer', saved.referrer || document.referrer || '');
