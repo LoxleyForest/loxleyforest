@@ -79,10 +79,10 @@ SPACES = [
      'The aisle.'),
     ('img_1717', 'The stone fire pit on the forest floor, ringed with ferns', 'The Fire Circle', 'Fire as witness',
      'A boulder fire pit that looks like it emerged from the earth centuries ago, set at the four compass points. It echoes traditions that have existed for thousands of years.',
-     'With every package.'),
+     ''),   # "With every package." cut (the Chief's plumbing route, lines-off commit 2, 2026-12-16): not true of every package
     ('img_2546', 'The treehouse deck with chairs, above the forest', 'The Sky Deck', 'Privacy measured in altitude',
      'An intimate ceremony on the private deck of your treehouse, sixty feet in the air. Just you, your partner, your officiant, and the sky.',
-     'With every package.'),
+     ''),   # "With every package." cut (the Chief's plumbing route, lines-off commit 2, 2026-12-16): not true of every package
 ]
 
 # The gifts, in every card: said as given, never priced, no dollar figure beside them (Letter Law 1;
@@ -196,7 +196,8 @@ FAQ = [
      # "The canopy provides natural protection" cut (the Critic, 2026-11-08): no source for it.
      'Rain in the mountains is its own kind of magic, and your photographer will love it. Every couple receives a weather contingency plan.'),
     ('Can we elope on a weekday?',
-     "Absolutely, and we'll love you for it. Weekday ceremonies get the best light and the quietest forest."),
+     # "Weekday ceremonies get the best light and the quietest forest." cut (lines-off commit 2, 2026-12-16).
+     "Absolutely, and we'll love you for it."),
 ]
 
 
@@ -334,7 +335,7 @@ def page_elopements():
     head = B.set_schema(head, schema_elopements())
     spaces = ''.join(
         f'<figure class="lf-space lf-rise">{B.pic(img, alt, "(min-width: 900px) 33vw, 100vw")}<figcaption>'
-        f'<span class="lf-chapter__n">{kicker}</span><h3 class="lf-h3">{title}</h3><p>{words}</p><p class="lf-space__note">{note}</p></figcaption></figure>'
+        f'<span class="lf-chapter__n">{kicker}</span><h3 class="lf-h3">{title}</h3><p>{words}</p>{'<p class="lf-space__note">' + note + '</p>' if note else ''}</figcaption></figure>'
         for img, alt, title, kicker, words, note in SPACES)
     packages = ''.join(package(*p) for p in ordered_packages()) + waterfall()
     faq = ''.join(f'<details class="lf-faq__item"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
@@ -530,7 +531,7 @@ def page_elopements():
 
     <!-- ========== THE SMALL PRINT ========== -->
     <section class="lf-el-legal" aria-label="About Loxley Forest elopements">
-      <p>Loxley Forest is a luxury treehouse accommodation where couples celebrate life's most meaningful moments: elopements, anniversaries, proposals, and intimate family gatherings, surrounded by 42 acres of mountain forest, 60 feet in the air. Our elopement experience add-ons transform your treehouse stay into something sacred. Simple. Beautiful. Intentional.</p>
+      <p>Loxley Forest is a luxury treehouse accommodation where couples celebrate life's most meaningful moments: elopements, anniversaries, proposals, and intimate family gatherings, surrounded by 42 acres of mountain forest, 60 feet in the air. Simple. Beautiful. Intentional.</p>
     </section>
 '''
     return 'elopements.html', head, gtm, body, '/book', False
