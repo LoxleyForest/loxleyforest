@@ -203,6 +203,11 @@ CSS_PSEO = '''
 ''' + ''.join(f'  .v2[data-lf-path="/{slug}"] .lf-hero .hero__media picture img {{ object-position: {focus}; }}\n' for slug, (_, _, focus) in D_HEROES.items() if focus) + '''}
 ''' if on() else ''
 
+CSS_CALENDAR = '''
+/* ---- presentation, G1: a day already past is drawn plain, where a taken night is struck through ---- */
+.gh-day--past { background: transparent; color: var(--driftwood); }
+''' if on() else ''
+
 CSS_OFFER = '''
 /* ---- presentation, /your-day's picker: each picture held at its focus point ---- */
 .eo-photo img { object-position: var(--lf-focus, 50% 50%); }

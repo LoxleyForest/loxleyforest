@@ -17,7 +17,8 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 # Script files that may differ in bytes: each new path in them is behind the mark only a switched-on build writes
 # (body data-lf-pr); their off-build proof is the browser checks named beside each (the Chief's ruling, 2026-12-16).
-SCRIPTS = {'js/talk.js': 'check_talk.js', 'js/global.js': 'check_inquire_fab.js, check_src.js, check_house.js'}
+SCRIPTS = {'js/talk.js': 'check_talk.js', 'js/global.js': 'check_inquire_fab.js, check_src.js, check_house.js',
+           'js/gatehouse.js': 'check_calendar.js (the off build against main: first month, prices, a date pick), check_checkout.js, check_offer_stay.js, check_counters.js'}
 ALLOWED = tuple(re.escape(k) + '$' for k in SCRIPTS) + (r'scripts/site/', r'images/v2/pk-[a-z0-9-]+\.(webp|jpg)$', r'docs/briefs/', r'NEXT-SESSION\.md$')
 
 
