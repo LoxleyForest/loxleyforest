@@ -54,8 +54,16 @@ OPEN = True
 # FROZEN, the count fixed before the pulse ("N entries, at <time UTC>"), published here before noon
 # ET; RESULT, after the draw ("pulse <outputValue> index <i>; N entries; winning entry W; alternates
 # A, B, C"). Both are values outside the words' hash. None: not yet.
-FROZEN = None
-RESULT = None
+FROZEN = '111 entries, at 2026-12-14 10:41:33 UTC'
+RESULT = 'pulse bf400aac78dec782d71950ca0d1ee0a4fe1c64ff1c7e7a001d9d3bba620631ee5abe86774f0ccdd8eb9a85402d6e031873dee36cd45f8feac7bf899f01355c42 index 2063422; 111 entries; winning entry 43; alternates 44, 45, 46'
+# The check-it-yourself line under the result (Mick's yes, 2026-12-14 morning, by the Chief: "Yea sure why not. For a
+# time period of your choice though eh? Not forever?"; the Chief's period: the result and this line stay up through
+# Sun Jan 31, 2027, the last prize weekend, then the page is retired or reduced, put to the Chief the last week of
+# January). Outside WORDS on purpose: a word added there moves the approved hash and the page would read "not open yet".
+# Shown only once RESULT is set. PULSE_ADDRESS is the beacon's own address for the noon pulse (17:00:00 UTC on Dec 14 in
+# milliseconds); if the beacon misses the minute, the fallback pulse's own address goes here, as the rules say.
+CHECK_LINE = 'Check the pulse yourself at {address}.'
+PULSE_ADDRESS = 'beacon.nist.gov/beacon/2.0/pulse/time/1797267600000'
 # The sponsor's mailing address, required by O.C.G.A. 10-1-393(b)(16) (Counsel, 2026-11-07, chief
 # docs/briefs/2026-11-07-counsel-giveaway-champagne.md): the LLC's registered office on file with the
 # Secretary of State, or a PO box rented before Nov 11; Mick's choice, brought by the Chief, never
@@ -378,7 +386,8 @@ def page_giveaway():
     opens = f'on {OPENS}' if OPENS else 'soon'
     e = lambda k, **m: escape(w(k, **m), quote=False)
     result = (f'\n      <p class="gw-result">{e("frozen", frozen=FROZEN)}</p>' if FROZEN else '') + (
-              f'\n      <p class="gw-result">{e("result", result=RESULT)}</p>' if RESULT else '')
+              f'\n      <p class="gw-result">{e("result", result=RESULT)}</p>'
+              f'\n      <p class="gw-result">{CHECK_LINE.format(address=f"""<a href="https://{PULSE_ADDRESS}" rel="nofollow noopener" target="_blank">{PULSE_ADDRESS}</a>""")}</p>' if RESULT else '')
     closed_soon = '' if open_now else f'\n        <p class="gw-closed" id="gw-soon">{e("closed_soon")}</p>'
     body = f'''
     <section class="lf-sec lf-dark lf-legal-top gw-top" aria-labelledby="gw-h">
@@ -466,7 +475,7 @@ CSS = '''
 .gw-door:focus-visible { outline: 2px solid var(--forest-deep); outline-offset: 3px; }
 .gw-door strong { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 1.5rem; line-height: 1.15; color: var(--forest-deep); }
 .gw-door span { font-size: 1rem; line-height: 1.45; color: var(--stone); }
-.gw .lf-legal__text .gw-result { margin-top: 1em; font-family: 'Montserrat', sans-serif; font-size: 0.95rem; letter-spacing: 0.02em; }
+.gw .lf-legal__text .gw-result { margin-top: 1em; font-family: 'Montserrat', sans-serif; font-size: 0.95rem; letter-spacing: 0.02em; overflow-wrap: anywhere; }
 .gw-entry { max-width: 40rem; margin: clamp(40px, 6vw, 64px) auto 0; }
 .gw-fields { border: 0; padding: 0; margin: 0; display: grid; gap: 22px; min-width: 0; }
 .gw-h2 { margin: 0 0 4px; padding: 0; }
