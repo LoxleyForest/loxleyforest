@@ -74,6 +74,7 @@ D_BLOCKS = {   # block: (file or None for no picture, alt, focus)
     'christmas-fire': A_SPACES['The Fire Circle'],                                                                                                 # D7: the A4 cut
     'propose-sunrise': (None, '', ''),                                                                                                             # D9: Loxley's own trail under another place's name
     'propose-water': (None, '', ''),                                                                                                               # D9: Loxley's own creek under another place's name
+    'romantic-evening': ('pk-fire-circle-chairs', 'Two chairs at the Fire Circle, a ring of boulders in the fall woods', '50% 62%'),                 # F12: the romantic page's evening block
     'propose-here': ('ra-bridge-dusk', 'The rope bridge at dusk, strung with lights, the treehouse canvas glowing at its end', ''),                # D10
 }
 D_ORDER = {'elope-in-dahlonega': ['dahlonega-aisle', 'treehouse', 'dahlonega-found', 'dahlonega-town', 'how-it-works']}   # D11: the aisle is screen 2
@@ -158,6 +159,23 @@ def home(body, review_list, render_reviews, shipped_reviews):
     return body[:at] + block + body[at:]
 
 
+# ---- F. The stay pages and /experiences (first part).
+SLOTS['F7'] = A_ROOM   # /treehouses, the tall room: the room by day, where the queen reads as a queen (not the tall ra-room cut)
+# /experiences' chapters and rituals, by the file each shows today -> (file, alt). F19 (the pizza) and F22 (the Dawn
+# Table, which needs its tea-light cloned out) are not here yet.
+F_EXPERIENCES = {
+    'eq3a0943': ('pk-lit-bridge', 'The rope bridge at dusk, straight down the planks, small warm lights on both rails'),        # F18 Chapter one, The Crossing
+    'eq3a0946': ('eq3a0943', 'The rope bridge at night, its lights against bare branches and a night sky'),                      # F20 Chapter four, After Dark
+    'img_1717': ('pk-fire-circle-chairs', 'Two chairs at the Fire Circle, a ring of boulders in the fall woods'),                # F21 Chapter five, Fireside Cooking
+    'eq3a0337': ('pk-treemail-box', 'The TreeMail box on its post where the bridges begin'),                                     # F23 the TreeMail card
+}
+
+
+def f_swap(img, alt):
+    """/experiences: the routed photograph for the one a chapter or card shows today; itself while off."""
+    return F_EXPERIENCES.get(img, (img, alt)) if on() else (img, alt)
+
+
 ALTS = {
     'A1 /elopements hero': A_HERO[1],
     'A3 the Rope Bridge card': A_SPACES['The Rope Bridge'][1],
@@ -170,6 +188,10 @@ ALTS = {
     'C2 /your-day, the Fire Circle in the afternoon': C_FIRE_AFTERNOON[1],
     'E3 home, Chapter One': SLOTS['E3'][1],
     'E6 home and /treehouses, Treehouse two': SLOTS['E6'][1],
+    'F18 /experiences, Chapter one': F_EXPERIENCES['eq3a0943'][1],
+    'F20 /experiences, Chapter four': F_EXPERIENCES['eq3a0946'][1],
+    'F21 /experiences, Chapter five (and F12)': F_EXPERIENCES['img_1717'][1],
+    'F23 /experiences, the TreeMail card': F_EXPERIENCES['eq3a0337'][1],
     'D1 Elope in Dahlonega, hero': D_HEROES['elope-in-dahlonega'][1],
     'D2 Dahlonega, the treehouse block': D_BLOCKS['treehouse'][1],
     'D3 Eloping from Atlanta, hero': D_HEROES['eloping-from-atlanta'][1],

@@ -4,7 +4,7 @@ Branch `presentation`. An alt describes its picture and nothing else: no person,
 guest's. Decoration (a background behind words) is left empty and is not listed. Written by
 `python3 scripts/site/presentation.py --page`; the hash covers every sentence below.
 
-**sha256 `8c609cb8afca3cfe483ef9c16c44fdd0dfb14178e7f368341dbb65b5089a956d`**
+**sha256 `559eab6450981dbd20e8c95f486c498b855257ba0918d18e34c233ac93523565`**
 
 | Slot | Alt |
 |---|---|
@@ -19,6 +19,10 @@ guest's. Decoration (a background behind words) is left empty and is not listed.
 | C2 /your-day, the Fire Circle in the afternoon | Two chairs at the Fire Circle in the afternoon, the woods closing in |
 | E3 home, Chapter One | Eye level down the rope bridge in fall, leaves on the planks |
 | E6 home and /treehouses, Treehouse two | A hollow of tall hardwoods in yellow and orange fall color |
+| F18 /experiences, Chapter one | The rope bridge at dusk, straight down the planks, small warm lights on both rails |
+| F20 /experiences, Chapter four | The rope bridge at night, its lights against bare branches and a night sky |
+| F21 /experiences, Chapter five (and F12) | Two chairs at the Fire Circle, a ring of boulders in the fall woods |
+| F23 /experiences, the TreeMail card | The TreeMail box on its post where the bridges begin |
 | D1 Elope in Dahlonega, hero | The rope bridge crossing the holler to the treehouse, fall color all around |
 | D2 Dahlonega, the treehouse block | The bed under the canvas peak, triangle windows full of sunlit oaks |
 | D3 Eloping from Atlanta, hero | The treehouse glowing at dusk at the end of the lit rope bridge, fall leaves around it |

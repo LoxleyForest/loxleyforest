@@ -948,6 +948,11 @@ TREEHOUSE_PHOTOS = {
 
 def page_treehouses():
     P = TREEHOUSE_PHOTOS[RA_PHOTOS]
+    import presentation as PR
+    # Section F of the presentation route, on only: F6 every Book button on this page goes to its own calendar (#book),
+    # as /book's own do; F14 the reviews in the home page's order and set. Off: '/book' and the shared reviews, as before.
+    here = '#book' if PR.on() else '/book'
+    stay_reviews = _reviews([REVIEW_LIST[i - 1] for i in PR.E_REVIEWS]) if PR.on() else REVIEWS
     hero_desk, hero_phone = f'images/v2/{P["hero_desk"]}.webp', f'images/v2/{P["hero_phone"]}.webp'
     hw, hh = Image.open(os.path.join(ROOT, hero_desk)).size
     head, gtm = head_from('treehouses.html', f'<link rel="preload" as="image" type="image/webp" href="{hero_desk}" media="(min-width: 768px)" fetchpriority="high">\n  <link rel="preload" as="image" type="image/webp" href="{hero_phone}" media="(max-width: 767px)" fetchpriority="high">')
@@ -967,7 +972,7 @@ def page_treehouses():
         <p class="lf-eyebrow">60 feet up · a 100-foot rope bridge</p>
         <h1 class="lf-h1">Not a cabin with a view. <em>A home in the sky.</em></h1>
         <p class="lf-lead">Hand-built, sixty feet up in a canopy that has been growing for over a hundred years.</p>
-        <div class="lf-actions"><a href="/book" class="lf-btn">{ACORN}Book your dates</a></div>
+        <div class="lf-actions"><a href="{here}" class="lf-btn">{ACORN}Book your dates</a></div>
       </div>
     </section>
 
@@ -1024,7 +1029,7 @@ def page_treehouses():
     <!-- ========== WHAT'S INCLUDED ========== -->
     <section class="lf-sec lf-light" aria-labelledby="inc-h">
       <div class="lf-wrap lf-split">
-        <figure class="lf-photo lf-photo--tall lf-rise">{pic(*P['stay'], '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{pr_pic('F7', *P['stay'], '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
         <div>
           <p class="lf-eyebrow lf-rise">Your stay</p>
           <h2 class="lf-h2 lf-rise" id="inc-h">Everything you need. <em>Nothing you don't.</em></h2>
@@ -1035,10 +1040,10 @@ def page_treehouses():
 
     <!-- ========== YOUR DATES ========== -->
 {BOOK}
-{REVIEWS}
+{stay_reviews}
 {treehouse_two(P['two'])}
-{final_call('/book')}'''
-    return 'treehouses.html', set_schema(head, schema_treehouse()), gtm, body, '/book', True
+{final_call(here)}'''
+    return 'treehouses.html', set_schema(head, schema_treehouse()), gtm, body, here, True
 
 
 def page_path(name):

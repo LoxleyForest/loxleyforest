@@ -250,7 +250,7 @@ def page_book():
       </div>
     </section>
 
-{B.REVIEWS}
+{B._reviews([B.REVIEW_LIST[i - 1] for i in _PR.E_REVIEWS]) if _PR.on() else B.REVIEWS}
     <!-- ========== A DAY IN THE CANOPY ========== -->
     <section class="lf-sec lf-dark" aria-labelledby="bk-d">
       <div class="lf-wrap lf-bk-day">

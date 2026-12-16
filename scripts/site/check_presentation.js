@@ -204,6 +204,16 @@ srv.listen(0, '127.0.0.1', async () => {
     if (SHOTS) { await page.addStyleTag({ content: '.lf-rise{opacity:1!important;transform:none!important}.book-fab,.lf-talk{display:none!important}' }); for (const n of [6, 7]) { await go(page, (n - 1) * 844); await page.waitForTimeout(250); await page.screenshot({ path: path.join(SHOTS, 'home-phone-0' + n + '.png') }); } }
     await v.ctx.close();
 
+    // ================= F. the stay pages and /experiences (first part)
+    const th = read('treehouses.html'), bk = read('book.html'), ex = read('experiences.html'), rom = read('romantic-getaways-near-atlanta.html');
+    check(!/href="\/book"/.test(th) && (th.match(/href="#book"/g) || []).length >= 5, 'F6: no button on /treehouses loads /book; all go to its own calendar (' + (th.match(/href="#book"/g) || []).length + ')');
+    check(/pk-room-day-800\.webp/.test(th) && !/ra-room-p684x855|v2\/ra-room-(800|1600)\.webp/.test(th), 'F7: the tall room on /treehouses is the room by day');
+    check(/eq3a1665/.test(th) && !/img_2546/.test(th), 'F9: "Treehouse two" on /treehouses does not show Treehouse one');
+    for (const [n, h] of [['/treehouses', th], ['/book', bk]]) check((h.match(/class="lf-rv__card"/g) || []).length === 12 && /aria-label="1 of 12"><blockquote class="lf-rv__quote"><p>[^<]*10th anniversary/.test(h), 'F14: ' + n + ' carries the home page\'s twelve reviews in its order');
+    check(/pk-lit-bridge/.test(ex) && /pk-fire-circle-chairs/.test(ex) && /pk-treemail-box/.test(ex) && /eq3a0943/.test(ex) && !/eq3a0946|img_1717|eq3a0337/.test(ex), 'F18, F20, F21, F23: /experiences\' chapters one, four and five and the TreeMail card carry the routed pictures');
+    check(/pk-fire-circle-chairs/.test(rom) && !/img_1717/.test(rom), 'F12: the romantic page\'s evening block shows the two chairs at the fire');
+    for (const n of ['treehouses', 'experiences', 'book']) { const w = await open('/' + n, true); await walk(w.page); const named = (read(n + '.html').match(/images\/[A-Za-z0-9_\/.-]+\.(?:webp|jpg|png|svg)/g) || []).filter((f, i, l) => l.indexOf(f) === i); const gone = named.filter((f) => !fs.existsSync(path.join(ROOT, f))); check(gone.length === 0 && w.st.missing.length === 0 && await w.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'F: every picture /' + n + ' names is on disk (' + named.length + '), none asked for and missing, nothing off the side of a phone' + (gone.length ? ': ' + gone.join(' ') : '')); if (n === 'treehouses') { await w.page.evaluate(() => { const a = document.querySelector('main .lf-hero a.lf-btn'); a.click(); }); await w.page.waitForTimeout(1500); check(await w.page.evaluate(() => location.pathname === '/treehouses' && document.querySelector('#book').getBoundingClientRect().top < window.innerHeight), 'F6: the hero\'s button lands on the calendar on the same page'); } await w.ctx.close(); }
+
     check(errors.length === 0, 'no script error (' + errors.join(' | ') + ')');
   } catch (e) { bad++; console.log('  FAIL the check itself: ' + (e && e.stack || e)); }
   await browser.close(); srv.close();
