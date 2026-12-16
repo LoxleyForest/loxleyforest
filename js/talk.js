@@ -110,13 +110,6 @@
 
   var cfg = PAGES[PATH];
   if (!cfg || NEVER[PATH]) return;
-  // The presentation route's B5 (scripts/site/presentation.py; the Chief, 2026-12-16), only on a page built with
-  // its mark (body data-lf-pr): on /elopements the 45-second timer is gone; the card comes at 60% of the page, or on
-  // a desk when the pointer leaves once the visitor is past the first screen (the Chief: a couple about to leave is
-  // who should be offered the call), and it never sits over the page's headline or the short ask. Without the mark,
-  // as above.
-  var PR = !!(document.body && document.body.getAttribute('data-lf-pr')) && PATH === '/elopements';
-  if (PR) cfg = { depth: 0.6, exit: true };
 
   // ---- once a visit: this tab's session, or this page when storage is refused
   var shownHere = false;
@@ -221,7 +214,6 @@
     document.addEventListener('mouseout', function (e) {
       // Out of the page (no element to go to) through its top 10 px: the tab bar or the address bar.
       if (done || e.relatedTarget || e.clientY > 10 || secs < EXIT_ARM || wroteInForm) return;
-      if (PR && window.scrollY < window.innerHeight) return;
       due = true;
       maybeShow();
     });
@@ -452,10 +444,6 @@
   function guards() {
     var out = [];
     document.querySelectorAll('main button[type="submit"], #gatehouse .gh-cta').forEach(function (b) {
-      var r = b.getBoundingClientRect();
-      if (r.width && r.height) out.push(r);
-    });
-    if (PR) document.querySelectorAll('main h1, #ask').forEach(function (b) {
       var r = b.getBoundingClientRect();
       if (r.width && r.height) out.push(r);
     });

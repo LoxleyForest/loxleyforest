@@ -232,8 +232,7 @@ def words(s):
 def load(folder=DATA_DIR):
     def read(name):
         return json.load(open(os.path.join(folder, name), encoding='utf-8'))
-    import presentation   # scripts/site/presentation.py, section D: its overlay over the data, on only (no change while off)
-    return presentation.apply_pseo({'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')})
+    return {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
 
 
 def slug_of(p):
@@ -777,7 +776,7 @@ def block_html(data, name, i):
         return f'''
     <section class="lf-sec {tone} ps-block"{label}>
       <div class="lf-wrap lf-split{flip}">
-        <figure class="lf-photo lf-photo--tall lf-rise"{' style="--lf-focus: ' + b['focus'] + '"' if b.get('focus') else ''}>{pic}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{pic}</figure>
         <div>
           {eyebrow}
           {h2}
@@ -910,12 +909,10 @@ def body_html(data, p, linkable):
             out += quote_html(p)
     if len(p['blocks']) < 2 and p['quote']:
         out += quote_html(p)
-    import presentation
-    late = presentation.on()   # D12: the facts and their sources go below the form, so the form starts screens higher
-    out += ('' if late else facts_html(data, p)) + faq_html(p)
+    out += facts_html(data, p) + faq_html(p)
     if p['form'] == 'booking':
         out += '\n' + B.final_call('/book')
-    out += inquiry(data, p) + (facts_html(data, p) if late else '') + related_html(data, p, linkable)
+    out += inquiry(data, p) + related_html(data, p, linkable)
     return out
 
 
@@ -1011,7 +1008,3 @@ CSS = '''
 .ps-related span { display: block; font-family: 'Montserrat', sans-serif; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--on-dark-muted); }
 .ps-related b { display: block; margin-top: 10px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
 '''
-
-# The presentation route's rules for these pages ride only while its switch is on ('' while off).
-import presentation as _P
-CSS += _P.CSS_PSEO
