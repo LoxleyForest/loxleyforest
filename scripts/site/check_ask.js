@@ -80,6 +80,7 @@ srv.listen(0, '127.0.0.1', async () => {
       const v = await visitor(true);
       check(await v.page.evaluate(() => document.querySelector('.lf-hero .lf-btn').getAttribute('href')) === '#inquiry', "off: the hero's button points at the bottom form");
       await thumb(v.page, 2600);
+      check(await v.page.evaluate(() => Math.round(document.querySelector('.lf-hero .hero__media').getBoundingClientRect().height) === Math.round(window.innerHeight * 0.62)), "off: the phone hero's picture is the live 62 percent of the screen");
       const f = await fabState(v.page);
       check(f.href === '#inquiry' && f.text === 'Inquire about your date', 'off: the fixed button is the live one, to the bottom form');
       check(v.rec.steps().length === 0, 'off: no ask_ step is sent');
@@ -93,7 +94,9 @@ srv.listen(0, '127.0.0.1', async () => {
       check(await page.evaluate(() => document.querySelector('#wedding .lf-wed__pic').classList.contains('lf-wed__pic--lead')), 'on: the lead is first');
       const order = await page.evaluate(() => { const lead = document.querySelector('#wedding .lf-wed__pic--lead'), ask = document.getElementById('ask'), grid = document.querySelector('#wedding .lf-wed__grid'); const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); return { ok: after(lead, ask) && after(ask, grid) && !grid.querySelector('.lf-wed__pic--lead'), top: Math.round(ask.getBoundingClientRect().top + window.scrollY), screen: window.innerHeight }; });
       check(order.ok, 'on: the order is the lead picture, the short ask, then the other pictures');
-      check(order.top < order.screen * 2, 'on: the short ask begins within two phone screens of the top (' + (order.top / order.screen).toFixed(2) + ' screens down)');
+      check(order.top < order.screen * 1.75, 'on: the short ask begins within a screen and three quarters of the top (' + (order.top / order.screen).toFixed(2) + ' screens down)');
+      const hero = await page.evaluate(() => { const h = document.querySelector('.lf-hero').getBoundingClientRect(), m = document.querySelector('.lf-hero .hero__media').getBoundingClientRect(), a = document.querySelector('.lf-hero .lf-actions').getBoundingClientRect(); return { h: Math.round(h.height), pic: Math.round(m.height), whole: a.bottom <= h.bottom, screen: window.innerHeight }; });
+      check(Math.abs(hero.h - hero.screen) <= 12 && hero.pic >= 300 && hero.whole, 'on: the phone hero is one screen, its picture ' + hero.pic + ' px, its words and button whole (' + hero.h + ' of ' + hero.screen + ')');
       check(await page.evaluate(() => !document.querySelector('#wedding img')) === /PICTURE SLOT/.test(PAGE), 'on: a preview carries boxes, never a picture of the couple');
       const seen = await page.evaluate(() => Array.prototype.filter.call(document.querySelectorAll('#ask form input, #ask form select, #ask form textarea'), (e) => e.getClientRects().length && e.type !== 'hidden').map((e) => e.name || e.id));
       check(JSON.stringify(seen) === JSON.stringify(['names', 'email', 'preferred_date', 'ask-unsure']), 'on: the visitor sees three fields and the not-sure box (' + seen.join(', ') + ')');

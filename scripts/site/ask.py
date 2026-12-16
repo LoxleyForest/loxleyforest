@@ -305,6 +305,11 @@ _CSS = '''
 .lf-ask__help { font-style: normal; color: #8a3324; }
 .lf-ask__note { margin: 0; text-align: center; font-size: 1rem; font-style: italic; line-height: 1.55; color: var(--stone); }
 @media (max-width: 899px) { .lf-sec.lf-wed { padding-top: 52px; } .lf-wed__top .lf-wed__pic--lead img, .lf-wed__top .lf-wed__pic--slot.lf-wed__pic--lead { aspect-ratio: 1 / 1; } }
+/* The hero on a phone, only where the short ask is placed and only while it is on (the Chief, 2026-12-16): the picture
+   is 38 percent of the screen instead of 62 (324 px on an 844 screen, the hero one screen in all), so the short ask
+   begins about 1.68 screens down. The words block is untouched. A landing page that takes band() later needs its
+   path added here. */
+@media (max-width: 767px) { .v2[data-lf-path="/elopements"] .lf-hero--page .hero__media { height: 38.4svh; min-height: 300px; } }
 @media (min-width: 900px) {
   .lf-wed__top { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-top: 52px; }
   .lf-wed__grid { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 56px; }
