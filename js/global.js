@@ -488,14 +488,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (Math.abs(d) < 6) return;           // a tremor, not a scroll
     goingDown = d > 0; lastY = y;
   };
-  // The presentation route's B6 (scripts/site/presentation.py; the Chief, 2026-12-16), only on a page built with its
-  // mark (body data-lf-pr) and only on /elopements: once she is past the short ask (where the page has one) the button
-  // stays while the thumb moves down; it steps aside only while the short ask or the form is on screen (is-away,
-  // below). Without the mark, the pattern above.
-  const prStay = !!document.body.getAttribute('data-lf-pr') && document.body.getAttribute('data-lf-path') === '/elopements';
-  const shortAsk = prStay ? document.getElementById('ask') : null;
-  const pastAsk = () => !shortAsk || shortAsk.getBoundingClientRect().bottom < 0;
-  const wantHidden = () => !pastFirst() || menuOpen || document.documentElement.classList.contains('lf-menu-open') || inView.size > 0 || (prStay ? !pastAsk() : (goingDown && !atEnd()));
+  const wantHidden = () => !pastFirst() || menuOpen || document.documentElement.classList.contains('lf-menu-open') || inView.size > 0 || (goingDown && !atEnd());
   const update = () => fab.classList.toggle('is-hidden', wantHidden());
   window.addEventListener('scroll', () => { direction(); update(); }, { passive: true });
   update();
