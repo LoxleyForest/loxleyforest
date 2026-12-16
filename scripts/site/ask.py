@@ -33,6 +33,7 @@ take the same block later; today only /elopements places it (ruling 1).
 import hashlib
 import json
 import os
+import re
 
 PREVIEW = os.environ.get('LF_PREVIEW_ASK') == '1'
 APPROVED_SHA256 = None   # Mick's yes names the hash the build prints
@@ -59,15 +60,19 @@ DATE_HINT = 'e.g. May 2027 or 5/12/2027'
 # its alt sentence, what the slot wants: the seat's note for Mick's picking, never shown outside a preview). The lead
 # is slot 1; six filled slots turn the band on, seven and eight are optional. The alt is a word a visitor can read, so
 # files and alts are inside the hash. No name, first name or town in an alt.
+# The last value is the picture's FOCUS POINT (the Chief, 2026-12-16), None or a CSS position such as '50% 30%'
+# (across, then down): where the frame holds when it cuts the picture, so a pick need not be centred. The lead is cut
+# square on a phone and the others square everywhere; a face a third of the way down wants about '50% 30%'. It is
+# how a picture sits, not a word, so it is outside the hash.
 PICTURES = [
-    ('1-lead', None, '', 'THE LEAD, upright: the two of them, the bridge or the fire plainly Loxley'),
-    ('2', None, '', 'the vows: the ceremony itself'),
-    ('3', None, '', 'the walk: the two of them crossing or arriving'),
-    ('4', None, '', 'a detail: the rings, the bouquet or the fire lit'),
-    ('5', None, '', 'the toast or the first minutes married'),
-    ('6', None, '', 'the place: the treehouse or the bridge with them small in it'),
-    ('7', None, '', 'optional: his pick'),
-    ('8', None, '', 'optional: his pick'),
+    ('1-lead', None, '', 'THE LEAD, upright: the two of them, the bridge or the fire plainly Loxley', None),
+    ('2', None, '', 'the vows: the ceremony itself', None),
+    ('3', None, '', 'the walk: the two of them crossing or arriving', None),
+    ('4', None, '', 'a detail: the rings, the bouquet or the fire lit', None),
+    ('5', None, '', 'the toast or the first minutes married', None),
+    ('6', None, '', 'the place: the treehouse or the bridge with them small in it', None),
+    ('7', None, '', 'optional: his pick', None),
+    ('8', None, '', 'optional: his pick', None),
 ]
 MIN_PICTURES = 6
 
@@ -76,7 +81,7 @@ STEPS = ('ask_bar_shown', 'ask_bar_tap', 'ask_seen', 'ask_sent')
 
 
 def sha256():
-    body = {'words': WORDS, 'pictures': [[slot, name, alt] for slot, name, alt, _ in PICTURES]}
+    body = {'words': WORDS, 'pictures': [[slot, name, alt] for slot, name, alt, _, _ in PICTURES]}
     return hashlib.sha256(json.dumps(body, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 
 
@@ -88,7 +93,7 @@ def missing():
         out.append(f'pictures ({len(placed)} of {MIN_PICTURES})')
     if not PICTURES[0][1]:
         out.append('the lead picture')
-    if any(name and not alt for _, name, alt, _ in PICTURES):
+    if any(name and not alt for _, name, alt, _, _ in PICTURES):
         out.append('an alt sentence for a placed picture')
     return out
 
@@ -111,16 +116,19 @@ def _word(key):
     return f'[SLOT {key}: {what}]'
 
 
-def _picture(slot, name, alt, wants):
+def _picture(slot, name, alt, wants, focus=None):
     lead = slot.endswith('lead')
     cls = 'lf-wed__pic lf-wed__pic--lead' if lead else 'lf-wed__pic'
     if name:
         import build_v2 as B
         sizes = '(min-width: 900px) 50vw, 100vw' if lead else '(min-width: 900px) 25vw, 50vw'
-        return f'<figure class="{cls} lf-rise">{B.pic(name, alt, sizes)}</figure>'
+        assert focus is None or re.fullmatch(r'\d{1,3}% \d{1,3}%', focus), 'a focus point reads like 50% 30%'
+        hold = f' style="--lf-focus: {focus}"' if focus else ''
+        return f'<figure class="{cls} lf-rise"{hold}>{B.pic(name, alt, sizes)}</figure>'
     if not PREVIEW:
         return ''
-    return f'<figure class="{cls} lf-wed__pic--slot" data-slot="{slot}"><p>[PICTURE SLOT {slot}: {wants}]</p></figure>'
+    hold = f' style="--lf-focus: {focus}"' if focus else ''
+    return f'<figure class="{cls} lf-wed__pic--slot" data-slot="{slot}"{hold}><p>[PICTURE SLOT {slot}: {wants}]</p></figure>'
 
 
 def band(page='/elopements'):
@@ -281,7 +289,7 @@ _CSS = '''
    the phone block further down, after the slot's own. */
 .lf-wed__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 44px; }
 .lf-wed__pic { margin: 0; overflow: hidden; }
-.lf-wed__pic img { display: block; width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.lf-wed__pic img { display: block; width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: var(--lf-focus, 50% 50%); }
 .lf-wed__pic--lead img { aspect-ratio: 4 / 5; }
 .lf-wed__pic--slot { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; padding: 14px; border: 2px dashed var(--stone, #6b6357); background: repeating-linear-gradient(45deg, rgba(61, 50, 40, 0.05) 0 12px, transparent 12px 24px); }
 .lf-wed__pic--slot.lf-wed__pic--lead { aspect-ratio: 4 / 5; }
