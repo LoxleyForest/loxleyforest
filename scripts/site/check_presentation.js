@@ -116,6 +116,13 @@ srv.listen(0, '127.0.0.1', async () => {
     check(hb.href === '#inquiry' && hb.text === 'Inquire about your date' && hb.clear, 'B3: a desk header\'s gold button reads the ask words, points at the ask, and fits beside the nav');
     await page.click('.lf-hdr__book'); await page.waitForTimeout(1800);
     check(await page.evaluate(() => { const r = document.querySelector('#inquiry').getBoundingClientRect(); return r.top < window.innerHeight * 0.5 && r.bottom > 0 && location.pathname === '/elopements'; }), 'B3: a click lands on the ask, never /book');
+    // B5 on a desk: the leaving pointer raises the card only once the visitor is past the first screen
+    { const d = await open('/elopements', false); const leave = () => d.page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { clientY: 0, relatedTarget: null, bubbles: true })));
+      await d.page.waitForTimeout(6500); await leave(); await d.page.waitForTimeout(1200);
+      check(await d.page.evaluate(() => !document.querySelector('.lf-talk')), 'B5: a pointer leaving from the first screen raises no card');
+      await go(d.page, 1400); await d.page.waitForTimeout(300); await leave(); await d.page.waitForTimeout(1500);
+      check(await d.page.evaluate(() => !!document.querySelector('.lf-talk')), 'B5: past the first screen, a leaving pointer raises it');
+      await d.ctx.close(); }
     const lay = await page.evaluate(() => { const c = Array.prototype.map.call(document.querySelectorAll('#packages .lf-pkg'), (e) => e.getBoundingClientRect()); const g = document.querySelector('.lf-pkgs').getBoundingClientRect(); return { row: Math.abs(c[0].top - c[1].top) < 2 && Math.abs(c[1].top - c[2].top) < 2, falls: Math.abs(c[3].width - g.width) < 2 && c[3].top > c[0].bottom - 1, even: Math.abs(c[0].height - c[2].height) < 2 }; });
     check(lay.row && lay.falls && lay.even, 'B2: on a desk the three cards share a row and The Falls runs full width under them');
     const nav = await page.evaluate(() => { window.scrollTo(0, 0); return Array.prototype.map.call(document.querySelectorAll('.lf-hdr__nav a'), (a) => a.textContent.trim()).join(', '); });

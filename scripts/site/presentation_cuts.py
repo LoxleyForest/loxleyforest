@@ -157,7 +157,34 @@ def c2():
     write(band(im, left=0.25, top=0.52, bottom=0.96), 'pk-fire-circle-afternoon')
 
 
-CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2}
+def d1():
+    """D1 the Dahlonega hero (DJI_0041): the bridge crossing the holler to the treehouse, landscape as shot."""
+    write(load(os.path.join(PICKS, '1-google-profile-six', '01-fall-drone-bridge-to-treehouse-DJI_20261103060557_0041_D.jpg')), 'pk-holler-bridge')
+
+
+def d2():
+    """D2 (and F3) the room at 4:3: full height, from the left edge to 88 percent of the width, which drops the power
+    strip; the cord at the bed's foot painted out as in A6."""
+    im = load(os.path.join(PICKS, '1-google-profile-six', '03-summer-room-by-day-4W6A7877.jpg'))
+    im, n = heal(im, (5760, 3400, 6110, 3880))
+    print('d2: healed', n, 'pixels at the bed foot')
+    write(band(im, right=0.88), 'pk-room-day-wide')
+
+
+def d3():
+    """D3 the Eloping from Atlanta hero (DJI_0063, Romantic Atlanta fall): the treehouse glowing at dusk at the end of
+    the lit bridge. No person in the frame."""
+    write(load(os.path.join(MEDIA, 'romantic-atlanta-fall-2026', 'originals', 'photos', 'DJI_20261103070846_0063_D.jpg')), 'pk-dusk-treehouse')
+
+
+def d4():
+    """D4 the bridge block (DJI_0040): a 4:3 band of the tall frame, from 30 percent of the height."""
+    im = load(os.path.join(PICKS, '8-best-of', '01-fall-tall-drone-reveal-DJI_20261103060548_0040_D.jpg'))
+    w, h = im.size
+    write(im.crop((0, round(h * 0.30), w, round(h * 0.30) + round(w * 3 / 4))), 'pk-holler-reveal')
+
+
+CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4}
 
 if __name__ == '__main__':
     for key in (sys.argv[1:] or list(CUTS)):
