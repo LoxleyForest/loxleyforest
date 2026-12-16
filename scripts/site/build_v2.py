@@ -816,7 +816,7 @@ def page_index():
 
     <!-- ========== BUILT BY HAND ========== -->
     <section class="lf-sec lf-dark" aria-labelledby="bh-h">
-      <div class="lf-bg">{pic('eq3a2149', '', '100vw')}</div>
+      <div class="lf-bg">{pic('eq3a2149', 'The steel and wood frame beneath the treehouse deck, hung among fall trees', '100vw')}</div>
       <div class="lf-wrap lf-over">
         <p class="lf-eyebrow lf-rise">Built by hand</p>
         <h2 class="lf-h2 lf-rise" id="bh-h">A family that lives in the <em>forest they built</em></h2>
@@ -844,7 +844,7 @@ def page_index():
 {treehouse_two()}
     <!-- ========== FIND US ========== -->
     <section class="lf-sec lf-dark" aria-labelledby="fu-h">
-      <div class="lf-bg">{pic('eq3a0107', '', '100vw')}</div>
+      <div class="lf-bg">{pic('eq3a0107', 'Fog lifting through tall hardwoods, morning light coming through the trunks', '100vw')}</div>
       <div class="lf-wrap lf-over">
         <p class="lf-eyebrow lf-rise">Find us</p>
         <h2 class="lf-h2 lf-rise" id="fu-h">Closer than you think. <em>Further than you've ever been.</em></h2>

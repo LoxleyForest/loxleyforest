@@ -82,7 +82,7 @@ HERO_PHOTO = f'''<picture class="lf-bk-top__photo">
         <source media="{HERO_PHONE}" type="image/webp" srcset="{HERO_PHONE_SET}" sizes="100vw">
         <source media="{HERO_PHONE}" srcset="images/book-hero-phone-828.jpg">
         <source type="image/webp" srcset="{HERO_DESK_SET}" sizes="100vw">
-        <img src="images/book-hero-desk-1280.jpg" width="1280" height="720" alt="" fetchpriority="high">
+        <img src="images/book-hero-desk-1280.jpg" width="1280" height="720" alt="The rope bridge strung with lights at dusk, the treehouse glowing at its far end" fetchpriority="high">
       </picture>'''
 
 
