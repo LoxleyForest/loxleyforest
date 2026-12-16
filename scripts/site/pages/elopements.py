@@ -33,6 +33,7 @@ crossing walk (js/crossing.js) is not on this page by ruling; it is a later deci
 """
 import re
 
+import ask   # scripts/site/ask.py: the wedding band and the short ask, dark until Mick's hash (2026-12-16)
 import build_v2 as B
 
 ACORN = B.ACORN
@@ -347,10 +348,10 @@ def page_elopements():
         <p class="lf-eyebrow">Elopements at Loxley Forest</p>
         <h1 class="lf-h1">Your aisle is a hundred feet long <em>and sixty feet in the air</em></h1>
         <p class="lf-lead">No ballrooms. No banquet chairs. No receiving line. Just two people, an ancient forest, and a ceremony as dramatic as the love that brought you here.</p>
-        <div class="lf-actions"><a href="#inquiry" class="lf-btn lf-btn--ghost">Inquire about your date</a><a href="#packages" class="lf-link">See the packages</a></div>
+        <div class="lf-actions"><a href="{ask.target()}" class="lf-btn lf-btn--ghost">Inquire about your date</a><a href="#packages" class="lf-link">See the packages</a></div>
       </div>
     </section>
-
+{ask.band('/elopements')}
     <!-- ========== THE AISLE ========== -->
     <section class="lf-sec lf-light lf-center" aria-labelledby="ai-h">
       <div class="lf-wrap">
@@ -527,7 +528,7 @@ def page_elopements():
         }});
       }})();
     </script>
-
+{ask.script()}
     <!-- ========== THE SMALL PRINT ========== -->
     <section class="lf-el-legal" aria-label="About Loxley Forest elopements">
       <p>Loxley Forest is a luxury treehouse accommodation where couples celebrate life's most meaningful moments: elopements, anniversaries, proposals, and intimate family gatherings, surrounded by 42 acres of mountain forest, 60 feet in the air. Our elopement experience add-ons transform your treehouse stay into something sacred. Simple. Beautiful. Intentional.</p>
@@ -639,3 +640,6 @@ CSS = '''
 .lf-el-legal { background: var(--parchment); padding: 0 var(--pad-x) 64px; }
 .lf-el-legal p { max-width: 46rem; margin: 0 auto; padding-top: 28px; border-top: 1px solid rgba(61, 50, 40, 0.16); text-align: center; font-size: 0.95rem; line-height: 1.6; color: var(--stone); }
 '''
+
+# The band's and the short ask's rules ride only while it is on (ask.CSS is '' while off), so css/v2-pages.css is main's.
+CSS += ask.CSS
