@@ -54,6 +54,43 @@ ALTS = {
 }
 
 
+# ---- B. /elopements: order and the buttons (no new words)
+B_ORDER = ('The Vow', 'The Crossing', 'Firelight')   # B1: The Vow first and featured; The Falls after, as today
+B_FEATURED = 'The Vow'
+# B9: the carousel on /elopements, by the cards' numbers in build_v2.REVIEW_LIST (1 to 14): it opens on the honeymoon
+# stay (6), then 2, 9 and 5, then the rest in their order; 13 and 12 leave this page (they stay on the others and on
+# /reviews). Order and set only; every quote as it stands. Written against main's list: W1 swaps three cards, so on
+# the rebase after W1 read these numbers against its list before the merge.
+B_REVIEWS_FIRST = (6, 2, 9, 5)
+B_REVIEWS_OUT = (13, 12)
+# B3: a desk header's gold button on /elopements reads the page's own ask words and lands on the ask, as the phone's
+# fixed button already does (js/global.js INQUIRE_FAB). The words are the page's own (its hero button, its form's
+# button); they follow Mick's one-phrase ruling (Ask or Inquire) in the same build as js/global.js. The target becomes
+# ask.target() once first-ask is on this branch.
+B_HEADER_PAGES = {'elopements.html': ('#inquiry', 'Inquire about your date')}
+
+
+def reviews_for_elopements(review_list):
+    first = [review_list[i - 1] for i in B_REVIEWS_FIRST]
+    rest = [r for i, r in enumerate(review_list, 1) if i not in B_REVIEWS_FIRST and i not in B_REVIEWS_OUT]
+    return first + rest
+
+
+def after_render(name, html):
+    """A page's last touches, on only. B3: the header's button on the pages named above."""
+    if not on():
+        return html
+    # THE MARK: every page of a switched-on build carries data-lf-pr on its body. The shared scripts (js/talk.js B5,
+    # js/global.js B6) take their new paths only where they find it; without it they do exactly what main's do.
+    html = html.replace('<body class="v2" data-lf-path=', '<body class="v2" data-lf-pr="1" data-lf-path=', 1)
+    if name not in B_HEADER_PAGES:
+        return html
+    href, words = B_HEADER_PAGES[name]
+    old = '<a href="/book" class="lf-btn lf-hdr__book">Book your dates</a>'
+    assert html.count(old) == 1, name + ': the header button is not as expected'
+    return html.replace(old, f'<a href="{href}" class="lf-btn lf-hdr__book">{words}</a>')
+
+
 def sha256():
     return hashlib.sha256(json.dumps(ALTS, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 
@@ -66,6 +103,8 @@ def hold(focus):
 CSS_ELOPEMENTS = '''
 /* ---- presentation (scripts/site/presentation.py), /elopements ---- */
 @media (max-width: 767px) { .v2[data-lf-path="/elopements"] .lf-hero .hero__media picture img { object-position: 55% 50%; } }
+/* A desk's hero frame is nearly square: held left of centre so the canvas is whole and the rails still lead in. */
+@media (min-width: 768px) { .v2[data-lf-path="/elopements"] .lf-hero .hero__media img { object-position: 40% 50%; } }
 .lf-space img { object-position: var(--lf-focus, 50% 50%); }
 .lf-pr-room { max-width: 520px; margin: 40px auto 0; }
 .lf-pr-room img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: var(--lf-focus, 50% 50%); }
@@ -80,6 +119,41 @@ CSS_ELOPEMENTS = '''
   .lf-inq--pic > .lf-center, .lf-inq--pic > .lf-inq__wrap { grid-column: 2; }
   .lf-inq--pic > .lf-inq__wrap { margin-top: 36px; }
 }
+/* B2: on a desk the three cards a couple can book sit in one row, and The Falls runs full width under them, its
+   photograph beside its words, so no card stands half empty. */
+@media (min-width: 900px) {
+  .lf-pkgs.lf-pkgs--pr { grid-template-columns: repeat(3, 1fr); max-width: 72rem; }
+  .lf-pkgs--pr .lf-pkg { padding: 36px 26px 28px; }
+  .lf-pkgs--pr .lf-pkg--soon { grid-column: 1 / -1; display: grid; grid-template-columns: 5fr 6fr; padding: 0; }
+  .lf-pkgs--pr .lf-pkg--soon .lf-pkg__photo { margin: 0; height: 100%; min-height: 420px; }
+  .lf-pkgs--pr .lf-pkg--soon .lf-pkg__img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+  .lf-pkgs--pr .lf-pkg--soon .lf-pkg__shade { padding: 36px 40px 30px; }
+  .lf-pkgs--pr .lf-pkg--soon .lf-pkg__list-go { grid-column: 1 / -1; margin: 0; }
+}
+/* B7: the aisle's long paragraphs read from the left on a phone; the statement and the coda stay centred. */
+@media (max-width: 599px) { .v2[data-lf-path="/elopements"] .lf-center .lf-statement + .lf-body { text-align: left; } }
+/* B8: the not-included line, once, under the cards. */
+.lf-pkgs__not { max-width: 40rem; margin: 14px auto 0; text-align: center; font-size: 0.95rem; line-height: 1.5; color: var(--stone, #6b6357); }
 ''' if on() else ''
 
 print(f'presentation: {"ON" if on() else "off"}{", preview" if PREVIEW and not PRESENTATION else ""}; alts sha256 {sha256()}')
+
+
+def page():
+    """The alts for the Chief's read, one line each, with the hash that covers them."""
+    lines = ['# The presentation route: the alt sentences, for the Chief\'s read', '',
+             'Branch `presentation`. An alt describes its picture and nothing else: no person, no town, no fire called the',
+             'guest\'s. Decoration (a background behind words) is left empty and is not listed. Written by',
+             '`python3 scripts/site/presentation.py --page`; the hash covers every sentence below.', '',
+             f'**sha256 `{sha256()}`**', '', '| Slot | Alt |', '|---|---|']
+    lines += [f'| {k} | {v} |' for k, v in ALTS.items()]
+    return '\n'.join(lines) + '\n'
+
+
+if __name__ == '__main__':
+    import sys
+    if '--page' in sys.argv:
+        out = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'briefs', '2026-12-16-presentation-hash-page.md')
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(out, 'w').write(page())
+        print('wrote', os.path.normpath(out))

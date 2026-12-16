@@ -110,6 +110,11 @@
 
   var cfg = PAGES[PATH];
   if (!cfg || NEVER[PATH]) return;
+  // The presentation route's B5 (scripts/site/presentation.py; the Chief, 2026-12-16), only on a page built with
+  // its mark (body data-lf-pr): on /elopements the card comes at 60% of the page and by no other road, no timer and
+  // no leaving pointer, and it never sits over the page's headline or the short ask. Without the mark, as above.
+  var PR = !!(document.body && document.body.getAttribute('data-lf-pr')) && PATH === '/elopements';
+  if (PR) cfg = { depth: 0.6 };
 
   // ---- once a visit: this tab's session, or this page when storage is refused
   var shownHere = false;
@@ -444,6 +449,10 @@
   function guards() {
     var out = [];
     document.querySelectorAll('main button[type="submit"], #gatehouse .gh-cta').forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      if (r.width && r.height) out.push(r);
+    });
+    if (PR) document.querySelectorAll('main h1, #ask').forEach(function (b) {
       var r = b.getBoundingClientRect();
       if (r.width && r.height) out.push(r);
     });
