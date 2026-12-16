@@ -107,6 +107,17 @@
 .lf-note .lf-photo img { aspect-ratio: 3 / 2; object-fit: cover; }
 
 /* ---- elopements ---- */
+/* W1, the open door (scripts/site/w1.py): the nights line under a card's price, the "See your day" link under a card,
+   the shared line above the cards, and the four-item strip with its button (off until worded). */
+.lf-pkg__nights { margin: -6px 0 10px; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest-deep); }
+.lf-pkg--featured .lf-pkg__nights, .lf-pkg--soon .lf-pkg__nights { color: var(--on-dark-muted, #cfc7b8); }
+.lf-pkg__day { display: inline-block; margin-top: 10px; min-height: 44px; line-height: 44px; }
+.lf-pkgs__shared { margin-top: 14px; }
+.lf-four { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; }
+.lf-four li { padding: 14px 16px; background: var(--cream, #faf6ee); border: 1px solid rgba(61, 50, 40, 0.16); border-radius: 12px; font-size: 1.05rem; line-height: 1.5; }
+.lf-four__go { margin-top: 18px; justify-content: center; }
+.lf-door { min-height: 44px; display: inline-flex; align-items: center; }
+@media (min-width: 900px) { .lf-four { grid-template-columns: repeat(4, 1fr); } }
 .lf-el-coda { margin: 34px auto 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.3; color: var(--forest-deep); }
 
 .lf-spaces { display: grid; gap: 48px; margin-top: 44px; }
@@ -743,6 +754,16 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 .yd-cal .gh-hint { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; letter-spacing: 0; text-transform: none; color: var(--forest-deep); }
 .yd-cal .gh-day { min-height: 46px; }
 .yd-ask .lf-inq { max-width: 640px; margin: 0 auto; }
+/* W1, the open door: the line under the price from the engine's routing read; the front door's slots (off until worded). */
+.eo-next { margin: 0; padding: 12px 16px; border-left: 3px solid var(--forest-deep); background: var(--white); font-size: 17px; line-height: 1.5; color: var(--forest-deep); }
+.yd-how { margin-top: 14px; }
+.yd-back { margin: -10px 0 22px; font-size: 15px; }
+.yd-back a[hidden], .yd-four[hidden], .yd-how[hidden] { display: none; }
+.yd-four { margin: 30px 0 0; }
+/* Firelight on the picker (W1): its price is the card's two-price sentence, so it takes the row below the name, wrapping,
+   in plain case; the other packages keep their one short price beside the name. */
+.yd-pkg--long { grid-template-columns: 26px 1fr; }
+.yd-pkg--long .yd-pkg__price { grid-column: 2; white-space: normal; text-transform: none; letter-spacing: 0; font-size: 14px; line-height: 1.45; }
 .yd-ask .lf-eyebrow:empty, .yd-ask .lf-lead:empty { display: none; }
 
 /* ---- our_story ---- */
@@ -784,6 +805,8 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 @media (min-width: 900px) { .st-values { grid-template-columns: repeat(3, 1fr); gap: 48px; } }
 
 /* ---- pseo ---- */
+.ps-door { padding-top: 0; }
+.ps-door .lf-actions { justify-content: center; }
 .ps-crumbs { background: var(--linen); border-bottom: 1px solid rgba(61, 50, 40, 0.12); padding: 0 var(--pad-x); }
 .ps-crumbs ol { list-style: none; max-width: 1200px; margin: 0 auto; padding: 10px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-family: 'Montserrat', sans-serif; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone); }
 .ps-crumbs li + li::before { content: '/'; margin-right: 10px; opacity: 0.5; }

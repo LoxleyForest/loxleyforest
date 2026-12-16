@@ -129,7 +129,10 @@ def main():
         check(tax == 'plus tax' and spec_.get('valueAddedTaxIncluded') is False, '  the card says plus tax and the offer says tax is not included')
         check(o.get('itemOffered', {}).get('name') == oname and o.get('itemOffered', {}).get('serviceType') == 'Elopement stay', '  the thing offered is the package as an elopement stay')
         for sentence in re.split(r'(?<=[.:!?])\s+', norm(o.get('description', ''))):
-            check(sentence and sentence in visible, f'  on the page: "{sentence[:70]}{"..." if len(sentence) > 70 else ""}"')
+            # W1 (scripts/site/w1.py, the ledger's items 5 and 11): a listing may open with the card's nights label as a
+            # sentence ("Two nights.") where the card shows the label itself, in its own class, without the period.
+            on_page = sentence in visible or f'<p class="lf-pkg__nights">{sentence.rstrip(".")}</p>' in body
+            check(sentence and on_page, f'  on the page: "{sentence[:70]}{"..." if len(sentence) > 70 else ""}"')
 
     for sentence in re.split(r'(?<=[.:!?])\s+', norm(data.get('description', ''))):
         check(sentence and sentence in visible, f'service description on the page: "{sentence[:70]}..."')

@@ -86,23 +86,6 @@ HERO_PHOTO = f'''<picture class="lf-bk-top__photo">
       </picture>'''
 
 
-# "Which treehouse?" and its "Treehouse 2 (Coming Soon)" (the presentation route's D14 and F5, 2026-12-16): there is
-# one treehouse to choose, so with that switch on the question leaves the form (eight fields a guest sees) and the
-# form's field name stays, empty, so Netlify's field list and the notice Mick reads keep their shape.
-_WHICH = '''          <div class="lf-bk-field">
-            <label for="treehouse">Which treehouse?</label>
-            <select id="treehouse" name="treehouse">
-              <option value="">Select...</option>
-              <option value="treehouse-1">Treehouse 1</option>
-              <option value="treehouse-2">Treehouse 2 (Coming Soon)</option>
-              <option value="no-preference">No Preference</option>
-            </select>
-          </div>
-'''
-import presentation as _PR
-WHICH_TREEHOUSE = '          <input type="hidden" name="treehouse" value="">\n' if _PR.on() else _WHICH
-
-
 def page_book():
     head, gtm = B.head_from('book.html', HERO_PRELOAD)
     head = tidy(head)
@@ -177,7 +160,16 @@ def page_book():
               <input type="date" id="checkout" name="checkout">
             </div>
           </div>
-{WHICH_TREEHOUSE}          <div class="lf-bk-field">
+          <div class="lf-bk-field">
+            <label for="treehouse">Which treehouse?</label>
+            <select id="treehouse" name="treehouse">
+              <option value="">Select...</option>
+              <option value="treehouse-1">Treehouse 1</option>
+              <option value="treehouse-2">Treehouse 2 (Coming Soon)</option>
+              <option value="no-preference">No Preference</option>
+            </select>
+          </div>
+          <div class="lf-bk-field">
             <label for="occasion">What brings you to Loxley?</label>
             <select id="occasion" name="occasion">
               <option value="">Select...</option>
