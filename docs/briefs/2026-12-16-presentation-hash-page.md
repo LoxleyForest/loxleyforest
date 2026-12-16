@@ -4,7 +4,7 @@ Branch `presentation`. An alt describes its picture and nothing else: no person,
 guest's. Decoration (a background behind words) is left empty and is not listed. Written by
 `python3 scripts/site/presentation.py --page`; the hash covers every sentence below.
 
-**sha256 `40e1430e3270e9332beb9464d5ed04869cd44ee0007cb7e4adac6c3961d09068`**
+**sha256 `cb76d4b7988568d7d0a782630a1d7e8412d8a6fbb2eea65dacfe30872ea4b94e`**
 
 | Slot | Alt |
 |---|---|
@@ -15,3 +15,5 @@ guest's. Decoration (a background behind words) is left empty and is not listed.
 | A6 the room, under the coda | The room by day: the queen bed, the ring chandelier, triangle windows full of oaks |
 | A7 the treehouse at dusk, full width | The treehouse at dusk, the canvas glowing and the deck lit, the rope bridge coming in through the oaks |
 | A8 the lit bridge, at the bottom form | The rope bridge at dusk, lit on both rails, the aisle waiting |
+| C1 and C4 /your-day, the last planks | The last planks of the rope bridge onto the deck in late golden sun |
+| C2 /your-day, the Fire Circle in the afternoon | Two chairs at the Fire Circle in the afternoon, the woods closing in |

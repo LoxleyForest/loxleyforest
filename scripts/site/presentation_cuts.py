@@ -142,7 +142,22 @@ def a8():
     write(load(os.path.join(PICKS, '4-whole-path', 'vows', '04-summer-lit-empty-bridge-4W6A8074.jpg')), 'pk-lit-bridge')
 
 
-CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8}
+def c1():
+    """C1 the last planks onto the deck (4W6A8016-HDR, chosen over its twin 8012): the whole upright frame."""
+    write(load(os.path.join(PICKS, '8-best-of', '11-summer-last-planks-onto-deck-4W6A8016-HDR.jpg')), 'pk-last-planks')
+
+
+def c2():
+    """C2 the Fire Circle in the afternoon (5P3A3727): the route's band, 52 to 96 percent of the height, but from 25
+    percent of the width, not the full width. The route asks for the hatchet and the plate on the left rock to be
+    cloned out; there is no cloning tool on this box and the two lie across rock, leaves and gravel, which the small
+    fill used for the room's cord would smear. Cutting the left quarter takes the rock, the hatchet and the plate out
+    whole and keeps both chairs and the fire. If an editor clones the original by hand, set left back to 0."""
+    im = load(os.path.join(PICKS, '3-your-day', '01-fall-fire-circle-afternoon-5P3A3727.jpg'))
+    write(band(im, left=0.25, top=0.52, bottom=0.96), 'pk-fire-circle-afternoon')
+
+
+CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2}
 
 if __name__ == '__main__':
     for key in (sys.argv[1:] or list(CUTS)):
