@@ -29,6 +29,12 @@ THE POST (the Forge's answer by the Chief, 2026-12-16, read from the first reply
   page, list, check_in, the ad fields, src, bot-field   as the full form sends them.
 No second "tell us more" post is built: the full form stays at the bottom, untouched.
 
+THE FULL FORM IS LIFTED BY OTHER PAGES. /your-day (pages/offer.py) and the landing pages (pages/pseo.py) take
+/elopements' form by matching its opening tag, class="lf-form lf-form--light" and the name, and take the FIRST match.
+The short ask sits above the full form, so its tag carries a third class (lf-ask__form) and does not match: without
+it, every one of those pages would carry the three-field form in place of the full one the moment this is switched on
+(found in the trial merge with W1, 2026-12-16; check_ask.js holds it).
+
 THE PARTIAL. band(page) takes the page's path for the hidden "page" field, so an ad landing page (pages/pseo.py) can
 take the same block later; today only /elopements places it (ruling 1).
 """
@@ -153,7 +159,7 @@ def band(page='/elopements'):
         <div class="lf-wed__top">
         {lead}
         <div class="lf-ask lf-rise" id="ask">{heading}
-          <form class="lf-form lf-form--light" name="elopement-inquiry" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="/success-elopement.html" data-lf-ask>
+          <form class="lf-form lf-form--light lf-ask__form" name="elopement-inquiry" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="/success-elopement.html" data-lf-ask>
             <input type="hidden" name="form-name" value="elopement-inquiry">
             <input type="hidden" name="page" value="{page}">
             <input type="hidden" name="list" value="">

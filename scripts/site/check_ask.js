@@ -86,6 +86,8 @@ srv.listen(0, '127.0.0.1', async () => {
       check(v.rec.steps().length === 0, 'off: no ask_ step is sent');
       await v.ctx.close();
     } else {
+      // the pages that lift /elopements' form take the full one, never the short ask
+      for (const n of ['your-day.html', 'elope-in-dahlonega.html', 'eloping-from-atlanta.html', 'christmas-new-years-elopement.html']) { const h = fs.readFileSync(path.join(ROOT, n), 'utf8'); check(/id="el-date"/.test(h) && /name="vision"/.test(h) && !/data-lf-ask|lf-ask__form/.test(h) && (h.match(/<form[^>]*name="elopement-inquiry"/g) || []).length === 1, 'on: ' + n + ' still carries the full form, once, and no short ask'); }
       // ---- the phone
       let v = await visitor(true), page = v.page;
       check(await page.evaluate(() => { const h = document.querySelector('main .lf-hero'); return !!h && h.nextElementSibling && h.nextElementSibling.id === 'wedding'; }), 'on: the band is the section directly under the hero');
