@@ -212,11 +212,14 @@ PACKAGE_ORDER_V2 = True
 ORDER_V2 = ('The Crossing', 'The Vow', FIRELIGHT_NAME)
 
 
-def ordered_packages():
-    """PACKAGES in the order the page shows them: as placed, or high to low behind the switch."""
-    if not PACKAGE_ORDER_V2 and not P.on():
+def ordered_packages(cards=True):
+    """PACKAGES in the order the page shows them: as placed, or high to low behind the switch. cards=False is the
+    order without the presentation route's B1: /your-day's picker (pages/offer.py) keeps it, since B1 is routed for
+    this page's cards only and the picker opens on its first package."""
+    pr = P.on() and cards
+    if not PACKAGE_ORDER_V2 and not pr:
         return list(PACKAGES)
-    order = P.B_ORDER if P.on() else ORDER_V2   # B1 (the presentation route): The Vow first
+    order = P.B_ORDER if pr else ORDER_V2   # B1 (the presentation route): The Vow first
     by_name = {p[0]: p for p in PACKAGES}
     assert set(by_name) == set(order), 'the order must name every card once'
     return [by_name[n] for n in order]

@@ -116,6 +116,13 @@ srv.listen(0, '127.0.0.1', async () => {
     check(hb.href === '#inquiry' && hb.text === 'Inquire about your date' && hb.clear, 'B3: a desk header\'s gold button reads the ask words, points at the ask, and fits beside the nav');
     await page.click('.lf-hdr__book'); await page.waitForTimeout(1800);
     check(await page.evaluate(() => { const r = document.querySelector('#inquiry').getBoundingClientRect(); return r.top < window.innerHeight * 0.5 && r.bottom > 0 && location.pathname === '/elopements'; }), 'B3: a click lands on the ask, never /book');
+    // B5 on a desk: the leaving pointer raises the card only once the visitor is past the first screen
+    { const d = await open('/elopements', false); const leave = () => d.page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { clientY: 0, relatedTarget: null, bubbles: true })));
+      await d.page.waitForTimeout(6500); await leave(); await d.page.waitForTimeout(1200);
+      check(await d.page.evaluate(() => !document.querySelector('.lf-talk')), 'B5: a pointer leaving from the first screen raises no card');
+      await go(d.page, 1400); await d.page.waitForTimeout(300); await leave(); await d.page.waitForTimeout(1500);
+      check(await d.page.evaluate(() => !!document.querySelector('.lf-talk')), 'B5: past the first screen, a leaving pointer raises it');
+      await d.ctx.close(); }
     const lay = await page.evaluate(() => { const c = Array.prototype.map.call(document.querySelectorAll('#packages .lf-pkg'), (e) => e.getBoundingClientRect()); const g = document.querySelector('.lf-pkgs').getBoundingClientRect(); return { row: Math.abs(c[0].top - c[1].top) < 2 && Math.abs(c[1].top - c[2].top) < 2, falls: Math.abs(c[3].width - g.width) < 2 && c[3].top > c[0].bottom - 1, even: Math.abs(c[0].height - c[2].height) < 2 }; });
     check(lay.row && lay.falls && lay.even, 'B2: on a desk the three cards share a row and The Falls runs full width under them');
     const nav = await page.evaluate(() => { window.scrollTo(0, 0); return Array.prototype.map.call(document.querySelectorAll('.lf-hdr__nav a'), (a) => a.textContent.trim()).join(', '); });
@@ -123,6 +130,21 @@ srv.listen(0, '127.0.0.1', async () => {
     check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'B: nothing runs off the side of a desk');
     await v.ctx.close();
     for (const w of [1024, 1180]) { const ctx = await browser.newContext({ viewport: { width: w, height: 800 } }); await ctx.route('**/*', (r) => r.request().url().startsWith(BASE) ? r.continue() : r.abort()); const pg = await ctx.newPage(); await pg.goto(BASE + '/elopements'); await pg.waitForTimeout(500); check(await pg.evaluate(() => { const b = document.querySelector('.lf-hdr__book').getBoundingClientRect(), n = document.querySelector('.lf-hdr__nav').getBoundingClientRect(); const shown = getComputedStyle(document.querySelector('.lf-hdr__nav')).display !== 'none'; return (!shown || b.left >= n.right - 1) && b.right <= window.innerWidth && document.documentElement.scrollWidth <= window.innerWidth; }), 'B3: the longer button fits the header at ' + w + ' px'); await ctx.close(); }
+
+    // ================= C. /your-day: the picker's pictures
+    for (const n of ['your-day.html', 'elopement-offer.html']) {
+      const h = read(n);
+      const sets = {}; (h.match(/<template data-eo-photos="[^"]+">[\s\S]*?<\/template>/g) || []).forEach((t) => { sets[t.match(/data-eo-photos="([^"]+)"/)[1]] = (t.match(/<img src="\/?images\/v2\/([a-z0-9_-]+)-800\.webp"/g) || []).map((m) => m.match(/v2\/([a-z0-9_-]+)-800/)[1]); });
+      check(JSON.stringify(sets) === JSON.stringify({ 'the-crossing': ['ra-bridge-dusk', 'pk-last-planks', 'ra-deck-dusk', 'pk-room-day'], 'the-vow': ['pk-fire-circle-afternoon', 'pk-sky-deck-blue-hour', 'ra-bridge-dusk', 'pk-room-day'], 'the-falls': ['waterfall-falls', 'pk-last-planks', 'ra-deck-dusk', 'pk-room-day'], 'firelight': ['pk-fire-circle-chairs', 'pk-sky-deck-blue-hour', 'ra-bridge-dusk', 'pk-room-day'] }), 'C: ' + n + ' carries the four sets as routed (C1 to C7)');
+      check(!/img_1717|img_2546|aerial-bridge|v2\/ra-room-(800|1600)/.test(h), 'C: ' + n + ' names neither phone snapshot, nor the old aerial, nor the tall room');
+      const files = (h.match(/images\/v2\/[a-z0-9_-]+\.(?:webp|jpg)/g) || []).filter((f, i, a) => a.indexOf(f) === i);
+      const gone = files.filter((f) => !fs.existsSync(path.join(ROOT, f)));
+      check(gone.length === 0, 'C: every picture ' + n + ' names is on disk (' + files.length + ' files' + (gone.length ? ', missing ' + gone.join(' ') : '') + ')');
+    }
+    v = await open('/your-day', true); page = v.page;
+    const setPics = await page.evaluate(async () => { const out = []; for (const t of document.querySelectorAll('template[data-eo-photos]')) { for (const f of t.content.querySelectorAll('figure')) { const i = f.querySelector('img'); const im = new Image(); im.src = i.getAttribute('src'); try { await im.decode(); } catch (e) {} out.push({ w: im.naturalWidth, alt: i.alt, focus: f.style.getPropertyValue('--lf-focus') }); } } return out; });
+    check(setPics.length === 16 && setPics.every((p) => p.w === 800 && p.alt), 'C: all sixteen frames load, each with its alt');
+    await v.ctx.close();
 
     check(errors.length === 0, 'no script error (' + errors.join(' | ') + ')');
   } catch (e) { bad++; console.log('  FAIL the check itself: ' + (e && e.stack || e)); }

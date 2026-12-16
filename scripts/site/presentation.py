@@ -43,6 +43,21 @@ A_ROOM = ('pk-room-day', 'The room by day: the queen bed, the ring chandelier, t
 A_WIDE = ('pk-dusk-peaks', 'The treehouse at dusk, the canvas glowing and the deck lit, the rope bridge coming in through the oaks', 'pk-dusk-peaks-phone')   # A7: desk 16:9, the phone's 4:3 cut
 A_ASK = ('pk-lit-bridge', 'The rope bridge at dusk, lit on both rails, the aisle waiting', '50% 40%')                       # A8
 
+# ---- C. /your-day: the picker's pictures, by package (pages/offer.py PHOTOS; four each, the first and fourth wide).
+# Each is (file, alt, focus). The two phone snapshots (img_1717, img_2546), the old aerial and the tall room leave.
+C_BRIDGE_DUSK = ('ra-bridge-dusk', 'The rope bridge at dusk, the treehouse lit at its far end', '')   # as the page has it
+C_DECK_DUSK = ('ra-deck-dusk', 'The deck at dusk, sixty feet up', '')                                  # as the page has it
+C_PLANKS = ('pk-last-planks', 'The last planks of the rope bridge onto the deck in late golden sun', '50% 35%')   # C1, C4
+C_FIRE_AFTERNOON = ('pk-fire-circle-afternoon', 'Two chairs at the Fire Circle in the afternoon, the woods closing in', '45% 55%')   # C2
+C_FIRE = A_SPACES['The Fire Circle']    # C5: the A4 cut
+C_DECK = A_SPACES['The Sky Deck']       # C3, C6: the A5 cut
+C_PHOTOS = {
+    'the-crossing': [C_BRIDGE_DUSK, C_PLANKS, C_DECK_DUSK, A_ROOM],
+    'the-vow': [C_FIRE_AFTERNOON, C_DECK, C_BRIDGE_DUSK, A_ROOM],
+    'the-falls': [('waterfall-falls', 'The waterfall at Loxley Forest, the falls over the rock shelf', ''), C_PLANKS, C_DECK_DUSK, A_ROOM],
+    'firelight': [C_FIRE, C_DECK, C_BRIDGE_DUSK, A_ROOM],
+}
+
 ALTS = {
     'A1 /elopements hero': A_HERO[1],
     'A3 the Rope Bridge card': A_SPACES['The Rope Bridge'][1],
@@ -51,6 +66,8 @@ ALTS = {
     'A6 the room, under the coda': A_ROOM[1],
     'A7 the treehouse at dusk, full width': A_WIDE[1],
     'A8 the lit bridge, at the bottom form': A_ASK[1],
+    'C1 and C4 /your-day, the last planks': C_PLANKS[1],
+    'C2 /your-day, the Fire Circle in the afternoon': C_FIRE_AFTERNOON[1],
 }
 
 
@@ -103,6 +120,11 @@ def hold(focus):
     """The style that carries a picture's focus point to its frame."""
     return f' style="--lf-focus: {focus}"' if focus else ''
 
+
+CSS_OFFER = '''
+/* ---- presentation, /your-day's picker: each picture held at its focus point ---- */
+.eo-photo img { object-position: var(--lf-focus, 50% 50%); }
+''' if on() else ''
 
 CSS_ELOPEMENTS = '''
 /* ---- presentation (scripts/site/presentation.py), /elopements ---- */
