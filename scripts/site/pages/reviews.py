@@ -64,7 +64,7 @@ def card(text, credit, month):
 
 def page_reviews():
     h, gtm = head()
-    cards = ''.join(card(t, c, m) for _, t, c, m in _data())
+    cards = ''.join(card(t, c, m) for _, t, c, m in _PR.reviews_page(_data()))
     body = f'''
     <section class="lf-sec lf-dark lf-gr-top" aria-labelledby="gr-h">
       <div class="lf-wrap">

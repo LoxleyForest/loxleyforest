@@ -228,6 +228,12 @@ srv.listen(0, '127.0.0.1', async () => {
     check(/pk-fire-circle-chairs/.test(rom) && !/img_1717/.test(rom), 'F12: the romantic page\'s evening block shows the two chairs at the fire');
     for (const n of ['treehouses', 'experiences', 'book']) { const w = await open('/' + n, true); await walk(w.page); const named = (read(n + '.html').match(/images\/[A-Za-z0-9_\/.-]+\.(?:webp|jpg|png|svg)/g) || []).filter((f, i, l) => l.indexOf(f) === i); const gone = named.filter((f) => !fs.existsSync(path.join(ROOT, f))); check(gone.length === 0 && w.st.missing.length === 0 && await w.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'F: every picture /' + n + ' names is on disk (' + named.length + '), none asked for and missing, nothing off the side of a phone' + (gone.length ? ': ' + gone.join(' ') : '')); if (n === 'treehouses') { await w.page.evaluate(() => { const a = document.querySelector('main .lf-hero a.lf-btn'); a.click(); }); await w.page.waitForTimeout(1500); check(await w.page.evaluate(() => location.pathname === '/treehouses' && document.querySelector('#book').getBoundingClientRect().top < window.innerHeight), 'F6: the hero\'s button lands on the calendar on the same page'); } await w.ctx.close(); }
 
+    // ================= F13 and F24: the romantic page's quote, and /reviews opening on the carousel's whole reviews
+    check(/ps-quote"><blockquote><p>“My husband and I enjoyed a much-needed kid-free weekend/.test(rom) && /bridge lights glowing through the rain at night/.test(rom), 'F13: the romantic page\'s quote is the rain and the bridge lights, word for word as /book shows it');
+    const rvCards = (rvp.match(/<li><figure class="lf-gr__card">[\s\S]*?<\/figure><\/li>/g) || []);
+    check(rvCards.length === 96 + 13 && /honeymoon/.test(rvCards[0]) && !/ \.\.\. /.test(rvCards.slice(0, 13).join('')), 'F24: /reviews opens on thirteen of the carousel\'s fourteen as whole reviews (no excerpt marks), the honeymoon stay first; ' + rvCards.length + ' in all');
+    check(!/AB&amp;B|AB&B/.test(rvp), 'F24: the one carousel review whose whole text names a platform stays off /reviews');
+
     // ================= H. the gallery
     const gal = read('gallery.html');
     const leaving = ['img_0823', 'img_0828', 'img_0831', 'img_0838_3', 'img_1717', 'img_2546', 'img_2752', 'eq3a0222', 'eq3a0946', 'eq3a2008', 'eq3a0154', 'img_2726', 'eq3a2062', 'aerial-sunset', 'aerial-canopy', 'aerial-creek'];

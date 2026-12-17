@@ -101,6 +101,9 @@ def apply_pseo(data):
         if slug in D_ORDER:
             assert sorted(D_ORDER[slug]) == sorted(page['blocks']), slug + ': D11 must keep the same blocks'
             page['blocks'] = list(D_ORDER[slug])
+        if slug in D_QUOTES:
+            import build_v2 as B
+            page['quote'] = quote_for(slug, B.REVIEW_LIST)
         if slug in D_LINKS and D_LINKS[slug] not in page['links_to']:
             page['links_to'] = [D_LINKS[slug]] + list(page['links_to'])
     for name, (photo, alt, focus) in D_BLOCKS.items():
@@ -205,6 +208,41 @@ F_CALENDAR = {}
 
 def calendar_on(slug):
     return on() and slug in F_CALENDAR
+
+
+# F24: /reviews opens on the carousel's reviews, WHOLE (the Chief's ruling of 2026-12-17: whole reviews only, never the
+# excerpt), in /elopements' order (B9's four first, then the rest by card number), then the page's own reviews newest
+# first as today. scripts/site/reviews_carousel_data.py holds them, written by make_reviews_data.py from the reviews
+# source through the page's own screens; its OFF names any card whose whole text may not go on /reviews (card 13: its
+# own words name a platform).
+def reviews_page(rows):
+    """(id, text, credit, month) rows for /reviews: the carousel's whole reviews first, on only."""
+    if not on():
+        return rows
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('lf_reviews_carousel', os.path.join(os.path.dirname(__file__), 'reviews_carousel_data.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    by_card = {c: (rid, text, credit, month) for c, rid, text, credit, month in mod.CAROUSEL}
+    order = [c for c in B_REVIEWS_FIRST if c in by_card] + [c for c in sorted(by_card) if c not in B_REVIEWS_FIRST]
+    have = {r[0] for r in rows}
+    return [by_card[c] for c in order if by_card[c][0] not in have] + list(rows)
+
+
+# F13: the romantic page's one quote, by the carousel card it is (its review id is read from the carousel data, so the
+# landing-page check proves the words against the whole review as it does for every quote).
+D_QUOTES = {'romantic-getaways-near-atlanta': 9}
+
+
+def quote_for(slug, review_list):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('lf_reviews_carousel', os.path.join(os.path.dirname(__file__), 'reviews_carousel_data.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    card = D_QUOTES[slug]
+    rid = {c: r for c, r, *_ in mod.CAROUSEL}[card]
+    text, credit = review_list[card - 1]
+    return {'id': rid, 'text': text, 'credit': credit}
 
 
 # F1: /gift's hero picture, under its words (no caption, no price); the tea-light cloned out by the Chief's editor.
