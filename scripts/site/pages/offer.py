@@ -195,6 +195,13 @@ PHOTOS['firelight'] = PHOTOS['the-vow']
 
 
 def photo_templates():
+    import presentation as P   # scripts/site/presentation.py, section C: the picks in the picker while its switch is on
+    if P.on():
+        return '\n    '.join(
+            f'<template data-eo-photos="{key}">' + ''.join(
+                f'<figure class="eo-photo"{P.hold(focus)}>{B.pic(name, alt, "(min-width: 900px) 640px, 100vw", cls="eo-photo__img")}</figure>'
+                for name, alt, focus in frames) + '</template>'
+            for key, frames in P.C_PHOTOS.items())
     return '\n    '.join(
         f'<template data-eo-photos="{key}">' + ''.join(
             f'<figure class="eo-photo">{B.pic(name, alt, "(min-width: 900px) 640px, 100vw", cls="eo-photo__img")}</figure>'
@@ -336,7 +343,7 @@ def packages_block():
     assert el is not None, 'pages/elopements.py loads before pages/offer.py'
     # Firelight stays off the public page for now (the Writer, 2026-12-04): its opening is not this page's, and the page
     # must never show $2,500 for a Friday or Saturday (spec 23.1).
-    rows = [{'key': el.slug(p[0]), 'name': p[0], 'price': p[1] + ' plus tax'} for p in el.ordered_packages() if p[0] != el.FIRELIGHT_NAME]
+    rows = [{'key': el.slug(p[0]), 'name': p[0], 'price': p[1] + ' plus tax'} for p in el.ordered_packages(cards=False) if p[0] != el.FIRELIGHT_NAME]
     body = json.dumps(rows, ensure_ascii=False).replace('</', '<\\/')
     return f'<script type="application/json" id="lf-yd-packages">{body}</script>'
 
@@ -600,3 +607,7 @@ CSS = '''
 .yd-ask .lf-inq { max-width: 640px; margin: 0 auto; }
 .yd-ask .lf-eyebrow:empty, .yd-ask .lf-lead:empty { display: none; }
 '''
+
+# The presentation route's rule for the picker's pictures rides only while its switch is on ('' while off).
+import presentation as _P
+CSS += _P.CSS_OFFER
