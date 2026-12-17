@@ -459,6 +459,8 @@ def page_gift():
     </section>
     {words_block(PANEL_KEYS)}
 '''
+    import presentation as _PR
+    body = _PR.gift(body, B.pic)   # the presentation route's F1, on only
     return 'gift.html', h, gtm, body, '/book', True
 
 

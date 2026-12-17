@@ -264,6 +264,10 @@ function statics() {
   // gift page is still a failure: the card, the thank-you and the change page are reached by their
   // own links, never from the site.
   const ONE_WAY = '<a href="/faq">Questions</a><a href="/gift">The Golden Arrow</a></nav>';
+  // The presentation route's E9 (scripts/site/presentation.py), only on a page built with its mark (body data-lf-pr) while
+  // Give a Stay is on: the footer's one way reads as the menu's does, "Give a Stay". Without the mark, as above.
+  const ONE_WAY_PR = '<a href="/faq">Questions</a><a href="/gift">Give a Stay</a></nav>';
+  const prFooter = (h) => /<body[^>]*data-lf-pr="1"/.test(h) && /<a href="\/gift">Give a Stay<\/a><\/nav>\s*<nav aria-label="Contact"|<a href="\/gift">Give a Stay<\/a><\/nav>/.test((/<nav aria-label="Footer">[^]*?<\/nav>/.exec(h) || [''])[0]);
   // "Give a Stay" (build_v2.GIVE_A_STAY, 2026-11-08, for Mick's yes): on, the second link of the header row
   // and the menu is /gift as "Give a Stay", and the home page carries a band to /gift; the one way beside
   // "Questions" stays either way. The built pages say which state they are in.
@@ -274,9 +278,9 @@ function statics() {
   const missing = navved.filter((n) => {
     const h = read(n);
     return (!giveOn && !(/<nav aria-label="Menu">[^]*?<\/nav>/.exec(h) || [''])[0].endsWith(ONE_WAY))
-      || !(/<nav aria-label="Footer">[^]*?<\/nav>/.exec(h) || [''])[0].endsWith(ONE_WAY);
+      || !(/<nav aria-label="Footer">[^]*?<\/nav>/.exec(h) || [''])[0].endsWith(prFooter(h) ? ONE_WAY_PR : ONE_WAY);
   });
-  check(navved.length > 0 && missing.length === 0, 'every page\'s ' + (giveOn ? 'footer links' : 'menu and footer link') + ' to /gift as "The Golden Arrow"' + (missing.length ? ': not on ' + missing.join(', ') : ''));
+  check(navved.length > 0 && missing.length === 0, 'every page\'s ' + (giveOn ? 'footer links' : 'menu and footer link') + ' to /gift as "' + (prFooter(read('index.html')) ? 'Give a Stay" (the presentation route\'s E9, on)' : 'The Golden Arrow"') + (missing.length ? ': not on ' + missing.join(', ') : ''));
   // on, the header row keeps its six links (a seventh pushes the Book button off a 1280 px screen, the
   // Critic measured); the menu takes "Give a Stay" second and drops "The Golden Arrow", one name for /gift
   // there; the footer keeps the one way. check_header_fit.js lays the header out at 1280 to 1366 px.

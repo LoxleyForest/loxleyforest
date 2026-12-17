@@ -184,17 +184,6 @@ def d4():
     write(im.crop((0, round(h * 0.30), w, round(h * 0.30) + round(w * 3 / 4))), 'pk-holler-reveal')
 
 
-def e1():
-    """E1 (and F8, F11, the gallery) the wide room (4W6A7946-HDR), the frame images/v2/ra-room-wide is cut from, with
-    the white cord and the power strip at the bed's right foot painted out. A new file: ra-room-wide stays as main
-    serves it."""
-    im = load(os.path.join(MEDIA, 'romantic-atlanta-summer-2026', 'originals', 'photos', '4W6A7946-HDR.jpg'))
-    # Here the cord lies in warm light on a dark floor, so it is told by its brightness more than its colour.
-    im, n = heal(im, (5600, 4240, 6180, 4640), blue=0.2, floor=120)
-    print('e1: healed', n, 'pixels at the bed foot')
-    write(im, 'pk-room-wide')
-
-
 def e3():
     """E3 the bridge at eye level by day (5P3A3706): the whole upright frame."""
     write(load(os.path.join(PICKS, '8-best-of', '07-fall-bridge-at-eye-level-5P3A3706.jpg')), 'pk-bridge-eye-level')
@@ -232,7 +221,31 @@ def f17():
     write(load(os.path.join(MEDIA, 'romantic-atlanta-fall-2026', 'originals', 'photos', 'DJI_20261103071026_0071_D.jpg')), 'pk-dusk-treehouse-wide')
 
 
-CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E1': e1, 'E3': e3, 'F16': f16, 'F17': f17, 'F19': f19, 'F23': f23, 'HA': h_above}
+CLONES = os.path.join(MEDIA, 'picture-clones-2026-12-16')   # the Chief's editor's cleaned originals (2026-12-16), each looked at by the Critic
+
+
+def f1():
+    """F1 /gift's hero: the Dawn Table on the deck, the tea-light cloned out by the Chief's editor; full width, from 20
+    percent of the height down (the page's frame cuts it 4:5)."""
+    write(band(load(os.path.join(CLONES, '08-fall-dawn-table-tall-4W6A0084-clean.jpg')), top=0.20), 'pk-dawn-table-tall')
+
+
+def f22():
+    """F22 /experiences, "Beyond the stay": the Dawn Table on the deck, the tea-light cloned out by the Chief's editor;
+    3:4, full width, from 11 percent of the height down."""
+    write(band(load(os.path.join(CLONES, '06-fall-dawn-table-on-deck-5P3A3642-clean.jpg')), top=0.11), 'pk-dawn-table-deck')
+
+
+def room_wide():
+    """The wide room with the cord and the power strip cloned out by the Chief's editor: its two site files, copied in
+    under a new name so the file main serves (ra-room-wide) is not touched. Used wherever ra-room-wide shows."""
+    import shutil
+    for w in (800, 1600):
+        shutil.copyfile(os.path.join(CLONES, f'ra-room-wide-{w}.webp'), os.path.join(ROOT, 'images', 'v2', f'pk-room-wide-{w}.webp'))
+        print('copied', f'images/v2/pk-room-wide-{w}.webp')
+
+
+CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E3': e3, 'F1': f1, 'F22': f22, 'ROOM': room_wide, 'F16': f16, 'F17': f17, 'F19': f19, 'F23': f23, 'HA': h_above}
 
 if __name__ == '__main__':
     for key in (sys.argv[1:] or list(CUTS)):

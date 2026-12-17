@@ -93,6 +93,8 @@ def pic(name, alt, sizes, eager=False, cls='', frame=None, phone=None):
     2026-11-07), made here once and kept beside the others. phone='<other>' names another
     photograph whose 800 a phone takes instead (the giveaway's upright aerial, 2026-11-08): the
     same alt serves both, so the words say what both pictures show."""
+    import presentation as _P
+    name = _P.file_for(name)   # the presentation route, on only: a cleaned copy of a picture in place of its file
     big = f'images/v2/{name}-1600.webp'
     has_big = os.path.exists(os.path.join(ROOT, big))
     srcset = f'images/v2/{name}-800.webp 800w' + (f', {big} 1600w' if has_big else '')

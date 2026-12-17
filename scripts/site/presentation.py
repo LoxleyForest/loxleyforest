@@ -74,6 +74,7 @@ D_BLOCKS = {   # block: (file or None for no picture, alt, focus)
     'christmas-fire': A_SPACES['The Fire Circle'],                                                                                                 # D7: the A4 cut
     'propose-sunrise': (None, '', ''),                                                                                                             # D9: Loxley's own trail under another place's name
     'propose-water': (None, '', ''),                                                                                                               # D9: Loxley's own creek under another place's name
+    'romantic-stay': ('ra-room-wide', 'The queen bed under the ring chandelier, triangle windows onto the forest', ''),                             # F11: the bed where the page talks about sleep (pic() serves the cleaned copy)
     'romantic-evening': ('pk-fire-circle-chairs', 'Two chairs at the Fire Circle, a ring of boulders in the fall woods', '50% 62%'),                 # F12: the romantic page's evening block
     'propose-here': ('ra-bridge-dusk', 'The rope bridge at dusk, strung with lights, the treehouse canvas glowing at its end', ''),                # D10
 }
@@ -159,6 +160,16 @@ def home(body, review_list, render_reviews, shipped_reviews):
     return body[:at] + block + body[at:]
 
 
+# A cleaned copy in place of a file, wherever build_v2.pic() serves it, on only. The wide room with its cord and power
+# strip cloned out by the Chief's editor (2026-12-16): the home page's "Everything you need" (E1), the treehouse page's
+# room row (F8), the romantic page (F11) and the gallery. The file main serves, ra-room-wide, is not touched.
+FILE_SWAPS = {'ra-room-wide': 'pk-room-wide'}
+
+
+def file_for(name):
+    return FILE_SWAPS.get(name, name) if on() else name
+
+
 # ---- F. The stay pages and /experiences (first part).
 SLOTS['F7'] = A_ROOM   # /treehouses, the tall room: the room by day, where the queen reads as a queen (not the tall ra-room cut)
 # /experiences' chapters and rituals, by the file each shows today -> (file, alt). F19 (the pizza) and F22 (the Dawn
@@ -169,6 +180,7 @@ F_EXPERIENCES = {
     'img_1717': ('pk-fire-circle-chairs', 'Two chairs at the Fire Circle, a ring of boulders in the fall woods'),                # F21 Chapter five, Fireside Cooking
     # F23 (the TreeMail card) is NOT here, by the Chief's ruling of 2026-12-16: branch atlanta-hero puts the TreeMail box on
     # "The Letter", so this card keeps main's picture and the box shows once on the page.
+    'img_2546': ('pk-dawn-table-deck', 'The Dawn Table on the deck, carried across the bridge, fall color beyond'),               # F22 "Beyond the stay" (the tea-light cloned out by the Chief's editor)
     'eq3a0222': ('pk-pizza-holler', 'A pizza just out of the oven, held on the peel over the holler in spring green'),            # F19 Chapter three, Fire & Flour (Mick's own picture; the -800 only until his phone original comes)
 }
 
@@ -180,6 +192,18 @@ F_STORY = {
 }
 # F3: the room, on /book under the calendar (the D2 cut: 4:3, the power strip out of frame, the cord painted out).
 F_BOOK_ROOM = ('pk-room-day-wide', 'The room by day: the queen bed, the ring chandelier, triangle windows full of oaks', '55% 55%')
+
+# F1: /gift's hero picture, under its words (no caption, no price); the tea-light cloned out by the Chief's editor.
+F_GIFT = ('pk-dawn-table-tall', 'The Dawn Table on the treehouse deck, the rope bridge running off into fall gold', '45% 65%')
+
+
+def gift(body, pic):
+    """F1 on /gift's body, on only: the picture inside the hero, under its words."""
+    if not on():
+        return body
+    end = body.index('\n      </div>\n    </section>')
+    name, alt, _ = F_GIFT
+    return body[:end] + f'\n        <figure class="lf-pr-gift">{pic(name, alt, "(min-width: 600px) 520px, 100vw", eager=True)}</figure>' + body[end:]
 
 
 def story_swap(img, alt):
@@ -209,6 +233,8 @@ ALTS = {
     'F21 /experiences, Chapter five (and F12)': F_EXPERIENCES['img_1717'][1],
     'F19 /experiences, Chapter three': F_EXPERIENCES['eq3a0222'][1],
     'F3 /book, the room under the calendar': F_BOOK_ROOM[1],
+    'F1 /gift, under the hero': F_GIFT[1],
+    'F22 /experiences, Beyond the stay': F_EXPERIENCES['img_2546'][1],
     'F16 /our-story, the pair under "Then the real work began"': F_STORY['eq3a2062'][1],
     'D1 Elope in Dahlonega, hero': D_HEROES['elope-in-dahlonega'][1],
     'D2 Dahlonega, the treehouse block': D_BLOCKS['treehouse'][1],
@@ -284,6 +310,10 @@ CSS_HOME = '''
 ''' if on() else ''
 
 CSS_BOOK = '''
+/* ---- presentation, F1 and F22: the Dawn Table on /gift and /experiences ---- */
+.lf-pr-gift { max-width: 520px; margin: 34px auto 0; }
+.lf-pr-gift img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 45% 65%; }
+img[src*="pk-dawn-table-deck"] { object-position: 50% 70%; }
 /* ---- presentation, F16 and F17: /our-story's two pictures held on the treehouse ---- */
 .st-pair img[src*="pk-holler-tall"] { object-position: 45% 25%; }
 .lf-bg img[src*="pk-dusk-treehouse-wide"] { object-position: 52% 50%; }

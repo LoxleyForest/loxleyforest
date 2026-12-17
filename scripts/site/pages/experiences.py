@@ -149,7 +149,7 @@ def page_experiences():
           <p class="lf-body lf-rise">{EXTRAS_LINE}</p>
         </div>
         <div>
-          <figure class="lf-photo lf-photo--tall lf-rise">{B.pic('img_2546', 'A treehouse deck with chairs above the forest', '(min-width: 900px) 50vw, 100vw')}</figure>
+          <figure class="lf-photo lf-photo--tall lf-rise">{B.pic(*P.f_swap('img_2546', 'A treehouse deck with chairs above the forest'), '(min-width: 900px) 50vw, 100vw')}</figure>
           <div class="lf-body lf-xp__how lf-rise">
             <p>Every experience is for guests, during their stay. Book your dates first. Your full experience guide arrives seven days before you do, and you choose from there.</p>
             <p>On the horizon: private dinners, full moon ceremonies, seasonal fire rituals, guided foraging walks. The menu grows with every season, and so does the forest.</p>
