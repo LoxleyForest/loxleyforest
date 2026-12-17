@@ -101,6 +101,9 @@ def apply_pseo(data):
         if slug in D_ORDER:
             assert sorted(D_ORDER[slug]) == sorted(page['blocks']), slug + ': D11 must keep the same blocks'
             page['blocks'] = list(D_ORDER[slug])
+        if slug in D_QUOTES:
+            import build_v2 as B
+            page['quote'] = quote_for(slug, B.REVIEW_LIST)
         if slug in D_LINKS and D_LINKS[slug] not in page['links_to']:
             page['links_to'] = [D_LINKS[slug]] + list(page['links_to'])
     for name, (photo, alt, focus) in D_BLOCKS.items():
@@ -207,6 +210,41 @@ def calendar_on(slug):
     return on() and slug in F_CALENDAR
 
 
+# F24: /reviews opens on the carousel's reviews, WHOLE (the Chief's ruling of 2026-12-17: whole reviews only, never the
+# excerpt), in /elopements' order (B9's four first, then the rest by card number), then the page's own reviews newest
+# first as today. scripts/site/reviews_carousel_data.py holds them, written by make_reviews_data.py from the reviews
+# source through the page's own screens; its OFF names any card whose whole text may not go on /reviews (card 13: its
+# own words name a platform).
+def reviews_page(rows):
+    """(id, text, credit, month) rows for /reviews: the carousel's whole reviews first, on only."""
+    if not on():
+        return rows
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('lf_reviews_carousel', os.path.join(os.path.dirname(__file__), 'reviews_carousel_data.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    by_card = {c: (rid, text, credit, month) for c, rid, text, credit, month in mod.CAROUSEL}
+    order = [c for c in B_REVIEWS_FIRST if c in by_card] + [c for c in sorted(by_card) if c not in B_REVIEWS_FIRST]
+    have = {r[0] for r in rows}
+    return [by_card[c] for c in order if by_card[c][0] not in have] + list(rows)
+
+
+# F13: the romantic page's one quote, by the carousel card it is (its review id is read from the carousel data, so the
+# landing-page check proves the words against the whole review as it does for every quote).
+D_QUOTES = {'romantic-getaways-near-atlanta': 9}
+
+
+def quote_for(slug, review_list):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('lf_reviews_carousel', os.path.join(os.path.dirname(__file__), 'reviews_carousel_data.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    card = D_QUOTES[slug]
+    rid = {c: r for c, r, *_ in mod.CAROUSEL}[card]
+    text, credit = review_list[card - 1]
+    return {'id': rid, 'text': text, 'credit': credit}
+
+
 # F1: /gift's hero picture, under its words (no caption, no price); the tea-light cloned out by the Chief's editor.
 F_GIFT = ('pk-dawn-table-tall', 'The Dawn Table on the treehouse deck, the rope bridge running off into fall gold', '45% 65%')
 
@@ -230,6 +268,82 @@ def f_swap(img, alt):
     return F_EXPERIENCES.get(img, (img, alt)) if on() else (img, alt)
 
 
+# ---- H. The gallery (pages/gallery.py), against today's room names. The route splits "Fire and food" into "The Sky
+# Deck" and "The Fire Circle" and re-cuts three captions; those are words on Mick's page, so until his hash the room
+# keeps its name and holds the Sky Deck's pictures, then the Fire Circle's. Each picture is (file, alt, caption, focus).
+# A picture the gallery shows today keeps its own caption; a picture new to the gallery has none (a caption is a word).
+# Leaving: the phone snapshots of the room, the oven and the deck with the propane tank, the trunk, and six more the
+# route names; held off until he says: aerial-canopy (people on the deck) and aerial-creek.
+def _g(rooms, key, name):
+    """A picture's own (alt, caption) as the gallery has it today."""
+    for k, _, shots in rooms:
+        for n, alt, cap in shots:
+            if n == name:
+                return alt, cap
+    raise KeyError(name)
+
+
+def gallery_rooms(rooms):
+    """The gallery's rooms in the route's order, from today's rooms (key, title, [(file, alt, caption)])."""
+    title = {k: t for k, t, _ in rooms}
+    keep = lambda name, focus='': (name,) + _g(rooms, None, name) + (focus,)
+    new = lambda name, alt, focus='': (name, alt, '', focus)
+    return [
+        ('treehouse', title['treehouse'], [
+            new('ra-aerial-dusk', 'The canvas glowing at dusk, level with the treetops'),
+            new('pk-holler-tall', F_STORY['eq3a2062'][1], '45% 28%'),
+            keep('eq3a0907'), keep('eq3a0161'), keep('eq3a8862'), keep('eq3a9079')]),
+        ('bridges', title['bridges'], [
+            new('ra-bridge-dusk', 'The rope bridge at dusk, strung with lights, the treehouse canvas glowing at its end'),
+            keep('eq3a0943'), keep('aerial-bridge'),
+            new('ra-bridge-green', 'The rope bridge by day, straight on through the green'),
+            keep('eq3a0160'), keep('eq3a0337'), keep('img_0650')]),
+        ('inside', title['inside'], [
+            new('ra-room-wide', 'The queen bed under the ring chandelier, triangle windows onto the forest'),
+            new(A_ROOM[0], A_ROOM[1], '55% 60%')]),
+        ('fire', title['fire'], [
+            new('ra-deck', 'Two chairs on the sky deck, the canvas sweeping up beside them'),
+            new('ra-deck-dusk', 'The canvas glowing at dusk, a chair on the sky deck'),
+            new(A_SPACES['The Sky Deck'][0], A_SPACES['The Sky Deck'][1], '50% 58%'),
+            new('pk-sky-deck-day', H_NEW_ALTS['pk-sky-deck-day'], '50% 62%'),
+            new('pk-pizza-holler', F_EXPERIENCES['eq3a0222'][1]),
+            new(A_SPACES['The Fire Circle'][0], A_SPACES['The Fire Circle'][1], '50% 62%'),
+            new(C_FIRE_AFTERNOON[0], C_FIRE_AFTERNOON[1], '45% 55%')]),
+        ('built', title['built'], [keep('eq3a2149'), new('ra-bridge-end', 'Where the rope bridge meets the deck: the oak through the floor, the beam, the canvas peak'), keep('eq3a2186')]),
+        ('forest', title['forest'], [keep('eq3a0107'), keep('eq3a1665'), keep('eq3a1890'), keep('eq3a0272')]),
+        ('above', title['above'], [
+            ('pk-peaks-from-above', 'From above in fall: the two canvas peaks among orange and yellow leaves', _g(rooms, None, 'aerial-canopy')[1], '60% 50%'),
+            keep('aerial-fall'),
+            new('pk-high-over-holler', H_NEW_ALTS['pk-high-over-holler'], '55% 55%')]),
+    ]
+
+
+# Two alts the route does not give, written by the seat from the pictures, for the Chief's read and Mick's yes.
+H_NEW_ALTS = {
+    'pk-sky-deck-day': 'Two wooden chairs on the Sky Deck by day, the canvas beside them and summer green all around',
+    'pk-high-over-holler': 'From high above in fall: the rope bridge running to the treehouse over the holler',
+}
+
+CSS_GALLERY = '''
+/* ---- presentation, section H: the gallery's tiles square, in a plain grid, each held at its focus point ---- */
+.gl-room--pr .gl-grid { columns: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.gl-room--pr .gl-tile { margin: 0; }
+.gl-room--pr .gl-tile img { aspect-ratio: 1 / 1; object-fit: cover; object-position: var(--lf-focus, 50% 50%); }
+.gl-room--pr .gl-tile figcaption { padding-bottom: 10px; }
+/* an odd one at the end takes the row, so there is no hole */
+.gl-room--pr .gl-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.gl-room--pr .gl-tile:last-child:nth-child(odd) img { aspect-ratio: 2 / 1; }
+@media (min-width: 900px) {
+  .gl-room--pr .gl-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .gl-room--pr .gl-tile:last-child:nth-child(odd) { grid-column: auto; }
+  .gl-room--pr .gl-tile:last-child:nth-child(odd) img { aspect-ratio: 1 / 1; }
+  .gl-room--pr .gl-tile:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .gl-room--pr .gl-tile:last-child:nth-child(3n + 1) img { aspect-ratio: 3 / 1; }
+  .gl-room--pr .gl-tile:last-child:nth-child(3n + 2) { grid-column: span 2; }
+  .gl-room--pr .gl-tile:last-child:nth-child(3n + 2) img { aspect-ratio: 2 / 1; }
+}
+''' if on() else ''
+
 ALTS = {
     'A1 /elopements hero': A_HERO[1],
     'A3 the Rope Bridge card': A_SPACES['The Rope Bridge'][1],
@@ -248,6 +362,9 @@ ALTS = {
     'F19 /experiences, Chapter three': F_EXPERIENCES['eq3a0222'][1],
     'F3 /book, the room under the calendar': F_BOOK_ROOM[1],
     'F1 /gift, under the hero': F_GIFT[1],
+    'H the gallery, the Sky Deck by day (the seat\'s sentence)': H_NEW_ALTS['pk-sky-deck-day'],
+    'H the gallery, high over the holler (the seat\'s sentence)': H_NEW_ALTS['pk-high-over-holler'],
+    'H the gallery, From above lead': 'From above in fall: the two canvas peaks among orange and yellow leaves',
     'F22 /experiences, Beyond the stay': F_EXPERIENCES['img_2546'][1],
     'F16 /our-story, the pair under "Then the real work began"': F_STORY['eq3a2062'][1],
     'D1 Elope in Dahlonega, hero': D_HEROES['elope-in-dahlonega'][1],

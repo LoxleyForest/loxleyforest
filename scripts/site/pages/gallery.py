@@ -8,6 +8,7 @@ Built by scripts/site/build_v2.py (this module is loaded as a page module).
 import os
 
 import build_v2 as B
+import presentation as P
 
 # Phones take the 800 copy of a lead photograph (about twice the screen's width in CSS pixels),
 # not the 1600: the lazy-load margin pulls the first room in before any scroll, and the page
@@ -80,6 +81,24 @@ def shot(name, alt, caption, sizes, cls):
             f'<figcaption>{caption}</figcaption></figure>')
 
 
+def room_pr(key, title, shots):
+    """A room as the presentation route's section H draws it, on only: the lead as today, the rest square tiles in a plain
+    grid, each held at its focus point; a caption only where the picture has one."""
+    def one(name, alt, caption, focus, sizes, cls):
+        cap = f'<figcaption>{caption}</figcaption>' if caption else ''
+        return (f'<figure class="{cls}"{P.hold(focus)}><a href="{full(P.file_for(name))}" class="gl-tap">{B.pic(name, alt, sizes)}</a>{cap}</figure>')
+    lead, rest = shots[0], shots[1:]
+    tiles = '\n          '.join(one(*s, TILE, 'gl-tile') for s in rest)
+    return f'''    <section class="gl-room gl-room--pr" id="{key}" aria-labelledby="{key}-h">
+      <div class="gl-room__head lf-rise"><p class="lf-eyebrow">{len(shots)} photographs</p><h2 class="lf-h2" id="{key}-h">{title}</h2></div>
+      {one(*lead, LEAD, 'gl-lead lf-rise')}
+      <div class="gl-grid">
+          {tiles}
+      </div>
+    </section>
+'''
+
+
 def room(key, title, shots):
     lead, rest = shots[0], shots[1:]
     tiles = '\n          '.join(shot(n, a, c, TILE, 'gl-tile') for n, a, c in rest)
@@ -99,6 +118,10 @@ def page_gallery():
                             '  <link rel="preload" as="image" type="image/webp" href="images/v2/eq3a0906-800.webp" media="(max-width: 767px)" fetchpriority="high">')
     nav = ''.join(f'<a href="#{k}">{t}</a>' for k, t, _ in ROOMS)
     rooms = '\n'.join(room(*r) for r in ROOMS)
+    if P.on():   # section H: the route's order, the leaving pictures gone, square tiles
+        new_rooms = P.gallery_rooms(ROOMS)
+        nav = ''.join(f'<a href="#{k}">{t}</a>' for k, t, _ in new_rooms)
+        rooms = '\n'.join(room_pr(*r) for r in new_rooms)
     body = f'''
     <!-- ========== HERO ========== -->
     <section class="lf-hero lf-hero--page" aria-label="Gallery">
@@ -167,3 +190,6 @@ CSS = '''
   .gl-tile figcaption { font-size: 1.15rem; }
 }
 '''
+
+# Section H's grid rides only while the presentation switch is on ('' while off).
+CSS += P.CSS_GALLERY

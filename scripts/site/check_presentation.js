@@ -228,6 +228,31 @@ srv.listen(0, '127.0.0.1', async () => {
     check(/pk-fire-circle-chairs/.test(rom) && !/img_1717/.test(rom), 'F12: the romantic page\'s evening block shows the two chairs at the fire');
     for (const n of ['treehouses', 'experiences', 'book']) { const w = await open('/' + n, true); await walk(w.page); const named = (read(n + '.html').match(/images\/[A-Za-z0-9_\/.-]+\.(?:webp|jpg|png|svg)/g) || []).filter((f, i, l) => l.indexOf(f) === i); const gone = named.filter((f) => !fs.existsSync(path.join(ROOT, f))); check(gone.length === 0 && w.st.missing.length === 0 && await w.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'F: every picture /' + n + ' names is on disk (' + named.length + '), none asked for and missing, nothing off the side of a phone' + (gone.length ? ': ' + gone.join(' ') : '')); if (n === 'treehouses') { await w.page.evaluate(() => { const a = document.querySelector('main .lf-hero a.lf-btn'); a.click(); }); await w.page.waitForTimeout(1500); check(await w.page.evaluate(() => location.pathname === '/treehouses' && document.querySelector('#book').getBoundingClientRect().top < window.innerHeight), 'F6: the hero\'s button lands on the calendar on the same page'); } await w.ctx.close(); }
 
+    // ================= F13 and F24: the romantic page's quote, and /reviews opening on the carousel's whole reviews
+    check(/ps-quote"><blockquote><p>“My husband and I enjoyed a much-needed kid-free weekend/.test(rom) && /bridge lights glowing through the rain at night/.test(rom), 'F13: the romantic page\'s quote is the rain and the bridge lights, word for word as /book shows it');
+    const rvCards = (rvp.match(/<li><figure class="lf-gr__card">[\s\S]*?<\/figure><\/li>/g) || []);
+    check(rvCards.length === 96 + 13 && /honeymoon/.test(rvCards[0]) && !/ \.\.\. /.test(rvCards.slice(0, 13).join('')), 'F24: /reviews opens on thirteen of the carousel\'s fourteen as whole reviews (no excerpt marks), the honeymoon stay first; ' + rvCards.length + ' in all');
+    check(!/AB&amp;B|AB&B/.test(rvp), 'F24: the one carousel review whose whole text names a platform stays off /reviews');
+
+    // ================= H. the gallery
+    const gal = read('gallery.html');
+    const leaving = ['img_0823', 'img_0828', 'img_0831', 'img_0838_3', 'img_1717', 'img_2546', 'img_2752', 'eq3a0222', 'eq3a0946', 'eq3a2008', 'eq3a0154', 'img_2726', 'eq3a2062', 'aerial-sunset', 'aerial-canopy', 'aerial-creek'];
+    const galBody = gal.slice(gal.indexOf('gl-rooms'), gal.indexOf('</main>'));
+    const still = leaving.filter((n) => new RegExp('v2/' + n + '-(800|1600)').test(galBody.slice(0, galBody.lastIndexOf('class="lf-bg"') === -1 ? galBody.length : galBody.lastIndexOf('class="lf-bg"'))));
+    check(still.length === 0, 'H: the leaving pictures and the two held ones are in no room (' + (still.join(', ') || 'none') + ')');
+    const roomOrder = (gal.match(/<section class="gl-room gl-room--pr" id="([a-z]+)"/g) || []).map((m) => m.match(/id="([a-z]+)"/)[1]).join(',');
+    check(roomOrder === 'treehouse,bridges,inside,fire,built,forest,above', 'H: the rooms in the route\'s order, under today\'s names (' + roomOrder + ')');
+    const leads = (gal.match(/<figure class="gl-lead lf-rise"[^>]*><a href="images\/v2\/([a-z0-9_-]+)-(?:800|1600)\.webp"/g) || []).map((m) => m.match(/v2\/([a-z0-9_-]+)-(?:800|1600)/)[1]).join(',');
+    check(leads === 'ra-aerial-dusk,ra-bridge-dusk,pk-room-wide,ra-deck,eq3a2149,eq3a0107,pk-peaks-from-above', 'H: each room opens on its routed picture (' + leads + ')');
+    v = await open('/gallery', true); page = v.page;
+    await walk(page);
+    const tiles = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.gl-room--pr .gl-tile img'), (i) => { const r = i.getBoundingClientRect(); return { sq: Math.abs(r.width - r.height) < 2 || Math.abs(r.width - 2 * r.height) < 3, w: i.naturalWidth, alt: i.alt }; }));
+    check(tiles.length >= 20 && tiles.every((t) => t.sq && t.w > 0 && t.alt), 'H: ' + tiles.length + ' tiles, every one square (or a wide last one), loaded, with its alt');
+    const holes = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.gl-room--pr .gl-grid'), (g) => { const t = g.querySelectorAll('.gl-tile'); const last = t[t.length - 1].getBoundingClientRect(), gr = g.getBoundingClientRect(); return Math.abs(last.right - gr.right) < 3; }));
+    check(holes.every(Boolean), 'H: no room ends with a hole in its grid on a phone');
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && v.st.missing.length === 0, 'H: nothing off the side of a phone, no file missing');
+    await v.ctx.close();
+
     check(errors.length === 0, 'no script error (' + errors.join(' | ') + ')');
   } catch (e) { bad++; console.log('  FAIL the check itself: ' + (e && e.stack || e)); }
   await browser.close(); srv.close();
