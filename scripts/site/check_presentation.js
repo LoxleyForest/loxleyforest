@@ -54,8 +54,8 @@ srv.listen(0, '127.0.0.1', async () => {
     check(v.st.first < 1000000, 'A: the first view on a phone is under 1 MB (' + Math.round(v.st.first / 1024) + ' KB)');
     await walk(page);
     const sp = await pics(page, '.lf-space img');
-    check(sp.length === 3 && sp[0].src.indexOf('pk-bridge-summer') > 0 && sp[1].src.indexOf('pk-fire-circle-chairs') > 0 && sp[2].src.indexOf('pk-sky-deck-blue-hour') > 0, 'A3 to A5: the three ceremony spaces carry the picks');
-    check(sp[0].pos === '50% 45%' && sp[1].pos === '50% 62%' && sp[2].pos === '50% 58%' && sp.every((s) => s.alt && s.w > 0), 'A3 to A5: each held at its focus point, each with its alt, each loaded');
+    check(sp.length === 3 && sp[0].src.indexOf('pk-bridge-summer') > 0 && sp[1].src.indexOf('pk-fire-dressed-1') > 0 && sp[2].src.indexOf('pk-sky-deck-blue-hour') > 0, 'A3 to A5: the three ceremony spaces carry the picks');
+    check(sp[0].pos === '50% 45%' && sp[1].pos === '50% 55%' && sp[2].pos === '50% 58%' && sp.every((s) => s.alt && s.w > 0), 'A3 to A5: each held at its focus point, each with its alt, each loaded');
     const extra = await page.evaluate(() => { const q = (s) => document.querySelector(s); const room = q('.lf-pr-room'), wide = q('.lf-pr-wide'), ask = q('.lf-pr-ask'); const after = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); return { room: !!room && room.previousElementSibling.classList.contains('lf-el-coda'), wide: after(q('#packages'), wide) && after(wide, q('.lf-reviews')), ask: !!ask && !!ask.closest('#inquiry') && after(ask, q('#inquiry form')), band: !!document.querySelector('#wedding img') }; });
     check(extra.room, 'A6: the room sits under the coda');
     check(extra.wide, 'A7: the treehouse at dusk sits between the cards and the reviews');
@@ -137,7 +137,7 @@ srv.listen(0, '127.0.0.1', async () => {
     for (const n of ['your-day.html', 'elopement-offer.html']) {
       const h = read(n);
       const sets = {}; (h.match(/<template data-eo-photos="[^"]+">[\s\S]*?<\/template>/g) || []).forEach((t) => { sets[t.match(/data-eo-photos="([^"]+)"/)[1]] = (t.match(/<img src="\/?images\/v2\/([a-z0-9_-]+)-800\.webp"/g) || []).map((m) => m.match(/v2\/([a-z0-9_-]+)-800/)[1]); });
-      check(JSON.stringify(sets) === JSON.stringify({ 'the-crossing': ['ra-bridge-dusk', 'pk-last-planks', 'ra-deck-dusk', 'pk-room-day'], 'the-vow': ['pk-fire-circle-afternoon', 'pk-sky-deck-blue-hour', 'ra-bridge-dusk', 'pk-room-day'], 'the-falls': ['waterfall-falls', 'pk-last-planks', 'ra-deck-dusk', 'pk-room-day'], 'firelight': ['pk-fire-circle-chairs', 'pk-sky-deck-blue-hour', 'ra-bridge-dusk', 'pk-room-day'] }), 'C: ' + n + ' carries the four sets as routed (C1 to C7)');
+      check(JSON.stringify(sets) === JSON.stringify({ 'the-crossing': ['ra-bridge-dusk', 'pk-last-planks', 'ra-deck-dusk', 'pk-room-day'], 'the-vow': ['pk-fire-dressed-2', 'pk-sky-deck-blue-hour', 'ra-bridge-dusk', 'pk-room-day'], 'the-falls': ['waterfall-falls', 'pk-last-planks', 'ra-deck-dusk', 'pk-room-day'], 'firelight': ['pk-fire-dressed-3', 'pk-sky-deck-blue-hour', 'ra-bridge-dusk', 'pk-room-day'] }), 'C: ' + n + ' carries the four sets as routed (C1 to C7)');
       check(!/img_1717|img_2546|aerial-bridge|v2\/ra-room-(800|1600)/.test(h), 'C: ' + n + ' names neither phone snapshot, nor the old aerial, nor the tall room');
       const files = (h.match(/images\/v2\/[a-z0-9_-]+\.(?:webp|jpg)/g) || []).filter((f, i, a) => a.indexOf(f) === i);
       const gone = files.filter((f) => !fs.existsSync(path.join(ROOT, f)));
@@ -159,7 +159,7 @@ srv.listen(0, '127.0.0.1', async () => {
     const dah = read('elope-in-dahlonega.html'), atl = read('eloping-from-atlanta.html'), xmas = read('christmas-new-years-elopement.html'), prop = read('where-to-propose-north-georgia.html');
     check(!/eq3a0154|img_0831/.test(dah) && /pk-room-day-wide/.test(dah), 'D1, D2: Dahlonega drops the trunk and the phone shot of the bed; the room by day is in the treehouse block');
     check(!/aerial-canopy|aerial-bridge|eq3a2149/.test(atl) && /pk-holler-reveal/.test(atl) && /ra-bridge-end/.test(atl), 'D3 to D5: Atlanta drops the people on the deck, the old aerial and the tarp');
-    check(/eq3a8862/.test(xmas) && /pk-fire-circle-chairs/.test(xmas) && xmas.indexOf('hero-bridge') < xmas.indexOf('eq3a8862'), 'D6, D7: Christmas opens on the lit canvas, the fog is in the December block, the two chairs at the fire');
+    check(/eq3a8862/.test(xmas) && /pk-fire-dressed-5/.test(xmas) && xmas.indexOf('hero-bridge') < xmas.indexOf('eq3a8862'), 'D6, D7: Christmas opens on the lit canvas, the fog is in the December block, the dressed Fire Circle in its block');
     check(!/ridge-sunset|eq3a0272|aerial-creek|img_2726/.test(prop) && /ra-bridge-dusk/.test(prop), 'D8 to D10: Where to propose shows no Loxley picture under another place\'s name');
     check(!/Which treehouse|Coming Soon/.test(prop) && /name="treehouse" value=""/.test(prop) && /href="\/elopements"><span>/.test(prop), 'D14: the stay form asks no "Which treehouse?", and "Read on" offers the elopements page');
     const all = fs.readdirSync(ROOT).filter((n) => n.endsWith('.html'));
@@ -212,7 +212,7 @@ srv.listen(0, '127.0.0.1', async () => {
     check(/pk-room-day-800\.webp/.test(th) && !/ra-room-p684x855|v2\/ra-room-(800|1600)\.webp/.test(th), 'F7: the tall room on /treehouses is the room by day');
     check(/eq3a1665/.test(th) && !/img_2546/.test(th), 'F9: "Treehouse two" on /treehouses does not show Treehouse one');
     for (const [n, h] of [['/treehouses', th], ['/book', bk]]) check((h.match(/class="lf-rv__card"/g) || []).length === 12 && /aria-label="1 of 12"><blockquote class="lf-rv__quote"><p>[^<]*10th anniversary/.test(h), 'F14: ' + n + ' carries the home page\'s twelve reviews in its order');
-    check(/pk-lit-bridge/.test(ex) && /pk-fire-circle-chairs/.test(ex) && /pk-pizza-holler/.test(ex) && /eq3a0943/.test(ex) && !/eq3a0946|img_1717|eq3a0222/.test(ex), 'F18 to F21: /experiences\' chapters one, three, four and five carry the routed pictures');
+    check(/pk-lit-bridge/.test(ex) && /pk-fire-dressed-9/.test(ex) && /pk-pizza-holler/.test(ex) && /eq3a0943/.test(ex) && !/eq3a0946|img_1717|eq3a0222/.test(ex), 'F18 to F21: /experiences\' chapters one, three, four and five carry the routed pictures');
     check(/eq3a0337/.test(ex) && !/pk-treemail-box/.test(ex), 'F23 dropped (the Chief): the TreeMail card keeps main\'s picture, so the box shows once, on "The Letter", when atlanta-hero merges');
     const order = ['id="book"', 'lf-pr-bookroom', 'A DAY IN THE CANOPY', 'lf-reviews"', 'id="inquiry"'].map((t) => bk.indexOf(t));
     check(order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])) && /pk-room-day-wide/.test(bk), 'F3, F4: /book runs the calendar, the room, "A day in the canopy", the reviews, then the request form last');
@@ -225,7 +225,7 @@ srv.listen(0, '127.0.0.1', async () => {
     const withRoom = ['index.html', 'treehouses.html', 'romantic-getaways-near-atlanta.html'].filter((n) => /pk-room-wide-(800|1600)\.webp/.test(read(n)));
     check(withRoom.length === 3 && all.every((n) => !/<img[^>]*v2\/ra-room-wide-(800|1600)\.webp/.test(read(n))), 'the wide room with its cord cloned out shows on the home page (E1), the treehouse page (F8) and the romantic page (F11); the uncleaned file is in no picture tag');
     check(!/lf-gr__by">\u2014 /.test(rvp) && /lf-gr__by">[A-Z]/.test(rvp), 'F24, the dash: no long dash before a credit on /reviews');
-    check(/pk-fire-circle-chairs/.test(rom) && !/img_1717/.test(rom), 'F12: the romantic page\'s evening block shows the two chairs at the fire');
+    check(/pk-fire-dressed-9/.test(rom) && !/img_1717/.test(rom), 'F12: the romantic page\'s evening block shows the Fire Circle as it is now, with its stump seats');
     for (const n of ['treehouses', 'experiences', 'book']) { const w = await open('/' + n, true); await walk(w.page); const named = (read(n + '.html').match(/images\/[A-Za-z0-9_\/.-]+\.(?:webp|jpg|png|svg)/g) || []).filter((f, i, l) => l.indexOf(f) === i); const gone = named.filter((f) => !fs.existsSync(path.join(ROOT, f))); check(gone.length === 0 && w.st.missing.length === 0 && await w.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'F: every picture /' + n + ' names is on disk (' + named.length + '), none asked for and missing, nothing off the side of a phone' + (gone.length ? ': ' + gone.join(' ') : '')); if (n === 'treehouses') { await w.page.evaluate(() => { const a = document.querySelector('main .lf-hero a.lf-btn'); a.click(); }); await w.page.waitForTimeout(1500); check(await w.page.evaluate(() => location.pathname === '/treehouses' && document.querySelector('#book').getBoundingClientRect().top < window.innerHeight), 'F6: the hero\'s button lands on the calendar on the same page'); } await w.ctx.close(); }
 
     // ================= F13 and F24: the romantic page's quote, and /reviews opening on the carousel's whole reviews
@@ -233,6 +233,10 @@ srv.listen(0, '127.0.0.1', async () => {
     const rvCards = (rvp.match(/<li><figure class="lf-gr__card">[\s\S]*?<\/figure><\/li>/g) || []);
     check(rvCards.length === 96 + 13 && /honeymoon/.test(rvCards[0]) && !/ \.\.\. /.test(rvCards.slice(0, 13).join('')), 'F24: /reviews opens on thirteen of the carousel\'s fourteen as whole reviews (no excerpt marks), the honeymoon stay first; ' + rvCards.length + ' in all');
     check(!/AB&amp;B|AB&B/.test(rvp), 'F24: the one carousel review whose whole text names a platform stays off /reviews');
+
+    // ================= The Fire Circle as it is now (the Chief, 2026-12-17)
+    check(all.concat(['css/v2-pages.css']).every((n) => !/pk-fire-circle-(chairs|afternoon)/.test(read(n))) && !fs.existsSync(path.join(ROOT, 'images/v2/pk-fire-circle-chairs-800.webp')) && !fs.existsSync(path.join(ROOT, 'images/v2/pk-fire-circle-afternoon-800.webp')), 'the two chairs at a fire are on no page and their files are off the branch');
+    check(['elopements.html', 'your-day.html', 'christmas-new-years-elopement.html', 'experiences.html', 'romantic-getaways-near-atlanta.html', 'gallery.html'].every((n) => /pk-fire-dressed-\d-800\.webp/.test(read(n))) && all.every((n) => !/v2\/img_1717/.test(read(n)) || !/pk-fire-dressed/.test(read(n))), 'every Fire Circle slot carries one of his dressed frames (the card, the picker, Christmas, chapter five, the romantic page, the gallery)');
 
     // ================= H. the gallery
     const gal = read('gallery.html');

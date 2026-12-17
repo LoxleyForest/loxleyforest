@@ -29,14 +29,26 @@ def on():
     return PRESENTATION or PREVIEW
 
 
+# THE FIRE CIRCLE AS IT IS NOW (the Chief, 2026-12-17, on Mick's word): the two chairs before a fire are no longer what is
+# there (a log bench and stumps now), so that picture leaves every page, and his own frames of the circle dressed at dusk
+# on Dec 12 (stumps, lanterns lit, a wreath) take every Fire Circle slot. No person is in any of them. The alts are the
+# seat's plain sentences of what is in each frame, for his yes; none says the circle is dressed so for every couple.
+FIRE = {
+    1: ('pk-fire-dressed-1', 'The stone Fire Circle at dusk: lanterns lit on cut stumps, greenery around the ring, a wreath strung with small lights'),
+    2: ('pk-fire-dressed-2', 'The Fire Circle at dusk from a step back, lanterns glowing on stumps along its edge and a lit wreath behind'),
+    3: ('pk-fire-dressed-3', 'The Fire Circle at blue hour, a row of lit lanterns and a lit wreath beyond the stone ring'),
+    5: ('pk-fire-dressed-5', 'Lit lanterns on cut stumps with greenery along the edge of the Fire Circle, bare winter woods behind'),
+    7: ('pk-fire-dressed-7', 'A wreath strung with small lights between two lit lanterns at the edge of the Fire Circle'),
+    8: ('pk-fire-dressed-8', 'Three lit lanterns on cut stumps among pine and magnolia leaves'),
+    9: ('pk-fire-dressed-9', 'The Fire Circle from the path at dusk: stump seats, lanterns lit, a tree platform above'),
+}
+
 # ---- A. /elopements: the pictures
 A_HERO = ('pk-dusk-bridge', 'On the rope bridge at dusk, the lit rails leading to the glowing treehouse', '55% 50%')        # A1
 A_SHARE = 'images/v2/pk-dusk-bridge-share.jpg'                                                                             # A2, 1200 x 630
 A_SPACES = {                                                                                                               # A3 to A5, by the card's title
     'The Rope Bridge': ('pk-bridge-summer', 'Straight down the rope bridge through summer green, the canvas peak waiting at the far end', '50% 45%'),
-    # A4 may change to one of Mick's own Dec 12 lantern frames if he says the circle is dressed so for every couple
-    # (the Chief, 2026-12-16): a one-file swap, this line.
-    'The Fire Circle': ('pk-fire-circle-chairs', 'Two chairs before a fire in the stone Fire Circle, fall color all around', '50% 62%'),
+    'The Fire Circle': FIRE[1] + ('50% 55%',),   # A4: his own dressed frame, straight on
     'The Sky Deck': ('pk-sky-deck-blue-hour', 'Two chairs on the Sky Deck at blue hour, the canvas window glowing, the lit bridge beyond', '50% 58%'),
 }
 A_ROOM = ('pk-room-day', 'The room by day: the queen bed, the ring chandelier, triangle windows full of oaks', '55% 60%')   # A6
@@ -48,8 +60,8 @@ A_ASK = ('pk-lit-bridge', 'The rope bridge at dusk, lit on both rails, the aisle
 C_BRIDGE_DUSK = ('ra-bridge-dusk', 'The rope bridge at dusk, the treehouse lit at its far end', '')   # as the page has it
 C_DECK_DUSK = ('ra-deck-dusk', 'The deck at dusk, sixty feet up', '')                                  # as the page has it
 C_PLANKS = ('pk-last-planks', 'The last planks of the rope bridge onto the deck in late golden sun', '50% 35%')   # C1, C4
-C_FIRE_AFTERNOON = ('pk-fire-circle-afternoon', 'Two chairs at the Fire Circle in the afternoon, the woods closing in', '45% 55%')   # C2
-C_FIRE = A_SPACES['The Fire Circle']    # C5: the A4 cut
+C_FIRE_AFTERNOON = FIRE[2] + ('50% 55%',)   # C2, The Vow's first picture: the circle from a step back
+C_FIRE = FIRE[3] + ('50% 55%',)         # C5, Firelight's first picture: the circle at blue hour
 C_DECK = A_SPACES['The Sky Deck']       # C3, C6: the A5 cut
 C_PHOTOS = {
     'the-crossing': [C_BRIDGE_DUSK, C_PLANKS, C_DECK_DUSK, A_ROOM],
@@ -71,11 +83,11 @@ D_BLOCKS = {   # block: (file or None for no picture, alt, focus)
     'bridge': ('pk-holler-reveal', 'From the air: the rope bridge spanning the holler to the treehouse, yellow leaves framing it', '40% 50%'),     # D4
     'who-we-are': ('ra-bridge-end', 'Where the rope bridge meets the deck: the oak through the floor, the beam, the canvas peak', ''),             # D5
     'december': ('eq3a8862', 'The treehouse canvas in thick fog among bare trees', ''),                                                            # D6
-    'christmas-fire': A_SPACES['The Fire Circle'],                                                                                                 # D7: the A4 cut
+    'christmas-fire': FIRE[5] + ('50% 60%',),                                                                                                 # D7: the A4 cut
     'propose-sunrise': (None, '', ''),                                                                                                             # D9: Loxley's own trail under another place's name
     'propose-water': (None, '', ''),                                                                                                               # D9: Loxley's own creek under another place's name
     'romantic-stay': ('ra-room-wide', 'The queen bed under the ring chandelier, triangle windows onto the forest', ''),                             # F11: the bed where the page talks about sleep (pic() serves the cleaned copy)
-    'romantic-evening': ('pk-fire-circle-chairs', 'Two chairs at the Fire Circle, a ring of boulders in the fall woods', '50% 62%'),                 # F12: the romantic page's evening block
+    'romantic-evening': FIRE[9] + ('45% 55%',),   # F12: the romantic page's evening block, the circle with its stump seats (a stay page: the frame that shows the seats, not the wreath)
     'propose-here': ('ra-bridge-dusk', 'The rope bridge at dusk, strung with lights, the treehouse canvas glowing at its end', ''),                # D10
 }
 D_ORDER = {'elope-in-dahlonega': ['dahlonega-aisle', 'treehouse', 'dahlonega-found', 'dahlonega-town', 'how-it-works']}   # D11: the aisle is screen 2
@@ -180,7 +192,7 @@ SLOTS['F7'] = A_ROOM   # /treehouses, the tall room: the room by day, where the 
 F_EXPERIENCES = {
     'eq3a0943': ('pk-lit-bridge', 'The rope bridge at dusk, straight down the planks, small warm lights on both rails'),        # F18 Chapter one, The Crossing
     'eq3a0946': ('eq3a0943', 'The rope bridge at night, its lights against bare branches and a night sky'),                      # F20 Chapter four, After Dark
-    'img_1717': ('pk-fire-circle-chairs', 'Two chairs at the Fire Circle, a ring of boulders in the fall woods'),                # F21 Chapter five, Fireside Cooking
+    'img_1717': FIRE[9],   # F21 Chapter five, Fireside Cooking: the circle with its stump seats
     # F23 (the TreeMail card) is NOT here, by the Chief's ruling of 2026-12-16: branch atlanta-hero puts the TreeMail box on
     # "The Letter", so this card keeps main's picture and the box shows once on the page.
     'img_2546': ('pk-dawn-table-deck', 'The Dawn Table on the deck, carried across the bridge, fall color beyond'),               # F22 "Beyond the stay" (the tea-light cloned out by the Chief's editor)
@@ -307,8 +319,7 @@ def gallery_rooms(rooms):
             new(A_SPACES['The Sky Deck'][0], A_SPACES['The Sky Deck'][1], '50% 58%'),
             new('pk-sky-deck-day', H_NEW_ALTS['pk-sky-deck-day'], '50% 62%'),
             new('pk-pizza-holler', F_EXPERIENCES['eq3a0222'][1]),
-            new(A_SPACES['The Fire Circle'][0], A_SPACES['The Fire Circle'][1], '50% 62%'),
-            new(C_FIRE_AFTERNOON[0], C_FIRE_AFTERNOON[1], '45% 55%')]),
+            new(*FIRE[2]), new(*FIRE[7]), new(*FIRE[8]), new(*FIRE[5], '50% 62%')]),
         ('built', title['built'], [keep('eq3a2149'), new('ra-bridge-end', 'Where the rope bridge meets the deck: the oak through the floor, the beam, the canvas peak'), keep('eq3a2186')]),
         ('forest', title['forest'], [keep('eq3a0107'), keep('eq3a1665'), keep('eq3a1890'), keep('eq3a0272')]),
         ('above', title['above'], [
@@ -345,20 +356,24 @@ CSS_GALLERY = '''
 ''' if on() else ''
 
 ALTS = {
+    'the Fire Circle dressed, frame 1 (the seat\'s sentence)': FIRE[1][1],
+    'the Fire Circle dressed, frame 2 (the seat\'s sentence)': FIRE[2][1],
+    'the Fire Circle dressed, frame 3 (the seat\'s sentence)': FIRE[3][1],
+    'the Fire Circle dressed, frame 5 (the seat\'s sentence)': FIRE[5][1],
+    'the Fire Circle dressed, frame 7 (the seat\'s sentence)': FIRE[7][1],
+    'the Fire Circle dressed, frame 8 (the seat\'s sentence)': FIRE[8][1],
+    'the Fire Circle dressed, frame 9 (the seat\'s sentence)': FIRE[9][1],
     'A1 /elopements hero': A_HERO[1],
     'A3 the Rope Bridge card': A_SPACES['The Rope Bridge'][1],
-    'A4 the Fire Circle card': A_SPACES['The Fire Circle'][1],
     'A5 the Sky Deck card': A_SPACES['The Sky Deck'][1],
     'A6 the room, under the coda': A_ROOM[1],
     'A7 the treehouse at dusk, full width': A_WIDE[1],
     'A8 the lit bridge, at the bottom form': A_ASK[1],
     'C1 and C4 /your-day, the last planks': C_PLANKS[1],
-    'C2 /your-day, the Fire Circle in the afternoon': C_FIRE_AFTERNOON[1],
     'E3 home, Chapter One': SLOTS['E3'][1],
     'E6 home and /treehouses, Treehouse two': SLOTS['E6'][1],
     'F18 /experiences, Chapter one': F_EXPERIENCES['eq3a0943'][1],
     'F20 /experiences, Chapter four': F_EXPERIENCES['eq3a0946'][1],
-    'F21 /experiences, Chapter five (and F12)': F_EXPERIENCES['img_1717'][1],
     'F19 /experiences, Chapter three': F_EXPERIENCES['eq3a0222'][1],
     'F3 /book, the room under the calendar': F_BOOK_ROOM[1],
     'F1 /gift, under the hero': F_GIFT[1],

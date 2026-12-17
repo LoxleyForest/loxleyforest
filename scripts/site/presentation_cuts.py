@@ -111,12 +111,6 @@ def a3():
     write(im, 'pk-bridge-summer')
 
 
-def a4():
-    """A4 the Fire Circle card: 7 percent off the left edge, for the plate on the rock."""
-    im = load(os.path.join(PICKS, '8-best-of', '04-fall-fire-circle-two-chairs-5P3A3732.jpg'))
-    write(band(im, left=0.07), 'pk-fire-circle-chairs')
-
-
 def a5():
     """A5 the Sky Deck card: the whole upright frame."""
     write(load(os.path.join(PICKS, '8-best-of', '09-summer-sky-deck-blue-hour-4W6A8070.jpg')), 'pk-sky-deck-blue-hour')
@@ -145,16 +139,6 @@ def a8():
 def c1():
     """C1 the last planks onto the deck (4W6A8016-HDR, chosen over its twin 8012): the whole upright frame."""
     write(load(os.path.join(PICKS, '8-best-of', '11-summer-last-planks-onto-deck-4W6A8016-HDR.jpg')), 'pk-last-planks')
-
-
-def c2():
-    """C2 the Fire Circle in the afternoon (5P3A3727): the route's band, 52 to 96 percent of the height, but from 25
-    percent of the width, not the full width. The route asks for the hatchet and the plate on the left rock to be
-    cloned out; there is no cloning tool on this box and the two lie across rock, leaves and gravel, which the small
-    fill used for the room's cord would smear. Cutting the left quarter takes the rock, the hatchet and the plate out
-    whole and keeps both chairs and the fire. If an editor clones the original by hand, set left back to 0."""
-    im = load(os.path.join(PICKS, '3-your-day', '01-fall-fire-circle-afternoon-5P3A3727.jpg'))
-    write(band(im, left=0.25, top=0.52, bottom=0.96), 'pk-fire-circle-afternoon')
 
 
 def d1():
@@ -255,7 +239,19 @@ def h_high():
     write(load(os.path.join(PICKS, '8-best-of', '10-fall-high-drone-over-holler-DJI_20261103060343_0036_D.jpg')), 'pk-high-over-holler')
 
 
-CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E3': e3, 'F1': f1, 'F22': f22, 'ROOM': room_wide, 'F16': f16, 'F17': f17, 'F19': f19, 'F23': f23, 'HA': h_above, 'HD': h_deck_day, 'HH': h_high}
+DRESSED = os.path.join(PICKS, '9-fire-circle-dressed-dec-12')
+DRESSED_FILES = {1: '1-hero-straight-on.jpg', 2: '2-hero-straight-on-wider.jpg', 3: '3-ad-page-blue-hour-a.jpg', 5: '5-pin-tall-a.jpg',
+                 7: '7-altar-wreath-between-lanterns.jpg', 8: '8-detail-three-lanterns.jpg', 9: '9-context-tree-platform-above.jpg'}
+
+
+def dressed():
+    """The Fire Circle as it is now, dressed, at dusk on Dec 12: Mick's own frames (the Chief, 2026-12-17, on his word that
+    the two chairs at a fire are no longer what is there). No person in any. Each whole, as shot: pk-fire-dressed-<n>."""
+    for n, f in DRESSED_FILES.items():
+        write(load(os.path.join(DRESSED, f)), f'pk-fire-dressed-{n}')
+
+
+CUTS = {'A1': a1, 'A3': a3, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E3': e3, 'F1': f1, 'F22': f22, 'ROOM': room_wide, 'F16': f16, 'F17': f17, 'F19': f19, 'F23': f23, 'FIRE': dressed, 'HA': h_above, 'HD': h_deck_day, 'HH': h_high}
 
 if __name__ == '__main__':
     for key in (sys.argv[1:] or list(CUTS)):
