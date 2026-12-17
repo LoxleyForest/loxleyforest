@@ -232,7 +232,8 @@ def words(s):
 def load(folder=DATA_DIR):
     def read(name):
         return json.load(open(os.path.join(folder, name), encoding='utf-8'))
-    return {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
+    import presentation   # scripts/site/presentation.py, section D: its overlay over the data, on only (no change while off)
+    return presentation.apply_pseo({'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')})
 
 
 def slug_of(p):
@@ -776,7 +777,7 @@ def block_html(data, name, i):
         return f'''
     <section class="lf-sec {tone} ps-block"{label}>
       <div class="lf-wrap lf-split{flip}">
-        <figure class="lf-photo lf-photo--tall lf-rise">{pic}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise"{' style="--lf-focus: ' + b['focus'] + '"' if b.get('focus') else ''}>{pic}</figure>
         <div>
           {eyebrow}
           {h2}
@@ -909,25 +910,13 @@ def body_html(data, p, linkable):
             out += quote_html(p)
     if len(p['blocks']) < 2 and p['quote']:
         out += quote_html(p)
-    out += facts_html(data, p) + faq_html(p)
+    import presentation
+    late = presentation.on()   # D12: the facts and their sources go below the form, so the form starts screens higher
+    out += ('' if late else facts_html(data, p)) + faq_html(p)
     if p['form'] == 'booking':
         out += '\n' + B.final_call('/book')
-    out += door_html(p) + inquiry(data, p) + related_html(data, p, linkable)
+    out += inquiry(data, p) + (facts_html(data, p) if late else '') + related_html(data, p, linkable)
     return out
-
-
-def door_html(p):
-    """W1's "See your day" door on the three landing pages the plan names (open-door.md 1.5; scripts/site/w1.py
-    DOOR_PAGES), to /your-day set to The Vow: the package key alone on the address, no src, no utm. Off, nothing."""
-    import w1
-    if not (w1.on() and p['form'] == 'elopement' and p['slug'] in w1.DOOR_PAGES):
-        return ''
-    return f'''
-    <!-- ========== THE DOOR: /your-day, set to The Vow (W1) ========== -->
-    <section class="lf-sec lf-light lf-center ps-door" aria-label="{attr(w1.WORDS['elopements']['door'])}">
-      <div class="lf-wrap"><p class="lf-actions lf-rise"><a href="/your-day?package=the-vow" class="lf-btn">{B.ACORN}{esc(w1.WORDS['elopements']['door'])}</a></p></div>
-    </section>
-'''
 
 
 def page_fn(data, p, linkable, banner=None):
@@ -996,8 +985,6 @@ PAGES = [page_fn(DATA, p, _LINKABLE) for p in BUILT]
 AFTER = [lambda: report(VERDICT), write_sitemap, take_down]
 
 CSS = '''
-.ps-door { padding-top: 0; }
-.ps-door .lf-actions { justify-content: center; }
 .ps-crumbs { background: var(--linen); border-bottom: 1px solid rgba(61, 50, 40, 0.12); padding: 0 var(--pad-x); }
 .ps-crumbs ol { list-style: none; max-width: 1200px; margin: 0 auto; padding: 10px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-family: 'Montserrat', sans-serif; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone); }
 .ps-crumbs li + li::before { content: '/'; margin-right: 10px; opacity: 0.5; }
@@ -1024,3 +1011,7 @@ CSS = '''
 .ps-related span { display: block; font-family: 'Montserrat', sans-serif; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--on-dark-muted); }
 .ps-related b { display: block; margin-top: 10px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
 '''
+
+# The presentation route's rules for these pages ride only while its switch is on ('' while off).
+import presentation as _P
+CSS += _P.CSS_PSEO

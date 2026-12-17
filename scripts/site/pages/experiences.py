@@ -6,12 +6,14 @@ pit grill, the fire table). No prices on this page: none were on the old page, a
 price comes only from loxley-rescue docs/pricing.md.
 """
 import build_v2 as B
+import presentation as P
 
 ACORN = B.ACORN
 
 
 def chapter(n, title, img, alt, words, note, flip=False):
     """One chapter of the stay: a photograph beside its words."""
+    img, alt = P.f_swap(img, alt)   # section F of the presentation route, on only
     cls = 'lf-split lf-split--flip' if flip else 'lf-split'
     body = ''.join(f'<p>{p}</p>' for p in words)
     return f'''        <article class="{cls} lf-xp lf-rise">
@@ -27,6 +29,7 @@ def chapter(n, title, img, alt, words, note, flip=False):
 
 
 def ritual(img, alt, title, words, note):
+    img, alt = P.f_swap(img, alt)   # section F of the presentation route, on only
     return (f'<figure class="lf-chapter lf-rise">{B.pic(img, alt, "(min-width: 900px) 25vw, 78vw")}'
             f'<figcaption><span class="lf-chapter__n">{note}</span><h3 class="lf-h3">{title}</h3><p>{words}</p></figcaption></figure>')
 
@@ -146,7 +149,7 @@ def page_experiences():
           <p class="lf-body lf-rise">{EXTRAS_LINE}</p>
         </div>
         <div>
-          <figure class="lf-photo lf-photo--tall lf-rise">{B.pic('img_2546', 'A treehouse deck with chairs above the forest', '(min-width: 900px) 50vw, 100vw')}</figure>
+          <figure class="lf-photo lf-photo--tall lf-rise">{B.pic(*P.f_swap('img_2546', 'A treehouse deck with chairs above the forest'), '(min-width: 900px) 50vw, 100vw')}</figure>
           <div class="lf-body lf-xp__how lf-rise">
             <p>Every experience is for guests, during their stay. Book your dates first. Your full experience guide arrives seven days before you do, and you choose from there.</p>
             <p>On the horizon: private dinners, full moon ceremonies, seasonal fire rituals, guided foraging walks. The menu grows with every season, and so does the forest.</p>
