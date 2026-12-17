@@ -882,13 +882,16 @@ def related_html(data, p, linkable):
 
 
 def body_html(data, p, linkable):
+    import presentation   # scripts/site/presentation.py: sections D and F of its route, on only
     big, (w, h) = photo_size(p['hero']['photo'])
     small = f'images/v2/{p["hero"]["photo"]}-800.webp'
     if p['form'] == 'elopement':
         actions = ('<a href="#inquiry" class="lf-btn lf-btn--ghost">Inquire about your date</a>'
                    '<a href="/elopements#packages" class="lf-link">See the packages</a>')
     else:
-        actions = f'<a href="/book" class="lf-btn">{B.ACORN}Book your dates</a><a href="#inquiry" class="lf-link">Send us your dates</a>'
+        # F10 (the presentation route, on only): a page that carries the calendar sends its Book buttons to it.
+        book = '#book' if presentation.calendar_on(p['slug']) else '/book'
+        actions = f'<a href="{book}" class="lf-btn">{B.ACORN}Book your dates</a><a href="#inquiry" class="lf-link">Send us your dates</a>'
     out = f'''
     <!-- ========== A search landing page, built by scripts/site/pages/pseo.py from scripts/site/pseo/ ========== -->
     <section class="lf-hero lf-hero--page" aria-label="{attr(p["crumb"])}">
@@ -906,15 +909,17 @@ def body_html(data, p, linkable):
 '''
     for i, name in enumerate(p['blocks']):
         out += block_html(data, name, i)
+        if presentation.calendar_on(p['slug']) and name == presentation.F_CALENDAR[p['slug']]:
+            # F10: the calendar, exactly as /treehouses has it (build_v2.BOOK: its approved heading and lead, the live calendar).
+            out += '\n    <!-- ========== YOUR DATES ========== -->\n' + B.BOOK
         if i == 1 and p['quote']:
             out += quote_html(p)
     if len(p['blocks']) < 2 and p['quote']:
         out += quote_html(p)
-    import presentation
     late = presentation.on()   # D12: the facts and their sources go below the form, so the form starts screens higher
     out += ('' if late else facts_html(data, p)) + faq_html(p)
     if p['form'] == 'booking':
-        out += '\n' + B.final_call('/book')
+        out += '\n' + B.final_call('#book' if presentation.calendar_on(p['slug']) else '/book')
     out += inquiry(data, p) + (facts_html(data, p) if late else '') + related_html(data, p, linkable)
     return out
 
@@ -926,7 +931,9 @@ def page_fn(data, p, linkable, banner=None):
         body = body_html(data, p, linkable)
         if banner:
             body = banner + body
-        return p['slug'] + '.html', head(p), GTM.BODY.rstrip('\n'), body, '/book', False
+        import presentation
+        cal = presentation.calendar_on(p['slug'])   # F10: such a page loads the calendar's script and books in place
+        return p['slug'] + '.html', head(p), GTM.BODY.rstrip('\n'), body, '#book' if cal else '/book', cal
     page.__name__ = 'page_' + p['slug'].replace('-', '_')
     return page
 
