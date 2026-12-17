@@ -175,6 +175,8 @@ F_EXPERIENCES = {
 # /our-story, by the file shown today. F15: the plain ra-bridge-dusk (the Chief, 2026-12-16), its alt as build_v2 has it.
 F_STORY = {
     'img_2726': ('ra-bridge-dusk', 'The rope bridge at dusk, strung with lights, the treehouse canvas glowing at its end'),
+    'eq3a2062': ('pk-holler-tall', "The rope bridge across the holler to the treehouse's two canvas peaks, fall leaves all round"),   # F16, the pair under "Then the real work began"
+    'aerial-sunset': ('pk-dusk-treehouse-wide', ''),   # F17, the last call's background: behind words, so its alt stays empty
 }
 # F3: the room, on /book under the calendar (the D2 cut: 4:3, the power strip out of frame, the cord painted out).
 F_BOOK_ROOM = ('pk-room-day-wide', 'The room by day: the queen bed, the ring chandelier, triangle windows full of oaks', '55% 55%')
@@ -207,6 +209,7 @@ ALTS = {
     'F21 /experiences, Chapter five (and F12)': F_EXPERIENCES['img_1717'][1],
     'F19 /experiences, Chapter three': F_EXPERIENCES['eq3a0222'][1],
     'F3 /book, the room under the calendar': F_BOOK_ROOM[1],
+    'F16 /our-story, the pair under "Then the real work began"': F_STORY['eq3a2062'][1],
     'D1 Elope in Dahlonega, hero': D_HEROES['elope-in-dahlonega'][1],
     'D2 Dahlonega, the treehouse block': D_BLOCKS['treehouse'][1],
     'D3 Eloping from Atlanta, hero': D_HEROES['eloping-from-atlanta'][1],
@@ -281,6 +284,9 @@ CSS_HOME = '''
 ''' if on() else ''
 
 CSS_BOOK = '''
+/* ---- presentation, F16 and F17: /our-story's two pictures held on the treehouse ---- */
+.st-pair img[src*="pk-holler-tall"] { object-position: 45% 25%; }
+.lf-bg img[src*="pk-dusk-treehouse-wide"] { object-position: 52% 50%; }
 /* ---- presentation, F3: the room on /book, under the calendar ---- */
 .lf-pr-bookroom { margin: 0 auto; max-width: 880px; padding: 0 var(--pad-x) 56px; background: transparent; }
 .lf-pr-bookroom img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 55% 55%; }
