@@ -193,6 +193,20 @@ F_STORY = {
 # F3: the room, on /book under the calendar (the D2 cut: 4:3, the power strip out of frame, the cord painted out).
 F_BOOK_ROOM = ('pk-room-day-wide', 'The room by day: the queen bed, the ring chandelier, triangle windows full of oaks', '55% 55%')
 
+# F10: the calendar on a landing page, by slug -> the block it follows. The romantic page had no date and no price in
+# 12 screens. js/gatehouse.js already names the page for G1 (the opening month).
+# NOT ON YET (2026-12-17): with the calendar on it, the landing-page builder REFUSES the page and takes it down, by its
+# own rule that a landing page names no price or rate (the calendar section's approved heading says "See the whole price
+# at once" and its lead says each night "shows its rate"). The rule is not this seat's to loosen: the Chief rules whether
+# the calendar section's own words are exempt on a page that carries it. Until then this stays empty, the code below is
+# dormant, and the romantic page is as it is. To turn it on: {'romantic-getaways-near-atlanta': 'romantic-seasons'}.
+F_CALENDAR = {}
+
+
+def calendar_on(slug):
+    return on() and slug in F_CALENDAR
+
+
 # F1: /gift's hero picture, under its words (no caption, no price); the tea-light cloned out by the Chief's editor.
 F_GIFT = ('pk-dawn-table-tall', 'The Dawn Table on the treehouse deck, the rope bridge running off into fall gold', '45% 65%')
 
