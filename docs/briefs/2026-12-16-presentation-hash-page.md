@@ -4,7 +4,7 @@ Branch `presentation`. An alt describes its picture and nothing else: no person,
 guest's. Decoration (a background behind words) is left empty and is not listed. Written by
 `python3 scripts/site/presentation.py --page`; the hash covers every sentence below.
 
-**sha256 `1d2fe7193bb0b8717f4e828506e4a8757a8f15a1dfe850f7993883c8fdb4a1ae`**
+**sha256 `799647b8c8efa97438c61ddc69c8ce0ee5fc1324e20277f3b7f61a5d6d2fa891`**
 
 | Slot | Alt |
 |---|---|
@@ -25,6 +25,9 @@ guest's. Decoration (a background behind words) is left empty and is not listed.
 | F19 /experiences, Chapter three | A pizza just out of the oven, held on the peel over the holler in spring green |
 | F3 /book, the room under the calendar | The room by day: the queen bed, the ring chandelier, triangle windows full of oaks |
 | F1 /gift, under the hero | The Dawn Table on the treehouse deck, the rope bridge running off into fall gold |
+| H the gallery, the Sky Deck by day (the seat's sentence) | Two wooden chairs on the Sky Deck by day, the canvas beside them and summer green all around |
+| H the gallery, high over the holler (the seat's sentence) | From high above in fall: the rope bridge running to the treehouse over the holler |
+| H the gallery, From above lead | From above in fall: the two canvas peaks among orange and yellow leaves |
 | F22 /experiences, Beyond the stay | The Dawn Table on the deck, carried across the bridge, fall color beyond |
 | F16 /our-story, the pair under "Then the real work began" | The rope bridge across the holler to the treehouse's two canvas peaks, fall leaves all round |
 | D1 Elope in Dahlonega, hero | The rope bridge crossing the holler to the treehouse, fall color all around |

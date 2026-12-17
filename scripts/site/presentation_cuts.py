@@ -245,7 +245,17 @@ def room_wide():
         print('copied', f'images/v2/pk-room-wide-{w}.webp')
 
 
-CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E3': e3, 'F1': f1, 'F22': f22, 'ROOM': room_wide, 'F16': f16, 'F17': f17, 'F19': f19, 'F23': f23, 'HA': h_above}
+def h_deck_day():
+    """The gallery's Sky Deck room: the two chairs by day (4W6A7890), the whole frame."""
+    write(load(os.path.join(PICKS, '8-best-of', '08-summer-sky-deck-chairs-day-4W6A7890.jpg')), 'pk-sky-deck-day')
+
+
+def h_high():
+    """The gallery's "From above" room: the high drone frame over the holler (DJI_0036), the whole frame."""
+    write(load(os.path.join(PICKS, '8-best-of', '10-fall-high-drone-over-holler-DJI_20261103060343_0036_D.jpg')), 'pk-high-over-holler')
+
+
+CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E3': e3, 'F1': f1, 'F22': f22, 'ROOM': room_wide, 'F16': f16, 'F17': f17, 'F19': f19, 'F23': f23, 'HA': h_above, 'HD': h_deck_day, 'HH': h_high}
 
 if __name__ == '__main__':
     for key in (sys.argv[1:] or list(CUTS)):
