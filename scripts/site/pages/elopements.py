@@ -638,7 +638,8 @@ PAGES = [page_elopements]
 CSS = '''
 /* W1, the open door (scripts/site/w1.py): the nights line under a card's price, the "See your day" link under a card,
    the shared line above the cards, and the four-item strip with its button (off until worded). */
-.lf-pkg__nights { margin: -6px 0 10px; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest-deep); }
+/* its own line under "plus tax", with air between the two (the Chief's look at the cards, 2026-12-17: they nearly touched) */
+.lf-pkg__nights { margin: 10px 0 10px; line-height: 1.5; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest-deep); }
 .lf-pkg--featured .lf-pkg__nights, .lf-pkg--soon .lf-pkg__nights { color: var(--on-dark-muted, #cfc7b8); }
 .lf-pkg__day { display: inline-block; margin-top: 10px; min-height: 44px; line-height: 44px; }
 .lf-pkgs__shared { margin-top: 14px; }
