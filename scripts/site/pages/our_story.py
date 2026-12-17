@@ -101,7 +101,7 @@ def page_our_story():
       </div>
       <div class="st-pair">
         <figure class="lf-rise">{B.pic('eq3a0946', 'The rope bridge at night, its rails strung with warm lights', PAIR)}</figure>
-        <figure class="lf-rise">{B.pic('eq3a2062', 'The treehouse among fall trees, sun breaking through the canopy', PAIR)}</figure>
+        <figure class="lf-rise">{B.pic(*P.story_swap('eq3a2062', 'The treehouse among fall trees, sun breaking through the canopy'), PAIR)}</figure>
       </div>
       <div class="st-prose">
         <div class="lf-body st-body lf-rise">
@@ -174,7 +174,7 @@ def page_our_story():
 
     <!-- ========== THE CALL ========== -->
     <section class="lf-sec lf-dark lf-center" aria-labelledby="fc-h">
-      <div class="lf-bg">{B.pic('aerial-sunset', '', '100vw')}</div>
+      <div class="lf-bg">{B.pic(*P.story_swap('aerial-sunset', ''), '100vw')}</div>
       <div class="lf-wrap lf-over">
         <div class="lf-rise" style="margin-bottom:44px">{B.ARROW}</div>
         <h2 class="lf-h2 lf-rise" id="fc-h">Come see what one family <em>built in the sky</em></h2>

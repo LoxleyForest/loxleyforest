@@ -4,7 +4,7 @@ Branch `presentation`. An alt describes its picture and nothing else: no person,
 guest's. Decoration (a background behind words) is left empty and is not listed. Written by
 `python3 scripts/site/presentation.py --page`; the hash covers every sentence below.
 
-**sha256 `178e897d8783052be66f6c0ff6366547160f97c2be424b9eaf718639d777b47e`**
+**sha256 `0ac1957747dd96381289a0f0a50ae5a44ddfe09ade3a26e028b1190d58dd047b`**
 
 | Slot | Alt |
 |---|---|
@@ -24,6 +24,7 @@ guest's. Decoration (a background behind words) is left empty and is not listed.
 | F21 /experiences, Chapter five (and F12) | Two chairs at the Fire Circle, a ring of boulders in the fall woods |
 | F19 /experiences, Chapter three | A pizza just out of the oven, held on the peel over the holler in spring green |
 | F3 /book, the room under the calendar | The room by day: the queen bed, the ring chandelier, triangle windows full of oaks |
+| F16 /our-story, the pair under "Then the real work began" | The rope bridge across the holler to the treehouse's two canvas peaks, fall leaves all round |
 | D1 Elope in Dahlonega, hero | The rope bridge crossing the holler to the treehouse, fall color all around |
 | D2 Dahlonega, the treehouse block | The bed under the canvas peak, triangle windows full of sunlit oaks |
 | D3 Eloping from Atlanta, hero | The treehouse glowing at dusk at the end of the lit rope bridge, fall leaves around it |

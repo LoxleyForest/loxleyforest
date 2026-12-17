@@ -217,7 +217,22 @@ def f19():
     write(band(load(os.path.join(ROOT, 'images', 'pizza', 'pizza-over-the-holler.webp')), top=0.34, bottom=0.84), 'pk-pizza-holler')
 
 
-CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E1': e1, 'E3': e3, 'F19': f19, 'F23': f23, 'HA': h_above}
+def f16():
+    """F16 /our-story, the pair under "Then the real work began" (DJI_0040, the tall drone reveal): 2:3, from above the
+    canvas peaks to below the bridge's foot."""
+    im = load(os.path.join(PICKS, '8-best-of', '01-fall-tall-drone-reveal-DJI_20261103060548_0040_D.jpg'))
+    w, h = im.size
+    top = round(h * 0.10)
+    write(im.crop((0, top, w, top + round(w * 3 / 2))), 'pk-holler-tall')
+
+
+def f17():
+    """F17 /our-story, the last call's background (DJI_0071, Romantic Atlanta fall, the sharper twin of the Atlanta
+    hero's frame): 16:9 as shot. No person in the frame."""
+    write(load(os.path.join(MEDIA, 'romantic-atlanta-fall-2026', 'originals', 'photos', 'DJI_20261103071026_0071_D.jpg')), 'pk-dusk-treehouse-wide')
+
+
+CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E1': e1, 'E3': e3, 'F16': f16, 'F17': f17, 'F19': f19, 'F23': f23, 'HA': h_above}
 
 if __name__ == '__main__':
     for key in (sys.argv[1:] or list(CUTS)):
