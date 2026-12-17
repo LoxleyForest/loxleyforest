@@ -167,8 +167,22 @@ F_EXPERIENCES = {
     'eq3a0943': ('pk-lit-bridge', 'The rope bridge at dusk, straight down the planks, small warm lights on both rails'),        # F18 Chapter one, The Crossing
     'eq3a0946': ('eq3a0943', 'The rope bridge at night, its lights against bare branches and a night sky'),                      # F20 Chapter four, After Dark
     'img_1717': ('pk-fire-circle-chairs', 'Two chairs at the Fire Circle, a ring of boulders in the fall woods'),                # F21 Chapter five, Fireside Cooking
-    'eq3a0337': ('pk-treemail-box', 'The TreeMail box on its post where the bridges begin'),                                     # F23 the TreeMail card
+    # F23 (the TreeMail card) is NOT here, by the Chief's ruling of 2026-12-16: branch atlanta-hero puts the TreeMail box on
+    # "The Letter", so this card keeps main's picture and the box shows once on the page.
+    'eq3a0222': ('pk-pizza-holler', 'A pizza just out of the oven, held on the peel over the holler in spring green'),            # F19 Chapter three, Fire & Flour (Mick's own picture; the -800 only until his phone original comes)
 }
+
+# /our-story, by the file shown today. F15: the plain ra-bridge-dusk (the Chief, 2026-12-16), its alt as build_v2 has it.
+F_STORY = {
+    'img_2726': ('ra-bridge-dusk', 'The rope bridge at dusk, strung with lights, the treehouse canvas glowing at its end'),
+}
+# F3: the room, on /book under the calendar (the D2 cut: 4:3, the power strip out of frame, the cord painted out).
+F_BOOK_ROOM = ('pk-room-day-wide', 'The room by day: the queen bed, the ring chandelier, triangle windows full of oaks', '55% 55%')
+
+
+def story_swap(img, alt):
+    """/our-story: the routed photograph for the one shown today; itself while off."""
+    return F_STORY.get(img, (img, alt)) if on() else (img, alt)
 
 
 def f_swap(img, alt):
@@ -191,7 +205,8 @@ ALTS = {
     'F18 /experiences, Chapter one': F_EXPERIENCES['eq3a0943'][1],
     'F20 /experiences, Chapter four': F_EXPERIENCES['eq3a0946'][1],
     'F21 /experiences, Chapter five (and F12)': F_EXPERIENCES['img_1717'][1],
-    'F23 /experiences, the TreeMail card': F_EXPERIENCES['eq3a0337'][1],
+    'F19 /experiences, Chapter three': F_EXPERIENCES['eq3a0222'][1],
+    'F3 /book, the room under the calendar': F_BOOK_ROOM[1],
     'D1 Elope in Dahlonega, hero': D_HEROES['elope-in-dahlonega'][1],
     'D2 Dahlonega, the treehouse block': D_BLOCKS['treehouse'][1],
     'D3 Eloping from Atlanta, hero': D_HEROES['eloping-from-atlanta'][1],
@@ -263,6 +278,12 @@ CSS_PSEO = '''
 CSS_HOME = '''
 /* ---- presentation, section E: each swapped picture held at its focus point ---- */
 ''' + ''.join(f'.lf-pr-{slot.lower()} {{ object-position: {focus}; }}\n' for slot, (_, _, focus) in SLOTS.items() if focus) + '''
+''' if on() else ''
+
+CSS_BOOK = '''
+/* ---- presentation, F3: the room on /book, under the calendar ---- */
+.lf-pr-bookroom { margin: 0 auto; max-width: 880px; padding: 0 var(--pad-x) 56px; background: transparent; }
+.lf-pr-bookroom img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 55% 55%; }
 ''' if on() else ''
 
 CSS_CALENDAR = '''

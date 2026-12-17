@@ -123,6 +123,8 @@ srv.listen(0, '127.0.0.1', async () => {
       await go(d.page, 1400); await d.page.waitForTimeout(300); await leave(); await d.page.waitForTimeout(1500);
       check(await d.page.evaluate(() => !!document.querySelector('.lf-talk')), 'B5: past the first screen, a leaving pointer raises it');
       await d.ctx.close(); }
+    // (the cards rise into place as they come on screen; measure them at rest, or a card caught mid-rise reads a few px off its row)
+    await page.addStyleTag({ content: '.lf-rise{opacity:1!important;transform:none!important;transition:none!important}' }); await page.waitForTimeout(300);
     const lay = await page.evaluate(() => { const c = Array.prototype.map.call(document.querySelectorAll('#packages .lf-pkg'), (e) => e.getBoundingClientRect()); const g = document.querySelector('.lf-pkgs').getBoundingClientRect(); return { row: Math.abs(c[0].top - c[1].top) < 2 && Math.abs(c[1].top - c[2].top) < 2, falls: Math.abs(c[3].width - g.width) < 2 && c[3].top > c[0].bottom - 1, even: Math.abs(c[0].height - c[2].height) < 2 }; });
     check(lay.row && lay.falls && lay.even, 'B2: on a desk the three cards share a row and The Falls runs full width under them');
     const nav = await page.evaluate(() => { window.scrollTo(0, 0); return Array.prototype.map.call(document.querySelectorAll('.lf-hdr__nav a'), (a) => a.textContent.trim()).join(', '); });
@@ -210,7 +212,13 @@ srv.listen(0, '127.0.0.1', async () => {
     check(/pk-room-day-800\.webp/.test(th) && !/ra-room-p684x855|v2\/ra-room-(800|1600)\.webp/.test(th), 'F7: the tall room on /treehouses is the room by day');
     check(/eq3a1665/.test(th) && !/img_2546/.test(th), 'F9: "Treehouse two" on /treehouses does not show Treehouse one');
     for (const [n, h] of [['/treehouses', th], ['/book', bk]]) check((h.match(/class="lf-rv__card"/g) || []).length === 12 && /aria-label="1 of 12"><blockquote class="lf-rv__quote"><p>[^<]*10th anniversary/.test(h), 'F14: ' + n + ' carries the home page\'s twelve reviews in its order');
-    check(/pk-lit-bridge/.test(ex) && /pk-fire-circle-chairs/.test(ex) && /pk-treemail-box/.test(ex) && /eq3a0943/.test(ex) && !/eq3a0946|img_1717|eq3a0337/.test(ex), 'F18, F20, F21, F23: /experiences\' chapters one, four and five and the TreeMail card carry the routed pictures');
+    check(/pk-lit-bridge/.test(ex) && /pk-fire-circle-chairs/.test(ex) && /pk-pizza-holler/.test(ex) && /eq3a0943/.test(ex) && !/eq3a0946|img_1717|eq3a0222/.test(ex), 'F18 to F21: /experiences\' chapters one, three, four and five carry the routed pictures');
+    check(/eq3a0337/.test(ex) && !/pk-treemail-box/.test(ex), 'F23 dropped (the Chief): the TreeMail card keeps main\'s picture, so the box shows once, on "The Letter", when atlanta-hero merges');
+    const order = ['id="book"', 'lf-pr-bookroom', 'A DAY IN THE CANOPY', 'lf-reviews"', 'id="inquiry"'].map((t) => bk.indexOf(t));
+    check(order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])) && /pk-room-day-wide/.test(bk), 'F3, F4: /book runs the calendar, the room, "A day in the canopy", the reviews, then the request form last');
+    const st = read('our-story.html'), rvp = read('reviews.html');
+    check(/ra-bridge-dusk-800\.webp/.test(st) && !/img_2726/.test(st), 'F15: /our-story shows the dusk bridge where it had a phone shot');
+    check(!/lf-gr__by">\u2014 /.test(rvp) && /lf-gr__by">[A-Z]/.test(rvp), 'F24, the dash: no long dash before a credit on /reviews');
     check(/pk-fire-circle-chairs/.test(rom) && !/img_1717/.test(rom), 'F12: the romantic page\'s evening block shows the two chairs at the fire');
     for (const n of ['treehouses', 'experiences', 'book']) { const w = await open('/' + n, true); await walk(w.page); const named = (read(n + '.html').match(/images\/[A-Za-z0-9_\/.-]+\.(?:webp|jpg|png|svg)/g) || []).filter((f, i, l) => l.indexOf(f) === i); const gone = named.filter((f) => !fs.existsSync(path.join(ROOT, f))); check(gone.length === 0 && w.st.missing.length === 0 && await w.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'F: every picture /' + n + ' names is on disk (' + named.length + '), none asked for and missing, nothing off the side of a phone' + (gone.length ? ': ' + gone.join(' ') : '')); if (n === 'treehouses') { await w.page.evaluate(() => { const a = document.querySelector('main .lf-hero a.lf-btn'); a.click(); }); await w.page.waitForTimeout(1500); check(await w.page.evaluate(() => location.pathname === '/treehouses' && document.querySelector('#book').getBoundingClientRect().top < window.innerHeight), 'F6: the hero\'s button lands on the calendar on the same page'); } await w.ctx.close(); }
 

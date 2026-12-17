@@ -103,6 +103,22 @@ import presentation as _PR
 WHICH_TREEHOUSE = '          <input type="hidden" name="treehouse" value="">\n' if _PR.on() else _WHICH
 
 
+def _pr_order(body):
+    """The presentation route's F3 and F4, on only: the room under the calendar, then "A day in the canopy", the
+    reviews, and the request form last. The same sections, moved; no word changes. Off: the body as written."""
+    if not _PR.on():
+        return body
+    i_inq = body.index('    <!-- ========== INQUIRY')
+    i_rev = body.index('    <section class="lf-sec lf-parch lf-reviews"')
+    i_day = body.index('    <!-- ========== A DAY IN THE CANOPY')
+    i_end = body.index('</section>\n', i_day) + len('</section>\n')
+    inquiry, reviews, day, tail = body[i_inq:i_rev], body[i_rev:i_day], body[i_day:i_end], body[i_end:]
+    name, alt, _ = _PR.F_BOOK_ROOM
+    room = ('    <!-- ========== THE ROOM (the presentation route, F3) ========== -->\n'
+            f'    <figure class="lf-pr-bookroom lf-parch">{B.pic(name, alt, "(min-width: 900px) 880px, 100vw")}</figure>\n\n')
+    return body[:i_inq] + room + day + '\n' + reviews + inquiry.rstrip('\n') + '\n' + tail
+
+
 def page_book():
     head, gtm = B.head_from('book.html', HERO_PRELOAD)
     head = tidy(head)
@@ -264,6 +280,7 @@ def page_book():
       </div>
     </section>
 '''
+    body = _pr_order(body)
     return 'book.html', head, gtm, body, '#book', True
 
 

@@ -4,6 +4,7 @@ The story's facts are the old page's, kept exactly; the prose is tightened.
 Built by scripts/site/build_v2.py (this module is loaded as a page module).
 """
 import build_v2 as B
+import presentation as P
 
 WIDE = '(min-width: 1200px) 1200px, 100vw'
 HALF = '(min-width: 900px) 50vw, 100vw'
@@ -138,7 +139,7 @@ def page_our_story():
     <!-- ========== WHAT YOU'LL FIND HERE ========== -->
     <section class="lf-sec lf-dark" aria-labelledby="find-here-h">
       <div class="lf-wrap lf-split">
-        <figure class="lf-photo lf-photo--tall lf-rise">{B.pic('img_2726', 'The rope bridge leading through the canopy to the treehouse at dusk', HALF)}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{B.pic(*P.story_swap('img_2726', 'The rope bridge leading through the canopy to the treehouse at dusk'), HALF)}</figure>
         <div>
           <p class="lf-eyebrow lf-rise">What you'll find here</p>
           <h2 class="lf-h2 lf-rise" id="find-here-h">A family that lives <em>in the forest they built</em></h2>

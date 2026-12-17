@@ -211,7 +211,13 @@ def f23():
     write(load(os.path.join(ROOT, 'images', 'treemail-box.webp')), 'pk-treemail-box')
 
 
-CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E1': e1, 'E3': e3, 'F23': f23, 'HA': h_above}
+def f19():
+    """F19 the pizza over the holler (images/pizza/pizza-over-the-holler.webp, Mick's own, 1050 x 1400): 3:2, full width,
+    34 to 84 percent of the height. The source is under 1200 wide, so the -800 only, until his phone original comes."""
+    write(band(load(os.path.join(ROOT, 'images', 'pizza', 'pizza-over-the-holler.webp')), top=0.34, bottom=0.84), 'pk-pizza-holler')
+
+
+CUTS = {'A1': a1, 'A3': a3, 'A4': a4, 'A5': a5, 'A6': a6, 'A7': a7, 'A8': a8, 'C1': c1, 'C2': c2, 'D1': d1, 'D2': d2, 'D3': d3, 'D4': d4, 'E1': e1, 'E3': e3, 'F19': f19, 'F23': f23, 'HA': h_above}
 
 if __name__ == '__main__':
     for key in (sys.argv[1:] or list(CUTS)):
