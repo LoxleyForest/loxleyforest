@@ -51,15 +51,10 @@ def head():
     return re.sub(r'\s*</head>\n$', '\n</head>\n', h), gtm
 
 
-# The long dash before a credit (the presentation route's F24): off while that switch is on.
-import presentation as _PR
-DASH = '' if _PR.on() else '— '
-
-
 def card(text, credit, month):
     paras = ''.join(f'<p>{escape(p, quote=False)}</p>' for p in text.split('\n\n'))
     return (f'\n          <li><figure class="lf-gr__card"><blockquote class="lf-gr__quote">{paras}</blockquote>'
-            f'<figcaption class="lf-gr__by">{DASH}{escape(credit, quote=False)} · {escape(month, quote=False)}</figcaption></figure></li>')
+            f'<figcaption class="lf-gr__by">— {escape(credit, quote=False)} · {escape(month, quote=False)}</figcaption></figure></li>')
 
 
 def page_reviews():

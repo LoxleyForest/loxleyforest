@@ -6,14 +6,12 @@ pit grill, the fire table). No prices on this page: none were on the old page, a
 price comes only from loxley-rescue docs/pricing.md.
 """
 import build_v2 as B
-import presentation as P
 
 ACORN = B.ACORN
 
 
 def chapter(n, title, img, alt, words, note, flip=False):
     """One chapter of the stay: a photograph beside its words."""
-    img, alt = P.f_swap(img, alt)   # section F of the presentation route, on only
     cls = 'lf-split lf-split--flip' if flip else 'lf-split'
     body = ''.join(f'<p>{p}</p>' for p in words)
     return f'''        <article class="{cls} lf-xp lf-rise">
@@ -29,7 +27,6 @@ def chapter(n, title, img, alt, words, note, flip=False):
 
 
 def ritual(img, alt, title, words, note):
-    img, alt = P.f_swap(img, alt)   # section F of the presentation route, on only
     return (f'<figure class="lf-chapter lf-rise">{B.pic(img, alt, "(min-width: 900px) 25vw, 78vw")}'
             f'<figcaption><span class="lf-chapter__n">{note}</span><h3 class="lf-h3">{title}</h3><p>{words}</p></figcaption></figure>')
 

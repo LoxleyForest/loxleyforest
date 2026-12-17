@@ -86,39 +86,6 @@ HERO_PHOTO = f'''<picture class="lf-bk-top__photo">
       </picture>'''
 
 
-# "Which treehouse?" and its "Treehouse 2 (Coming Soon)" (the presentation route's D14 and F5, 2026-12-16): there is
-# one treehouse to choose, so with that switch on the question leaves the form (eight fields a guest sees) and the
-# form's field name stays, empty, so Netlify's field list and the notice Mick reads keep their shape.
-_WHICH = '''          <div class="lf-bk-field">
-            <label for="treehouse">Which treehouse?</label>
-            <select id="treehouse" name="treehouse">
-              <option value="">Select...</option>
-              <option value="treehouse-1">Treehouse 1</option>
-              <option value="treehouse-2">Treehouse 2 (Coming Soon)</option>
-              <option value="no-preference">No Preference</option>
-            </select>
-          </div>
-'''
-import presentation as _PR
-WHICH_TREEHOUSE = '          <input type="hidden" name="treehouse" value="">\n' if _PR.on() else _WHICH
-
-
-def _pr_order(body):
-    """The presentation route's F3 and F4, on only: the room under the calendar, then "A day in the canopy", the
-    reviews, and the request form last. The same sections, moved; no word changes. Off: the body as written."""
-    if not _PR.on():
-        return body
-    i_inq = body.index('    <!-- ========== INQUIRY')
-    i_rev = body.index('    <section class="lf-sec lf-parch lf-reviews"')
-    i_day = body.index('    <!-- ========== A DAY IN THE CANOPY')
-    i_end = body.index('</section>\n', i_day) + len('</section>\n')
-    inquiry, reviews, day, tail = body[i_inq:i_rev], body[i_rev:i_day], body[i_day:i_end], body[i_end:]
-    name, alt, _ = _PR.F_BOOK_ROOM
-    room = ('    <!-- ========== THE ROOM (the presentation route, F3) ========== -->\n'
-            f'    <figure class="lf-pr-bookroom lf-parch">{B.pic(name, alt, "(min-width: 900px) 880px, 100vw")}</figure>\n\n')
-    return body[:i_inq] + room + day + '\n' + reviews + inquiry.rstrip('\n') + '\n' + tail
-
-
 def page_book():
     head, gtm = B.head_from('book.html', HERO_PRELOAD)
     head = tidy(head)
@@ -193,7 +160,16 @@ def page_book():
               <input type="date" id="checkout" name="checkout">
             </div>
           </div>
-{WHICH_TREEHOUSE}          <div class="lf-bk-field">
+          <div class="lf-bk-field">
+            <label for="treehouse">Which treehouse?</label>
+            <select id="treehouse" name="treehouse">
+              <option value="">Select...</option>
+              <option value="treehouse-1">Treehouse 1</option>
+              <option value="treehouse-2">Treehouse 2 (Coming Soon)</option>
+              <option value="no-preference">No Preference</option>
+            </select>
+          </div>
+          <div class="lf-bk-field">
             <label for="occasion">What brings you to Loxley?</label>
             <select id="occasion" name="occasion">
               <option value="">Select...</option>
@@ -266,7 +242,7 @@ def page_book():
       </div>
     </section>
 
-{B._reviews([B.REVIEW_LIST[i - 1] for i in _PR.E_REVIEWS]) if _PR.on() else B.REVIEWS}
+{B.REVIEWS}
     <!-- ========== A DAY IN THE CANOPY ========== -->
     <section class="lf-sec lf-dark" aria-labelledby="bk-d">
       <div class="lf-wrap lf-bk-day">
@@ -280,7 +256,6 @@ def page_book():
       </div>
     </section>
 '''
-    body = _pr_order(body)
     return 'book.html', head, gtm, body, '#book', True
 
 

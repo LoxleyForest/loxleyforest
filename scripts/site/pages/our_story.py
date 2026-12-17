@@ -4,7 +4,6 @@ The story's facts are the old page's, kept exactly; the prose is tightened.
 Built by scripts/site/build_v2.py (this module is loaded as a page module).
 """
 import build_v2 as B
-import presentation as P
 
 WIDE = '(min-width: 1200px) 1200px, 100vw'
 HALF = '(min-width: 900px) 50vw, 100vw'
@@ -101,7 +100,7 @@ def page_our_story():
       </div>
       <div class="st-pair">
         <figure class="lf-rise">{B.pic('eq3a0946', 'The rope bridge at night, its rails strung with warm lights', PAIR)}</figure>
-        <figure class="lf-rise">{B.pic(*P.story_swap('eq3a2062', 'The treehouse among fall trees, sun breaking through the canopy'), PAIR)}</figure>
+        <figure class="lf-rise">{B.pic('eq3a2062', 'The treehouse among fall trees, sun breaking through the canopy', PAIR)}</figure>
       </div>
       <div class="st-prose">
         <div class="lf-body st-body lf-rise">
@@ -139,7 +138,7 @@ def page_our_story():
     <!-- ========== WHAT YOU'LL FIND HERE ========== -->
     <section class="lf-sec lf-dark" aria-labelledby="find-here-h">
       <div class="lf-wrap lf-split">
-        <figure class="lf-photo lf-photo--tall lf-rise">{B.pic(*P.story_swap('img_2726', 'The rope bridge leading through the canopy to the treehouse at dusk'), HALF)}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{B.pic('img_2726', 'The rope bridge leading through the canopy to the treehouse at dusk', HALF)}</figure>
         <div>
           <p class="lf-eyebrow lf-rise">What you'll find here</p>
           <h2 class="lf-h2 lf-rise" id="find-here-h">A family that lives <em>in the forest they built</em></h2>
@@ -174,7 +173,7 @@ def page_our_story():
 
     <!-- ========== THE CALL ========== -->
     <section class="lf-sec lf-dark lf-center" aria-labelledby="fc-h">
-      <div class="lf-bg">{B.pic(*P.story_swap('aerial-sunset', ''), '100vw')}</div>
+      <div class="lf-bg">{B.pic('aerial-sunset', '', '100vw')}</div>
       <div class="lf-wrap lf-over">
         <div class="lf-rise" style="margin-bottom:44px">{B.ARROW}</div>
         <h2 class="lf-h2 lf-rise" id="fc-h">Come see what one family <em>built in the sky</em></h2>
