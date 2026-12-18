@@ -1,24 +1,21 @@
 #!/usr/bin/env python3
-"""The two hidden ad fields (the Chief's plumbing route, 2026-12-16): nothing else moved.
+"""The two hidden ad fields (the Chief's plumbing route, 2026-12-16; live since 2026-12-17, de56302): every form that
+keeps the ad click (name="gclid") carries exactly one utm_medium and one utm_content field, so two posts in one
+campaign can be told apart.
 
-    python3 scripts/site/check_plumbing.py        (MAIN=<ref> to compare against another ref; default origin/main)
+    python3 scripts/site/check_plumbing.py
 
-Walks the difference between main and this tree over every built page: no line may be removed, and every added line
-must be one of the four the route names. Then every form that keeps the ad click (name="gclid") must carry exactly
-one utm_medium and one utm_content field."""
+Until 2026-12-18 this also walked the difference between main and the tree and failed on any line that was not one of
+the four hidden-field lines. That was a test of the plumbing branch itself, proven the day it merged; kept on main it
+went red on every approved change to a page, so it is cut (the Chief's word, 2026-12-18). What stays is the one
+lasting line. check_forms.py holds the same rule for the inquiry forms; this reads every form on every page, the
+private demo and the hand-authored your-adventure.html included."""
 import glob
 import os
 import re
-import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-MAY_ADD = {
-    '<input type="hidden" name="utm_medium" data-lf-attr="utm_medium">',
-    '<input type="hidden" name="utm_content" data-lf-attr="utm_content">',
-    '<input type="hidden" name="utm_content" id="attr-utm_content">',
-    "put('attr-utm_content', pick('utm_content'));",
-}
 fails = 0
 
 
@@ -28,13 +25,6 @@ def check(ok, what):
     print(('  ok   ' if ok else '  FAIL ') + what)
 
 
-base = subprocess.run(['git', 'merge-base', 'HEAD', os.environ.get('MAIN', 'origin/main')], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-diff = subprocess.run(['git', 'diff', '-U0', base, '--', '*.html', 'css', 'js', 'llms.txt', 'sitemap.xml'], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-removed = [l for l in diff.splitlines() if l.startswith('-') and not l.startswith('---')]
-added = [l[1:].strip() for l in diff.splitlines() if l.startswith('+') and not l.startswith('+++')]
-other = [l for l in added if l not in MAY_ADD]
-check(not removed, f'no line main serves is removed ({len(removed)})')
-check(not other, f'every added line is one of the four hidden-field lines ({len(added)} added, {len(other)} other: {other[:2]})')
 pages = sorted(glob.glob(os.path.join(ROOT, '*.html')) + glob.glob(os.path.join(ROOT, 'private', '*', '*.html')))
 forms = bad = 0
 for p in pages:
