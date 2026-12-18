@@ -560,6 +560,9 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 .lf-gw-line { margin: 18px auto 0; max-width: 36rem; font-size: 1.05rem; line-height: 1.5; color: var(--on-dark-muted); }
 .lf-gw-line a { color: var(--on-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
+.gw-drawn-nights { margin-top: 14px; }
+.gw-drawn-nights a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---- guest ---- */
 .lf-stay-top { padding-top: calc(var(--hdr-h) + clamp(40px, 7vw, 80px)); padding-bottom: clamp(36px, 6vw, 64px); }
 .lf-stay-top .lf-h1 { font-size: clamp(2.6rem, 9vw, 4.4rem); }

@@ -306,7 +306,8 @@ DRAWN = {
     'desc': 'The January giveaway was drawn on December 14: entry 43 of 111. Every step of the draw, for anyone to check.',
 }
 DRAWN_OPEN_NIGHTS = True
-DRAWN_APPROVED_SHA256 = None
+# Mick's yes, Fri Dec 18, 2026, 8:01 AM ET, by the Chief (his message whole: "Yes by hash 9c7b3e65, the giveaway page.").
+DRAWN_APPROVED_SHA256 = '9c7b3e6515707de6979b99bb383835f378db2e51692704320015d849ecc1ca71'
 DRAWN_PREVIEW = os.environ.get('LF_PREVIEW_DRAWN') == '1'
 # The two numbers in the words are the draw's own: they cannot drift from the result printed under them.
 assert 'winning entry 43;' in RESULT and FROZEN.startswith('111 entries'), 'DRAWN names entry 43 of 111; the result says otherwise'
