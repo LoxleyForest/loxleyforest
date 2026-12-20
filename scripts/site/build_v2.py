@@ -93,8 +93,6 @@ def pic(name, alt, sizes, eager=False, cls='', frame=None, phone=None):
     2026-11-07), made here once and kept beside the others. phone='<other>' names another
     photograph whose 800 a phone takes instead (the giveaway's upright aerial, 2026-11-08): the
     same alt serves both, so the words say what both pictures show."""
-    import presentation as _P
-    name = _P.file_for(name)   # the presentation route, on only: a cleaned copy of a picture in place of its file
     big = f'images/v2/{name}-1600.webp'
     has_big = os.path.exists(os.path.join(ROOT, big))
     srcset = f'images/v2/{name}-800.webp 800w' + (f', {big} 1600w' if has_big else '')
@@ -108,19 +106,6 @@ def pic(name, alt, sizes, eager=False, cls='', frame=None, phone=None):
         return img
     small = framed(name, frame) if frame else (f'images/v2/{phone}-800.webp' if phone else f'images/v2/{name}-800.webp')
     return f'<picture><source media="(max-width: 767px)" srcset="{small}" type="image/webp">{img}</picture>'
-
-
-def pr_pic(slot, name, alt, sizes, **kw):
-    """pic(), unless the presentation route (scripts/site/presentation.py) names another photograph for this slot while
-    its switch is on: then that one, with its alt, held in the frame at its focus point (so no centred phone cut)."""
-    import presentation as P
-    if not P.on() or slot not in P.SLOTS:
-        return pic(name, alt, sizes, **kw)
-    name, alt, focus = P.SLOTS[slot]
-    if focus:
-        kw.pop('frame', None)
-        kw['cls'] = (kw.get('cls', '') + ' lf-pr-' + slot.lower()).strip()
-    return pic(name, alt, sizes, **kw)
 
 
 # A page's hero (the first screen's photograph, /elopements and the ad landing pages): one file per screen. A phone
@@ -329,6 +314,8 @@ GH_WAIT = ('<div class="gh-wait" role="status"><div class="gh-wait__cal" aria-hi
 
 # The calendar on the home, treehouse and experiences pages: live nights and the all-in total,
 # then "Book these nights" carries the dates to /book, where the checkout is.
+# #gh-fallback ships EMPTY: js/gatehouse.js writes the "isn't answering" sentence in only when the
+# engine cannot be reached, so a reader that does not run the page never meets it (2026-12-20).
 BOOK = f'''    <section class="lf-sec lf-parch lf-book" id="book" aria-labelledby="book-h">
       <div class="lf-book__head">
         <p class="lf-eyebrow">Your dates</p>
@@ -340,9 +327,7 @@ BOOK = f'''    <section class="lf-sec lf-parch lf-book" id="book" aria-labelledb
            data-unit="{UNIT}"
            data-handoff="/book"
            data-fallback="#gh-fallback">{GH_WAIT}</div>
-      <div id="gh-fallback" class="lf-book__alt" hidden>
-        <p>Our booking calendar isn't answering just now. <a href="/book#inquiry">Send us your dates</a> and we'll write back within two hours, or call or text <a href="tel:+17065024823">706-502-4823</a>.</p>
-      </div>
+      <div id="gh-fallback" class="lf-book__alt" hidden></div>
       <p class="lf-book__alt">Questions before you book? <a href="/faq">Read the answers</a> or write to stay@loxleyforest.com.</p>
     </section>
 '''
@@ -545,16 +530,14 @@ def quote_card():
             f'<figcaption>{escape(by, quote=False)}</figcaption></figure></div></template>')
 
 
-def _reviews(items=None):
-    """The carousel; items, when given, is a page's own order and set of REVIEW_LIST's cards (the quotes unchanged)."""
+def _reviews():
     from html import escape
-    items = REVIEW_LIST if items is None else items
-    n = len(items)
+    n = len(REVIEW_LIST)
     cards = ''.join(
         f'\n            <figure class="lf-rv__card" role="group" aria-roledescription="review" aria-label="{i} of {n}">'
         f'<blockquote class="lf-rv__quote"><p>“{escape(q, quote=False)}”</p></blockquote>'
         f'<figcaption class="lf-rv__by">{escape(a, quote=False)}</figcaption></figure>'
-        for i, (q, a) in enumerate(items, 1))
+        for i, (q, a) in enumerate(REVIEW_LIST, 1))
     chev = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
     # The controls come before the track in the page: above the cards on phones (clear of the fixed
     # Book button), moved below them from 768 px by CSS order.
@@ -599,6 +582,10 @@ ATTR_FIELDS = (
     '            <input type="hidden" name="wbraid" data-lf-attr="wbraid">\n'
     '            <input type="hidden" name="utm_source" data-lf-attr="utm_source">\n'
     '            <input type="hidden" name="utm_campaign" data-lf-attr="utm_campaign">\n'
+    # The ad's medium and its content (the Chief's plumbing route, 2026-12-16): two Instagram posts share a campaign
+    # and a src, and only utm_content tells them apart. js/global.js already keeps both from the first ad click.
+    '            <input type="hidden" name="utm_medium" data-lf-attr="utm_medium">\n'
+    '            <input type="hidden" name="utm_content" data-lf-attr="utm_content">\n'
     '            <input type="hidden" name="landing_page" data-lf-attr="landing">\n'
     # The road the visit came in by (the Marketer's finding of 2026-12-06, the Chief's route): the ?src= token the
     # funnel beacon keeps for the visit (js/funnel.js), or google-ads for an ad click with no road named, so the
@@ -625,7 +612,7 @@ def treehouse_two(photo=('img_2546', 'A treehouse deck with chairs above the for
             <p class="lf-signup__done" role="status" hidden>You're on the list. We'll write when the first nights open.</p>
           </form>
         </div>
-        <figure class="lf-photo lf-photo--tall lf-rise">{pr_pic('E6', photo[0], photo[1], '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{pic(photo[0], photo[1], '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
       </div>
     </section>
 '''
@@ -793,7 +780,7 @@ def page_index():
     <!-- ========== WHAT'S INCLUDED ========== -->
     <section class="lf-sec lf-light" aria-labelledby="inc-h">
       <div class="lf-wrap lf-split">
-        <figure class="lf-photo lf-photo--tall lf-rise">{pr_pic('E1', 'img_0831', 'The bed beneath the treehouse windows', '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{pic('img_0831', 'The bed beneath the treehouse windows', '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
         <div>
           <p class="lf-eyebrow lf-rise">The treehouse</p>
           <h2 class="lf-h2 lf-rise" id="inc-h">Everything you need. <em>Nothing you don't.</em></h2>
@@ -822,8 +809,8 @@ def page_index():
         <p class="lf-eyebrow lf-rise">The Loxley experience</p>
         <h2 class="lf-h2 lf-rise" id="ch-h">Your stay is a story, <em>not a checklist</em></h2>
         <div class="lf-chapters">
-          <figure class="lf-chapter lf-rise">{pr_pic('E3', 'eq3a0943', 'The rope bridge at night, strung with warm lights', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter one</span><h3 class="lf-h3">The Crossing</h3><p>Your first steps across the rope bridge.</p></figcaption></figure>
-          <figure class="lf-chapter lf-rise">{pr_pic('E2', 'img_0828', 'The bed beneath the treehouse windows in warm light', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter two</span><h3 class="lf-h3">First Light</h3><p>Dawn breaking through the canopy, from your pillow.</p></figcaption></figure>
+          <figure class="lf-chapter lf-rise">{pic('eq3a0943', 'The rope bridge at night, strung with warm lights', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter one</span><h3 class="lf-h3">The Crossing</h3><p>Your first steps across the rope bridge.</p></figcaption></figure>
+          <figure class="lf-chapter lf-rise">{pic('img_0828', 'The bed beneath the treehouse windows in warm light', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter two</span><h3 class="lf-h3">First Light</h3><p>Dawn breaking through the canopy, from your pillow.</p></figcaption></figure>
           <figure class="lf-chapter lf-rise">{pic('eq3a0222', 'The pizza oven on the sky deck', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter three</span><h3 class="lf-h3">Fire &amp; Flour</h3><p>Pizza you made yourself on the sky deck.</p></figcaption></figure>
           <figure class="lf-chapter lf-rise">{pic('eq3a0907', 'The treehouse canvas glowing at dusk with string lights', '(min-width: 900px) 25vw, 78vw', frame=(4, 5))}<figcaption><span class="lf-chapter__n">Chapter four</span><h3 class="lf-h3">After Dark</h3><p>The stars you forgot existed, framed by the canopy.</p></figcaption></figure>
         </div>
@@ -848,7 +835,7 @@ def page_index():
     <!-- ========== ELOPEMENTS ========== -->
     <section class="lf-sec lf-light" aria-labelledby="el-h">
       <div class="lf-wrap lf-split lf-split--flip">
-        <figure class="lf-photo lf-photo--tall lf-rise">{pr_pic('E5', 'eq3a0160', 'The rope bridge to the treehouse in fall colour', '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{pic('eq3a0160', 'The rope bridge to the treehouse in fall colour', '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
         <div>
           <p class="lf-eyebrow lf-rise">Elopements</p>
           <h2 class="lf-h2 lf-rise" id="el-h">The most dramatic aisle <em>in the Southeast</em></h2>
@@ -878,8 +865,6 @@ def page_index():
     </section>
 
 {final_call('/book')}'''
-    import presentation
-    body = presentation.home(body, REVIEW_LIST, _reviews, REVIEWS)   # section E: order and the reviews' set, on only
     return 'index.html', set_schema(head, schema_home()), gtm, body, '/book', True
 
 
@@ -950,11 +935,6 @@ TREEHOUSE_PHOTOS = {
 
 def page_treehouses():
     P = TREEHOUSE_PHOTOS[RA_PHOTOS]
-    import presentation as PR
-    # Section F of the presentation route, on only: F6 every Book button on this page goes to its own calendar (#book),
-    # as /book's own do; F14 the reviews in the home page's order and set. Off: '/book' and the shared reviews, as before.
-    here = '#book' if PR.on() else '/book'
-    stay_reviews = _reviews([REVIEW_LIST[i - 1] for i in PR.E_REVIEWS]) if PR.on() else REVIEWS
     hero_desk, hero_phone = f'images/v2/{P["hero_desk"]}.webp', f'images/v2/{P["hero_phone"]}.webp'
     hw, hh = Image.open(os.path.join(ROOT, hero_desk)).size
     head, gtm = head_from('treehouses.html', f'<link rel="preload" as="image" type="image/webp" href="{hero_desk}" media="(min-width: 768px)" fetchpriority="high">\n  <link rel="preload" as="image" type="image/webp" href="{hero_phone}" media="(max-width: 767px)" fetchpriority="high">')
@@ -974,7 +954,7 @@ def page_treehouses():
         <p class="lf-eyebrow">60 feet up · a 100-foot rope bridge</p>
         <h1 class="lf-h1">Not a cabin with a view. <em>A home in the sky.</em></h1>
         <p class="lf-lead">Hand-built, sixty feet up in a canopy that has been growing for over a hundred years.</p>
-        <div class="lf-actions"><a href="{here}" class="lf-btn">{ACORN}Book your dates</a></div>
+        <div class="lf-actions"><a href="/book" class="lf-btn">{ACORN}Book your dates</a></div>
       </div>
     </section>
 
@@ -1031,7 +1011,7 @@ def page_treehouses():
     <!-- ========== WHAT'S INCLUDED ========== -->
     <section class="lf-sec lf-light" aria-labelledby="inc-h">
       <div class="lf-wrap lf-split">
-        <figure class="lf-photo lf-photo--tall lf-rise">{pr_pic('F7', *P['stay'], '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{pic(*P['stay'], '(min-width: 900px) 50vw, 100vw', frame=(4, 5))}</figure>
         <div>
           <p class="lf-eyebrow lf-rise">Your stay</p>
           <h2 class="lf-h2 lf-rise" id="inc-h">Everything you need. <em>Nothing you don't.</em></h2>
@@ -1042,10 +1022,10 @@ def page_treehouses():
 
     <!-- ========== YOUR DATES ========== -->
 {BOOK}
-{stay_reviews}
+{REVIEWS}
 {treehouse_two(P['two'])}
-{final_call(here)}'''
-    return 'treehouses.html', set_schema(head, schema_treehouse()), gtm, body, here, True
+{final_call('/book')}'''
+    return 'treehouses.html', set_schema(head, schema_treehouse()), gtm, body, '/book', True
 
 
 def page_path(name):
@@ -1084,9 +1064,6 @@ def popup_block(name):
         return ''
     mod = sys.modules.get('lfpage_giveaway')
     words = mod.popup_words_block() if mod and hasattr(mod, 'popup_words_block') else ''
-    import presentation
-    if presentation.on():
-        return ''   # E9: the giveaway closed itself on Dec 13; its words block and script come off every page
     return words + '  <script src="js/giveaway-popup.js" defer></script>\n'
 
 
@@ -1113,8 +1090,6 @@ def render(page):
             + ('  <script src="js/offer.js" defer></script>\n' if name in OFFER_PAGES else '')
             + popup_block(name)
             + '</body>\n</html>\n')
-    import presentation   # scripts/site/presentation.py: '' and no change while its switch is off
-    html = presentation.after_render(name, html)
     if name in ROOTED_PAGES:
         html = rooted(html)
     return name, html

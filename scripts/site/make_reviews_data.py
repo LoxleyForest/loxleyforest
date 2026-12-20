@@ -119,12 +119,11 @@ def main():
     assert len(reviews) == 129, len(reviews)
 
     # The carousel's 14, matched by text: every part of a quote (split at " ... ") is in the review.
-    in_carousel, card_of = {}, {}
-    for k, (quote, credit) in enumerate(carousel(), 1):
+    in_carousel = {}
+    for quote, credit in carousel():
         hits = [r['id'] for r in reviews if all(p in flat(' '.join(r['paras'])) for p in quote.split(' ... '))]
         assert len(hits) == 1, (credit, hits)
         in_carousel[hits[0]] = credit
-        card_of[hits[0]] = k
     assert len(in_carousel) == 14, len(in_carousel)
 
     rows, off = [], []
@@ -155,31 +154,6 @@ def main():
         body += '    (%r,\n     %r,\n     %r, %r),\n' % (rid, text, credit, month)
     body += ']\n'
     open(OUT, 'w', encoding='utf-8').write(body)
-
-    # The carousel's fourteen as WHOLE reviews (the presentation route's F24, the Chief's ruling of 2026-12-17: /reviews
-    # may open on them, whole reviews only, never the excerpt). Each passes the same screens as any review on that
-    # page; one that does not stays off it. (card number, id, text, credit as the carousel shows it, month).
-    car, car_off = [], []
-    for r in reviews:
-        if r['id'] not in in_carousel:
-            continue
-        text = '\n\n'.join(r['paras'])
-        why = ('not five stars' if r['stars'] != 5 else KEEP_OFF.get(r['id']) or
-               ('names the old name' if OLD_NAME.search(text) else '') or
-               ('its own words name a platform (%s)' % PLATFORM.search(text).group(0) if PLATFORM.search(text) else ''))
-        if why:
-            car_off.append((card_of[r['id']], r['id'], why))
-        else:
-            car.append((card_of[r['id']], r['id'], text, in_carousel[r['id']], '%s %d' % (MONTHS[r['ym'][1] - 1], r['ym'][0])))
-    body2 = ('"""The reviews of the carousel, whole (for /reviews, the presentation route, F24). Written by\n'
-             'scripts/site/make_reviews_data.py from loxley-rescue docs/reviews/all.md: never edit by hand.\n'
-             '(card number in build_v2.REVIEW_LIST, id, text, credit, month). OFF lists the cards whose whole text may not\n'
-             'go on /reviews, each with its reason."""\n\nCAROUSEL = [\n')
-    for row in sorted(car):
-        body2 += '    (%d, %r,\n     %r,\n     %r, %r),\n' % row
-    body2 += ']\n\nOFF = %r\n' % (sorted(car_off),)
-    open(os.path.join(os.path.dirname(OUT), 'reviews_carousel_data.py'), 'w', encoding='utf-8').write(body2)
-    print('%d of the carousel\'s 14 written whole to reviews_carousel_data.py; off: %s' % (len(car), sorted(car_off) or 'none'))
     for rid, why in off:
         if why != 'in the carousel':
             print('off  %-5s %s' % (rid, why))

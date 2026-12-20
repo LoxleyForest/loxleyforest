@@ -41,15 +41,17 @@ def tidy(head):
 # data-stripe-key is B.STRIPE_KEY (scripts/site/build_v2.py), the live publishable key at cutover.
 # Until it is set, the checkout runs to the agreement and then says plainly that payment opens
 # shortly, with the phone number; it never claims nights it cannot take payment for.
+# #gh-down ships EMPTY. The sentence a guest reads when the calendar cannot be reached lives in
+# js/gatehouse.js (fallback()) and is written in only then: a reader that does not run the page
+# (an AI assistant, a crawler) read the hidden sentence as live text and reported the calendar
+# broken (the Chief's route of 2026-12-20). scripts/site/check_fallback.js holds both halves.
 GATEHOUSE = f'''<div id="gatehouse"
            data-api="{B.API}"
            data-unit="{B.UNIT}"
            data-stripe-key="{B.STRIPE_KEY}"
            data-fallback="#gh-down">{B.GH_WAIT}</div>
       {B.quote_card()}
-      <div id="gh-down" class="lf-book__alt" hidden>
-        <p>Our booking calendar isn't answering just now. Nothing is lost: <a href="#inquiry">send us your dates</a> and we'll write back within two hours, or call or text <a href="tel:+17065024823">706-502-4823</a>.</p>
-      </div>'''
+      <div id="gh-down" class="lf-book__alt" hidden></div>'''
 
 DAY = [('3:00 PM', 'Turn off the paved road onto a gravel path through the forest. The world gets quieter with every turn.'),
        ('3:30 PM', 'Park at the trailhead. Walk four hundred feet through mountain laurel and fern. Hear the creek before you see it.'),
@@ -84,39 +86,6 @@ HERO_PHOTO = f'''<picture class="lf-bk-top__photo">
         <source type="image/webp" srcset="{HERO_DESK_SET}" sizes="100vw">
         <img src="images/book-hero-desk-1280.jpg" width="1280" height="720" alt="" fetchpriority="high">
       </picture>'''
-
-
-# "Which treehouse?" and its "Treehouse 2 (Coming Soon)" (the presentation route's D14 and F5, 2026-12-16): there is
-# one treehouse to choose, so with that switch on the question leaves the form (eight fields a guest sees) and the
-# form's field name stays, empty, so Netlify's field list and the notice Mick reads keep their shape.
-_WHICH = '''          <div class="lf-bk-field">
-            <label for="treehouse">Which treehouse?</label>
-            <select id="treehouse" name="treehouse">
-              <option value="">Select...</option>
-              <option value="treehouse-1">Treehouse 1</option>
-              <option value="treehouse-2">Treehouse 2 (Coming Soon)</option>
-              <option value="no-preference">No Preference</option>
-            </select>
-          </div>
-'''
-import presentation as _PR
-WHICH_TREEHOUSE = '          <input type="hidden" name="treehouse" value="">\n' if _PR.on() else _WHICH
-
-
-def _pr_order(body):
-    """The presentation route's F3 and F4, on only: the room under the calendar, then "A day in the canopy", the
-    reviews, and the request form last. The same sections, moved; no word changes. Off: the body as written."""
-    if not _PR.on():
-        return body
-    i_inq = body.index('    <!-- ========== INQUIRY')
-    i_rev = body.index('    <section class="lf-sec lf-parch lf-reviews"')
-    i_day = body.index('    <!-- ========== A DAY IN THE CANOPY')
-    i_end = body.index('</section>\n', i_day) + len('</section>\n')
-    inquiry, reviews, day, tail = body[i_inq:i_rev], body[i_rev:i_day], body[i_day:i_end], body[i_end:]
-    name, alt, _ = _PR.F_BOOK_ROOM
-    room = ('    <!-- ========== THE ROOM (the presentation route, F3) ========== -->\n'
-            f'    <figure class="lf-pr-bookroom lf-parch">{B.pic(name, alt, "(min-width: 900px) 880px, 100vw")}</figure>\n\n')
-    return body[:i_inq] + room + day + '\n' + reviews + inquiry.rstrip('\n') + '\n' + tail
 
 
 def page_book():
@@ -164,6 +133,7 @@ def page_book():
           <input type="hidden" name="fbclid" id="attr-fbclid">
           <input type="hidden" name="utm_source" id="attr-utm_source">
           <input type="hidden" name="utm_medium" id="attr-utm_medium">
+          <input type="hidden" name="utm_content" id="attr-utm_content">
           <input type="hidden" name="utm_campaign" id="attr-utm_campaign">
           <input type="hidden" name="landing_page" id="attr-landing">
           <input type="hidden" name="referrer" id="attr-referrer">
@@ -193,7 +163,16 @@ def page_book():
               <input type="date" id="checkout" name="checkout">
             </div>
           </div>
-{WHICH_TREEHOUSE}          <div class="lf-bk-field">
+          <div class="lf-bk-field">
+            <label for="treehouse">Which treehouse?</label>
+            <select id="treehouse" name="treehouse">
+              <option value="">Select...</option>
+              <option value="treehouse-1">Treehouse 1</option>
+              <option value="treehouse-2">Treehouse 2 (Coming Soon)</option>
+              <option value="no-preference">No Preference</option>
+            </select>
+          </div>
+          <div class="lf-bk-field">
             <label for="occasion">What brings you to Loxley?</label>
             <select id="occasion" name="occasion">
               <option value="">Select...</option>
@@ -247,6 +226,7 @@ def page_book():
           put('attr-fbclid', pick('fbclid'));
           put('attr-utm_source', pick('utm_source'));
           put('attr-utm_medium', pick('utm_medium'));
+          put('attr-utm_content', pick('utm_content'));
           put('attr-utm_campaign', pick('utm_campaign'));
           put('attr-landing', saved.landing || window.location.pathname);
           put('attr-referrer', saved.referrer || document.referrer || '');
@@ -266,7 +246,7 @@ def page_book():
       </div>
     </section>
 
-{B._reviews([B.REVIEW_LIST[i - 1] for i in _PR.E_REVIEWS]) if _PR.on() else B.REVIEWS}
+{B.REVIEWS}
     <!-- ========== A DAY IN THE CANOPY ========== -->
     <section class="lf-sec lf-dark" aria-labelledby="bk-d">
       <div class="lf-wrap lf-bk-day">
@@ -280,7 +260,6 @@ def page_book():
       </div>
     </section>
 '''
-    body = _pr_order(body)
     return 'book.html', head, gtm, body, '#book', True
 
 

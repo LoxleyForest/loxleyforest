@@ -232,8 +232,7 @@ def words(s):
 def load(folder=DATA_DIR):
     def read(name):
         return json.load(open(os.path.join(folder, name), encoding='utf-8'))
-    import presentation   # scripts/site/presentation.py, section D: its overlay over the data, on only (no change while off)
-    return presentation.apply_pseo({'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')})
+    return {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
 
 
 def slug_of(p):
@@ -777,7 +776,7 @@ def block_html(data, name, i):
         return f'''
     <section class="lf-sec {tone} ps-block"{label}>
       <div class="lf-wrap lf-split{flip}">
-        <figure class="lf-photo lf-photo--tall lf-rise"{' style="--lf-focus: ' + b['focus'] + '"' if b.get('focus') else ''}>{pic}</figure>
+        <figure class="lf-photo lf-photo--tall lf-rise">{pic}</figure>
         <div>
           {eyebrow}
           {h2}
@@ -882,16 +881,13 @@ def related_html(data, p, linkable):
 
 
 def body_html(data, p, linkable):
-    import presentation   # scripts/site/presentation.py: sections D and F of its route, on only
     big, (w, h) = photo_size(p['hero']['photo'])
     small = f'images/v2/{p["hero"]["photo"]}-800.webp'
     if p['form'] == 'elopement':
         actions = ('<a href="#inquiry" class="lf-btn lf-btn--ghost">Inquire about your date</a>'
                    '<a href="/elopements#packages" class="lf-link">See the packages</a>')
     else:
-        # F10 (the presentation route, on only): a page that carries the calendar sends its Book buttons to it.
-        book = '#book' if presentation.calendar_on(p['slug']) else '/book'
-        actions = f'<a href="{book}" class="lf-btn">{B.ACORN}Book your dates</a><a href="#inquiry" class="lf-link">Send us your dates</a>'
+        actions = f'<a href="/book" class="lf-btn">{B.ACORN}Book your dates</a><a href="#inquiry" class="lf-link">Send us your dates</a>'
     out = f'''
     <!-- ========== A search landing page, built by scripts/site/pages/pseo.py from scripts/site/pseo/ ========== -->
     <section class="lf-hero lf-hero--page" aria-label="{attr(p["crumb"])}">
@@ -909,18 +905,14 @@ def body_html(data, p, linkable):
 '''
     for i, name in enumerate(p['blocks']):
         out += block_html(data, name, i)
-        if presentation.calendar_on(p['slug']) and name == presentation.F_CALENDAR[p['slug']]:
-            # F10: the calendar, exactly as /treehouses has it (build_v2.BOOK: its approved heading and lead, the live calendar).
-            out += '\n    <!-- ========== YOUR DATES ========== -->\n' + B.BOOK
         if i == 1 and p['quote']:
             out += quote_html(p)
     if len(p['blocks']) < 2 and p['quote']:
         out += quote_html(p)
-    late = presentation.on()   # D12: the facts and their sources go below the form, so the form starts screens higher
-    out += ('' if late else facts_html(data, p)) + faq_html(p)
+    out += facts_html(data, p) + faq_html(p)
     if p['form'] == 'booking':
-        out += '\n' + B.final_call('#book' if presentation.calendar_on(p['slug']) else '/book')
-    out += inquiry(data, p) + (facts_html(data, p) if late else '') + related_html(data, p, linkable)
+        out += '\n' + B.final_call('/book')
+    out += inquiry(data, p) + related_html(data, p, linkable)
     return out
 
 
@@ -931,9 +923,7 @@ def page_fn(data, p, linkable, banner=None):
         body = body_html(data, p, linkable)
         if banner:
             body = banner + body
-        import presentation
-        cal = presentation.calendar_on(p['slug'])   # F10: such a page loads the calendar's script and books in place
-        return p['slug'] + '.html', head(p), GTM.BODY.rstrip('\n'), body, '#book' if cal else '/book', cal
+        return p['slug'] + '.html', head(p), GTM.BODY.rstrip('\n'), body, '/book', False
     page.__name__ = 'page_' + p['slug'].replace('-', '_')
     return page
 
@@ -1018,7 +1008,3 @@ CSS = '''
 .ps-related span { display: block; font-family: 'Montserrat', sans-serif; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--on-dark-muted); }
 .ps-related b { display: block; margin-top: 10px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
 '''
-
-# The presentation route's rules for these pages ride only while its switch is on ('' while off).
-import presentation as _P
-CSS += _P.CSS_PSEO
