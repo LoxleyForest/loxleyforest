@@ -27,7 +27,8 @@ Nothing else links to the gift pages. Not in sitemap.xml.
 
 Every sentence on both pages, and the Golden Arrow's lines on /book, lives in WORDS below and
 only there. js/gift.js and js/gatehouse.js read their part from a JSON block the builder writes
-into each page (id lf-gift-words).
+into each page (id lf-gift-words); the two that say the engine could not be reached ride in
+js/gift.js itself (OWN_KEYS below).
 """
 import json
 import os
@@ -286,11 +287,23 @@ WORDS = {
 }
 
 # Which words each page's script reads (the JSON block the builder writes into the page).
-PANEL_KEYS = ('opening', 'off', 'down', 'call_mick', 'text_mick', 'for_label', 'for_hint', 'from_label', 'from_hint',
+# 'down' and 'no_payment' are NOT in /gift's block: a sentence that says the booking system could
+# not be reached must not ship in the HTML of a public page, where a reader that does not run the
+# page takes it for the state of the house (the Chief's route of 2026-12-20). js/gift.js carries
+# the two itself (OWN); they stay in WORDS as the record, and the build stops if the two differ.
+OWN_KEYS = ('down', 'no_payment')
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'js', 'gift.js'), encoding='utf-8') as _f:
+    _own = dict(re.findall(r"^    (\w+): '((?:[^'\\]|\\.)*)',?$", re.search(r'var OWN = \{\n(.*?)\n  \};', _f.read(), re.S).group(1), re.M))
+for _k in OWN_KEYS:
+    if json.loads('"' + _own.get(_k, '').replace('"', '\\"') + '"') != WORDS[_k]:
+        raise SystemExit(f"gift: js/gift.js OWN.{_k} is not WORDS['{_k}'], to the letter")
+if set(_own) != set(OWN_KEYS):
+    raise SystemExit('gift: js/gift.js OWN holds other keys than ' + ', '.join(OWN_KEYS))
+PANEL_KEYS = ('opening', 'off', 'call_mick', 'text_mick', 'for_label', 'for_hint', 'from_label', 'from_hint',
               'email_label', 'mail_label', 'mail_hint', 'confirm_to_me', 'confirm_to_you', 'confirm_change', 'ship_name', 'ship_line1', 'ship_line2', 'ship_city', 'ship_state', 'ship_zip',
               'optional', 'need_for', 'need_from', 'need_email', 'need_address', 'need_state', 'need_zip', 'continue',
               'adding', 'confirm_eyebrow', 'confirm_mail', 'total_label', 'all_in', 'total_at_stripe',
-              'pay', 'leaving', 'change', 'pay_fine', 'no_payment', 'questions', 'deliver_legend', 'deliver_me',
+              'pay', 'leaving', 'change', 'pay_fine', 'questions', 'deliver_legend', 'deliver_me',
               'deliver_them', 'their_email_label', 'their_email_hint', 'day_label', 'hour_label', 'picks_label',
               'pick_christmas', 'pick_valentine', 'note_label', 'note_hint', 'note_count', 'need_their_email', 'need_day',
               'need_future', 'when_christmas', 'when_valentine', 'when_at', 'confirm_them', 'confirm_note',
