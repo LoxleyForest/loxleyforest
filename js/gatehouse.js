@@ -1686,7 +1686,20 @@
     root.classList.remove('gh-loading');
     root.hidden = true;
     var fb = FALLBACK && document.querySelector(FALLBACK);
-    if (fb) fb.hidden = false;
+    if (fb) {
+      // The sentence lives here, never in the page's HTML: a reader that does not run the page
+      // (an AI assistant, a crawler) read the hidden block as live text and told people the
+      // calendar was broken (the Chief's route of 2026-12-20). The words are the ones the pages
+      // carried until then, to the letter; scripts/site/check_fallback.js holds them.
+      if (!fb.firstChild) {
+        fb.appendChild(el('p', {}, HANDOFF
+          ? ['Our booking calendar isn\'t answering just now. ', el('a', { href: '/book#inquiry', text: 'Send us your dates' }),
+            ' and we\'ll write back within two hours, or call or text ', el('a', { href: TEL, text: PHONE }), '.']
+          : ['Our booking calendar isn\'t answering just now. Nothing is lost: ', el('a', { href: '#inquiry', text: 'send us your dates' }),
+            ' and we\'ll write back within two hours, or call or text ', el('a', { href: TEL, text: PHONE }), '.']));
+      }
+      fb.hidden = false;
+    }
     // The request-dates form, already holding any dates the link carried.
     var u = readUrl(), ci = document.getElementById('checkin'), co = document.getElementById('checkout');
     if (u.checkIn && ci && !ci.value) ci.value = u.checkIn;

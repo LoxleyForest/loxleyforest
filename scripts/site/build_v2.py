@@ -314,6 +314,8 @@ GH_WAIT = ('<div class="gh-wait" role="status"><div class="gh-wait__cal" aria-hi
 
 # The calendar on the home, treehouse and experiences pages: live nights and the all-in total,
 # then "Book these nights" carries the dates to /book, where the checkout is.
+# #gh-fallback ships EMPTY: js/gatehouse.js writes the "isn't answering" sentence in only when the
+# engine cannot be reached, so a reader that does not run the page never meets it (2026-12-20).
 BOOK = f'''    <section class="lf-sec lf-parch lf-book" id="book" aria-labelledby="book-h">
       <div class="lf-book__head">
         <p class="lf-eyebrow">Your dates</p>
@@ -325,9 +327,7 @@ BOOK = f'''    <section class="lf-sec lf-parch lf-book" id="book" aria-labelledb
            data-unit="{UNIT}"
            data-handoff="/book"
            data-fallback="#gh-fallback">{GH_WAIT}</div>
-      <div id="gh-fallback" class="lf-book__alt" hidden>
-        <p>Our booking calendar isn't answering just now. <a href="/book#inquiry">Send us your dates</a> and we'll write back within two hours, or call or text <a href="tel:+17065024823">706-502-4823</a>.</p>
-      </div>
+      <div id="gh-fallback" class="lf-book__alt" hidden></div>
       <p class="lf-book__alt">Questions before you book? <a href="/faq">Read the answers</a> or write to stay@loxleyforest.com.</p>
     </section>
 '''

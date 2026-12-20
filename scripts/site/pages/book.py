@@ -41,15 +41,17 @@ def tidy(head):
 # data-stripe-key is B.STRIPE_KEY (scripts/site/build_v2.py), the live publishable key at cutover.
 # Until it is set, the checkout runs to the agreement and then says plainly that payment opens
 # shortly, with the phone number; it never claims nights it cannot take payment for.
+# #gh-down ships EMPTY. The sentence a guest reads when the calendar cannot be reached lives in
+# js/gatehouse.js (fallback()) and is written in only then: a reader that does not run the page
+# (an AI assistant, a crawler) read the hidden sentence as live text and reported the calendar
+# broken (the Chief's route of 2026-12-20). scripts/site/check_fallback.js holds both halves.
 GATEHOUSE = f'''<div id="gatehouse"
            data-api="{B.API}"
            data-unit="{B.UNIT}"
            data-stripe-key="{B.STRIPE_KEY}"
            data-fallback="#gh-down">{B.GH_WAIT}</div>
       {B.quote_card()}
-      <div id="gh-down" class="lf-book__alt" hidden>
-        <p>Our booking calendar isn't answering just now. Nothing is lost: <a href="#inquiry">send us your dates</a> and we'll write back within two hours, or call or text <a href="tel:+17065024823">706-502-4823</a>.</p>
-      </div>'''
+      <div id="gh-down" class="lf-book__alt" hidden></div>'''
 
 DAY = [('3:00 PM', 'Turn off the paved road onto a gravel path through the forest. The world gets quieter with every turn.'),
        ('3:30 PM', 'Park at the trailhead. Walk four hundred feet through mountain laurel and fern. Hear the creek before you see it.'),
