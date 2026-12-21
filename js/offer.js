@@ -511,8 +511,15 @@
       open = []; picked = null; month = null;
       body.hidden = true; body.textContent = '';
       wait.hidden = false; wait.textContent = w('yd_dates_loading');
+      // The 2027 ladder, STAGED (scripts/site/ladder2027.py; branch dark/ladder-2027-pages): a package row that names
+      // the Forge's staged read is asked there, GET /v1/ladder/dates?package= (the same shape; loxley-rescue
+      // dark/ladder-2027-days). That read answers 404 while the engine's own ladder switch is off, which is no fault
+      // to tell a couple about: it is read as no open days. No live row names it, so the live page asks as before.
+      var row = PK.filter(function (p) { return p.key === pkg; })[0] || {};
+      var stagedRead = row.dates === '/v1/ladder/dates';
       var got = DEMO_PUBLIC ? Promise.resolve({ dates: (DEMO_PUBLIC.open || {})[pkg] || [] })
-        : G.api(API, '/v1/your-day/dates?package=' + encodeURIComponent(pkg), null, 20000);
+        : G.api(API, (stagedRead ? '/v1/ladder/dates' : '/v1/your-day/dates') + '?package=' + encodeURIComponent(pkg), null, 20000)
+          .catch(function (e) { if (stagedRead && e && e.status === 404) return { dates: [] }; throw e; });
       got.then(function (r) {
         // The engine answers {package, from, to, dates: [{check_in, check_out}]} (gatehouse/your_day.py, live 2026-12-05);
         // a bare list of ISO days is read the same way.

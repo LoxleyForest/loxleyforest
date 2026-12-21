@@ -186,6 +186,7 @@ WORDS['cuts'] = [
 # The /your-day picker: the staged rungs a couple can pick an arrival day for. Firelight stays off that page (the
 # Writer, 2026-12-04) and The Falls has no weekend named, so it takes no date there.
 YOUR_DAY_RUNGS = ('the-bridge-and-cellar', 'the-canopy-vow')
+STAGED_DATES_READ = '/v1/ladder/dates'
 # The offer page's photographs, by package key: each staged rung borrows a live set until he picks pictures.
 PHOTOS_LIKE = {'the-bridge-and-cellar': 'the-crossing', 'the-canopy-vow': 'the-vow', 'firelight-midweek': 'firelight', 'the-falls': 'the-falls'}
 
@@ -207,7 +208,9 @@ def pseo_apply(data):
 
 
 def your_day_rows():
-    return [{'key': s, 'name': P[s]['name'], 'price': f'{price(s)} {WORDS["plus_tax"]}'} for s in YOUR_DAY_RUNGS]
+    # 'dates' names the engine's read for the staged rungs' open days (the Forge, 2026-12-21: GET /v1/ladder/dates,
+    # loxley-rescue dark/ladder-2027-days; 404 while the engine's ladder switch is off). js/offer.js asks there.
+    return [{'key': s, 'name': P[s]['name'], 'price': f'{price(s)} {WORDS["plus_tax"]}', 'dates': STAGED_DATES_READ} for s in YOUR_DAY_RUNGS]
 
 
 def llms_section(text):
@@ -252,6 +255,7 @@ QUESTIONS = [
     '/proposals is linked from nowhere and is in no menu or sitemap. Where it is linked from is his.',
     'A held landing page already claims /proposals (pages/pseo.py, set C, "Ask the question", never written). The staged page takes the address; the held one would be retired with his yes.',
     'THE REST OF THE SITE moves on this same switch (W5): the three elopement landing pages and the romantic page lose their old-ladder and bridge-count sentences, each cut whole; their forms list the four new rungs; /your-day\'s picker lists The Bridge and Cellar and The Canopy Vow; llms.txt\'s elopements section is rebuilt from these cards. All of it is under this one hash.',
+    '/your-day\'s picker now reads the staged rungs\' open days from the engine\'s new read (GET /v1/ladder/dates, the Forge\'s dark/ladder-2027-days), and shows "No open arrival days..." while the engine\'s ladder switch is off. WHAT IS STILL MISSING ON THE ENGINE: the day itself. Picking a date asks POST /v1/your-day, which does not know the staged rungs this week (the Forge: no Invitation, no Hold, no page for them yet), so the page would answer "That date won\'t work for this package" for every date. /your-day cannot serve the new ladder until that is built.',
     '/your-day and the Invitation need the ENGINE to know the new rungs before this can go live: today it answers only for the-vow and the-crossing (the Forge). With the switch on and the engine as it is, /your-day would find no open day for either new rung. His go must move the engine\'s ladder and the site together. The holiday banner (W2) reads the-vow and needs the same one-line change to the-canopy-vow.',
     'The private offer page and /your-day still say "Half today" and "Half, ..." for the money (their approved words). That is the checkout, and it moves on W3\'s switch (branch dark/checkout-hold) with the engine, not on this one.',
     'The home page and /experiences call the first chapter of a stay "The Crossing" ("Your first steps across the rope bridge."), and /gallery and /treehouses say "the crossing" for the bridge walk. That is the walk, not the package, and is left as it is. His to say if the name should rest now that the package is gone.',

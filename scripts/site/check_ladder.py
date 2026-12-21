@@ -58,8 +58,13 @@ b = run('python3', 'scripts/site/build_v2.py', cwd=ROOT)
 check(b.returncode == 0, 'the build runs')
 d = run('git', 'status', '--porcelain', '--', '*.html', 'css', 'js', 'sitemap.xml', 'llms.txt', 'robots.txt', cwd=ROOT).stdout.strip()
 check(d == '', 'a rebuild leaves every built file as committed' + (': ' + d if d else ''))
-d = run('git', 'diff', '--stat', 'main', '--', '*.html', 'css', 'js', 'sitemap.xml', 'llms.txt', 'robots.txt', 'netlify.toml', 'images', cwd=ROOT).stdout.strip()
-check(d == '', 'every page, stylesheet, script and picture is main\'s byte for byte' + (': ' + d if d else ''))
+d = run('git', 'diff', '--stat', 'main', '--', ':/*.html', ':!private', 'css', 'sitemap.xml', 'llms.txt', 'robots.txt', 'netlify.toml', 'images', cwd=ROOT).stdout.strip()
+check(d == '', 'every page, stylesheet and picture is main\'s byte for byte' + (': ' + d if d else ''))
+d = run('git', 'diff', '--name-only', 'main', '--', 'js', cwd=ROOT).stdout.split()
+check(d == ['js/offer.js'], 'one script differs from main, js/offer.js: /your-day asks the staged read only for a package row that names it, and no live row does (check_ladder_days.js; check_offer.js as on main)')
+demo = [l[1:].strip() for l in run('git', 'diff', 'main', '--', 'private', cwd=ROOT).stdout.split('\n') if re.match(r'^[+-](?![+-])', l)]
+script = [l[1:].strip() for l in run('git', 'diff', 'main', '--', 'js/offer.js', cwd=ROOT).stdout.split('\n') if re.match(r'^[+-](?![+-])', l)]
+check(all(l in script for l in demo if l), 'the private Invitation demo (two files that carry js/offer.js inside them) differs from main by the script\'s own lines and nothing else')
 check(not os.path.exists(os.path.join(ROOT, 'proposals.html')), 'no proposals.html is written')
 
 print('THE SHEET')
@@ -158,7 +163,7 @@ with tempfile.TemporaryDirectory() as tmp:
               + ('' if seen_all <= sheet_money else '; NOT: ' + ', '.join(sorted(seen_all - sheet_money))))
         yd = open(os.path.join(out, 'your-day.html'), encoding='utf-8').read()
         rows = json.loads(re.search(r'<script type="application/json" id="lf-yd-packages">(.*?)</script>', yd, re.S).group(1))
-        check(rows == L.your_day_rows() and [r['key'] for r in rows] == ['the-bridge-and-cellar', 'the-canopy-vow'], '/your-day\'s picker: ' + ', '.join(r['name'] + ' ' + r['price'] for r in rows) + ', from the sheet')
+        check(rows == L.your_day_rows() and [r['key'] for r in rows] == ['the-bridge-and-cellar', 'the-canopy-vow'] and all(r['dates'] == '/v1/ladder/dates' for r in rows), '/your-day\'s picker: ' + ', '.join(r['name'] + ' ' + r['price'] for r in rows) + ', from the sheet, each naming the engine\'s staged read for its open days')
         ydw = json.loads(re.search(r'<script type="application/json" id="lf-offer-words">(.*?)</script>', yd, re.S).group(1))
         check(ydw.get('yd_falls_note') == '' and ydw.get('ready') is True, '/your-day no longer says The Falls opens in October 2027; its approved words and their hash are untouched, the page still ready')
         for f in ('elopement-offer.html', 'your-day.html'):
