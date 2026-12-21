@@ -164,6 +164,7 @@ QUESTIONS = [
     'The proposal stay: "Canopy" and "Waterfall" are read as where the question is asked. The waterfall is "a place we are still preparing" on The Falls card; a proposal there before it is ready is his to rule.',
     'The proposal stay prints "plus tax" beside each price, as the elopement cards do; "all-in" in his ruling may mean otherwise.',
     'The page heading over the cards is the live one, "Four tiers. One unforgettable beginning." "Unforgettable" is on the Forge\'s new word filter (F1).',
+    'WINE AND CHAMPAGNE, Counsel\'s memo of Dec 21 (chief docs/briefs/2026-12-21-counsel-deposit-texts-alcohol.md, section 3): wine or champagne inside a priced package is the weakest shape. Two lines stay WAITING for it: The Bridge and Cellar\'s "estate wine pairing" and the proposal stay\'s "Champagne." Counsel\'s two recommended shapes, as options for him, not card words: (1) the couple\'s own bottle, chilled and set out by the house; (2) a reserved afternoon at a Dahlonega winery where they pick the bottles, or a winery gift card.',
     'Every gift line carries "champagne brunch" and the cards "a champagne toast", live words today; wine and champagne in a package are with Counsel.',
     '/proposals is linked from nowhere and is in no menu or sitemap. Where it is linked from is his.',
     'A held landing page already claims /proposals (pages/pseo.py, set C, "Ask the question", never written). The staged page takes the address; the held one would be retired with his yes.',

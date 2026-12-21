@@ -95,10 +95,11 @@ Browser title: "Proposals | Loxley Forest". Search snippet: "Ask the question si
 6. The proposal stay: "Canopy" and "Waterfall" are read as where the question is asked. The waterfall is "a place we are still preparing" on The Falls card; a proposal there before it is ready is his to rule.
 7. The proposal stay prints "plus tax" beside each price, as the elopement cards do; "all-in" in his ruling may mean otherwise.
 8. The page heading over the cards is the live one, "Four tiers. One unforgettable beginning." "Unforgettable" is on the Forge's new word filter (F1).
-9. Every gift line carries "champagne brunch" and the cards "a champagne toast", live words today; wine and champagne in a package are with Counsel.
-10. /proposals is linked from nowhere and is in no menu or sitemap. Where it is linked from is his.
-11. A held landing page already claims /proposals (pages/pseo.py, set C, "Ask the question", never written). The staged page takes the address; the held one would be retired with his yes.
-12. Other pages still print the old ladder or a bridge number and are NOT changed by this branch: /, /elope-in-dahlonega, /eloping-from-atlanta, /christmas-new-years-elopement, /romantic-getaways-near-atlanta, /your-day, /experiences, /treehouses, /gallery, llms.txt. Branch bridge-rows (ffd5a2f) holds the bridge lines for four of them.
+9. WINE AND CHAMPAGNE, Counsel's memo of Dec 21 (chief docs/briefs/2026-12-21-counsel-deposit-texts-alcohol.md, section 3): wine or champagne inside a priced package is the weakest shape. Two lines stay WAITING for it: The Bridge and Cellar's "estate wine pairing" and the proposal stay's "Champagne." Counsel's two recommended shapes, as options for him, not card words: (1) the couple's own bottle, chilled and set out by the house; (2) a reserved afternoon at a Dahlonega winery where they pick the bottles, or a winery gift card.
+10. Every gift line carries "champagne brunch" and the cards "a champagne toast", live words today; wine and champagne in a package are with Counsel.
+11. /proposals is linked from nowhere and is in no menu or sitemap. Where it is linked from is his.
+12. A held landing page already claims /proposals (pages/pseo.py, set C, "Ask the question", never written). The staged page takes the address; the held one would be retired with his yes.
+13. Other pages still print the old ladder or a bridge number and are NOT changed by this branch: /, /elope-in-dahlonega, /eloping-from-atlanta, /christmas-new-years-elopement, /romantic-getaways-near-atlanta, /your-day, /experiences, /treehouses, /gallery, llms.txt. Branch bridge-rows (ffd5a2f) holds the bridge lines for four of them.
 
 ## Still open: 10 lines. The build refuses to go live while one remains.
 
