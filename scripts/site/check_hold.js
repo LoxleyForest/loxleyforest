@@ -1,0 +1,329 @@
+#!/usr/bin/env node
+/* Checks the staged $750 hold, 30% retainer and text opt-in box (scripts/site/checkout_hold.py, js/offer.js) in a
+   real browser, on local copies of the site, in both states of the switch. Branch dark/checkout-hold.
+
+   Run from the repo:  node scripts/site/check_hold.js        (SHOTS=dir to save screenshots)
+   Needs playwright-core (scripts/logo/node_modules, or the main worktree's, or PLAYWRIGHT_CORE) and the Chromium at
+   ~/.cache/ms-playwright/chromium-1243. Nothing leaves this machine: the engine is answered here in made-up
+   shapes with made-up people; Stripe is a stub; everything else is refused.
+
+   It proves:
+   THE WORDS: every sentence in counsel_hold.json is in Counsel's memo to the letter (chief docs/briefs/
+     2026-12-21-counsel-deposit-texts-alcohol.md); the hold screen's two are the agreement paragraph's sentences 1
+     and 2, the retainer screen's its 3 and 4; the numbers they name are the numbers the page checks the engine
+     against; and, the day the Forge's staged agreement exists, that it carries the same paragraph.
+   OFF, as committed: every built page is main's; the live flow is today's ("Half today", no box); and if the
+     engine ever sends staged terms to a page with no approved words, the page shows only its "Questions?" line.
+   ON (a preview copy, LF_PREVIEW_HOLD=1): without staged terms from the engine, today's screens exactly; with
+     them, the hold step prints sentences 1 and 2, the retainer step the label and sentences 3 and 4 with the
+     engine's own amounts, the pay button the engine's own figure; other numbers from the engine close the page.
+   THE BOX (Twilio): empty when the page opens, in every place it stands; not required (a couple signs and pays
+     without it, and the post says false); not tied to the agreement (ticking it signs nothing, and the
+     agreement's tick does not tick it); never ticked by script; its words and both links are Counsel's; Version
+     B's second box is nowhere while its switch is off; /privacy and /terms carry Counsel's paragraphs. */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
+const { execFileSync, spawnSync } = require('child_process');
+
+let chromium;
+for (const p of [process.env.PLAYWRIGHT_CORE, path.join(__dirname, '..', 'logo', 'node_modules', 'playwright-core'),
+  path.join(os.homedir(), 'work/loxleyforest/scripts/logo/node_modules/playwright-core'), 'playwright-core']) {
+  if (!p) continue;
+  try { chromium = require(p).chromium; break; } catch (e) {}
+}
+if (!chromium) { console.error('playwright-core not found (set PLAYWRIGHT_CORE)'); process.exit(2); }
+const ROOT = path.resolve(__dirname, '..', '..');
+const EXE = process.env.CHROME || path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome');
+const SHOTS = process.env.SHOTS || '';
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
+const C = JSON.parse(fs.readFileSync(path.join(__dirname, 'counsel_hold.json'), 'utf8'));
+const N = C.numbers;
+const MEMO = path.join(ROOT, '..', 'chief', 'docs', 'briefs', '2026-12-21-counsel-deposit-texts-alcohol.md');
+
+let passes = 0, failures = 0;
+function check(ok, what) { if (ok) { passes++; console.log('  ok   ' + what); } else { failures++; console.log('  FAIL ' + what); } }
+function note(what) { console.log('  note ' + what); }
+const sh = (cmd, args, opts) => spawnSync(cmd, args, Object.assign({ encoding: 'utf8' }, opts || {}));
+const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const visibleText = (h) => h.split('<body')[1].replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&middot;/g, '·').replace(/\s+/g, ' ');
+
+function serve(root) {
+  const srv = http.createServer((req, res) => {
+    let p = decodeURIComponent(req.url.split(/[?#]/)[0]);
+    if (p === '/') p = '/index.html';
+    if (p === '/elopement/offer') p = '/elopement-offer.html';
+    let f = path.join(root, p);
+    if (!path.extname(f) && fs.existsSync(f + '.html')) f += '.html';
+    fs.readFile(f, (err, data) => {
+      if (err) { res.writeHead(404, { 'Content-Type': 'text/html' }); return res.end('<!doctype html><title>404</title>'); }
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(data);
+    });
+  });
+  return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(srv)));
+}
+
+// ---- the engine's shapes, made up
+const TOKEN = 'tok-hold-AbC123xyz789', INVITE = 'inv-hold-AbC123xyz789', GREETING = 'Ana and Luis';
+const TERMS = { deposit_pct: N.deposit_pct, hold_cents: N.hold_cents, hold_hours: N.hold_hours };
+const AGREEMENT = { text: '# Elopement Hosting Agreement\n\nA made-up paragraph.\n', version: 'v-hold', choices: [] };
+function offer(over) {
+  return Object.assign({ status: 'open', package: { key: 'the-vow', name: 'The Canopy Vow', includes: ['A made-up line'] },
+    check_in: '2027-05-14', check_out: '2027-05-16', nights: 2, greeting: GREETING, extras: [], party: 2,
+    lines: [{ label: 'The Canopy Vow', cents: 495000 }, { label: 'Taxes', cents: 80200 }], total_cents: 575200, modes: ['deposit', 'full'],
+    retainer_cents: 172560, balance_cents: 402640, balance_due: '2027-04-14', due_today_cents: 97560,
+    check_in_time: '3:00 p.m.', clearing: false, agreement: AGREEMENT, sms: { phone_on_file: false } }, over || {});
+}
+function invitation(over) {
+  return Object.assign({ package: { key: 'the-vow', name: 'The Canopy Vow', includes: ['A made-up line'] },
+    check_in: '2027-05-14', check_out: '2027-05-16', nights: 2, party: 2, extras: [], days: [],
+    lines: [{ label: 'The Canopy Vow', cents: 495000 }, { label: 'Taxes', cents: 80200 }], total_cents: 575200, modes: ['deposit', 'full'],
+    retainer_cents: 172560, balance_cents: 402640, balance_due: '2027-04-14', check_in_time: '3:00 p.m.', open_dates: [],
+    hold: { mode: 'hold', hours: 48, until: null } }, over || {});
+}
+const merged = (sentences, o) => sentences.join(' ').replace(/\*\*/g, '').replace('{{retainer_amount}}', money(o.retainer_cents))
+  .replace('{{balance_amount}}', money(o.balance_cents)).replace('{{balance_due_date}}', 'Wednesday, April 14, 2027');
+
+async function main() {
+  // ------------------------------------------------------------------ the words
+  console.log('THE WORDS: Counsel\'s, to the letter');
+  if (fs.existsSync(MEMO)) {
+    const memo = fs.readFileSync(MEMO, 'utf8');
+    const all = [C.agreement_paragraph, C.retainer_label, C.sms_a_box, C.sms_a_disclosure, C.sms_b_box, C.sms_b_disclosure, C.privacy, C.terms].concat(C.hold_screen, C.retainer_screen);
+    const missing = all.filter((s) => memo.indexOf(s) < 0);
+    check(missing.length === 0, 'all ' + all.length + ' sentences and labels are in Counsel\'s memo, letter for letter' + (missing.length ? ': NOT ' + missing[0].slice(0, 60) : ''));
+  } else note('Counsel\'s memo is not on this machine (' + MEMO + '); the copy in counsel_hold.json stands unchecked against it');
+  const sentences = C.agreement_paragraph.split(/(?<=\.) (?=[A-Z])/);
+  check(sentences.length === 5 && sentences[0] === C.hold_screen[0] && sentences[1] === C.hold_screen[1], 'the hold screen prints the agreement paragraph\'s sentences 1 and 2, word for word');
+  check(sentences[2] === C.retainer_screen[0] && sentences[3] === C.retainer_screen[1], 'the retainer screen prints its sentences 3 and 4, word for word');
+  check(C.retainer_label === 'Retainer deposit (non-refundable)', 'the label is "Retainer deposit (non-refundable)"');
+  const p = C.agreement_paragraph;
+  check(p.split('$' + (N.hold_cents / 100)).length === 3 && p.indexOf(N.hold_hours + ' hours') > 0 && p.indexOf(N.deposit_pct + '% of your total') > 0 && p.indexOf('thirty days before you arrive') > 0
+    && N.balance_days_before === 30 && !/\$\d/.test(p.replace(/\$750/g, '')),
+    'the only numbers the sentences name are $' + (N.hold_cents / 100) + ', ' + N.hold_hours + ' hours, ' + N.deposit_pct + '% and thirty days: the ones the page checks the engine against');
+  const forge = sh('git', ['-C', path.join(ROOT, '..', 'loxley-rescue'), 'grep', '-l', '-F', C.hold_screen[0], 'origin/dark/ladder-2027', '--']);
+  if (forge.status === 0 && forge.stdout.trim()) {
+    const file = forge.stdout.trim().split('\n')[0];
+    const body = sh('git', ['-C', path.join(ROOT, '..', 'loxley-rescue'), 'show', file]).stdout;
+    check(body.indexOf(C.agreement_paragraph) >= 0, 'the Forge\'s staged agreement (' + file + ') carries the same paragraph, to the letter');
+  } else note('the Forge\'s staged agreement is not on loxley-rescue origin/dark/ladder-2027 yet; these sentences are compared with it the day it is');
+  const py = (code) => sh('python3', ['-c', 'import sys; sys.path.insert(0, "scripts/site"); import checkout_hold as H; ' + code], { cwd: ROOT, env: Object.assign({}, process.env, { LF_PREVIEW_HOLD: '' }) }).stdout.trim();
+  const HASH = py('print(H.sha256())');
+  check(py('print(H.APPROVED_SHA256 is None and not H.on() and H.SMS_B is False)') === 'True', 'the switch is off as committed: no approved hash, no preview flag, Version B off');
+  const pageFile = path.join(ROOT, 'docs', 'briefs', '2026-12-21-checkout-hold-hash-page.md');
+  check(fs.existsSync(pageFile) && fs.readFileSync(pageFile, 'utf8').trim() === py('sys.stdout.write(H.hash_page())'), 'the hash page on disk is the one the words make (hash ' + HASH.slice(0, 12) + '...)');
+
+  // ------------------------------------------------------------------ off
+  console.log('OFF, as committed');
+  const b = sh('python3', ['scripts/site/build_v2.py'], { cwd: ROOT, env: Object.assign({}, process.env, { LF_PREVIEW_HOLD: '' }) });
+  check(b.status === 0, 'the build runs');
+  let d = sh('git', ['status', '--porcelain', '--', '*.html', 'css', 'sitemap.xml', 'llms.txt', 'private'], { cwd: ROOT }).stdout.trim();
+  check(d === '', 'a rebuild leaves every built file as committed' + (d ? ': ' + d : ''));
+  d = sh('git', ['diff', '--stat', 'main', '--', ':/*.html', ':!private', 'css', 'sitemap.xml', 'llms.txt', 'robots.txt', 'netlify.toml', 'images'], { cwd: ROOT }).stdout.trim();
+  check(d === '', 'every page, stylesheet and picture is main\'s byte for byte' + (d ? ': ' + d : ''));
+  // The private demo of the Invitation carries js/offer.js inside its own two files, so they move with the script and
+  // with nothing else: with the script's own lines taken out, they are main's.
+  const demo = sh('git', ['diff', 'main', '--', 'private'], { cwd: ROOT }).stdout.split('\n').filter((l) => /^[+-](?![+-])/.test(l)).map((l) => l.slice(1));
+  const script = sh('git', ['diff', 'main', '--', 'js/offer.js'], { cwd: ROOT }).stdout.split('\n').filter((l) => /^[+-](?![+-])/.test(l)).map((l) => l.slice(1).trim());
+  const stray = demo.filter((l) => l.trim() && script.indexOf(l.trim()) < 0);
+  check(stray.length === 0, 'the private Invitation demo (two files that carry js/offer.js inside them) differs from main by the script\'s own lines and nothing else' + (stray.length ? ': ' + stray[0].slice(0, 80) : ''));
+  d = sh('git', ['diff', '--stat', 'main', '--', 'js'], { cwd: ROOT }).stdout.trim().split('\n').filter((l) => /\|/.test(l)).map((l) => l.split('|')[0].trim());
+  check(d.length === 1 && d[0] === 'js/offer.js', 'one script differs from main, js/offer.js (the private offer page\'s; scripts/site/check_offer.js proves it as before)');
+
+  // ------------------------------------------------------------------ the preview copy
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lf-hold-'));
+  const copy = path.join(tmp, 'site');
+  const pc = sh('sh', [path.join(__dirname, 'preview_copy.sh'), copy, 'LF_PREVIEW_HOLD=1']);
+  check(pc.status === 0, 'the preview copy builds (LF_PREVIEW_HOLD=1)' + (pc.status ? ': ' + (pc.stdout + pc.stderr).slice(-300) : ''));
+  if (pc.status !== 0) { console.log('\n' + passes + ' passed, ' + (failures) + ' failed'); process.exit(1); }
+  const readOn = (n) => fs.readFileSync(path.join(copy, n), 'utf8');
+
+  console.log('ON: the pages as built');
+  const changed = fs.readdirSync(copy).filter((f) => f.endsWith('.html') && fs.existsSync(path.join(ROOT, f)) && readOn(f) !== fs.readFileSync(path.join(ROOT, f), 'utf8')).sort();
+  const landing = changed.filter((f) => !['book.html', 'elopements.html', 'elopement-offer.html', 'your-day.html', 'privacy.html', 'terms.html'].includes(f));
+  check(['book.html', 'elopements.html', 'elopement-offer.html', 'your-day.html', 'privacy.html', 'terms.html'].every((f) => changed.includes(f))
+    && landing.every((f) => /class="lf-sms"/.test(readOn(f))), 'the switch changes the two forms\' pages, the offer page, /your-day, /privacy, /terms, and the ' + landing.length + ' landing pages that lift a form; no other page');
+  check(fs.readFileSync(path.join(copy, 'build.log'), 'utf8').indexOf('words sha256 ' + HASH + ' (ON, preview') >= 0, 'the build prints the one hash, ' + HASH);
+  const pv = visibleText(readOn('privacy.html')), tv = visibleText(readOn('terms.html'));
+  check(pv.indexOf(C.privacy) >= 0 && /do not share mobile numbers or text message consent with third parties or affiliates for marketing or promotional purposes/.test(pv),
+    '/privacy carries Counsel\'s paragraph, with the sentence Twilio requires on mobile numbers and consent');
+  check(tv.indexOf(C.terms) >= 0 && /<h2>Text Messages<\/h2>/.test(readOn('terms.html')), '/terms carries Counsel\'s paragraph under its heading');
+  for (const f of ['elopements.html', 'book.html'].concat(landing)) {
+    const h = readOn(f), boxes = h.match(/<input type="checkbox"[^>]*name="sms_opt_in"[^>]*>/g) || [];
+    const okBox = boxes.length === 1 && !/\bchecked\b|\brequired\b/.test(boxes[0]) && /value="yes"/.test(boxes[0]);
+    const v = visibleText(h);
+    check(okBox && v.indexOf(C.sms_a_box) >= 0 && v.indexOf(C.sms_a_disclosure) >= 0 && /<a href="\/privacy">Privacy<\/a> · <a href="\/terms">Terms<\/a>/.test(h) && !/name="sms_offers"/.test(h),
+      '/' + f.replace('.html', '') + ': one box, empty, not required, Counsel\'s words and both links; no second box');
+  }
+  const d2 = C.sms_a_disclosure;
+  check(/Loxley Forest/.test(d2) && /Message frequency varies/.test(d2) && /Message and data rates may apply/.test(d2) && /STOP/.test(d2) && /HELP/.test(d2) && /Not required to book/.test(d2),
+    'the sign-up words name Loxley Forest, say how often, the rates line, STOP and HELP, and that it is not required');
+
+  // ------------------------------------------------------------------ the browser
+  const off = await serve(ROOT), on = await serve(copy);
+  const browser = await chromium.launch({ executablePath: EXE });
+  const errors = [];
+  async function open(srv, engine, hash) {
+    const base = 'http://127.0.0.1:' + srv.address().port;
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const rec = { checkouts: [], holds: [], mounts: 0 };
+    await ctx.route('**/*', async (route) => {
+      const req = route.request(), u = new URL(req.url());
+      if (u.origin === base) return route.continue();
+      if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return route.continue();
+      if (u.hostname === 'book.loxleyforest.com') {
+        const json = (o, s) => route.fulfill({ status: s || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' }, body: JSON.stringify(o) });
+        if (req.method() === 'OPTIONS') return json({});
+        let body = {}; try { body = JSON.parse(req.postData() || '{}'); } catch (e) {}
+        if (u.pathname === '/v1/funnel') return json({ ok: true });
+        if (u.pathname === '/v1/offer') return json(engine.offer || { error: 'not found' }, engine.offer ? 200 : 404);
+        if (u.pathname === '/v1/invitation') return json(engine.invite || { error: 'not found' }, engine.invite ? 200 : 404);
+        if (u.pathname === '/v1/invitation/hold') { rec.holds.push(body); return json(engine.holdAnswer || { token: TOKEN }); }
+        if (u.pathname === '/v1/offer/checkout') { rec.checkouts.push(body); return json({ client_secret: 'cs_test_x' }); }
+        return json({ error: 'not found' }, 404);
+      }
+      if (u.hostname === 'js.stripe.com') {
+        rec.mounts++;
+        return route.fulfill({ status: 200, contentType: 'text/javascript',
+          body: 'window.Stripe=function(){return{initEmbeddedCheckout:function(){return Promise.resolve({mount:function(t){document.querySelector(t).textContent="stripe test mount"},destroy:function(){}})}}};' });
+      }
+      return route.fulfill({ status: 200, contentType: /\.js|gtm|gtag/.test(u.pathname) ? 'text/javascript' : 'text/plain', body: '' });
+    });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(base + '/elopement/offer#' + hash);
+    await page.waitForFunction(() => { const b = document.querySelector('[data-eo-body]'), w = document.querySelector('[data-eo-wait]'); return (b && !b.hidden) || (w && !w.hidden && w.textContent.trim().length > 12); }, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    return { ctx, page, rec };
+  }
+  const T = (page, sel) => page.evaluate((s) => { const n = document.querySelector(s); return n ? n.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
+  const bodyText = (page) => page.evaluate(() => document.getElementById('eo').innerText.replace(/\s+/g, ' '));
+  async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: true }); } }
+  const OFFER = '#offer='.slice(1) + TOKEN, INV = 'invite=' + INVITE + '&for=' + encodeURIComponent(GREETING);
+
+  console.log('OFF: the live page');
+  {
+    const { ctx, page } = await open(off, { offer: offer({ due_today_cents: undefined, sms: undefined }) }, OFFER);
+    const t = await bodyText(page);
+    check(/Half today/.test(t) && !(await page.$('.lf-sms')) && t.indexOf('Retainer deposit') < 0, 'the engine as it is today: "Half today", no text box, no staged word');
+    await ctx.close();
+  }
+  {
+    const { ctx, page, rec } = await open(off, { offer: offer({ staged_terms: TERMS }) }, OFFER);
+    const t = await bodyText(page);
+    check(/Questions\? Call or text Mick/.test(t) && !/Half today|Retainer deposit|Sign and pay/.test(t) && rec.checkouts.length === 0,
+      'the engine sends staged terms to a page with no approved words: only the "Questions?" line, never "Half today" beside a 30% amount');
+    await ctx.close();
+  }
+
+  console.log('ON: the engine not yet switched (no staged terms)');
+  {
+    const { ctx, page } = await open(on, { offer: offer({ due_today_cents: undefined, sms: undefined }) }, OFFER);
+    const t = await bodyText(page);
+    check(/Half today/.test(t) && !(await page.$('.lf-sms')) && t.indexOf('Retainer deposit') < 0 && t.indexOf(C.hold_screen[0]) < 0, 'today\'s screens exactly: "Half today", no box, none of Counsel\'s sentences');
+    await ctx.close();
+  }
+
+  console.log('ON: the retainer step (a made offer, the engine sending staged terms)');
+  {
+    const o = offer({ staged_terms: TERMS });
+    const { ctx, page, rec } = await open(on, { offer: o }, OFFER);
+    check((await T(page, 'label[for="eo-way-deposit"] .eo-way__label')) === C.retainer_label, 'the way to pay is labelled "' + C.retainer_label + '"');
+    const line = await T(page, 'label[for="eo-way-deposit"] .eo-way__line');
+    check(line === merged(C.retainer_screen, o), 'under it, sentences 3 and 4 word for word, with the engine\'s own amounts and date: "' + (line || '').slice(0, 70) + '..."');
+    const strong = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('label[for="eo-way-deposit"] .eo-way__line strong'), (s) => s.textContent));
+    check(strong.join('|') === money(o.retainer_cents) + '|' + money(o.balance_cents), 'the two amounts are the engine\'s, in bold (' + strong.join(', ') + ')');
+    check((await T(page, '#eo-paybtn')) === 'Sign and pay ' + money(o.due_today_cents), 'the pay button names the engine\'s own figure for today (' + money(o.due_today_cents) + ', the retainer less the hold), not one worked out on the page');
+    check(!/Half today/.test(await bodyText(page)), '"Half today" is nowhere');
+    const box = await page.evaluate(() => { const i = document.getElementById('eo-sms_opt_in'); return i ? { checked: i.checked, required: i.required, inTick: !!i.closest('.gh-agree'), type: i.type } : null; });
+    check(box && box.type === 'checkbox' && box.checked === false && box.required === false && box.inTick === false, 'THE BOX: there, empty, not required, its own box apart from the agreement\'s');
+    check((await T(page, '.eo-sms .lf-sms__box span')) === C.sms_a_box && (await T(page, '.eo-sms .lf-sms__fine')) === C.sms_a_disclosure
+      && (await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sms .lf-sms__fine a'), (a) => a.getAttribute('href')).join(','))) === '/privacy,/terms',
+      'its words are Counsel\'s, with Privacy and Terms as links');
+    check(!(await page.$('#eo-sms_offers')), 'no second box (Version B is off)');
+    await shot(page, 'retainer-step');
+    // tied to nothing: the box alone signs nothing
+    await page.check('#eo-sms_opt_in');
+    check((await page.evaluate(() => document.getElementById('eo-tick').checked)) === false, 'ticking the box does not tick the agreement');
+    check((await page.evaluate(() => !document.querySelector('.lf-sms__phone').hidden)) && (await T(page, '.lf-sms__phone label')) === 'Mobile number', 'ticked, with no number on file: the mobile number field opens');
+    await page.click('#eo-paybtn'); await page.waitForTimeout(300);
+    check(rec.checkouts.length === 0 && /type your full name/i.test(await T(page, '#eo-error')), 'the box ticked and nothing else: nothing is sent, the page still asks for the name and the agreement\'s tick');
+    await page.uncheck('#eo-sms_opt_in');
+    await page.fill('#eo-name', 'Ana Example'); await page.check('#eo-tick');
+    check((await page.evaluate(() => document.getElementById('eo-sms_opt_in').checked)) === false, 'the agreement\'s tick does not tick the box');
+    await page.click('#eo-paybtn'); await page.waitForTimeout(600);
+    const sent = rec.checkouts[0] || {};
+    check(rec.checkouts.length === 1 && sent.sms_opt_in === false && !('sms_phone' in sent) && sent.accepted === true && sent.mode === 'deposit',
+      'NOT REQUIRED: signed and paid with the box empty; the post says sms_opt_in false and carries no number');
+    check((await T(page, '#eo-pay')) === 'stripe test mount', 'and the card step opens in place');
+    await ctx.close();
+  }
+  {
+    const { ctx, page, rec } = await open(on, { offer: offer({ staged_terms: TERMS }) }, OFFER);
+    await page.check('#eo-sms_opt_in'); await page.fill('#eo-sms-phone', '706-555-0100');
+    await page.fill('#eo-name', 'Ana Example'); await page.check('#eo-tick'); await page.click('#eo-paybtn'); await page.waitForTimeout(600);
+    const sent = rec.checkouts[0] || {};
+    check(sent.sms_opt_in === true && sent.sms_phone === '706-555-0100', 'ticked by the couple: the post says sms_opt_in true with the number they typed');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(on, { offer: offer({ staged_terms: TERMS, sms: { phone_on_file: true } }) }, OFFER);
+    await page.check('#eo-sms_opt_in');
+    check(await page.evaluate(() => document.querySelector('.lf-sms__phone').hidden), 'a number already on file: no field opens');
+    await ctx.close();
+  }
+  {
+    const { ctx, page, rec } = await open(on, { offer: offer({ staged_terms: Object.assign({}, TERMS, { hold_cents: 50000 }) }) }, OFFER);
+    const t = await bodyText(page);
+    check(/Questions\? Call or text Mick/.test(t) && !/Retainer deposit|Half today|Sign and pay/.test(t) && rec.checkouts.length === 0,
+      'the engine sends other numbers than the sentences name ($500, not $750): the page closes to its "Questions?" line');
+    await ctx.close();
+  }
+
+  console.log('ON: the hold step (the Invitation, the engine offering a hold on staged terms)');
+  {
+    const inv = invitation({ staged_terms: TERMS });
+    const { ctx, page, rec } = await open(on, { invite: inv, holdAnswer: { token: TOKEN, client_secret: 'cs_test_hold' } }, INV);
+    check((await T(page, '#eo-hold-h')) === 'Hold your date', 'the live heading, "Hold your date"');
+    const foot = await page.evaluate(() => { const p = document.querySelector('.eo-hold'); return p ? p.textContent : null; });
+    check(foot === C.hold_screen.join(' '), 'under it, sentences 1 and 2 word for word: "' + (foot || '').slice(0, 60) + '..."');
+    const subs = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()));
+    check(subs.indexOf(merged(C.retainer_screen, inv)) >= 0 && !/Half, /.test(await bodyText(page)), 'the money line above is sentences 3 and 4 with the engine\'s amounts; "Half" is gone');
+    const box = await page.evaluate(() => { const i = document.getElementById('eo-hold-sms_opt_in'); return i ? { checked: i.checked, required: i.required } : null; });
+    check(box && box.checked === false && box.required === false, 'THE BOX: there, empty, not required');
+    await shot(page, 'hold-step');
+    await page.click('#eo-askbtn'); await page.waitForTimeout(700);
+    check(rec.holds.length === 1 && rec.holds[0].sms_opt_in === false && rec.holds[0].token === INVITE, 'Hold our date with the box empty: the post says sms_opt_in false');
+    check((await T(page, '#eo-pay')) === 'stripe test mount', 'the engine answers with a card step: it opens in place');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(on, { invite: invitation() }, INV);
+    const foot = await T(page, '.eo-hold'), t = await bodyText(page);
+    check(foot.indexOf(C.hold_screen[0]) < 0 && /Half, /.test(t) && !(await page.$('.lf-sms')), 'the engine not yet switched: the live hold line and "Half, ..." as today, no box');
+    await ctx.close();
+  }
+
+  console.log('THE BOX on the public forms, in the browser');
+  for (const [srvPage, id] of [['/elopements', 'el-sms_opt_in'], ['/book', 'bk-sms_opt_in']]) {
+    const base = 'http://127.0.0.1:' + on.address().port;
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); return u.origin === base ? r.continue() : r.fulfill({ status: 200, contentType: 'text/plain', body: '' }); });
+    const page = await ctx.newPage();
+    await page.goto(base + srvPage, { waitUntil: 'load' }); await page.waitForTimeout(1200);
+    const s = await page.evaluate((i) => { const e = document.getElementById(i); if (!e) return null; const f = e.form; const fd = new FormData(f);
+      return { checked: e.checked, required: e.required, name: f.getAttribute('name'), posted: fd.has('sms_opt_in'), box: e.getBoundingClientRect().width }; }, id);
+    check(s && s.checked === false && s.required === false && s.posted === false && s.box >= 20, srvPage + ': after every script has run the box is still empty, not required, and an untouched form posts no sms_opt_in');
+    await page.evaluate((i) => document.getElementById(i).click(), id);
+    const posted = await page.evaluate((i) => new FormData(document.getElementById(i).form).get('sms_opt_in'), id);
+    check(posted === 'yes', srvPage + ': ticked by a person, the form posts sms_opt_in=yes');
+    await ctx.close();
+  }
+  check(errors.length === 0, 'no script error in any run' + (errors.length ? ': ' + errors[0] : ''));
+
+  await browser.close(); off.close(); on.close();
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log('\n' + passes + ' passed, ' + failures + ' failed');
+  process.exit(failures ? 1 : 0);
+}
+main().catch((e) => { console.error(e); process.exit(2); });

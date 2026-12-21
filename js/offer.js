@@ -82,6 +82,58 @@
   var W = (function () {
     try { var n = document.getElementById('lf-offer-words'); return (n && JSON.parse(n.textContent)) || {}; } catch (e) { return {}; }
   })();
+  // THE HOLD, THE 30% AND THE TEXT BOX, STAGED (scripts/site/checkout_hold.py; branch dark/checkout-hold). H is
+  // the page's second words block, written only once Mick has approved it by hash (or in the private preview);
+  // absent, as on every live page, nothing below changes a thing. The screens show only when the ENGINE sends
+  // staged_terms {deposit_pct, hold_cents, hold_hours} and they equal the numbers Counsel's sentences were
+  // written for (H.numbers). Staged terms with no words for them, or other numbers: staleTerms(), and the page
+  // says only its "Questions?" line, never "Half today" beside a 30% amount. The page computes no amount.
+  var H = (function () {
+    try { var n = document.getElementById('lf-hold-words'); return (n && JSON.parse(n.textContent)) || null; } catch (e) { return null; }
+  })();
+  function staged(o) {
+    var t = o && o.staged_terms, n = H && H.numbers;
+    return !!(t && n && t.deposit_pct === n.deposit_pct && t.hold_cents === n.hold_cents && t.hold_hours === n.hold_hours);
+  }
+  function staleTerms(o) { return !!(o && o.staged_terms && !staged(o)); }
+  // Counsel's sentences: {{retainer_amount}}, {{balance_amount}}, {{balance_due_date}} filled from what the
+  // engine sent, **bold** as <strong>. Text nodes only; nothing is parsed as HTML.
+  function rich(sentences, o) {
+    var v = { retainer_amount: G.money(o.retainer_cents || 0), balance_amount: G.money(o.balance_cents || 0),
+      balance_due_date: o.balance_due ? G.long(o.balance_due) : '' };
+    var text = [].concat(sentences).join(' ').replace(/\{\{(\w+)\}\}/g, function (m, k) { return v[k] != null ? v[k] : ''; });
+    return text.split('**').map(function (part, i) { return i % 2 ? el('strong', { text: part }) : part; });
+  }
+  // The text opt-in box (Twilio: it starts EMPTY, nothing here ever ticks it, it is not required, and it is
+  // apart from the agreement's tick). read() is what the post carries.
+  function smsBox(o, id) {
+    if (!H) return null;
+    function one(key, box, fine) {
+      var input = el('input', { type: 'checkbox', id: id + '-' + key, name: key });
+      var tail = 'Privacy \u00b7 Terms', body = String(fine || '');
+      var kids = body.slice(-tail.length) === tail
+        ? [body.slice(0, -tail.length), el('a', { href: '/privacy', target: '_blank', rel: 'noopener', text: 'Privacy' }), ' \u00b7 ',
+          el('a', { href: '/terms', target: '_blank', rel: 'noopener', text: 'Terms' })] : [body];
+      return { input: input, node: el('div', { 'class': 'lf-sms' }, [
+        el('label', { 'class': 'lf-sms__box', 'for': input.id }, [input, ' ', el('span', { text: box })]),
+        el('p', { 'class': 'lf-sms__fine' }, kids)]) };
+    }
+    var a = one('sms_opt_in', H.sms_a_box, H.sms_a_disclosure);
+    var b = H.sms_b === true && H.sms_b_box ? one('sms_offers', H.sms_b_box, H.sms_b_disclosure) : null;
+    var onFile = !!(o && o.sms && o.sms.phone_on_file === true);
+    var phone = el('input', { type: 'tel', id: id + '-sms-phone', name: 'sms_phone', autocomplete: 'tel' });
+    var phoneRow = el('div', { 'class': 'gh-field lf-sms__phone', hidden: true }, [el('label', { 'for': phone.id, text: H.sms_phone_label }), phone]);
+    function sync() { phoneRow.hidden = onFile || !(a.input.checked || (b && b.input.checked)); }
+    a.input.addEventListener('change', sync);
+    if (b) b.input.addEventListener('change', sync);
+    return { node: el('div', { 'class': 'eo-sms' }, [a.node, b && b.node, phoneRow]),
+      read: function () {
+        var out = { sms_opt_in: a.input.checked === true };
+        if (b) out.sms_offers = b.input.checked === true;
+        if (!phoneRow.hidden && phone.value.trim()) out.sms_phone = phone.value.trim();
+        return out;
+      } };
+  }
   var DEMO = !PUBLIC && W.demo && typeof W.demo === 'object' ? W.demo : null;
   var DEMO_PUBLIC = PUBLIC && W.demo_public && typeof W.demo_public === 'object' ? W.demo_public : null;
   var keys = window.__ghKeys || {};
@@ -153,6 +205,8 @@
       stayVars(s);
       if (s.status === 'reserved' || s.status === 'paid') return done('thanks');
       if (s.status === 'held') return done('clearing');
+      // Staged: the $750 hold taken on a card; the made offer is theirs to sign for the hold's hours.
+      if (H && s.status === 'hold' && s.offer_token) return load(s.offer_token);
       failed();
     }).catch(failed);
   }
@@ -351,9 +405,12 @@
     vars.hold_hours = o.hold && o.hold.hours ? String(o.hold.hours) : '';
     var cday = ceremonyDay(o.days || []);
     vars.sunset = cday && cday.sunset || '';
+    if (staleTerms(o)) return failed();
+    var terms = staged(o);
     var modes = o.modes || [];
     var mode = modes.indexOf('deposit') >= 0 ? 'deposit' : 'full';
-    function today() { return G.money(mode === 'deposit' ? o.retainer_cents : o.total_cents); }
+    // Staged: the retainer less a hold already paid is the engine's own figure (due_today_cents), never worked out here.
+    function today() { return G.money(mode === 'deposit' ? (terms && o.due_today_cents != null ? o.due_today_cents : o.retainer_cents) : o.total_cents); }
     vars.today_amount = today();
 
     top.eyebrow.textContent = [vars.package, vars.dates].filter(Boolean).join(' · ');
@@ -373,7 +430,8 @@
       el('ul', { 'class': 'eo-list' }, o.extras.map(function (x) { return el('li', { text: x }); }))]) : null;
     var common = [noteBlock(o), daysBlock(o), provided, gifts, photosBlock(o), priceBlock(o)];
     var call = el('p', { 'class': 'eo-call', text: w('questions') });
-    var plan = el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
+    var plan = terms && modes.indexOf('deposit') >= 0 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen, o))
+      : el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
 
     if (pub) {
       // The public door: how the money would go, the open days near it, and the one button, which
@@ -390,20 +448,35 @@
       // and one button: Ask (nothing held) or, on Mick's word, Hold.
       var holding = !!(o.hold && o.hold.mode === 'hold');
       var footKey = holding ? 'hold_line' : 'ask_line';
+      // Staged: a hold on a card. Counsel's sentences 1 and 2 stand in place of the hold line, and the text box under them.
+      var paidHold = holding && terms;
+      var sms = paidHold ? smsBox(o, 'eo-hold') : null;
+      var holdPay = paidHold ? el('div', { 'class': 'eo-pay', id: 'eo-pay', tabindex: '-1' }) : null;
       var foot = part(holding ? 'eo-hold-h' : 'eo-ask-h', w(holding ? 'hold_h' : 'ask_h'),
-        [el('p', { 'class': 'eo-hold', text: (o.words && typeof o.words[footKey] === 'string' && o.words[footKey].trim()) || w(footKey) })]);
+        [paidHold ? el('p', { 'class': 'eo-hold' }, rich(H.hold_screen, o))
+          : el('p', { 'class': 'eo-hold', text: (o.words && typeof o.words[footKey] === 'string' && o.words[footKey].trim()) || w(footKey) }),
+        sms && sms.node]);
       var err = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
       var btn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-askbtn', text: w(holding ? 'hold_button' : 'ask_button') });
       var act = el('section', { 'class': 'eo-part eo-sign', 'aria-label': btn.textContent }, [err, btn]);
-      show(common.concat([plan, openDatesBlock(o, 'invite', token), foot, act, call]));
+      show(common.concat([plan, openDatesBlock(o, 'invite', token), foot, act, holdPay, call]));
       btn.addEventListener('click', function () {
         err.textContent = '';
         // The demo sends nothing, holds nothing and charges nothing.
         if (DEMO) { done('asked', String(o.demo_line || '')); return; }
         btn.disabled = true;
-        var req = holding ? G.api(API, '/v1/invitation/hold', { token: token, names: vars.first_names }, 30000)
+        var holdBody = { token: token, names: vars.first_names };
+        if (sms) Object.assign(holdBody, sms.read());
+        var req = holding ? G.api(API, '/v1/invitation/hold', holdBody, 30000)
           : G.api(API, '/v1/invitation/ask', { token: token }, 30000);
         req.then(function (r) {
+          // Staged: the engine answers a hold on a card with Stripe's secret; the card step opens in place.
+          if (paidHold && r && r.client_secret) {
+            [foot, act].forEach(function (n) { n.hidden = true; });
+            return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
+              holdPay.focus({ preventScroll: true }); holdPay.scrollIntoView({ block: 'start' });
+            });
+          }
           if (holding) { if (r && r.token) return load(r.token); return failed(); }
           if (r && r.asked) return done('asked');
           failed();
@@ -431,12 +504,13 @@
       var line = el('span', { 'class': 'eo-way__line' });
       wayLines.push([m, line]);
       return el('label', { 'class': 'eo-way', 'for': input.id }, [input,
-        el('span', { 'class': 'eo-way__label', text: w(m === 'deposit' ? 'half_label' : 'whole_label') }), line]);
+        el('span', { 'class': 'eo-way__label', text: m === 'deposit' && terms ? H.retainer_label : w(m === 'deposit' ? 'half_label' : 'whole_label') }), line]);
     }));
     // Each way's own line names its own amount today.
     wayLines.forEach(function (pair) {
       var keep = mode; mode = pair[0]; vars.today_amount = today();
-      pair[1].textContent = w(pair[0] === 'deposit' ? 'half_line' : 'whole_line');
+      if (pair[0] === 'deposit' && terms) pair[1].replaceChildren.apply(pair[1], rich(H.retainer_screen, o));
+      else pair[1].textContent = w(pair[0] === 'deposit' ? 'half_line' : 'whole_line');
       mode = keep;
     });
     label();
@@ -449,10 +523,12 @@
     var name = el('input', { id: 'eo-name', name: 'name', type: 'text', autocomplete: 'name', autocapitalize: 'words', required: true });
     var tick = el('input', { id: 'eo-tick', type: 'checkbox', required: true });
     var error = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
+    // Staged: the text box, its own box under the agreement's tick; never read by the checks below.
+    var offerSms = terms ? smsBox(o, 'eo') : null;
     var sign = el('section', { 'class': 'eo-part eo-sign', 'aria-label': w('sign_label') }, [
       el('div', { 'class': 'gh-field' }, [el('label', { 'for': 'eo-name', text: w('sign_label') }), name]),
       el('label', { 'class': 'gh-agree', 'for': 'eo-tick' }, [tick, el('span', { text: w('tick') })]),
-      error, payBtn]);
+      offerSms && offerSms.node, error, payBtn]);
     var pay = el('div', { 'class': 'eo-pay', id: 'eo-pay', tabindex: '-1' });
     show(common.concat([openDatesBlock(o, 'offer', token), ways, agreement, sign, pay, call]));
 
@@ -465,8 +541,10 @@
       if (missing) { error.textContent = w(choices.length ? 'need_sign' : 'need_sign_plain'); missing.focus(); return; }
       error.textContent = '';
       payBtn.disabled = true;
-      G.api(API, '/v1/offer/checkout', { token: token, mode: mode, typed_name: typed, accepted: true,
-        agreement_version: o.agreement.version, choices: answers }, 30000).then(function (r) {
+      var sent = { token: token, mode: mode, typed_name: typed, accepted: true,
+        agreement_version: o.agreement.version, choices: answers };
+      if (offerSms) Object.assign(sent, offerSms.read());
+      G.api(API, '/v1/offer/checkout', sent, 30000).then(function (r) {
         [ways, agreement, sign].forEach(function (n) { n.hidden = true; });
         return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
           pay.focus({ preventScroll: true });
