@@ -1,8 +1,8 @@
 # The 2027 ladder · /elopements and /proposals · the one hash page · for Mick's own yes
 
-Branch dark/elopements-2027. Nothing here is live. **The hash: `fd46e7498e63feacf8a13f699579d7e756c5e248fc0251f517fd555305fdfe61`.** One word strikes any line.
+Branch dark/elopements-2027. Nothing here is live. **The hash: `13b166109d113607b91dbe7adbf0e17f32adb7e7b75311e675c30e76555a49f3`.** One word strikes any line.
 
-Every number below is read from the staged sheet (scripts/site/ladder_2027.json: his rulings of Dec 21; the Forge's sheet replaces it when its branch exists). No number of people on the bridge appears on either page.
+Every number below is read from the STAGED sheet, scripts/site/ladder_2027.json: the Forge's own gatehouse/ladder_2027.json (loxley-rescue dark/ladder-2027), his rulings of Dec 21. Prices are before tax, as the live cards print them. No number of people on the bridge appears on either page.
 
 ## /elopements: the cards, in the page's order
 
@@ -89,17 +89,18 @@ Browser title: "Proposals | Loxley Forest". Search snippet: "Ask the question si
 
 1. The Friday to Sunday Firelight is OFF this page (the Chief's reading of "Mon to Thu ONLY"). Rule it.
 2. Firelight's live note ends "Through June 30, 2027." It is cut here: no end date was ruled for Firelight Midweek.
-3. The Falls: built as a date that can be asked for now ("Inquire for your date"), not the list (the Chief's reading of "pre-sale"). Nothing on the page says the March 31 gate or the overlook build. Its card keeps the dimmed photograph of a card that takes no date; whether it should brighten is his.
-4. The Canopy Vow: the peak foliage add of his first paste is left off the card; he did not repeat it in the rulings.
-5. The Bridge and Cellar takes the dark card The Crossing had. Nothing is carried from The Crossing.
-6. The proposal stay: "Canopy" and "Waterfall" are read as where the question is asked. The waterfall is "a place we are still preparing" on The Falls card; a proposal there before it is ready is his to rule.
-7. The proposal stay prints "plus tax" beside each price, as the elopement cards do; "all-in" in his ruling may mean otherwise.
-8. The page heading over the cards is the live one, "Four tiers. One unforgettable beginning." "Unforgettable" is on the Forge's new word filter (F1).
-9. WINE AND CHAMPAGNE, Counsel's memo of Dec 21 (chief docs/briefs/2026-12-21-counsel-deposit-texts-alcohol.md, section 3): wine or champagne inside a priced package is the weakest shape. Two lines stay WAITING for it: The Bridge and Cellar's "estate wine pairing" and the proposal stay's "Champagne." Counsel's two recommended shapes, as options for him, not card words: (1) the couple's own bottle, chilled and set out by the house; (2) a reserved afternoon at a Dahlonega winery where they pick the bottles, or a winery gift card.
-10. Every gift line carries "champagne brunch" and the cards "a champagne toast", live words today; wine and champagne in a package are with Counsel.
-11. /proposals is linked from nowhere and is in no menu or sitemap. Where it is linked from is his.
-12. A held landing page already claims /proposals (pages/pseo.py, set C, "Ask the question", never written). The staged page takes the address; the held one would be retired with his yes.
-13. Other pages still print the old ladder or a bridge number and are NOT changed by this branch: /, /elope-in-dahlonega, /eloping-from-atlanta, /christmas-new-years-elopement, /romantic-getaways-near-atlanta, /your-day, /experiences, /treehouses, /gallery, llms.txt. Branch bridge-rows (ffd5a2f) holds the bridge lines for four of them.
+3. The Forge's sheet has no Falls weekend named yet, so the engine offers no Falls date; the card only takes an inquiry. With tax The Falls is $12,195.00 all in and its 30% retainer $3,658.50, not $3,150 (the Forge; his to rule whether 30% is with tax).
+4. The Falls: built as a date that can be asked for now ("Inquire for your date"), not the list (the Chief's reading of "pre-sale"). Nothing on the page says the March 31 gate or the overlook build. Its card keeps the dimmed photograph of a card that takes no date; whether it should brighten is his.
+5. The Canopy Vow: the peak foliage add of his first paste is left off the card; he did not repeat it in the rulings.
+6. The Bridge and Cellar takes the dark card The Crossing had. Nothing is carried from The Crossing.
+7. The proposal stay: "Canopy" and "Waterfall" are read as where the question is asked. The waterfall is "a place we are still preparing" on The Falls card; a proposal there before it is ready is his to rule.
+8. The proposal stay prints "plus tax" beside each price, as the elopement cards do; "all-in" in his ruling may mean otherwise.
+9. The page heading over the cards is the live one, "Four tiers. One unforgettable beginning." "Unforgettable" is on the Forge's new word filter (F1).
+10. WINE AND CHAMPAGNE, Counsel's memo of Dec 21 (chief docs/briefs/2026-12-21-counsel-deposit-texts-alcohol.md, section 3): wine or champagne inside a priced package is the weakest shape. Two lines stay WAITING for it: The Bridge and Cellar's "estate wine pairing" and the proposal stay's "Champagne." Counsel's two recommended shapes, as options for him, not card words: (1) the couple's own bottle, chilled and set out by the house; (2) a reserved afternoon at a Dahlonega winery where they pick the bottles, or a winery gift card.
+11. Every gift line carries "champagne brunch" and the cards "a champagne toast", live words today; wine and champagne in a package are with Counsel.
+12. /proposals is linked from nowhere and is in no menu or sitemap. Where it is linked from is his.
+13. A held landing page already claims /proposals (pages/pseo.py, set C, "Ask the question", never written). The staged page takes the address; the held one would be retired with his yes.
+14. Other pages still print the old ladder or a bridge number and are NOT changed by this branch: /, /elope-in-dahlonega, /eloping-from-atlanta, /christmas-new-years-elopement, /romantic-getaways-near-atlanta, /your-day, /experiences, /treehouses, /gallery, llms.txt. Branch bridge-rows (ffd5a2f) holds the bridge lines for four of them.
 
 ## Still open: 10 lines. The build refuses to go live while one remains.
 
@@ -114,4 +115,4 @@ Browser title: "Proposals | Loxley Forest". Search snippet: "Ask the question si
 - /proposals, the stay: "Canopy $2,250 plus tax" (WAITING)
 - /proposals, the stay: "Waterfall $2,450 plus tax" (WAITING)
 
-The hash, again: fd46e7498e63feacf8a13f699579d7e756c5e248fc0251f517fd555305fdfe61
+The hash, again: 13b166109d113607b91dbe7adbf0e17f32adb7e7b75311e675c30e76555a49f3

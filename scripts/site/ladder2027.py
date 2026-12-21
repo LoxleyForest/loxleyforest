@@ -24,6 +24,7 @@ Monday to Thursday only; one proposal stay replaces The Question (branch the-que
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SHEET_PATH = os.path.join(HERE, 'ladder_2027.json')
 FORGE_REPO = os.path.join(os.path.dirname(ROOT), 'loxley-rescue')
-FORGE_REF = 'origin/dark/ladder-2027'
+FORGE_REFS = ('origin/dark/ladder-2027', 'dark/ladder-2027')   # pushed, or still only in the shared repo on this machine
 FORGE_FILE = 'gatehouse/ladder_2027.json'
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-ladder-2027-hash-page.md')
 # The page's file, named here and not in pages/proposals.py: pages/pseo.py holds a landing page of the same address
@@ -43,10 +44,21 @@ PROPOSALS_FILE = 'proposals' + '.html'
 PREVIEW = os.environ.get('LF_PREVIEW_LADDER') == '1'
 APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
 
+# The sheet, in the Forge's own shape (its message of 2026-12-21): packages keyed by slug with name, price_cents
+# (before tax), nights, check_in_days, all_in_cents, retainer_cents, balance_cents, and on The Falls season,
+# weekends_per_month, weekends (null until named: offer no Falls date); proposal_stay {nights, sites {canopy,
+# waterfall}, holds, waiting, credit_cents, credit_days}; checkout {hold_cents, hold_hours, retainer_pct,
+# balance_days_before, ...}. Its not_staged and mick_ratifies sentences are never printed to a guest.
 SHEET = json.load(open(SHEET_PATH, encoding='utf-8'))
 P = SHEET['packages']
 PS = SHEET['proposal_stay']
 CO = SHEET['checkout']
+# The house limit is his ruling 1, not a price: the two of you and up to six ceremony guests. It is the live line's
+# own number and is kept here once.
+CEREMONY_GUESTS = 6
+_teasers = [int(m.group(1)) for h in PS['holds'] for m in [re.match(r'(\d+) same-night teasers$', h)] if m]
+assert len(_teasers) == 1, 'the sheet\'s proposal stay names its same-night teasers once'
+TEASERS = _teasers[0]
 
 _NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 _DAY = {'mon': 'Monday', 'tue': 'Tuesday', 'wed': 'Wednesday', 'thu': 'Thursday', 'fri': 'Friday', 'sat': 'Saturday', 'sun': 'Sunday'}
@@ -72,9 +84,9 @@ def season(s):
     return f'{_MONTH[int(m1) - 1]} to {_MONTH[int(m2) - 1]} {y2}', f'{_MONTH[int(m1) - 1]} {y1}'
 
 
-GUESTS = num(SHEET['ceremony_guests'])
+GUESTS = num(CEREMONY_GUESTS)
 FALLS_SEASON, FALLS_OPENS = season(P['the-falls']['season'])
-STAGED_MONEY = (f'{CO["deposit_pct"]}% reserves the date; a {money(CO["hold_cents"])} hold keeps it {CO["hold_hours"]} hours; '
+STAGED_MONEY = (f'{CO["retainer_pct"]}% reserves the date; a {money(CO["hold_cents"])} hold keeps it {CO["hold_hours"]} hours; '
                 f'the balance {CO["balance_days_before"]} days before arrival')
 
 # Today's live gift lines (pages/elopements.py GIFTS, GIFTS_FIRELIGHT), carried.
@@ -158,6 +170,7 @@ WORDS = {
 QUESTIONS = [
     'The Friday to Sunday Firelight is OFF this page (the Chief\'s reading of "Mon to Thu ONLY"). Rule it.',
     'Firelight\'s live note ends "Through June 30, 2027." It is cut here: no end date was ruled for Firelight Midweek.',
+    'The Forge\'s sheet has no Falls weekend named yet, so the engine offers no Falls date; the card only takes an inquiry. With tax The Falls is $12,195.00 all in and its 30% retainer $3,658.50, not $3,150 (the Forge; his to rule whether 30% is with tax).',
     'The Falls: built as a date that can be asked for now ("Inquire for your date"), not the list (the Chief\'s reading of "pre-sale"). Nothing on the page says the March 31 gate or the overlook build. Its card keeps the dimmed photograph of a card that takes no date; whether it should brighten is his.',
     'The Canopy Vow: the peak foliage add of his first paste is left off the card; he did not repeat it in the rulings.',
     'The Bridge and Cellar takes the dark card The Crossing had. Nothing is carried from The Crossing.',
@@ -178,13 +191,13 @@ def fill(text, slug=None):
         return None
     r = P.get(slug, {})
     f = {'guests': GUESTS, 'season': FALLS_SEASON, 'opens': FALLS_OPENS, 'vow': P['the-canopy-vow']['name'],
-         'T': num(PS['teasers'], True), 'credit': money(PS['credit_cents']), 'credit_days': PS['credit_days']}
+         'T': num(TEASERS, True), 'credit': money(PS['credit_cents']), 'credit_days': PS['credit_days']}
     if slug == 'proposal':
         f['N'] = num(PS['nights'], True)
     elif r:
         f.update(N=num(r['nights'], True), price=money(r['price_cents']))
-        if 'days' in r:
-            f['days'] = days(r['days'])
+        if 'check_in_days' in r:
+            f['days'] = days(r['check_in_days'])
         if 'weekends_per_month' in r:
             f['W'] = num(r['weekends_per_month'], True)
     return text.format(**f)
@@ -213,7 +226,7 @@ def lines():
         out.append(('/proposals', w[k][0], w[k][1]))
     for t, s in w['p_items']:
         out.append(('/proposals, the stay', fill(t, 'proposal'), s))
-    for (t, s), cents in zip(w['p_where'], (PS['canopy_cents'], PS['waterfall_cents'])):
+    for (t, s), cents in zip(w['p_where'], (PS['sites']['canopy']['price_cents'], PS['sites']['waterfall']['price_cents'])):
         out.append(('/proposals, the stay', f'{t} {money(cents)} {w["plus_tax"]}', s))
     return out
 
@@ -236,7 +249,6 @@ def on():
 
 def typed_numbers():
     """A price, a night count or a guest count typed into the words instead of read from the sheet."""
-    import re
     flat = json.dumps(WORDS, ensure_ascii=False)
     return re.findall(r'\$\s?\d[\d,]*|\b\d+\s+(?:nights?|guests?|days?|weekends?)\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:nights?|guests|weekends?)\b', flat, re.I)
 
@@ -248,12 +260,28 @@ def broken_rules():
                         'banquet', 'day-use', 'engineer', '—', ' – ') if w in flat]
 
 
+def forge_ref():
+    """The Forge's branch as this machine can read it: (ref, short commit), or (None, None) while it does not exist."""
+    subprocess.run(['git', '-C', FORGE_REPO, 'fetch', '-q', 'origin'], capture_output=True, timeout=60)
+    for ref in FORGE_REFS:
+        r = subprocess.run(['git', '-C', FORGE_REPO, 'rev-parse', '--short', '--verify', '-q', ref + '^{commit}'], capture_output=True, text=True)
+        if r.returncode == 0 and subprocess.run(['git', '-C', FORGE_REPO, 'cat-file', '-e', f'{ref}:{FORGE_FILE}'], capture_output=True).returncode == 0:
+            return ref, r.stdout.strip()
+    return None, None
+
+
+def forge_bytes():
+    ref, _ = forge_ref()
+    if ref is None:
+        return None
+    return subprocess.run(['git', '-C', FORGE_REPO, 'show', f'{ref}:{FORGE_FILE}'], capture_output=True).stdout
+
+
 def forge_sheet():
     """The Forge's sheet as its branch has it, or None while the branch does not exist."""
     try:
-        subprocess.run(['git', '-C', FORGE_REPO, 'fetch', '-q', 'origin'], capture_output=True, timeout=60)
-        r = subprocess.run(['git', '-C', FORGE_REPO, 'show', f'{FORGE_REF}:{FORGE_FILE}'], capture_output=True, text=True, timeout=30)
-        return json.loads(r.stdout) if r.returncode == 0 else None
+        b = forge_bytes()
+        return json.loads(b) if b else None
     except Exception:
         return None
 
@@ -262,8 +290,9 @@ def hash_page():
     mark = {None: '', 'confirm': '   ← HIS TO CONFIRM', 'waiting': '   ← WAITING, his words of Dec 21', 'counsel': '   ← WAITS ON COUNSEL'}
     L = ['# The 2027 ladder · /elopements and /proposals · the one hash page · for Mick\'s own yes', '',
          f'Branch dark/elopements-2027. Nothing here is live. **The hash: `{sha256()}`.** One word strikes any line.', '',
-         'Every number below is read from the staged sheet (scripts/site/ladder_2027.json: his rulings of Dec 21; the '
-         'Forge\'s sheet replaces it when its branch exists). No number of people on the bridge appears on either page.', '',
+         'Every number below is read from the STAGED sheet, scripts/site/ladder_2027.json: the Forge\'s own gatehouse/ladder_2027.json '
+         '(loxley-rescue dark/ladder-2027), his rulings of Dec 21. Prices are before tax, as the live cards print them. '
+         'No number of people on the bridge appears on either page.', '',
          '## /elopements: the cards, in the page\'s order', '']
     for c in CARDS:
         L += [f'### {c["name"]} · {price(c["slug"])} {WORDS["plus_tax"]}', '']
@@ -286,7 +315,7 @@ def hash_page():
     L += [w['p_eyebrow'][0] + mark['confirm'], f'**{w["p_h1"][0]}**' + mark['confirm'], '',
           f'### {w["p_offer_name"][0]}{mark["waiting"]}', '']
     L += [f'- {fill(t, "proposal")}{mark[s]}' for t, s in w['p_items']]
-    L += [''] + [f'**{t}** {money(c)} {w["plus_tax"]}{mark[s]}' for (t, s), c in zip(w['p_where'], (PS['canopy_cents'], PS['waterfall_cents']))]
+    L += [''] + [f'**{t}** {money(c)} {w["plus_tax"]}{mark[s]}' for (t, s), c in zip(w['p_where'], (PS['sites']['canopy']['price_cents'], PS['sites']['waterfall']['price_cents']))]
     L += ['', f'**{w["p_step_h"][0]}** {w["p_step"][0]}{mark["confirm"]}',
           '[the form: /book\'s own request form, as it stands, with "What brings you to Loxley?" set to Proposal]', '',
           f'Browser title: "{w["p_title"][0]}". Search snippet: "{w["p_meta"][0]}". Noindex until he says otherwise.', '',
@@ -300,7 +329,7 @@ def hash_page():
 
 
 def state():
-    return f'ladder 2027: words sha256 {sha256()} ({"ON" if on() else "off: /elopements is main\'s, no /proposals"}{", preview" if PREVIEW else ""}; {len(open_lines())} lines open; sheet {"STAGED, the site\'s copy" if SHEET.get("staged") else "the engine\'s"})'
+    return f'ladder 2027: words sha256 {sha256()} ({"ON" if on() else "off: /elopements is main\'s, no /proposals"}{", preview" if PREVIEW else ""}; {len(open_lines())} lines open; sheet STAGED, {"the Forge\'s own" if "tax_rule" in SHEET else "the site\'s copy"})'
 
 
 def guard():
@@ -315,13 +344,12 @@ def guard():
 
 if __name__ == '__main__':
     if '--sync' in sys.argv:
-        theirs = forge_sheet()
-        if theirs is None:
-            print(f'no {FORGE_REF}:{FORGE_FILE} yet; the site\'s staged copy stands')
+        b = forge_bytes()
+        if b is None:
+            print(f'no {FORGE_FILE} on loxley-rescue dark/ladder-2027 yet; the sheet here stands')
         else:
-            r = subprocess.run(['git', '-C', FORGE_REPO, 'show', f'{FORGE_REF}:{FORGE_FILE}'], capture_output=True)
-            open(SHEET_PATH, 'wb').write(r.stdout)
-            print('copied the Forge\'s sheet over', os.path.relpath(SHEET_PATH, ROOT), '; rebuild, re-hash, run check_ladder.py')
+            open(SHEET_PATH, 'wb').write(b)
+            print('copied the Forge\'s sheet (%s at %s) over %s; rebuild, re-hash (--page), run check_ladder.py' % (forge_ref() + (os.path.relpath(SHEET_PATH, ROOT),)))
         sys.exit(0)
     if '--page' in sys.argv:
         os.makedirs(os.path.dirname(HASH_PAGE), exist_ok=True)

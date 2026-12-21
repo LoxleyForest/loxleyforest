@@ -60,30 +60,22 @@ check(d == '', 'every page, stylesheet, script and picture is main\'s byte for b
 check(not os.path.exists(os.path.join(ROOT, 'proposals.html')), 'no proposals.html is written')
 
 print('THE SHEET')
-check(L.SHEET.get('staged') is True or L.forge_sheet() == L.SHEET, 'the sheet is marked STAGED (the site\'s copy) or is the Forge\'s own')
+check(L.SHEET.get('staged') is True, 'the sheet is marked STAGED')
 check(L.typed_numbers() == [], 'no price, night count or guest count is typed in the words' + (': ' + ', '.join(L.typed_numbers()) if L.typed_numbers() else ''))
 check(L.broken_rules() == [], 'the words keep the rulings: no bridge count, no "rated for", no Crossing' + (': ' + ', '.join(L.broken_rules()) if L.broken_rules() else ''))
+# His rulings of Dec 21, to the cent, whoever's copy this is.
 r = {'firelight-midweek': (295000, 1), 'the-canopy-vow': (495000, 2), 'the-bridge-and-cellar': (695000, 2), 'the-falls': (1050000, 3)}
-if L.SHEET.get('staged'):
-    check(all((L.P[k]['price_cents'], L.P[k]['nights']) == v for k, v in r.items()) and L.P['firelight-midweek']['days'] == ['mon', 'tue', 'wed', 'thu']
-          and (L.PS['canopy_cents'], L.PS['waterfall_cents'], L.PS['credit_cents'], L.PS['credit_days'], L.PS['nights']) == (225000, 245000, 50000, 60, 2)
-          and (L.CO['hold_cents'], L.CO['hold_hours'], L.CO['deposit_pct'], L.CO['balance_days_before']) == (75000, 48, 30, 30) and L.SHEET['ceremony_guests'] == 6,
-          'the staged copy holds his rulings of Dec 21 to the cent')
-theirs = L.forge_sheet()
+check(all((L.P[k]['price_cents'], L.P[k]['nights']) == v for k, v in r.items()) and L.P['firelight-midweek']['check_in_days'] == ['mon', 'tue', 'wed', 'thu']
+      and (L.PS['sites']['canopy']['price_cents'], L.PS['sites']['waterfall']['price_cents'], L.PS['credit_cents'], L.PS['credit_days'], L.PS['nights'], L.TEASERS) == (225000, 245000, 50000, 60, 2, 5)
+      and (L.CO['hold_cents'], L.CO['hold_hours'], L.CO['retainer_pct'], L.CO['balance_days_before']) == (75000, 48, 30, 30)
+      and L.P['the-falls']['season'] == ['2027-06', '2027-12'] and L.P['the-falls']['weekends_per_month'] == 2 and 'the-crossing' not in L.P,
+      'the sheet holds his rulings of Dec 21 to the cent: four rungs, the proposal stay, the hold and the 30%; The Crossing is not on it')
+theirs = L.forge_bytes()
 if theirs is None:
-    print('  note the Forge\'s sheet (loxley-rescue %s:%s) does not exist yet; the site\'s staged copy stands' % (L.FORGE_REF, L.FORGE_FILE))
+    print('  note the Forge\'s sheet (loxley-rescue dark/ladder-2027:%s) does not exist yet; the site\'s staged copy stands' % L.FORGE_FILE)
 else:
-    def cents(o, pre=''):
-        out = {}
-        for k, v in (o.items() if isinstance(o, dict) else []):
-            if isinstance(v, dict):
-                out.update(cents(v, pre + k + '.'))
-            elif isinstance(v, (int, float)) and not isinstance(v, bool):
-                out[pre + k] = v
-        return out
-    mine, th = cents(L.SHEET), cents(theirs)
-    diff = sorted(k for k in mine if k in th and mine[k] != th[k]) + sorted('missing there: ' + k for k in mine if k not in th)
-    check(diff == [], 'every number here equals the Forge\'s sheet' + (': ' + ', '.join(diff) if diff else ''))
+    ref, at = L.forge_ref()
+    check(open(L.SHEET_PATH, 'rb').read() == theirs, 'THE SHEET IS THE FORGE\'S OWN: byte for byte its %s on %s at %s, so not one cent can differ' % (L.FORGE_FILE, ref, at))
 
 print('ON, in a preview copy (LF_PREVIEW_LADDER=1)')
 with tempfile.TemporaryDirectory() as tmp:
@@ -101,7 +93,7 @@ with tempfile.TemporaryDirectory() as tmp:
             vis = visible(page)
             bad = re.findall(r'rated for|\beight\b|\b8 (?:people|guests)|The Crossing|The Elevation|\bThe Vow\b', vis)
             check(bad == [], name + ': no number of people on the bridge, no "rated for", no Crossing, no bare "The Vow"' + (': ' + ', '.join(bad) if bad else ''))
-        sheet_money = {L.money(v) for o in (L.PS, L.CO) for k, v in o.items() if k.endswith('_cents')} | {L.price(s) for s in L.P}
+        sheet_money = {L.money(v) for o in (L.PS, L.CO, L.PS['sites']['canopy'], L.PS['sites']['waterfall']) for k, v in o.items() if k in ('price_cents', 'credit_cents', 'hold_cents')} | {L.price(s) for s in L.P}
         for name, page in (('/elopements', el), ('/proposals', pr)):
             seen = set(re.findall(r'\$\d[\d,]*(?:\.\d\d)?', visible(page)))
             check(seen and seen <= sheet_money, name + ': every dollar figure a visitor reads is the sheet\'s (' + ', '.join(sorted(seen)) + ')'
@@ -124,7 +116,7 @@ with tempfile.TemporaryDirectory() as tmp:
         check('<option value="proposal" selected>' in pr and 'name="page" value="/proposals"' in pr and 'name="form-name" value="booking-inquiry"' in pr,
               '/proposals posts /book\'s own form with Proposal picked and the page named')
         pv = visible(pr)
-        check(all(L.money(c) in pv for c in (L.PS['canopy_cents'], L.PS['waterfall_cents'], L.PS['credit_cents'])) and 'within 60 days' in pv and 'Two nights' in pv and 'Five teaser' in pv,
+        check(all(L.money(c) in pv for c in (L.PS['sites']['canopy']['price_cents'], L.PS['sites']['waterfall']['price_cents'], L.PS['credit_cents'])) and 'within 60 days' in pv and 'Two nights' in pv and 'Five teaser' in pv,
               '/proposals prints the one stay: both prices, two nights, five teasers, the credit and its sixty days, from the sheet')
         waiting = len(re.findall(r'class="[^"]*lf-wait[" ]', el.split('</aside>')[-1])) + len(re.findall(r'class="[^"]*lf-wait[" ]', pr.split('</aside>')[-1]))
         check(waiting == len(L.open_lines()), 'every open line is marked on the pages (%d of %d)' % (waiting, len(L.open_lines())))

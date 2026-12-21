@@ -1,13 +1,73 @@
 {
-  "staged": true,
-  "source": "Mick's rulings of 2026-12-21, by the Chief (chief docs/routes/loxleyforest/2026-12-21-dark-build.md). The site's own copy, in the shape agreed with the Forge the same day. The Forge's gatehouse/ladder_2027.json on loxley-rescue dark/ladder-2027 replaces it the day that branch exists (scripts/site/ladder2027.py --sync); scripts/site/check_ladder.py fails on a one-cent difference.",
-  "packages": {
-    "firelight-midweek": {"name": "Firelight Midweek", "price_cents": 295000, "nights": 1, "days": ["mon", "tue", "wed", "thu"]},
-    "the-canopy-vow": {"name": "The Canopy Vow", "price_cents": 495000, "nights": 2},
-    "the-bridge-and-cellar": {"name": "The Bridge and Cellar", "price_cents": 695000, "nights": 2},
-    "the-falls": {"name": "The Falls", "price_cents": 1050000, "nights": 3, "weekends_per_month": 2, "season": ["2027-06", "2027-12"]}
+ "staged": true,
+ "note": "STAGED, not live. Mick's rulings 2 to 5 of 2026-12-21 (chief docs/v2/2026-12-21-christmas-week-dark-build.md). Nothing reads this file while the ledger setting ladder_2027 is off, and it is off as shipped. Prices are before tax in price_cents; all_in_cents is the price with the tax rule below, as gatehouse/ladder.py computes it (a test holds every figure here to that computation, to the cent). The droplet's own tax settings are the truth at quote time.",
+ "tax_rule": {
+  "note": "docs/taxes.md and GATEHOUSE-SPEC 16.3: Georgia sales tax 8%, Lumpkin County hotel-motel tax 8%, the Georgia hotel-motel fee $5 a night. Awaits the accountant, as the live packages do.",
+  "tax_rate": "0.08",
+  "extra_taxes": [
+   {"label": "Lumpkin County hotel-motel tax (8%)", "rate": "0.08", "on": "both"},
+   {"label": "Georgia hotel-motel fee ($5 a night)", "per_night_cents": 500}
+  ]
+ },
+ "packages": {
+  "firelight-midweek": {
+   "name": "Firelight Midweek", "price_cents": 295000, "nights": 1,
+   "check_in_days": ["mon", "tue", "wed", "thu"],
+   "all_in_cents": 342700, "retainer_cents": 102810, "balance_cents": 239890,
+   "ruling": 2
   },
-  "proposal_stay": {"canopy_cents": 225000, "waterfall_cents": 245000, "nights": 2, "teasers": 5, "credit_cents": 50000, "credit_days": 60},
-  "checkout": {"hold_cents": 75000, "hold_hours": 48, "deposit_pct": 30, "balance_days_before": 30},
-  "ceremony_guests": 6
+  "the-canopy-vow": {
+   "name": "The Canopy Vow", "price_cents": 495000, "nights": 2,
+   "all_in_cents": 575200, "retainer_cents": 172560, "balance_cents": 402640,
+   "ruling": 4
+  },
+  "the-bridge-and-cellar": {
+   "name": "The Bridge and Cellar", "price_cents": 695000, "nights": 2,
+   "chef": false,
+   "all_in_cents": 807200, "retainer_cents": 242160, "balance_cents": 565040,
+   "ruling": 4
+  },
+  "the-falls": {
+   "name": "The Falls", "price_cents": 1050000, "nights": 3,
+   "season": ["2027-06", "2027-12"], "weekends_per_month": 2,
+   "check_in_days": ["thu", "fri"],
+   "weekends": null,
+   "presale": "Q1 2027",
+   "all_in_cents": 1219500, "retainer_cents": 365850, "balance_cents": 853650,
+   "ruling": 4
+  }
+ },
+ "proposal_stay": {
+  "name": null,
+  "nights": 2,
+  "sites": {
+   "canopy": {"price_cents": 225000, "all_in_cents": 262000},
+   "waterfall": {"price_cents": 245000, "all_in_cents": 285200}
+  },
+  "holds": ["the stay", "a hidden photographer", "5 same-night teasers"],
+  "waiting": ["champagne"],
+  "credit_cents": 50000, "credit_days": 60,
+  "credit_toward": "an elopement booked within 60 days",
+  "replaces": "The Question at $2,500 and $3,750 (hash 0a38a068)",
+  "ruling": 3
+ },
+ "checkout": {
+  "hold_cents": 75000, "hold_hours": 48, "hold_is": "authorization",
+  "hold_counts_toward_retainer": true,
+  "retainer_pct": 30, "retainer_of": "the total with tax",
+  "balance_days_before": 30, "failed_charge_days": 7,
+  "ruling": 5
+ },
+ "off_the_ladder": ["the-crossing"],
+ "not_staged": ["a peak-foliage add (not ruled)", "any bottle the house supplies, in or beside a package (Counsel, 2026-12-21, section 3: waiting on his ruling)"],
+ "mick_ratifies": [
+  "The Falls retainer: 30% of the total with tax is $3,658.50; his ruling's own figure was $3,150 (30% before tax). Staged with tax, as the agreement reads today.",
+  "The Falls weekends: which two weekends each month, June to December 2027. None named, so no Falls date is offered from this sheet.",
+  "The Falls check-in day for its three nights (Thursday or Friday): both allowed here until he says.",
+  "The Falls season: this sheet says June to December 2027 (ruling 4); docs/pricing.md still carries his ruling of 2026-11-02, no night before October 1, 2027, one weekend a month.",
+  "The proposal stay's name, and whether its price is taxed as a package's is ('all-in' in the ruling): staged with the package tax rule.",
+  "The $750 hold as a card authorization released if the couple does not go on (Counsel's recommendation), and that it counts toward the 30%.",
+  "Seven days on a failed balance charge before the dates may be released.",
+  "Firelight Midweek at $2,950 beside today's Firelight ($2,500 Monday to Thursday, $3,750 Friday to Sunday): whether it replaces it, and what a Friday to Sunday Firelight is on the 2027 ladder."
+ ]
 }

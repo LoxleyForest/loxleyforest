@@ -46,7 +46,7 @@ def page_proposals():
     items = ''.join(marked('li', '', [L.fill(t, 'proposal'), s]) for t, s in w['p_items'])
     prices = ''.join(
         marked('p', 'lf-pkg__price pr-price', pair, f'<b>{e(pair[0])}</b> {L.money(cents)} <span>{e(w["plus_tax"])}</span>')
-        for pair, cents in zip(w['p_where'], (L.PS['canopy_cents'], L.PS['waterfall_cents'])))
+        for pair, cents in zip(w['p_where'], (L.PS['sites']['canopy']['price_cents'], L.PS['sites']['waterfall']['price_cents'])))
     panel = sys.modules['lfpage_elopements'].ladder_panel()
     body = f'''
 {panel}    <!-- ========== /proposals, scripts/site/ladder2027.py; the words by hash; STAGED ========== -->
