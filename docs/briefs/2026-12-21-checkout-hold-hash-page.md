@@ -1,6 +1,6 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `8a23bec25397a12cd3a457e0b47686f3a1461a1096cdd0824c0bfef6bc992685`.**
+Branch dark/checkout-hold. Nothing here is live. **The hash: `043d5bbd7cae85a0dbd6768e924da216f59a7239cc5fa3ddf94319762d566845`.**
 
 Every sentence is Counsel's, PROPOSED (memo of Dec 21), copied to the letter, except two labels marked as the seat's. The amounts in bold are whatever the engine sends; the page computes nothing.
 
@@ -25,6 +25,14 @@ Your $750 becomes part of your non-refundable retainer, 30% of the package price
 ( ) **All of it today** (live, unchanged)
 
 The same two sentences stand as the money line on the Invitation and on /your-day.
+
+## 2b. The same step for a booking made inside thirty days of arrival (the engine offers no retainer)
+
+(•) **All of it today** (the live label, the only way to pay)
+
+Your $750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged to this card today. 30% of the package price before taxes and fees is your non-refundable retainer.
+
+Counsel's twin of the retainer pair (memo of Dec 21, the thirty-day sentence). It stands in place of the live lines "{{today_amount}} by card, Link or Klarna, and no balance later." and "Inside thirty days the whole of it, {{total}}, is paid when you sign." only when the staged terms are on. The same two sentences stand as the money line on the Invitation and on /your-day for such a day.
 
 ## 3. The text box, Version A: one box, empty when the page opens, never required
 
@@ -59,7 +67,7 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 ## For his ruling, in one pass
 
 1. RULED Dec 21 and built in: the $750 hold is applied to the retainer (not released and billed again); the retainer is 30% of the package price before taxes and fees ($3,150 on The Falls); the balance carries all taxes and fees.
-2. RULED Dec 21, 11:44 AM, his words: "seven days, and whole amount inside 30." Seven days on a failed balance charge stands in the agreement paragraph. A booking made inside thirty days of arrival pays the whole amount at once, as today: the page shows only "All of it today" when the engine offers no retainer, in the live words.
+2. RULED Dec 21, 11:44 AM, his words: "seven days, and whole amount inside 30." Seven days on a failed balance charge stands in the agreement paragraph. A booking made inside thirty days of arrival pays the whole amount at once: when the engine offers no retainer, the page shows only "All of it today" (the live label) with Counsel's inside-thirty-days pair under it (section 2b).
 3. FOR THE ACCOUNTANT, a flag only (Counsel): whether tax is due when the 30% is collected or only on a retainer that is kept.
 4. THE ENGINE DOES NOT TAKE A $750 HOLD OR A 30% RETAINER YET: the live checkout still charges half. The Forge is building that wiring (its F16) for his go; it has never captured a hold into a charge before, and the Chief advises it goes live on its own yes after one test booking end to end. Until the engine sends the staged terms these screens show nothing, so approving these words alone changes no charge.
 5. The pay button prints the engine's own figure for today (the rest of the retainer after the $750). The page works out nothing.
@@ -73,4 +81,4 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 13. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
 14. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: 8a23bec25397a12cd3a457e0b47686f3a1461a1096cdd0824c0bfef6bc992685
+The hash, again: 043d5bbd7cae85a0dbd6768e924da216f59a7239cc5fa3ddf94319762d566845

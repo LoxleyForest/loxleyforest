@@ -631,7 +631,13 @@
     var modes = o.modes || [];
     var mode = modes.indexOf('deposit') >= 0 ? 'deposit' : 'full';
     // Staged: the retainer less a hold already paid is the engine's own figure (due_today_cents), never worked out here.
-    function today() { return G.money(mode === 'deposit' ? (terms && o.due_today_cents != null ? o.due_today_cents : o.retainer_cents) : o.total_cents); }
+    // Staged, and the engine offers no retainer (a booking made inside thirty days of arrival): Counsel's twin of the
+    // retainer pair stands where the live whole-amount lines did, and today's figure is again the engine's own.
+    var inside30 = terms && modes.indexOf('deposit') < 0 && !!H.retainer_screen_inside_30;
+    function today() {
+      if (mode === 'deposit') return G.money(terms && o.due_today_cents != null ? o.due_today_cents : o.retainer_cents);
+      return G.money(inside30 && o.due_today_cents != null ? o.due_today_cents : o.total_cents);
+    }
     vars.today_amount = today();
 
     top.eyebrow.textContent = [vars.package, vars.dates].filter(Boolean).join(' · ');
@@ -652,6 +658,7 @@
     var common = [noteBlock(o), daysBlock(o), provided, gifts, photosBlock(o), priceBlock(o)];
     var call = el('p', { 'class': 'eo-call', text: w('questions') });
     var plan = terms && modes.indexOf('deposit') >= 0 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen, o))
+      : inside30 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen_inside_30, o))
       : el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
 
     if (pub) {
@@ -731,6 +738,7 @@
     wayLines.forEach(function (pair) {
       var keep = mode; mode = pair[0]; vars.today_amount = today();
       if (pair[0] === 'deposit' && terms) pair[1].replaceChildren.apply(pair[1], rich(H.retainer_screen, o));
+      else if (pair[0] === 'full' && inside30) pair[1].replaceChildren.apply(pair[1], rich(H.retainer_screen_inside_30, o));
       else pair[1].textContent = w(pair[0] === 'deposit' ? 'half_line' : 'whole_line');
       mode = keep;
     });

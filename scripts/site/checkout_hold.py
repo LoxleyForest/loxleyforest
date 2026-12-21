@@ -13,7 +13,9 @@ THE WORDS are Counsel's, to the letter (scripts/site/counsel_hold.json). Since M
 2026-12-21 (the $750 hold is APPLIED to the retainer; the retainer is 30% of the package price BEFORE taxes and fees)
 they are Counsel's second memo, chief docs/briefs/2026-12-21-counsel-gift-wording-and-retainer.md, section 1: its
 "Hold screen" pair and its "Retainer screen" pair, each word for word, the second under the label "Retainer deposit
-(non-refundable)". (The first build printed the first memo's paragraph, sentences 1 to 4; that draft is kept in the
+(non-refundable)". For a booking made inside thirty days of arrival (staged terms on, the engine offering no
+retainer) the retainer pair's twin stands instead: Counsel's thirty-day memo, chief docs/briefs/
+2026-12-21-counsel-thirty-day-sentence.md, the Forge's block retainer-screen-inside-30 (the Chief's word, Dec 21). (The first build printed the first memo's paragraph, sentences 1 to 4; that draft is kept in the
 file only so the check can tell "the Forge has not restaged yet" from a real difference.) Counsel's sentences name
 $750, 48 hours and 30% in their own words; the page never computes an amount, and the one figure it prints, on the
 pay button, is the engine's. scripts/site/check_hold.js holds all of it.
@@ -45,7 +47,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 COUNSEL_PATH = os.path.join(HERE, 'counsel_hold.json')
 MEMOS = [os.path.join(os.path.dirname(ROOT), 'chief', 'docs', 'briefs', n) for n in
-         ('2026-12-21-counsel-gift-wording-and-retainer.md', '2026-12-21-counsel-deposit-texts-alcohol.md')]
+         ('2026-12-21-counsel-gift-wording-and-retainer.md', '2026-12-21-counsel-deposit-texts-alcohol.md',
+          '2026-12-21-counsel-thirty-day-sentence.md')]
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-checkout-hold-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_HOLD') == '1'
@@ -61,14 +64,14 @@ SEAT_WORDS = {
     'terms_heading': 'Text Messages',          # the heading over Counsel's paragraph on /terms (its sections each have one)
 }
 
-WORDS = {k: C[k] for k in ('hold_screen', 'retainer_screen', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
+WORDS = {k: C[k] for k in ('hold_screen', 'retainer_screen', 'retainer_screen_inside_30', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
 WORDS.update(SEAT_WORDS)
 if SMS_B:
     WORDS.update(sms_b_box=C['sms_b_box'], sms_b_disclosure=C['sms_b_disclosure'])
 
 HIS_TO_RULE = [
     'RULED Dec 21 and built in: the $750 hold is applied to the retainer (not released and billed again); the retainer is 30% of the package price before taxes and fees ($3,150 on The Falls); the balance carries all taxes and fees.',
-    'RULED Dec 21, 11:44 AM, his words: "seven days, and whole amount inside 30." Seven days on a failed balance charge stands in the agreement paragraph. A booking made inside thirty days of arrival pays the whole amount at once, as today: the page shows only "All of it today" when the engine offers no retainer, in the live words.',
+    'RULED Dec 21, 11:44 AM, his words: "seven days, and whole amount inside 30." Seven days on a failed balance charge stands in the agreement paragraph. A booking made inside thirty days of arrival pays the whole amount at once: when the engine offers no retainer, the page shows only "All of it today" (the live label) with Counsel\'s inside-thirty-days pair under it (section 2b).',
     'FOR THE ACCOUNTANT, a flag only (Counsel): whether tax is due when the 30% is collected or only on a retainer that is kept.',
     'THE ENGINE DOES NOT TAKE A $750 HOLD OR A 30% RETAINER YET: the live checkout still charges half. The Forge is building that wiring (its F16) for his go; it has never captured a hold into a charge before, and the Chief advises it goes live on its own yes after one test booking end to end. Until the engine sends the staged terms these screens show nothing, so approving these words alone changes no charge.',
     'The pay button prints the engine\'s own figure for today (the rest of the retainer after the $750). The page works out nothing.',
@@ -159,6 +162,11 @@ def hash_page():
          f'( ) **{w["retainer_label"]}**', '', w['retainer_screen'][0] + ' ' + w['retainer_screen'][1], '',
          '( ) **All of it today** (live, unchanged)', '',
          'The same two sentences stand as the money line on the Invitation and on /your-day.', '',
+         '## 2b. The same step for a booking made inside thirty days of arrival (the engine offers no retainer)', '',
+         '(•) **All of it today** (the live label, the only way to pay)', '', w['retainer_screen_inside_30'][0] + ' ' + w['retainer_screen_inside_30'][1], '',
+         'Counsel\'s twin of the retainer pair (memo of Dec 21, the thirty-day sentence). It stands in place of the live lines '
+         '"{{today_amount}} by card, Link or Klarna, and no balance later." and "Inside thirty days the whole of it, {{total}}, is paid when you sign." '
+         'only when the staged terms are on. The same two sentences stand as the money line on the Invitation and on /your-day for such a day.', '',
          '## 3. The text box, Version A: one box, empty when the page opens, never required', '',
          f'[ ] {w["sms_a_box"]}', '', w['sms_a_disclosure'] + '   ("Privacy" and "Terms" are links)', '',
          f'If ticked and the engine has no number for them, a field opens: "{w["sms_phone_label"]}"   ← THE SEAT\'S LABEL, his to confirm', '',

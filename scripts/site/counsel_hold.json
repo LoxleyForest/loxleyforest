@@ -1,5 +1,5 @@
 {
-  "status": "PROPOSED. Counsel's second memo of 2026-12-21 (chief docs/briefs/2026-12-21-counsel-gift-wording-and-retainer.md, section 1), to Mick's rulings of that morning: the $750 hold is applied to the retainer; the retainer is 30% of the package price before taxes and fees. Copied to the letter. The text-box and privacy words are the first memo's (chief docs/briefs/2026-12-21-counsel-deposit-texts-alcohol.md, section 2), unchanged. Nothing here is live.",
+  "status": "PROPOSED. Counsel's second memo of 2026-12-21 (chief docs/briefs/2026-12-21-counsel-gift-wording-and-retainer.md, section 1), to Mick's rulings of that morning: the $750 hold is applied to the retainer; the retainer is 30% of the package price before taxes and fees. Copied to the letter. retainer_screen_inside_30 is Counsel's twin of the retainer screen for a booking made inside thirty days of arrival (chief docs/briefs/2026-12-21-counsel-thirty-day-sentence.md; the Forge's block retainer-screen-inside-30), copied to the letter. The text-box and privacy words are the first memo's (chief docs/briefs/2026-12-21-counsel-deposit-texts-alcohol.md, section 2), unchanged. Nothing here is live.",
   "numbers": {
     "hold_cents": 75000,
     "hold_hours": 48,
@@ -14,6 +14,10 @@
   "retainer_screen": [
     "Your $750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees.",
     "The balance, with all taxes and fees, is charged to this card thirty days before you arrive."
+  ],
+  "retainer_screen_inside_30": [
+    "Your $750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged to this card today.",
+    "30% of the package price before taxes and fees is your non-refundable retainer."
   ],
   "retainer_label": "Retainer deposit (non-refundable)",
   "sms_a_box": "Text me about my inquiry and booking.",

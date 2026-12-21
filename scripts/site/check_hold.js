@@ -38,7 +38,7 @@ const SHOTS = process.env.SHOTS || '';
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
 const C = JSON.parse(fs.readFileSync(path.join(__dirname, 'counsel_hold.json'), 'utf8'));
 const N = C.numbers;
-const MEMOS = ['2026-12-21-counsel-gift-wording-and-retainer.md', '2026-12-21-counsel-deposit-texts-alcohol.md'].map((n) => path.join(ROOT, '..', 'chief', 'docs', 'briefs', n));
+const MEMOS = ['2026-12-21-counsel-gift-wording-and-retainer.md', '2026-12-21-counsel-deposit-texts-alcohol.md', '2026-12-21-counsel-thirty-day-sentence.md'].map((n) => path.join(ROOT, '..', 'chief', 'docs', 'briefs', n));
 
 let passes = 0, failures = 0;
 function check(ok, what) { if (ok) { passes++; console.log('  ok   ' + what); } else { failures++; console.log('  FAIL ' + what); } }
@@ -93,11 +93,13 @@ async function main() {
     const rest = [C.retainer_label, C.sms_a_box, C.sms_a_disclosure, C.sms_b_box, C.sms_b_disclosure, C.privacy, C.terms];
     const missing = rest.filter((s) => first.indexOf(s) < 0);
     check(missing.length === 0, 'the label, the text box\'s words (A and B) and the privacy and terms paragraphs are in Counsel\'s first memo letter for letter' + (missing.length ? ': NOT ' + missing[0].slice(0, 60) : ''));
+    check(fs.readFileSync(MEMOS[2], 'utf8').indexOf(C.retainer_screen_inside_30.join(' ')) >= 0, 'the inside-thirty-days retainer pair is in Counsel\'s thirty-day memo letter for letter');
   } else note('Counsel\'s memos are not on this machine; the copy in counsel_hold.json stands unchecked against them');
   check(/^We hold \$750 on your card to keep your dates for 48 hours\. If you do not go on, we release it and you owe nothing\.$/.test(C.hold_screen.join(' ')), 'the hold screen\'s pair is Counsel\'s "Hold screen", two sentences');
   check(/^Your \$750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees\. The balance, with all taxes and fees, is charged to this card thirty days before you arrive\.$/.test(C.retainer_screen.join(' ')), 'the retainer screen\'s pair is Counsel\'s "Retainer screen": the $750 applied, 30% of the package price before taxes and fees');
+  check(/^Your \$750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged to this card today\. 30% of the package price before taxes and fees is your non-refundable retainer\.$/.test(C.retainer_screen_inside_30.join(' ')), 'the inside-thirty-days pair is Counsel\'s twin of the retainer screen: the whole charged today, the 30% named as the non-refundable part');
   check(C.retainer_label === 'Retainer deposit (non-refundable)', 'the label is "Retainer deposit (non-refundable)"');
-  const all3 = [C.agreement_paragraph, C.hold_screen.join(' '), C.retainer_screen.join(' ')].join(' ');
+  const all3 = [C.agreement_paragraph, C.hold_screen.join(' '), C.retainer_screen.join(' '), C.retainer_screen_inside_30.join(' ')].join(' ');
   check(!/\$\d/.test(all3.replace(/\$750/g, '')) && all3.indexOf(N.hold_hours + ' hours') > 0 && all3.indexOf(N.deposit_pct + '% of') > 0 && /thirty days before you arrive/.test(all3) && N.hold_cents === 75000 && N.balance_days_before === 30,
     'the only numbers the sentences name are $750, 48 hours, 30% and thirty days: the ones the page checks the engine against');
   // The Forge's staged agreement (loxley-rescue dark/ladder-2027, pushed or still only on this machine): Counsel's
@@ -116,6 +118,12 @@ async function main() {
     if (theirs === C.agreement_paragraph) check(true, 'THE FORGE\'S STAGED AGREEMENT (' + ref + ' at ' + at + ', ' + AG + '): its payment paragraph equals Counsel\'s second draft here to the letter');
     else if (theirs === C.agreement_paragraph_first_draft) note('THE FORGE HAS NOT RESTAGED YET (' + ref + ' at ' + at + '): its payment paragraph is still Counsel\'s FIRST draft, to the letter. The comparison with the second draft is OPEN until it restages.');
     else check(false, 'the Forge\'s staged payment paragraph (' + ref + ' at ' + at + ') is neither of Counsel\'s drafts: settle it with the Chief before either side moves');
+    // The Forge's restage of 2026-12-21 gives the two screens their own marked blocks (hold-screen, retainer-screen).
+    for (const [name, mine] of [['hold-screen', C.hold_screen.join(' ')], ['retainer-screen', C.retainer_screen.join(' ')], ['retainer-screen-inside-30', C.retainer_screen_inside_30.join(' ')]]) {
+      const b = new RegExp('<!-- ' + name + ':begin -->\\n([\\s\\S]*?)\\n<!-- ' + name + ':end -->').exec(forge);
+      if (b) check(b[1].trim() === mine, 'and its ' + name + ' block equals the pair printed here to the letter');
+      else note('the Forge\'s staged agreement (' + ref + ' at ' + at + ') has no ' + name + ' block yet; the screen\'s pair is compared with it the day it has');
+    }
     const sheet = sh('git', ['-C', RESCUE, 'show', ref + ':gatehouse/ladder_2027.json']);
     if (sheet.status === 0) {
       const co = JSON.parse(sheet.stdout).checkout || {};
@@ -293,6 +301,41 @@ async function main() {
     check(/Questions\? Call or text Mick/.test(t) && !/Retainer deposit|Half today|Sign and pay/.test(t) && rec.checkouts.length === 0,
       'the engine sends other numbers than the sentences name ($500, not $750): the page closes to its "Questions?" line');
     await ctx.close();
+  }
+
+  console.log('ON: inside thirty days (staged terms on, the engine offers no retainer)');
+  {
+    // The engine's shape for such a day: the whole due at signing, no balance; its own figure for today when a hold was paid.
+    const whole = { modes: ['full'], retainer_cents: 0, balance_cents: 0, balance_due: null };
+    const o = offer(Object.assign({ staged_terms: TERMS, due_today_cents: 500200 }, whole));
+    const { ctx, page, rec } = await open(on, { offer: o }, OFFER);
+    const t = await bodyText(page), pair = merged(C.retainer_screen_inside_30);
+    check((await T(page, 'label[for="eo-way-full"] .eo-way__label')) === 'All of it today' && !(await page.$('#eo-way-deposit')), 'one way to pay, under the live label "All of it today"');
+    const line = await T(page, 'label[for="eo-way-full"] .eo-way__line');
+    check(line === pair, 'under it, Counsel\'s inside-thirty-days pair word for word: "' + (line || '').slice(0, 70) + '..."');
+    check(!/\$\d/.test((line || '').replace(/\$750/g, '')), 'the pair names no amount but the $750: the page works out nothing');
+    check(t.indexOf(C.retainer_screen[1]) < 0 && !/no balance later|Half today|Retainer deposit/.test(t), 'neither "thirty days before you arrive", the live whole-amount line, "Half today" nor the retainer label is on the screen');
+    check((await T(page, '#eo-paybtn')) === 'Sign and pay ' + money(500200), 'the pay button names the engine\'s own figure for today (' + money(500200) + '), not one worked out on the page');
+    check(!!(await page.$('#eo-sms_opt_in')), 'the text box stands at the sign step as on any staged offer');
+    await shot(page, 'retainer-step-inside-30');
+    await page.fill('#eo-name', 'Ana Example'); await page.check('#eo-tick'); await page.click('#eo-paybtn'); await page.waitForTimeout(600);
+    check(rec.checkouts.length === 1 && rec.checkouts[0].mode === 'full', 'signed: the post says mode full');
+    await ctx.close();
+    const two = await open(on, { offer: offer(Object.assign({ staged_terms: TERMS, due_today_cents: undefined }, whole)) }, OFFER);
+    check((await T(two.page, '#eo-paybtn')) === 'Sign and pay ' + money(o.total_cents), 'the engine sends no figure for today: the button names its total (' + money(o.total_cents) + ')');
+    await two.ctx.close();
+    const three = await open(on, { offer: offer(Object.assign({ due_today_cents: undefined, sms: undefined }, whole)) }, OFFER);
+    const t3 = await bodyText(three.page);
+    check(/no balance later/.test(t3) && t3.indexOf(C.retainer_screen_inside_30[0]) < 0, 'the engine not yet switched, inside thirty days: the live whole-amount line as today, none of Counsel\'s pair');
+    await three.ctx.close();
+    const four = await open(on, { offer: offer({ staged_terms: TERMS }) }, OFFER);
+    const l4 = await T(four.page, 'label[for="eo-way-full"] .eo-way__line');
+    check(/no balance later/.test(l4 || '') && (await bodyText(four.page)).indexOf(C.retainer_screen_inside_30[0]) < 0, 'outside thirty days (the engine offers the retainer): "All of it today" keeps its live line; the inside-thirty pair is nowhere');
+    await four.ctx.close();
+    const inv = await open(on, { invite: invitation(Object.assign({ staged_terms: TERMS }, whole)) }, INV);
+    const subs = await inv.page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()));
+    check(subs.indexOf(pair) >= 0 && !/Inside thirty days the whole of it/.test(await bodyText(inv.page)), 'the Invitation for such a day: its money line is the same pair, not the live "Inside thirty days the whole of it..."');
+    await inv.ctx.close();
   }
 
   console.log('ON: the hold step (the Invitation, the engine offering a hold on staged terms)');
