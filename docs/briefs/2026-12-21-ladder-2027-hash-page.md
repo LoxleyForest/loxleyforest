@@ -1,0 +1,115 @@
+# The 2027 ladder · /elopements and /proposals · the one hash page · for Mick's own yes
+
+Branch dark/elopements-2027. Nothing here is live. **The hash: `fd46e7498e63feacf8a13f699579d7e756c5e248fc0251f517fd555305fdfe61`.** One word strikes any line.
+
+Every number below is read from the staged sheet (scripts/site/ladder_2027.json: his rulings of Dec 21; the Forge's sheet replaces it when its branch exists). No number of people on the bridge appears on either page.
+
+## /elopements: the cards, in the page's order
+
+### The Bridge and Cellar · $6,950 plus tax
+
+- Two nights in the treehouse.   ← HIS TO CONFIRM
+- Zero-Chef Flagship   ← WAITING, his words of Dec 21
+- Dahlonega drop-off feast + estate wine pairing   ← WAITS ON COUNSEL
+
+And from us: The Morning After, champagne brunch carried across the bridge, and a small cake.
+Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.
+[Inquire for your date]
+
+### The Canopy Vow · $4,950 plus tax
+
+- Two nights in the treehouse.   ← HIS TO CONFIRM
+- Your vows at the Fire Circle, or on the Sky Deck with the rope bridge as your aisle.   ← HIS TO CONFIRM
+- An officiant, and photographs of your ceremony.   ← HIS TO CONFIRM
+- A bouquet, a boutonniere, a champagne toast.   ← HIS TO CONFIRM
+
+And from us: The Morning After, champagne brunch carried across the bridge, and a small cake.
+Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.
+[Inquire for your date]
+
+### Firelight Midweek · $2,950 plus tax
+
+- One night in the treehouse.   ← HIS TO CONFIRM
+- Your vows at the Fire Circle, its fire lit for your ceremony.   ← HIS TO CONFIRM
+- An officiant, and photographs of your ceremony.   ← HIS TO CONFIRM
+- A bouquet, a boutonniere, a champagne toast.   ← HIS TO CONFIRM
+
+And from us: The Morning After, champagne brunch carried across the bridge.
+Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.
+Monday to Thursday nights, $2,950 plus tax.   ← HIS TO CONFIRM
+[Inquire for your date]
+
+### The Falls · $10,500 plus tax
+
+June to December 2027   ← HIS TO CONFIRM
+Your vows at our waterfall, a place we are still preparing for June 2027.   ← HIS TO CONFIRM
+As in The Canopy Vow, an officiant, a bouquet, a boutonniere, a champagne toast, and:   ← HIS TO CONFIRM
+- Three nights.   ← HIS TO CONFIRM
+- Golden hour on the rope bridge after.   ← HIS TO CONFIRM
+- A private dinner carried across the bridge to your door.   ← HIS TO CONFIRM
+- Photographs at the waterfall, and on the bridge at golden hour.   ← HIS TO CONFIRM
+
+And from us: The Morning After, champagne brunch carried across the bridge, and a small cake.
+Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.
+Two weekends a month, June to December 2027.   ← HIS TO CONFIRM
+[Inquire for your date]
+
+## /elopements: under the cards, and the one changed answer
+
+Each is for the two of you and up to six guests.
+[THE MONEY SENTENCE: WAITS ON COUNSEL. Staged: 30% reserves the date; a $750 hold keeps it 48 hours; the balance 30 days before arrival. Live today: "For The Vow, Firelight, and The Crossing, half reserves your date; the rest is due thirty days before you arrive."]
+
+**How many guests can attend?** Each package is for the two of you and up to six guests. Intimate by design. Because Loxley Forest is our home and yours during your stay, all ceremony guests are welcomed as part of your booking party.   ← HIS TO CONFIRM
+(Cut from the live answer: "The bridge is rated for eight people at one time, everyone counted: on the bridge that is the two of you, your officiant, and up to five more, your photographer among them.")
+
+The form's "Which package interests you?" lists the four cards in this order, then "Not sure yet, help me decide". Every other word on /elopements is the live page's.
+
+## /proposals, top to bottom
+
+Proposals at Loxley Forest   ← HIS TO CONFIRM
+**Ask the question sixty feet up.**   ← HIS TO CONFIRM
+
+### The proposal stay   ← WAITING, his words of Dec 21
+
+- Two nights in the treehouse.   ← HIS TO CONFIRM
+- A hidden photographer.   ← WAITING, his words of Dec 21
+- Champagne.   ← WAITS ON COUNSEL
+- Five teaser photographs the same night.   ← WAITING, his words of Dec 21
+- $500 toward an elopement booked within 60 days.   ← WAITING, his words of Dec 21
+
+**Canopy** $2,250 plus tax   ← WAITING, his words of Dec 21
+**Waterfall** $2,450 plus tax   ← WAITING, his words of Dec 21
+
+**The one step.** Tell us the night you have in mind. We'll keep the secret.   ← HIS TO CONFIRM
+[the form: /book's own request form, as it stands, with "What brings you to Loxley?" set to Proposal]
+
+Browser title: "Proposals | Loxley Forest". Search snippet: "Ask the question sixty feet up, in a treehouse in the North Georgia mountains. Dahlonega, Georgia.". Noindex until he says otherwise.
+
+## For his ruling, in one pass
+
+1. The Friday to Sunday Firelight is OFF this page (the Chief's reading of "Mon to Thu ONLY"). Rule it.
+2. Firelight's live note ends "Through June 30, 2027." It is cut here: no end date was ruled for Firelight Midweek.
+3. The Falls: built as a date that can be asked for now ("Inquire for your date"), not the list (the Chief's reading of "pre-sale"). Nothing on the page says the March 31 gate or the overlook build. Its card keeps the dimmed photograph of a card that takes no date; whether it should brighten is his.
+4. The Canopy Vow: the peak foliage add of his first paste is left off the card; he did not repeat it in the rulings.
+5. The Bridge and Cellar takes the dark card The Crossing had. Nothing is carried from The Crossing.
+6. The proposal stay: "Canopy" and "Waterfall" are read as where the question is asked. The waterfall is "a place we are still preparing" on The Falls card; a proposal there before it is ready is his to rule.
+7. The proposal stay prints "plus tax" beside each price, as the elopement cards do; "all-in" in his ruling may mean otherwise.
+8. The page heading over the cards is the live one, "Four tiers. One unforgettable beginning." "Unforgettable" is on the Forge's new word filter (F1).
+9. Every gift line carries "champagne brunch" and the cards "a champagne toast", live words today; wine and champagne in a package are with Counsel.
+10. /proposals is linked from nowhere and is in no menu or sitemap. Where it is linked from is his.
+11. Other pages still print the old ladder or a bridge number and are NOT changed by this branch: /, /elope-in-dahlonega, /eloping-from-atlanta, /christmas-new-years-elopement, /romantic-getaways-near-atlanta, /your-day, /experiences, /treehouses, /gallery, llms.txt. Branch bridge-rows (ffd5a2f) holds the bridge lines for four of them.
+
+## Still open: 10 lines. The build refuses to go live while one remains.
+
+- The Bridge and Cellar: "Zero-Chef Flagship" (WAITING)
+- The Bridge and Cellar: "Dahlonega drop-off feast + estate wine pairing" (waits on Counsel)
+- /elopements, under the cards: "the money sentence (staged: 30% reserves the date; a $750 hold keeps it 48 hours; the balance 30 days before arrival)" (waits on Counsel)
+- /proposals: "The proposal stay" (WAITING)
+- /proposals, the stay: "A hidden photographer." (WAITING)
+- /proposals, the stay: "Champagne." (waits on Counsel)
+- /proposals, the stay: "Five teaser photographs the same night." (WAITING)
+- /proposals, the stay: "$500 toward an elopement booked within 60 days." (WAITING)
+- /proposals, the stay: "Canopy $2,250 plus tax" (WAITING)
+- /proposals, the stay: "Waterfall $2,450 plus tax" (WAITING)
+
+The hash, again: fd46e7498e63feacf8a13f699579d7e756c5e248fc0251f517fd555305fdfe61

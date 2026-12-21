@@ -1,0 +1,325 @@
+"""The 2027 ladder, STAGED: the new /elopements cards and the new /proposals page, under ONE hash.
+Branch dark/elopements-2027 (the Chief's route of 2026-12-21, ticket W1, on Mick's "Green light" and "Run it";
+chief docs/routes/loxleyforest/2026-12-21-dark-build.md). NOTHING MERGES before his Dec 26 to 28 review.
+
+DARK. Nothing shows until APPROVED_SHA256 names sha256(), Mick's own yes, or LF_PREVIEW_LADDER=1 is set at build
+for the private preview. Off (every committed build): /elopements is main's byte for byte, /proposals is not
+written, and no other file moves. In preview both pages are noindex and carry a review panel; an approved build
+refuses to run while any line is still WAITING.
+
+THE NUMBERS are never typed here. Every price, night count, day rule and season is read from the staged sheet,
+scripts/site/ladder_2027.json, the site's copy of the Forge's gatehouse/ladder_2027.json (loxley-rescue branch
+dark/ladder-2027, its F5; `--sync` copies it in the day it exists). WORDS below may not hold a digit after a
+dollar sign, a night count or a guest count: check_ladder.py fails if one is typed.
+
+THE WORDS. The seat wrote none of its own. Each line carries where it came from:
+  None        today's live, approved words, unchanged
+  'confirm'   carried from today's card onto a renamed or re-priced rung, or cut from a live sentence: HIS TO CONFIRM
+  'waiting'   his own words of Dec 21, not yet a sentence a guest can read: WAITING on him (and the Writer)
+  'counsel'   waits on Counsel's memo (the money sentence; wine and champagne in a package)
+His rulings (Dec 21): "rated for eight" is off for good, the house limit is the two of you and up to six guests, so
+no number of people on the bridge appears on either page; The Crossing is off the ladder; Firelight Midweek is
+Monday to Thursday only; one proposal stay replaces The Question (branch the-question, kept, never merged).
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+SHEET_PATH = os.path.join(HERE, 'ladder_2027.json')
+FORGE_REPO = os.path.join(os.path.dirname(ROOT), 'loxley-rescue')
+FORGE_REF = 'origin/dark/ladder-2027'
+FORGE_FILE = 'gatehouse/ladder_2027.json'
+HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-ladder-2027-hash-page.md')
+
+PREVIEW = os.environ.get('LF_PREVIEW_LADDER') == '1'
+APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+
+SHEET = json.load(open(SHEET_PATH, encoding='utf-8'))
+P = SHEET['packages']
+PS = SHEET['proposal_stay']
+CO = SHEET['checkout']
+
+_NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+_DAY = {'mon': 'Monday', 'tue': 'Tuesday', 'wed': 'Wednesday', 'thu': 'Thursday', 'fri': 'Friday', 'sat': 'Saturday', 'sun': 'Sunday'}
+_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+
+def money(cents):
+    assert cents % 100 == 0, 'a staged price with cents: print it as the sheet has it'
+    return '${:,}'.format(cents // 100)
+
+
+def num(n, cap=False):
+    return _NUM[n].capitalize() if cap else _NUM[n]
+
+
+def days(d):
+    return f'{_DAY[d[0]]} to {_DAY[d[-1]]}'
+
+
+def season(s):
+    (y1, m1), (y2, m2) = (x.split('-') for x in s)
+    assert y1 == y2
+    return f'{_MONTH[int(m1) - 1]} to {_MONTH[int(m2) - 1]} {y2}', f'{_MONTH[int(m1) - 1]} {y1}'
+
+
+GUESTS = num(SHEET['ceremony_guests'])
+FALLS_SEASON, FALLS_OPENS = season(P['the-falls']['season'])
+STAGED_MONEY = (f'{CO["deposit_pct"]}% reserves the date; a {money(CO["hold_cents"])} hold keeps it {CO["hold_hours"]} hours; '
+                f'the balance {CO["balance_days_before"]} days before arrival')
+
+# Today's live gift lines (pages/elopements.py GIFTS, GIFTS_FIRELIGHT), carried.
+GIFTS = 'And from us: The Morning After, champagne brunch carried across the bridge, and a small cake.'
+GIFTS_FIRELIGHT = 'And from us: The Morning After, champagne brunch carried across the bridge.'
+VOW_LEAD = 'As in {vow}, an officiant, a bouquet, a boutonniere, a champagne toast, and'
+
+
+def _card(slug, items, **more):
+    c = {'slug': slug, 'name': P[slug]['name'], 'items': items, 'lead': None, 'about': None, 'note': None, 'gift': [GIFTS, None]}
+    c.update(more)
+    return c
+
+
+# The cards, high to low, The Falls after (the live order's rule, PACKAGE_ORDER_V2). Each line: [words, status].
+# {n} is the rung's nights from the sheet, in a word, as the live cards write it.
+CARDS = [
+    _card('the-bridge-and-cellar', [
+        ['{N} nights in the treehouse.', 'confirm'],          # The Vow's own first line; the nights are his ruling
+        ['Zero-Chef Flagship', 'waiting'],                     # his words, Dec 21; not a sentence for a guest yet
+        ['Dahlonega drop-off feast + estate wine pairing', 'counsel'],   # his words; wine in a package waits on Counsel
+    ], featured=True),
+    _card('the-canopy-vow', [                                  # today's Vow, word for word, on the new name and price
+        ['{N} nights in the treehouse.', 'confirm'],
+        ['Your vows at the Fire Circle, or on the Sky Deck with the rope bridge as your aisle.', 'confirm'],
+        ['An officiant, and photographs of your ceremony.', 'confirm'],
+        ['A bouquet, a boutonniere, a champagne toast.', 'confirm'],
+    ]),
+    _card('firelight-midweek', [                               # today's Firelight, word for word
+        ['{N} night in the treehouse.', 'confirm'],
+        ['Your vows at the Fire Circle, its fire lit for your ceremony.', 'confirm'],
+        ['An officiant, and photographs of your ceremony.', 'confirm'],
+        ['A bouquet, a boutonniere, a champagne toast.', 'confirm'],
+    ], gift=[GIFTS_FIRELIGHT, None],
+       # Today's note, its first sentence only, the price from the sheet. Cut: the Friday to Sunday price and
+       # "Through June 30, 2027." (the ruling: Monday to Thursday ONLY; the end date not ruled).
+       note=['{days} nights, {price} plus tax.', 'confirm']),
+    _card('the-falls', [                                       # today's Falls card
+        ['{N} nights.', 'confirm'],
+        ['Golden hour on the rope bridge after.', 'confirm'],
+        ['A private dinner carried across the bridge to your door.', 'confirm'],
+        ['Photographs at the waterfall, and on the bridge at golden hour.', 'confirm'],
+    ], falls=True,
+       lead=[VOW_LEAD, 'confirm'],                             # "As in The Vow" takes the Vow's new name
+       about=['Your vows at our waterfall, a place we are still preparing for {opens}.', 'confirm'],   # was "for October 2027"
+       tag=['{season}', 'confirm'],                            # was "From October 2027"
+       note=['{W} weekends a month, {season}.', 'confirm'],    # was "One weekend a month, from October 2027."
+       img='waterfall-falls', alt='The waterfall at Loxley Forest, the falls over the rock shelf'),
+]
+
+WORDS = {
+    # ---- /elopements: only what differs from the live page; every other word on it is main's.
+    'cards': CARDS,
+    'go': 'Inquire for your date',                             # the live cards' link; The Falls takes it too (a date can be asked for)
+    'plus_tax': 'plus tax',
+    'not_included': "Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.",
+    'under_cards': ['Each is for the two of you and up to {guests} guests.', None],      # the live line's first sentence
+    'under_cards_money': [None, 'counsel'],                    # the slot for Counsel's money sentence (W3's, to the letter)
+    'faq_guests_q': 'How many guests can attend?',
+    # The live answer less its two sentences on the bridge ("rated for eight" is off for good).
+    'faq_guests_a': ['Each package is for the two of you and up to {guests} guests. Intimate by design. Because Loxley Forest is our home and yours during your stay, all ceremony guests are welcomed as part of your booking party.', 'confirm'],
+    # ---- /proposals: the one proposal stay (ruling 3). The frame is the page's; the offer is his words, WAITING.
+    'p_title': ['Proposals | Loxley Forest', 'confirm'],
+    'p_meta': ['Ask the question sixty feet up, in a treehouse in the North Georgia mountains. Dahlonega, Georgia.', 'confirm'],
+    'p_eyebrow': ['Proposals at Loxley Forest', 'confirm'],
+    'p_h1': ['Ask the question sixty feet up.', 'confirm'],    # the Writer's headline for The Question (hash 0a38a068, never heard)
+    'p_offer_name': ['The proposal stay', 'waiting'],          # his: "one all-in two-night proposal stay"; no name ruled
+    'p_items': [
+        ['{N} nights in the treehouse.', 'confirm'],
+        ['A hidden photographer.', 'waiting'],
+        ['Champagne.', 'counsel'],
+        ['{T} teaser photographs the same night.', 'waiting'],
+        ['{credit} toward an elopement booked within {credit_days} days.', 'waiting'],
+    ],
+    'p_where': [['Canopy', 'waiting'], ['Waterfall', 'waiting']],   # his two prices' names; read as where the question is asked
+    'p_step_h': ['The one step.', 'confirm'],                  # the Writer's, The Question
+    'p_step': ["Tell us the night you have in mind. We'll keep the secret.", 'confirm'],   # the Writer's, The Question
+}
+
+# What the review page must put to him in one pass, beyond the per-line marks (the Chief, 2026-12-21).
+QUESTIONS = [
+    'The Friday to Sunday Firelight is OFF this page (the Chief\'s reading of "Mon to Thu ONLY"). Rule it.',
+    'Firelight\'s live note ends "Through June 30, 2027." It is cut here: no end date was ruled for Firelight Midweek.',
+    'The Falls: built as a date that can be asked for now ("Inquire for your date"), not the list (the Chief\'s reading of "pre-sale"). Nothing on the page says the March 31 gate or the overlook build. Its card keeps the dimmed photograph of a card that takes no date; whether it should brighten is his.',
+    'The Canopy Vow: the peak foliage add of his first paste is left off the card; he did not repeat it in the rulings.',
+    'The Bridge and Cellar takes the dark card The Crossing had. Nothing is carried from The Crossing.',
+    'The proposal stay: "Canopy" and "Waterfall" are read as where the question is asked. The waterfall is "a place we are still preparing" on The Falls card; a proposal there before it is ready is his to rule.',
+    'The proposal stay prints "plus tax" beside each price, as the elopement cards do; "all-in" in his ruling may mean otherwise.',
+    'The page heading over the cards is the live one, "Four tiers. One unforgettable beginning." "Unforgettable" is on the Forge\'s new word filter (F1).',
+    'Every gift line carries "champagne brunch" and the cards "a champagne toast", live words today; wine and champagne in a package are with Counsel.',
+    '/proposals is linked from nowhere and is in no menu or sitemap. Where it is linked from is his.',
+    'Other pages still print the old ladder or a bridge number and are NOT changed by this branch: /, /elope-in-dahlonega, /eloping-from-atlanta, /christmas-new-years-elopement, /romantic-getaways-near-atlanta, /your-day, /experiences, /treehouses, /gallery, llms.txt. Branch bridge-rows (ffd5a2f) holds the bridge lines for four of them.',
+]
+
+
+def fill(text, slug=None):
+    """A line's words with the sheet's numbers set in."""
+    if text is None:
+        return None
+    r = P.get(slug, {})
+    f = {'guests': GUESTS, 'season': FALLS_SEASON, 'opens': FALLS_OPENS, 'vow': P['the-canopy-vow']['name'],
+         'T': num(PS['teasers'], True), 'credit': money(PS['credit_cents']), 'credit_days': PS['credit_days']}
+    if slug == 'proposal':
+        f['N'] = num(PS['nights'], True)
+    elif r:
+        f.update(N=num(r['nights'], True), price=money(r['price_cents']))
+        if 'days' in r:
+            f['days'] = days(r['days'])
+        if 'weekends_per_month' in r:
+            f['W'] = num(r['weekends_per_month'], True)
+    return text.format(**f)
+
+
+def price(slug):
+    return money(P[slug]['price_cents'])
+
+
+def lines():
+    """Every marked line on both pages: (where, words as built, status)."""
+    out = []
+    for c in CARDS:
+        where = c['name']
+        for key in ('about', 'tag', 'lead', 'note'):
+            if c.get(key):
+                out.append((where, fill(c[key][0], c['slug']), c[key][1]))
+        for t, s in c['items']:
+            out.append((where, fill(t, c['slug']), s))
+        out.append((where, c['gift'][0], c['gift'][1]))
+    w = WORDS
+    out.append(('/elopements, under the cards', fill(w['under_cards'][0]), w['under_cards'][1]))
+    out.append(('/elopements, under the cards', 'the money sentence (staged: ' + STAGED_MONEY + ')', w['under_cards_money'][1]))
+    out.append(('/elopements, questions', fill(w['faq_guests_a'][0]), w['faq_guests_a'][1]))
+    for k in ('p_title', 'p_meta', 'p_eyebrow', 'p_h1', 'p_offer_name', 'p_step_h', 'p_step'):
+        out.append(('/proposals', w[k][0], w[k][1]))
+    for t, s in w['p_items']:
+        out.append(('/proposals, the stay', fill(t, 'proposal'), s))
+    for (t, s), cents in zip(w['p_where'], (PS['canopy_cents'], PS['waterfall_cents'])):
+        out.append(('/proposals, the stay', f'{t} {money(cents)} {w["plus_tax"]}', s))
+    return out
+
+
+def open_lines():
+    return [l for l in lines() if l[2] in ('waiting', 'counsel')]
+
+
+def sha256():
+    return hashlib.sha256(json.dumps({'words': WORDS, 'sheet': SHEET}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+
+
+def approved():
+    return APPROVED_SHA256 is not None and APPROVED_SHA256 == sha256()
+
+
+def on():
+    return approved() or PREVIEW
+
+
+def typed_numbers():
+    """A price, a night count or a guest count typed into the words instead of read from the sheet."""
+    import re
+    flat = json.dumps(WORDS, ensure_ascii=False)
+    return re.findall(r'\$\s?\d[\d,]*|\b\d+\s+(?:nights?|guests?|days?|weekends?)\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:nights?|guests|weekends?)\b', flat, re.I)
+
+
+def broken_rules():
+    """Words neither page may carry (the rulings; the Forge's F1 lists)."""
+    flat = json.dumps({'w': WORDS, 'l': [l[1] for l in lines()]}, ensure_ascii=False).lower()
+    return [w for w in ('rated for', 'eight', 'the crossing', 'the elevation', money(650000).lower(), 'wedding venue', 'event venue',
+                        'banquet', 'day-use', 'engineer', '—', ' – ') if w in flat]
+
+
+def forge_sheet():
+    """The Forge's sheet as its branch has it, or None while the branch does not exist."""
+    try:
+        subprocess.run(['git', '-C', FORGE_REPO, 'fetch', '-q', 'origin'], capture_output=True, timeout=60)
+        r = subprocess.run(['git', '-C', FORGE_REPO, 'show', f'{FORGE_REF}:{FORGE_FILE}'], capture_output=True, text=True, timeout=30)
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def hash_page():
+    mark = {None: '', 'confirm': '   ← HIS TO CONFIRM', 'waiting': '   ← WAITING, his words of Dec 21', 'counsel': '   ← WAITS ON COUNSEL'}
+    L = ['# The 2027 ladder · /elopements and /proposals · the one hash page · for Mick\'s own yes', '',
+         f'Branch dark/elopements-2027. Nothing here is live. **The hash: `{sha256()}`.** One word strikes any line.', '',
+         'Every number below is read from the staged sheet (scripts/site/ladder_2027.json: his rulings of Dec 21; the '
+         'Forge\'s sheet replaces it when its branch exists). No number of people on the bridge appears on either page.', '',
+         '## /elopements: the cards, in the page\'s order', '']
+    for c in CARDS:
+        L += [f'### {c["name"]} · {price(c["slug"])} {WORDS["plus_tax"]}', '']
+        for key in ('tag', 'about', 'lead'):
+            if c.get(key):
+                L.append(f'{fill(c[key][0], c["slug"])}{":" if key == "lead" else ""}{mark[c[key][1]]}')
+        L += [f'- {fill(t, c["slug"])}{mark[s]}' for t, s in c['items']]
+        L += ['', c['gift'][0], WORDS['not_included']]
+        if c.get('note'):
+            L.append(f'{fill(c["note"][0], c["slug"])}{mark[c["note"][1]]}')
+        L += [f'[{WORDS["go"]}]', '']
+    L += ['## /elopements: under the cards, and the one changed answer', '',
+          fill(WORDS['under_cards'][0]),
+          f'[THE MONEY SENTENCE: WAITS ON COUNSEL. Staged: {STAGED_MONEY}. Live today: "For The Vow, Firelight, and The Crossing, half reserves your date; the rest is due thirty days before you arrive."]', '',
+          f'**{WORDS["faq_guests_q"]}** {fill(WORDS["faq_guests_a"][0])}{mark["confirm"]}',
+          '(Cut from the live answer: "The bridge is rated for eight people at one time, everyone counted: on the bridge that is the two of you, your officiant, and up to five more, your photographer among them.")', '',
+          'The form\'s "Which package interests you?" lists the four cards in this order, then "Not sure yet, help me decide". Every other word on /elopements is the live page\'s.', '',
+          '## /proposals, top to bottom', '']
+    w = WORDS
+    L += [w['p_eyebrow'][0] + mark['confirm'], f'**{w["p_h1"][0]}**' + mark['confirm'], '',
+          f'### {w["p_offer_name"][0]}{mark["waiting"]}', '']
+    L += [f'- {fill(t, "proposal")}{mark[s]}' for t, s in w['p_items']]
+    L += [''] + [f'**{t}** {money(c)} {w["plus_tax"]}{mark[s]}' for (t, s), c in zip(w['p_where'], (PS['canopy_cents'], PS['waterfall_cents']))]
+    L += ['', f'**{w["p_step_h"][0]}** {w["p_step"][0]}{mark["confirm"]}',
+          '[the form: /book\'s own request form, as it stands, with "What brings you to Loxley?" set to Proposal]', '',
+          f'Browser title: "{w["p_title"][0]}". Search snippet: "{w["p_meta"][0]}". Noindex until he says otherwise.', '',
+          '## For his ruling, in one pass', '']
+    L += [f'{i}. {q}' for i, q in enumerate(QUESTIONS, 1)]
+    op = open_lines()
+    L += ['', f'## Still open: {len(op)} lines. The build refuses to go live while one remains.', '']
+    L += [f'- {where}: "{text}" ({ "waits on Counsel" if s == "counsel" else "WAITING" })' for where, text, s in op]
+    L += ['', f'The hash, again: {sha256()}']
+    return '\n'.join(L) + '\n'
+
+
+def state():
+    return f'ladder 2027: words sha256 {sha256()} ({"ON" if on() else "off: /elopements is main\'s, no /proposals"}{", preview" if PREVIEW else ""}; {len(open_lines())} lines open; sheet {"STAGED, the site\'s copy" if SHEET.get("staged") else "the engine\'s"})'
+
+
+def guard():
+    """Called by the page modules at build."""
+    if typed_numbers():
+        raise SystemExit('LADDER 2027: a number is typed in the words, not read from the sheet: ' + ', '.join(typed_numbers()))
+    if broken_rules():
+        raise SystemExit('LADDER 2027: words break a rule: ' + ', '.join(broken_rules()))
+    if approved() and not PREVIEW and open_lines():
+        raise SystemExit(f'LADDER 2027: approved by hash with {len(open_lines())} lines still WAITING; nothing WAITING goes live')
+
+
+if __name__ == '__main__':
+    if '--sync' in sys.argv:
+        theirs = forge_sheet()
+        if theirs is None:
+            print(f'no {FORGE_REF}:{FORGE_FILE} yet; the site\'s staged copy stands')
+        else:
+            r = subprocess.run(['git', '-C', FORGE_REPO, 'show', f'{FORGE_REF}:{FORGE_FILE}'], capture_output=True)
+            open(SHEET_PATH, 'wb').write(r.stdout)
+            print('copied the Forge\'s sheet over', os.path.relpath(SHEET_PATH, ROOT), '; rebuild, re-hash, run check_ladder.py')
+        sys.exit(0)
+    if '--page' in sys.argv:
+        os.makedirs(os.path.dirname(HASH_PAGE), exist_ok=True)
+        open(HASH_PAGE, 'w', encoding='utf-8').write(hash_page())
+        print('wrote', os.path.relpath(HASH_PAGE, ROOT))
+    print(state())
+    guard()
