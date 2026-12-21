@@ -59,7 +59,7 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 ## For his ruling, in one pass
 
 1. RULED Dec 21 and built in: the $750 hold is applied to the retainer (not released and billed again); the retainer is 30% of the package price before taxes and fees ($3,150 on The Falls); the balance carries all taxes and fees.
-2. STILL HIS (Counsel): seven days on a failed balance charge before the dates may be released and the retainer kept; and what a booking made inside thirty days of arrival pays at signing.
+2. RULED Dec 21, 11:44 AM, his words: "seven days, and whole amount inside 30." Seven days on a failed balance charge stands in the agreement paragraph. A booking made inside thirty days of arrival pays the whole amount at once, as today: the page shows only "All of it today" when the engine offers no retainer, in the live words.
 3. FOR THE ACCOUNTANT, a flag only (Counsel): whether tax is due when the 30% is collected or only on a retainer that is kept.
 4. THE ENGINE DOES NOT TAKE A $750 HOLD OR A 30% RETAINER YET: the live checkout still charges half. The Forge is building that wiring (its F16) for his go; it has never captured a hold into a charge before, and the Chief advises it goes live on its own yes after one test booking end to end. Until the engine sends the staged terms these screens show nothing, so approving these words alone changes no charge.
 5. The pay button prints the engine's own figure for today (the rest of the retainer after the $750). The page works out nothing.
