@@ -60,13 +60,16 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 2. Whether the $750 counts toward the 30% (the draft: "your $750 is part of it").
 3. Seven days on a failed balance charge before the dates may be released and the retainer kept (sentence 5; in the agreement, not on a screen).
 4. "30% of your total" with tax or without: The Falls reads $3,658.50 with tax, $3,150 without. The page prints whichever the engine sends.
-5. Version B, a second empty box "Also text me occasional offers.", is built and OFF (SMS_B). A TCPA attorney reads it before it is ever on.
-6. The box also stands on the public inquiry forms (/elopements, /book and the landing pages that lift them), so the people who review a texting registration can see it without a private link. It posts a new field, sms_opt_in, that the Forge must keep. Say if it should be at checkout only.
-7. Where the engine has no mobile number for the couple, a field opens under the ticked box. Its label, "Mobile number", is the seat's.
-8. On /terms Counsel's paragraph needs a heading like every section there. "Text Messages" is the seat's.
-9. The live privacy page says "We will never sell, rent, or share your personal information with third parties. Period." Counsel's paragraph sits beside it and does not change it.
-10. The Invitation's and /your-day's money line ("Half, {{retainer}}, holds the date once Mick sends your agreement and you sign...") is replaced by Counsel's sentences 3 and 4 when the staged terms are on. The live "Half today" label and its line are replaced by "Retainer deposit (non-refundable)" and the same two sentences.
-11. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
-12. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
+5. THE ENGINE DOES NOT TAKE A $750 HOLD OR A 30% RETAINER YET, and will not this week (the Forge, Dec 21): the live checkout still charges half. These screens can show nothing until the engine is rewired after his rulings, so approving these words alone changes no charge.
+6. The pay button prints the engine's own figure for today. Whether that is the retainer less the $750 or the whole retainer with the hold let go is not settled: the hold today is an authorization the engine never captures (the Forge). The sentence "your $750 is part of it" rests on that ruling.
+7. A TICKED BOX IS NOT YET RECORDED ANYWHERE. The engine keeps no text consent today and has no text rail (the Forge). The box must stay behind this switch until the engine can keep each consent with its time and its words.
+8. Version B, a second empty box "Also text me occasional offers.", is built and OFF (SMS_B). A TCPA attorney reads it before it is ever on.
+9. The box also stands on the public inquiry forms (/elopements, /book and the landing pages that lift them), so the people who review a texting registration can see it without a private link. It posts a new field, sms_opt_in, that the Forge must keep. Say if it should be at checkout only.
+10. Where the engine has no mobile number for the couple, a field opens under the ticked box. Its label, "Mobile number", is the seat's.
+11. On /terms Counsel's paragraph needs a heading like every section there. "Text Messages" is the seat's.
+12. The live privacy page says "We will never sell, rent, or share your personal information with third parties. Period." Counsel's paragraph sits beside it and does not change it.
+13. The Invitation's and /your-day's money line ("Half, {{retainer}}, holds the date once Mick sends your agreement and you sign...") is replaced by Counsel's sentences 3 and 4 when the staged terms are on. The live "Half today" label and its line are replaced by "Retainer deposit (non-refundable)" and the same two sentences.
+14. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
+15. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
 The hash, again: 318cc20734b06ee14da159641e471532ba650a41a36f495e56ac372a1755f866

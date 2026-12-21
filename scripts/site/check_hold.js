@@ -101,12 +101,29 @@ async function main() {
   check(p.split('$' + (N.hold_cents / 100)).length === 3 && p.indexOf(N.hold_hours + ' hours') > 0 && p.indexOf(N.deposit_pct + '% of your total') > 0 && p.indexOf('thirty days before you arrive') > 0
     && N.balance_days_before === 30 && !/\$\d/.test(p.replace(/\$750/g, '')),
     'the only numbers the sentences name are $' + (N.hold_cents / 100) + ', ' + N.hold_hours + ' hours, ' + N.deposit_pct + '% and thirty days: the ones the page checks the engine against');
-  const forge = sh('git', ['-C', path.join(ROOT, '..', 'loxley-rescue'), 'grep', '-l', '-F', C.hold_screen[0], 'origin/dark/ladder-2027', '--']);
-  if (forge.status === 0 && forge.stdout.trim()) {
-    const file = forge.stdout.trim().split('\n')[0];
-    const body = sh('git', ['-C', path.join(ROOT, '..', 'loxley-rescue'), 'show', file]).stdout;
-    check(body.indexOf(C.agreement_paragraph) >= 0, 'the Forge\'s staged agreement (' + file + ') carries the same paragraph, to the letter');
-  } else note('the Forge\'s staged agreement is not on loxley-rescue origin/dark/ladder-2027 yet; these sentences are compared with it the day it is');
+  // The Forge's staged agreement (loxley-rescue dark/ladder-2027, pushed or still only on this machine): Counsel's
+  // paragraph between its payment markers, compared to the letter.
+  const RESCUE = path.join(ROOT, '..', 'loxley-rescue'), AG = 'canon/agreements/PROPOSED-elopement-hosting-2027-payment.md';
+  sh('git', ['-C', RESCUE, 'fetch', '-q', 'origin']);
+  let forge = null, ref = null;
+  for (const r of ['origin/dark/ladder-2027', 'dark/ladder-2027']) {
+    const g = sh('git', ['-C', RESCUE, 'show', r + ':' + AG]);
+    if (g.status === 0) { forge = g.stdout; ref = r; break; }
+  }
+  if (forge) {
+    const m = /<!-- payment:begin -->\n([\s\S]*?)\n<!-- payment:end -->/.exec(forge);
+    const theirs = m ? m[1].trim() : '';
+    check(theirs === C.agreement_paragraph, 'THE FORGE\'S STAGED AGREEMENT (' + ref + ' at ' + sh('git', ['-C', RESCUE, 'rev-parse', '--short', ref]).stdout.trim() + ', ' + AG + '): its payment paragraph equals Counsel\'s here to the letter');
+    const their = theirs.split(/(?<=\.) (?=[A-Z])/);
+    check(their[0] === C.hold_screen[0] && their[1] === C.hold_screen[1] && their[2] === C.retainer_screen[0] && their[3] === C.retainer_screen[1],
+      'so the hold screen prints the Forge\'s sentences 1 and 2 and the retainer screen its 3 and 4, to the letter');
+    const sheet = sh('git', ['-C', RESCUE, 'show', ref + ':gatehouse/ladder_2027.json']);
+    if (sheet.status === 0) {
+      const co = JSON.parse(sheet.stdout).checkout || {};
+      check(co.hold_cents === N.hold_cents && co.hold_hours === N.hold_hours && co.retainer_pct === N.deposit_pct && co.balance_days_before === N.balance_days_before,
+        'and the Forge\'s staged sheet holds the same four numbers ($' + co.hold_cents / 100 + ', ' + co.hold_hours + ' hours, ' + co.retainer_pct + '%, ' + co.balance_days_before + ' days)');
+    }
+  } else note('the Forge\'s staged agreement is not on loxley-rescue dark/ladder-2027 yet; these sentences are compared with it the day it is');
   const py = (code) => sh('python3', ['-c', 'import sys; sys.path.insert(0, "scripts/site"); import checkout_hold as H; ' + code], { cwd: ROOT, env: Object.assign({}, process.env, { LF_PREVIEW_HOLD: '' }) }).stdout.trim();
   const HASH = py('print(H.sha256())');
   check(py('print(H.APPROVED_SHA256 is None and not H.on() and H.SMS_B is False)') === 'True', 'the switch is off as committed: no approved hash, no preview flag, Version B off');
