@@ -335,33 +335,28 @@ def schema_elopements():
 # guest answer without the bridge count, and the form's options. Every number comes from the sheet through L.
 import ladder2027 as L
 
-_WAIT = {'waiting': 'WAITING: his words of Dec 21', 'counsel': 'WAITS ON COUNSEL'}
+# In the private preview only, a line that is his to confirm carries a small mark; an approved build prints none.
+_MARK = {'confirm': 'HIS TO CONFIRM', 'counsel-confirm': "COUNSEL'S LINE, HIS TO CONFIRM"}
 
 
-def _l_line(tag, cls, pair, slug, tail=''):
-    """One marked line. A WAITING line is shown as such, in the preview only (an approved build has none)."""
-    text, status = pair
-    words = L.fill(text, slug) + tail
-    if status in _WAIT:
-        return f'<{tag} class="{cls} lf-wait"><span class="lf-wait__tag">{_WAIT[status]}</span> {words}</{tag}>'
+def _l_line(tag, cls, words, mark):
+    if L.PREVIEW and mark in _MARK:
+        return f'<{tag} class="{(cls + " ") if cls else ""}lf-wait"><span class="lf-wait__tag">{_MARK[mark]}</span> {words}</{tag}>'
     return f'<{tag} class="{cls}">{words}</{tag}>' if cls else f'<{tag}>{words}</{tag}>'
 
 
 def ladder_card(c):
     sl = c['slug']
-    lis = ''.join(_l_line('li', '', i, sl) for i in c['items'])
-    about = _l_line('p', 'lf-pkg__when', c['about'], sl) if c.get('about') else ''
-    lead = _l_line('p', 'lf-pkg__lead', c['lead'], sl, ':') if c.get('lead') else ''
-    note = _l_line('p', 'lf-pkg__note', c['note'], sl) if c.get('note') else ''
+    lis = ''.join(_l_line('li', '', L.fill(t, sl), m) for t, m in c['items'])
+    note = _l_line('p', 'lf-pkg__note', L.fill(c['note'][0], sl), c['note'][1]) if c.get('note') else ''
     go = f'<a href="#inquiry" class="lf-link lf-pkg__go" data-package="{sl}">{L.WORDS["go"]}</a>'
     inner = f'''<h3 class="lf-h3 lf-pkg__name"{' id="pk-water"' if c.get('falls') else ''}>{c['name']}</h3>
             <p class="lf-pkg__price">{L.price(sl)} <span>{L.WORDS['plus_tax']}</span></p>
-            {about}{lead}<ul class="lf-acorns lf-pkg__list">{lis}</ul>
-            <p class="lf-pkg__gift">{c['gift'][0]}</p>
-            <p class="lf-pkg__not">{L.WORDS['not_included']}</p>{note}'''
+            <ul class="lf-acorns lf-pkg__list">{lis}</ul>
+            {_l_line('p', 'lf-pkg__not', L.WORDS['not_included'][0], L.WORDS['not_included'][1])}{note}'''
     if c.get('falls'):
-        # The Falls keeps its photograph and its dimmed ground (how it looks is Mick's, with the pictures); it now
-        # takes a date, so it ends in the cards' own link and no longer in the list banner.
+        # The Falls keeps its photograph and its dimmed ground (how it looks is Mick's, with the pictures); it takes an
+        # inquiry now, so it ends in the cards' own link and no longer in the list banner.
         photo = B.pic(c['img'], c['alt'], '(min-width: 900px) 33vw, 100vw', cls='lf-pkg__img')
         return f'''          <article class="lf-pkg lf-pkg--soon lf-rise" aria-labelledby="pk-water">
             <div class="lf-pkg__photo">{photo}<span class="lf-pkg__tag">{L.fill(c['tag'][0], sl)}</span></div>
@@ -376,33 +371,25 @@ def ladder_card(c):
 '''
 
 
-def ladder_under_cards():
-    w = L.WORDS
-    return (L.fill(w['under_cards'][0]) + f' <span class="lf-wait"><span class="lf-wait__tag">{_WAIT["counsel"]}</span> the money sentence. Staged: {L.STAGED_MONEY}.</span>')
-
-
 def ladder_schema_offers():
-    """The cards as Offers, each saying only what its card prints; a WAITING line is in no offer."""
+    """The cards as Offers, each saying only what its card prints."""
     out = []
     for c in L.CARDS:
         sl = c['slug']
-        said = [L.fill(c[k][0], sl) + (':' if k == 'lead' else '') for k in ('about', 'lead') if c.get(k) and c[k][1] not in _WAIT]
-        said += [L.fill(t, sl) for t, st in c['items'] if st not in _WAIT] + [c['gift'][0]]
-        said += [L.fill(c['note'][0], sl)] if c.get('note') else []
         more = {'availabilityStarts': L.P[sl]['season'][0], 'availabilityEnds': L.P[sl]['season'][1]} if c.get('falls') else {}
-        out.append(_offer(c['name'], L.price(sl), said, **more))
+        out.append(_offer(c['name'], L.price(sl), [t for t, _ in L.card_lines(c)], **more))
     return out
 
 
 def ladder_panel():
-    """The review panel at the top of the preview: every open line and every question, in one pass (the Chief)."""
+    """The review panel at the top of the preview: every line that is his to confirm and every question, in one pass."""
     if not L.PREVIEW:
         return ''
-    op = ''.join(f'<li><b>{w}:</b> {t} <i>({_WAIT[s]})</i></li>' for w, t, s in L.open_lines())
+    op = ''.join(f'<li><b>{w}:</b> {t} <i>({_MARK[m]})</i></li>' for w, t, m in L.lines() if m in _MARK)
     qs = ''.join(f'<li>{q}</li>' for q in L.QUESTIONS)
     return f'''    <aside class="lf-review" aria-label="For review, not live">
-      <p><b>PREVIEW, NOT LIVE.</b> Branch dark/elopements-2027. Every number is STAGED, read from the sheet of his Dec 21 rulings. Words hash <code>{L.sha256()}</code>. <a href="proposals">/proposals</a> · <a href="elopements">/elopements</a></p>
-      <details><summary>{len(L.open_lines())} lines WAITING, {len(L.QUESTIONS)} for his ruling</summary><ul>{op}</ul><ol>{qs}</ol></details>
+      <p><b>PREVIEW, NOT LIVE.</b> Branch dark/ladder-2027-pages. Every number is STAGED, read from the sheet of his Dec 21 rulings. Words hash <code>{L.sha256()}</code>. <a href="proposals">The Question</a> · <a href="elopements">/elopements</a></p>
+      <details><summary>{sum(1 for l in L.lines() if l[2] in _MARK)} lines his to confirm, {len(L.QUESTIONS)} for his ruling</summary><ul>{op}</ul><ol>{qs}</ol></details>
     </aside>
 '''
 
@@ -428,9 +415,7 @@ def page_elopements():
                 <option value="{slug(WATERFALL_NAME)}" data-list="{WATERFALL_LIST}">{WATERFALL_NAME}</option>''')
     if L.on():
         packages = ''.join(ladder_card(c) for c in L.CARDS)
-        assert FAQ[0][0] == L.WORDS['faq_guests_q'], 'the guest question moved; the ladder replaces its answer'
-        faq_rows = [(FAQ[0][0], L.fill(L.WORDS['faq_guests_a'][0]))] + FAQ[1:]
-        under = ladder_under_cards() if L.WORDS['under_cards_money'][1] in _WAIT else L.fill(L.WORDS['under_cards'][0]) + ' ' + L.WORDS['under_cards_money'][0]
+        under = L.fill(L.WORDS['under_cards'][0])
         options = ''.join(f'<option value="{c["slug"]}">{c["name"]}</option>' for c in L.CARDS)
     faq = ''.join(f'<details class="lf-faq__item"><summary>{q}</summary><p>{a}</p></details>' for q, a in faq_rows)
     body = f'''

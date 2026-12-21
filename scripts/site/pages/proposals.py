@@ -1,4 +1,4 @@
-"""/proposals: the one proposal stay (Mick's ruling 3 of 2026-12-21), STAGED. Every word, number and the switch are
+"""/proposals: The Question, the one proposal stay (Mick's rulings of 2026-12-21), STAGED. Every word, number and the switch are
 in scripts/site/ladder2027.py; this module only lays them out. Off (no approved hash, no preview flag) it writes no
 page and no style. It replaces the branch the-question (ca4b05d: The Question, two prices, hash 0a38a068), which is
 kept and never merged; the layout is that page's, less its story, whose portrait the ruling's hidden photographer
@@ -15,7 +15,7 @@ import build_v2 as B
 import ladder2027 as L
 
 URL = B.SITE + '/proposals'
-_WAIT = {'waiting': 'WAITING: his words of Dec 21', 'counsel': 'WAITS ON COUNSEL'}
+_MARK = {'confirm': 'HIS TO CONFIRM', 'counsel-confirm': "COUNSEL'S LINE, HIS TO CONFIRM"}
 
 
 def e(s):
@@ -23,10 +23,12 @@ def e(s):
 
 
 def marked(tag, cls, pair, body=None):
-    text, status = pair
+    """A line; in the private preview only, one that is his to confirm carries a small mark."""
+    text, mark = pair
     words = body if body is not None else e(text)
-    cls_attr = f' class="{cls}{" lf-wait" if status in _WAIT else ""}"' if (cls or status in _WAIT) else ''
-    flag = f'<span class="lf-wait__tag">{_WAIT[status]}</span> ' if status in _WAIT else ''
+    show = L.PREVIEW and mark in _MARK
+    cls_attr = f' class="{cls}{" lf-wait" if show else ""}"' if (cls or show) else ''
+    flag = f'<span class="lf-wait__tag">{_MARK[mark]}</span> ' if show else ''
     return f'<{tag}{cls_attr}>{flag}{words}</{tag}>'
 
 
@@ -50,7 +52,7 @@ def page_proposals():
     panel = sys.modules['lfpage_elopements'].ladder_panel()
     body = f'''
 {panel}    <!-- ========== /proposals, scripts/site/ladder2027.py; the words by hash; STAGED ========== -->
-    <section class="lf-hero lf-hero--page" aria-label="Proposals">
+    <section class="lf-hero lf-hero--page" aria-label="The Question">
       <div class="hero__media">{B.hero_picture('ra-bridge-dusk', 'The rope bridge at dusk, the treehouse lit at its far end')}</div>
       <div class="lf-hero__shade"></div>
       <div class="lf-hero__inner">
@@ -64,7 +66,7 @@ def page_proposals():
       <div class="lf-wrap">
         <div class="lf-pkgs pr-one">
           <article class="lf-pkg lf-rise">
-            {marked('h2', 'lf-h3 lf-pkg__name', w['p_offer_name']).replace('<h2', '<h2 id="pr-stay-h"', 1)}
+            <h2 class="lf-h3 lf-pkg__name" id="pr-stay-h">{e(L.PS.get('name') or w['p_eyebrow'][0])}</h2>
             {prices}
             <ul class="lf-acorns lf-pkg__list">{items}</ul>
           </article>

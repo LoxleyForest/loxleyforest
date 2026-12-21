@@ -3,7 +3,7 @@
    Run from the repo:  node scripts/site/check_ladder_days.js
    The engine is answered here with made-up days; nothing leaves this machine.
    OFF (the repo as committed): the page asks GET /v1/your-day/dates for a live package, as main's does.
-   ON (a preview copy, LF_PREVIEW_LADDER=1): it lists The Bridge and Cellar and The Canopy Vow and asks
+   ON (a preview copy, LF_PREVIEW_LADDER=1): it lists The Crossing and The Vow at the staged prices and asks
    GET /v1/ladder/dates?package=<the staged key>; the engine's days show as open days on the calendar; the engine's
    ladder switch off (404) or an empty list reads as the approved "No open arrival days..." line, never as a fault;
    a real fault (500) still says so. */
@@ -63,12 +63,12 @@ function serve(root) {
   let r = await open(off, days);
   check(r.rec.length >= 1 && r.rec.every((x) => /^\/v1\/your-day\/dates\?package=the-(crossing|vow)$/.test(x)), 'OFF, as committed: the page asks the live read for a live package (' + r.rec[0] + ')');
   r = await open(on, days);
-  check(r.seen.names.join('|') === 'The Bridge and Cellar|The Canopy Vow', 'ON: the picker lists ' + r.seen.names.join(' and '));
-  check(r.rec.length >= 1 && r.rec.every((x) => /^\/v1\/ladder\/dates\?package=the-(bridge-and-cellar|canopy-vow)$/.test(x)), 'and asks the engine\'s staged read (' + r.rec[0] + '), never the live one');
+  check(r.seen.names.join('|') === 'The Crossing|The Vow', 'ON: the picker lists ' + r.seen.names.join(' and '));
+  check(r.rec.length >= 1 && r.rec.every((x) => /^\/v1\/ladder\/dates\?package=the-(crossing|vow)$/.test(x)), 'and asks the engine\'s staged read (' + r.rec[0] + '), never the live one');
   check(r.seen.openDays >= 2 && r.seen.text.indexOf(W.yd_no_dates) < 0, 'the engine\'s days are open days on the calendar (' + r.seen.openDays + ' buttons)');
   r = await open(on, 404);
   check(r.seen.text.indexOf(W.yd_no_dates) >= 0 && r.seen.text.indexOf(W.failure) < 0, 'the engine\'s ladder switch off (404): the approved line, "' + W.yd_no_dates.slice(0, 44) + '...", and no word of a fault');
-  r = await open(on, { package: 'the-bridge-and-cellar', dates: [] });
+  r = await open(on, { package: 'the-crossing', dates: [] });
   check(r.seen.text.indexOf(W.yd_no_dates) >= 0 && r.seen.openDays === 0, 'an empty list: the same line');
   r = await open(on, 500);
   check(r.seen.text.indexOf(W.failure) >= 0, 'a real fault (500) still says "' + W.failure + '"');
