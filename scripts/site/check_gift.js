@@ -100,7 +100,14 @@ function serve() {
 // ---- the words, as the builder wrote them into each page (from the one WORDS block)
 const read = (n) => fs.readFileSync(path.join(ROOT, n), 'utf8');
 const wordsOf = (n) => JSON.parse(/<script type="application\/json" id="lf-gift-words">([\s\S]*?)<\/script>/.exec(read(n))[1]);
-const PANEL = wordsOf('gift.html'), CARD_W = wordsOf('gift-card.html'), BOOK_W = wordsOf('book.html'), STAY_W = wordsOf('manage.html');
+// The two sentences /gift shows when the booking system cannot be reached, as its page carried them
+// until 2026-12-20. Since then they are in js/gift.js (OWN), never in the page. Never to change here.
+const GIFT_OWN = {
+  down: 'We couldn\u2019t reach our booking system just now. Nothing was charged. Call or text Mick at 706-502-4823, or try again in a moment.',
+  no_payment: 'Secure payment could not open. Nothing was charged. Please try again, or call or text Mick at 706-502-4823.',
+};
+const PANEL_PAGE = wordsOf('gift.html');
+const PANEL = Object.assign({}, PANEL_PAGE, GIFT_OWN), CARD_W = wordsOf('gift-card.html'), BOOK_W = wordsOf('book.html'), STAY_W = wordsOf('manage.html');
 // The card's ratified words (loxley-rescue docs/gift-card/golden-arrow/card.html).
 const RATIFIED = 'Good for any three nights, weekends included, within twelve months of purchase. After that it never expires; we ask only the difference if rates have risen.';
 // Mick, 2026-10-27: brunch, not breakfast; "Champagne brunch across the bridge" approved by ear.
@@ -563,6 +570,11 @@ async function main() {
     check(await overflow(page) <= 0, 'no sideways scroll at 390');
     await shot(page, 'gift-off.png');
     await ctx.close();
+  }
+  {
+    const raw = read('gift.html');
+    check(!('down' in PANEL_PAGE) && !('no_payment' in PANEL_PAGE) && !/reach our booking system|Secure payment could not open/.test(raw),
+      'unrun, /gift\'s HTML holds neither sentence that says the booking system could not be reached (2026-12-20)');
   }
   {
     const { ctx, page } = await open('gift-down', { down: true });
