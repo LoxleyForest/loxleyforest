@@ -166,6 +166,76 @@ WORDS = {
     'p_step': ["Tell us the night you have in mind. We'll keep the secret.", 'confirm'],   # the Writer's, The Question
 }
 
+# ---- THE REST OF THE SITE (ticket W5, branch dark/ladder-2027-pages: his go moves every page at once, never half).
+# Every other page that names the old ladder or a number of people on the bridge, brought onto the same switch.
+# NO WORD IS WRITTEN: each is a live sentence, or a question with its answer, taken out whole; the two lists that
+# name the packages (the /your-day picker and llms.txt) are rebuilt from the cards above and nothing else.
+S_BRIDGE_LONG = 'The bridge is rated for eight people at one time, everyone counted: on the bridge that is the two of you, your officiant, and up to five more, your photographer among them.'
+S_BRIDGE_SHORT = "It's rated for eight people at one time, everyone counted, and that number is the engineer's, not ours."
+S_OLD_RUNGS = 'The Crossing and The Elevation include our signature rope bridge ceremony.'
+Q_BRIDGE = 'How many people can be on the bridge?'
+WORDS['cuts'] = [
+    # (where, the sentence cut whole)
+    ['/elope-in-dahlonega, the answer to its first question, on the page and in its hidden data; /eloping-from-atlanta, the block under its top', S_OLD_RUNGS],
+    ['/elope-in-dahlonega: the question "' + Q_BRIDGE + '" and its answer, off together (the same cut as branch bridge-cut)', S_BRIDGE_LONG],
+    ['/eloping-from-atlanta and /romantic-getaways-near-atlanta, the bridge block (the same cut as branch bridge-cut)', S_BRIDGE_SHORT],
+    ['/your-day, the note under its package picker', 'The Falls opens in October 2027 and takes no date yet; ask for it on the elopements page.'],
+    ['llms.txt, the elopements paragraph: the names come out, the sentence stays as "A couple inquires for their date with the form there."', 'For Firelight, The Vow and The Crossing,'],
+    ['llms.txt, the elopements paragraph (Counsel\'s money sentence takes its place when it is ruled)', 'For The Vow, Firelight, and The Crossing, half reserves your date; the rest is due thirty days before you arrive.'],
+]
+# The /your-day picker: the staged rungs a couple can pick an arrival day for. Firelight stays off that page (the
+# Writer, 2026-12-04) and The Falls has no weekend named, so it takes no date there.
+YOUR_DAY_RUNGS = ('the-bridge-and-cellar', 'the-canopy-vow')
+# The offer page's photographs, by package key: each staged rung borrows a live set until he picks pictures.
+PHOTOS_LIKE = {'the-bridge-and-cellar': 'the-crossing', 'the-canopy-vow': 'the-vow', 'firelight-midweek': 'firelight', 'the-falls': 'the-falls'}
+
+
+def pseo_apply(data):
+    """The landing pages' data with the cuts made (pages/pseo.py load(), only with the switch). A sentence already
+    gone (branch bridge-cut merged first) is simply not found; nothing else moves."""
+    pages = data['pages'] if isinstance(data['pages'], list) else data['pages'].get('pages', [])
+    for p in pages:
+        if isinstance(p.get('faq'), list):
+            p['faq'] = [f for f in p['faq'] if f.get('q') != Q_BRIDGE]
+            for f in p['faq']:
+                if isinstance(f.get('a'), str):
+                    f['a'] = f['a'].replace(' ' + S_OLD_RUNGS, '')
+    for b in data['blocks'].values():
+        if isinstance(b, dict) and isinstance(b.get('text'), str):
+            b['text'] = b['text'].replace(' ' + S_BRIDGE_SHORT, '').replace(S_BRIDGE_LONG + '\n\n', '').replace(' ' + S_OLD_RUNGS, '')
+    return data
+
+
+def your_day_rows():
+    return [{'key': s, 'name': P[s]['name'], 'price': f'{price(s)} {WORDS["plus_tax"]}'} for s in YOUR_DAY_RUNGS]
+
+
+def llms_section(text):
+    """llms.txt with its elopements section rebuilt from the cards: each rung's own lines, joined, and nothing else.
+    A WAITING line is shown as such in the preview only (an approved build has none)."""
+    start = text.index('## Elopements\n')
+    end = text.index('\n## ', start + 5)
+    para = text[start:end].split('\n\n')[1]
+    for old, new in (('For Firelight, The Vow and The Crossing, a couple inquires', 'A couple inquires'),
+                     (' For The Vow, Firelight, and The Crossing, half reserves your date; the rest is due thirty days before you arrive.',
+                      ' [WAITS ON COUNSEL: the money sentence]' if WORDS['under_cards_money'][1] else ' ' + (WORDS['under_cards_money'][0] or ''))):
+        assert para.count(old) == 1, 'llms.txt changed shape: ' + old
+        para = para.replace(old, new)
+    rows = []
+    for c in CARDS:
+        sl = c['slug']
+        said = []
+        for key in ('about', 'lead'):
+            if c.get(key):
+                said.append(fill(c[key][0], sl) + (':' if key == 'lead' else ''))
+        for t, st in c['items']:
+            said.append(('[WAITING: ' + fill(t, sl) + ']') if st in ('waiting', 'counsel') else fill(t, sl))
+        if c.get('note'):
+            said.append(fill(c['note'][0], sl))
+        rows.append(f'- {c["name"]}, {price(sl)} {WORDS["plus_tax"]}: ' + ' '.join(said))
+    return text[:start] + '## Elopements\n\n' + para + '\n\n' + '\n'.join(rows) + '\n' + text[end:]
+
+
 # What the review page must put to him in one pass, beyond the per-line marks (the Chief, 2026-12-21).
 QUESTIONS = [
     'The Friday to Sunday Firelight is OFF this page (the Chief\'s reading of "Mon to Thu ONLY"). Rule it.',
@@ -181,7 +251,13 @@ QUESTIONS = [
     'Every gift line carries "champagne brunch" and the cards "a champagne toast", live words today; wine and champagne in a package are with Counsel.',
     '/proposals is linked from nowhere and is in no menu or sitemap. Where it is linked from is his.',
     'A held landing page already claims /proposals (pages/pseo.py, set C, "Ask the question", never written). The staged page takes the address; the held one would be retired with his yes.',
-    'Other pages still print the old ladder or a bridge number and are NOT changed by this branch: /, /elope-in-dahlonega, /eloping-from-atlanta, /christmas-new-years-elopement, /romantic-getaways-near-atlanta, /your-day, /experiences, /treehouses, /gallery, llms.txt. Branch bridge-rows (ffd5a2f) holds the bridge lines for four of them.',
+    'THE REST OF THE SITE moves on this same switch (W5): the three elopement landing pages and the romantic page lose their old-ladder and bridge-count sentences, each cut whole; their forms list the four new rungs; /your-day\'s picker lists The Bridge and Cellar and The Canopy Vow; llms.txt\'s elopements section is rebuilt from these cards. All of it is under this one hash.',
+    '/your-day and the Invitation need the ENGINE to know the new rungs before this can go live: today it answers only for the-vow and the-crossing (the Forge). With the switch on and the engine as it is, /your-day would find no open day for either new rung. His go must move the engine\'s ladder and the site together. The holiday banner (W2) reads the-vow and needs the same one-line change to the-canopy-vow.',
+    'The private offer page and /your-day still say "Half today" and "Half, ..." for the money (their approved words). That is the checkout, and it moves on W3\'s switch (branch dark/checkout-hold) with the engine, not on this one.',
+    'The home page and /experiences call the first chapter of a stay "The Crossing" ("Your first steps across the rope bridge."), and /gallery and /treehouses say "the crossing" for the bridge walk. That is the walk, not the package, and is left as it is. His to say if the name should rest now that the package is gone.',
+    'The offer page\'s photographs for each new rung are borrowed from a live set (The Bridge and Cellar from The Crossing\'s, The Canopy Vow from The Vow\'s) until he picks pictures.',
+    'Three held landing pages, never written, still describe the old ladder in their drafts (what an elopement costs, vow renewal, elopement or courthouse). They stay held; each needs its words again before it is ever heard.',
+    '/our-story, /gallery and the Atlanta page\'s story speak of how the treehouse was engineered ("designed the treehouses with a treehouse engineering firm"). That is the build story, not a bridge claim; left as it is, listed once.',
 ]
 
 
@@ -249,13 +325,14 @@ def on():
 
 def typed_numbers():
     """A price, a night count or a guest count typed into the words instead of read from the sheet."""
-    flat = json.dumps(WORDS, ensure_ascii=False)
+    flat = json.dumps({k: v for k, v in WORDS.items() if k != 'cuts'}, ensure_ascii=False)
     return re.findall(r'\$\s?\d[\d,]*|\b\d+\s+(?:nights?|guests?|days?|weekends?)\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:nights?|guests|weekends?)\b', flat, re.I)
 
 
 def broken_rules():
     """Words neither page may carry (the rulings; the Forge's F1 lists)."""
-    flat = json.dumps({'w': WORDS, 'l': [l[1] for l in lines()]}, ensure_ascii=False).lower()
+    # The cuts are the sentences taken OFF the site, quoted for his eye; they are not words a page will carry.
+    flat = json.dumps({'w': {k: v for k, v in WORDS.items() if k != 'cuts'}, 'l': [l[1] for l in lines()]}, ensure_ascii=False).lower()
     return [w for w in ('rated for', 'eight', 'the crossing', 'the elevation', money(650000).lower(), 'wedding venue', 'event venue',
                         'banquet', 'day-use', 'engineer', '—', ' – ') if w in flat]
 
@@ -310,6 +387,8 @@ def hash_page():
           f'**{WORDS["faq_guests_q"]}** {fill(WORDS["faq_guests_a"][0])}{mark["confirm"]}',
           '(Cut from the live answer: "The bridge is rated for eight people at one time, everyone counted: on the bridge that is the two of you, your officiant, and up to five more, your photographer among them.")', '',
           'The form\'s "Which package interests you?" lists the four cards in this order, then "Not sure yet, help me decide". Every other word on /elopements is the live page\'s.', '',
+          '## The rest of the site, on the same switch: sentences cut whole, no word written', ''] + [f'- {where}: "{cut}"' for where, cut in WORDS['cuts']] + ['',
+          'The /your-day picker lists: ' + ', '.join(f'{r["name"]}, {r["price"]}' for r in your_day_rows()) + '. llms.txt\'s elopements section lists the four cards above in their own lines.', '',
           '## /proposals, top to bottom', '']
     w = WORDS
     L += [w['p_eyebrow'][0] + mark['confirm'], f'**{w["p_h1"][0]}**' + mark['confirm'], '',

@@ -1,6 +1,6 @@
 # The 2027 ladder · /elopements and /proposals · the one hash page · for Mick's own yes
 
-Branch dark/elopements-2027. Nothing here is live. **The hash: `13b166109d113607b91dbe7adbf0e17f32adb7e7b75311e675c30e76555a49f3`.** One word strikes any line.
+Branch dark/elopements-2027. Nothing here is live. **The hash: `c0c8f3af8b4d25dd1a32c226ea7538432d388014b55b405512e2a947b340eff3`.** One word strikes any line.
 
 Every number below is read from the STAGED sheet, scripts/site/ladder_2027.json: the Forge's own gatehouse/ladder_2027.json (loxley-rescue dark/ladder-2027), his rulings of Dec 21. Prices are before tax, as the live cards print them. No number of people on the bridge appears on either page.
 
@@ -64,6 +64,17 @@ Each is for the two of you and up to six guests.
 
 The form's "Which package interests you?" lists the four cards in this order, then "Not sure yet, help me decide". Every other word on /elopements is the live page's.
 
+## The rest of the site, on the same switch: sentences cut whole, no word written
+
+- /elope-in-dahlonega, the answer to its first question, on the page and in its hidden data; /eloping-from-atlanta, the block under its top: "The Crossing and The Elevation include our signature rope bridge ceremony."
+- /elope-in-dahlonega: the question "How many people can be on the bridge?" and its answer, off together (the same cut as branch bridge-cut): "The bridge is rated for eight people at one time, everyone counted: on the bridge that is the two of you, your officiant, and up to five more, your photographer among them."
+- /eloping-from-atlanta and /romantic-getaways-near-atlanta, the bridge block (the same cut as branch bridge-cut): "It's rated for eight people at one time, everyone counted, and that number is the engineer's, not ours."
+- /your-day, the note under its package picker: "The Falls opens in October 2027 and takes no date yet; ask for it on the elopements page."
+- llms.txt, the elopements paragraph: the names come out, the sentence stays as "A couple inquires for their date with the form there.": "For Firelight, The Vow and The Crossing,"
+- llms.txt, the elopements paragraph (Counsel's money sentence takes its place when it is ruled): "For The Vow, Firelight, and The Crossing, half reserves your date; the rest is due thirty days before you arrive."
+
+The /your-day picker lists: The Bridge and Cellar, $6,950 plus tax, The Canopy Vow, $4,950 plus tax. llms.txt's elopements section lists the four cards above in their own lines.
+
 ## /proposals, top to bottom
 
 Proposals at Loxley Forest   ← HIS TO CONFIRM
@@ -100,7 +111,13 @@ Browser title: "Proposals | Loxley Forest". Search snippet: "Ask the question si
 11. Every gift line carries "champagne brunch" and the cards "a champagne toast", live words today; wine and champagne in a package are with Counsel.
 12. /proposals is linked from nowhere and is in no menu or sitemap. Where it is linked from is his.
 13. A held landing page already claims /proposals (pages/pseo.py, set C, "Ask the question", never written). The staged page takes the address; the held one would be retired with his yes.
-14. Other pages still print the old ladder or a bridge number and are NOT changed by this branch: /, /elope-in-dahlonega, /eloping-from-atlanta, /christmas-new-years-elopement, /romantic-getaways-near-atlanta, /your-day, /experiences, /treehouses, /gallery, llms.txt. Branch bridge-rows (ffd5a2f) holds the bridge lines for four of them.
+14. THE REST OF THE SITE moves on this same switch (W5): the three elopement landing pages and the romantic page lose their old-ladder and bridge-count sentences, each cut whole; their forms list the four new rungs; /your-day's picker lists The Bridge and Cellar and The Canopy Vow; llms.txt's elopements section is rebuilt from these cards. All of it is under this one hash.
+15. /your-day and the Invitation need the ENGINE to know the new rungs before this can go live: today it answers only for the-vow and the-crossing (the Forge). With the switch on and the engine as it is, /your-day would find no open day for either new rung. His go must move the engine's ladder and the site together. The holiday banner (W2) reads the-vow and needs the same one-line change to the-canopy-vow.
+16. The private offer page and /your-day still say "Half today" and "Half, ..." for the money (their approved words). That is the checkout, and it moves on W3's switch (branch dark/checkout-hold) with the engine, not on this one.
+17. The home page and /experiences call the first chapter of a stay "The Crossing" ("Your first steps across the rope bridge."), and /gallery and /treehouses say "the crossing" for the bridge walk. That is the walk, not the package, and is left as it is. His to say if the name should rest now that the package is gone.
+18. The offer page's photographs for each new rung are borrowed from a live set (The Bridge and Cellar from The Crossing's, The Canopy Vow from The Vow's) until he picks pictures.
+19. Three held landing pages, never written, still describe the old ladder in their drafts (what an elopement costs, vow renewal, elopement or courthouse). They stay held; each needs its words again before it is ever heard.
+20. /our-story, /gallery and the Atlanta page's story speak of how the treehouse was engineered ("designed the treehouses with a treehouse engineering firm"). That is the build story, not a bridge claim; left as it is, listed once.
 
 ## Still open: 10 lines. The build refuses to go live while one remains.
 
@@ -115,4 +132,4 @@ Browser title: "Proposals | Loxley Forest". Search snippet: "Ask the question si
 - /proposals, the stay: "Canopy $2,250 plus tax" (WAITING)
 - /proposals, the stay: "Waterfall $2,450 plus tax" (WAITING)
 
-The hash, again: 13b166109d113607b91dbe7adbf0e17f32adb7e7b75311e675c30e76555a49f3
+The hash, again: c0c8f3af8b4d25dd1a32c226ea7538432d388014b55b405512e2a947b340eff3

@@ -31,6 +31,7 @@ this same form, and Netlify reads forms sharing a name as one definition, from t
 both fields are here for theirs to be kept. The waterfall's option value is its name's slug. The
 crossing walk (js/crossing.js) is not on this page by ruling; it is a later decision.
 """
+import os
 import re
 
 import build_v2 as B
@@ -641,6 +642,19 @@ print(f"not-included line sha256 {_hashlib.sha256(NOT_INCLUDED.encode('utf-8')).
 print(L.state())
 L.guard()
 PAGES = [page_elopements]
+
+
+def ladder_llms():
+    """llms.txt's elopements section, rebuilt from the staged cards, only with the switch (W5). Off, untouched."""
+    if not L.on():
+        return
+    path = os.path.join(B.ROOT, 'llms.txt')
+    text = open(path, encoding='utf-8').read()
+    open(path, 'w', encoding='utf-8').write(L.llms_section(text))
+    print('wrote llms.txt, its elopements section from the staged ladder')
+
+
+AFTER = [ladder_llms]
 
 CSS = '''
 .lf-el-coda { margin: 34px auto 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.3; color: var(--forest-deep); }

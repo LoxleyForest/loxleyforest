@@ -7,6 +7,9 @@ OFF, as committed: the build writes nothing that differs from main (every page, 
 and llms.txt), and there is no proposals.html.
 THE SHEET: no number is typed in the words; the words keep the rulings (no bridge count, no Crossing); and the day
 the Forge's gatehouse/ladder_2027.json exists on loxley-rescue dark/ladder-2027, every cent here equals it.
+ON, EVERY OTHER PAGE (W5, branch dark/ladder-2027-pages): the switch moves a named set of files and no other; no page
+and not llms.txt prints the old ladder, The Crossing as a package, The Elevation, an old price, "half reserves" or a
+number of people on the bridge; /your-day's picker, the landing pages' forms and llms.txt follow the sheet.
 ON, in a preview copy outside the repo (LF_PREVIEW_LADDER=1): both pages are noindex; every dollar figure a visitor
 can read on them is one the sheet holds, and each card prints its own; "the two of you and up to six guests" is
 there and no number of people on the bridge, no "rated for", no Crossing, no old price; the form's options are the
@@ -120,8 +123,60 @@ with tempfile.TemporaryDirectory() as tmp:
               '/proposals prints the one stay: both prices, two nights, five teasers, the credit and its sixty days, from the sheet')
         waiting = len(re.findall(r'class="[^"]*lf-wait[" ]', el.split('</aside>')[-1])) + len(re.findall(r'class="[^"]*lf-wait[" ]', pr.split('</aside>')[-1]))
         check(waiting == len(L.open_lines()), 'every open line is marked on the pages (%d of %d)' % (waiting, len(L.open_lines())))
+        # ---- THE REST OF THE SITE (W5): every page and llms.txt, on the same switch
+        print('ON: every other page, and llms.txt')
+        import glob
+        files = sorted(os.path.basename(f) for f in glob.glob(os.path.join(out, '*.html'))) + ['llms.txt']
+        changed = [f for f in files if not os.path.exists(os.path.join(ROOT, f)) or open(os.path.join(out, f), encoding='utf-8').read() != open(os.path.join(ROOT, f), encoding='utf-8').read()]
+        want_changed = ['christmas-new-years-elopement.html', 'elope-in-dahlonega.html', 'elopement-offer.html', 'elopements.html', 'eloping-from-atlanta.html',
+                        'proposals.html', 'romantic-getaways-near-atlanta.html', 'your-day.html', 'llms.txt']
+        check(sorted(changed) == sorted(want_changed), 'the switch moves these and no other: ' + ', '.join(changed))
+        old = re.compile(r"The Crossing|\bThe Vow\b|Firelight(?! Midweek)|The Elevation|\$(?:4,500|6,500|2,500|3,750)\b|rated for|engineer's|half reserves|October 2027|One weekend a month|Friday, Saturday or Sunday|June 30, 2027|\beight people|\b8 people|people at (?:a|one) time|up to five more|get on the list for 2027")
+        # Not read here: the private offer page's own "Half today" and "Half, ..." (its approved words). Those are the
+        # checkout's, and branch dark/checkout-hold replaces them, with the engine, on its own switch (W3).
+        # The two places a page says "The Crossing" and means the walk across the bridge, the first chapter of a stay,
+        # not the package (listed for his ruling); and a comment in /elopements' own script.
+        allowed = {('index.html', 'Chapter one The Crossing Your first steps across the rope bridge.'), ('experiences.html', 'Chapter one The Crossing')}
+        left = []
+        for f in files:
+            t = open(os.path.join(out, f), encoding='utf-8').read()
+            t = re.sub(r'<aside class="lf-review".*?</aside>', ' ', t, flags=re.S)
+            t = re.sub(r'^\s*//.*$', ' ', t, flags=re.M)                      # a script's own comments are not words a reader takes
+            flat = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t)))
+            for m in old.finditer(flat):
+                ctx = flat[max(0, m.start() - 12):m.end() + 42]
+                if not any(f == af and a in ctx for af, a in allowed):
+                    left.append(f + ' "' + m.group(0) + '"')
+        check(not left, 'NO PAGE and not llms.txt prints the old ladder, The Crossing as a package, The Elevation, an old price, "half reserves", the old Falls season or a number of people on the bridge (%d files read, visible words and hidden data)' % len(files)
+              + (': ' + '; '.join(sorted(set(left))[:6]) if left else ''))
+        seen_all = set()
+        for f in files:
+            t = re.sub(r'<aside class="lf-review".*?</aside>', ' ', open(os.path.join(out, f), encoding='utf-8').read(), flags=re.S)
+            if re.search(r'The (?:Canopy Vow|Bridge and Cellar)|Firelight Midweek', t):
+                seen_all |= set(re.findall(r'\$\d[\d,]*(?:\.\d\d)?', html.unescape(re.sub(r'<[^>]+>', ' ', t))))
+        check(seen_all <= sheet_money, 'on every page that names a new rung, every dollar figure is the sheet\'s (' + ', '.join(sorted(seen_all)) + ')'
+              + ('' if seen_all <= sheet_money else '; NOT: ' + ', '.join(sorted(seen_all - sheet_money))))
+        yd = open(os.path.join(out, 'your-day.html'), encoding='utf-8').read()
+        rows = json.loads(re.search(r'<script type="application/json" id="lf-yd-packages">(.*?)</script>', yd, re.S).group(1))
+        check(rows == L.your_day_rows() and [r['key'] for r in rows] == ['the-bridge-and-cellar', 'the-canopy-vow'], '/your-day\'s picker: ' + ', '.join(r['name'] + ' ' + r['price'] for r in rows) + ', from the sheet')
+        ydw = json.loads(re.search(r'<script type="application/json" id="lf-offer-words">(.*?)</script>', yd, re.S).group(1))
+        check(ydw.get('yd_falls_note') == '' and ydw.get('ready') is True, '/your-day no longer says The Falls opens in October 2027; its approved words and their hash are untouched, the page still ready')
+        for f in ('elopement-offer.html', 'your-day.html'):
+            t = open(os.path.join(out, f), encoding='utf-8').read()
+            check(all(f'<template data-eo-photos="{k}">' in t for k in L.PHOTOS_LIKE), f + ': a set of photographs for each of the four rungs')
+        for f in ('christmas-new-years-elopement.html', 'elope-in-dahlonega.html', 'eloping-from-atlanta.html'):
+            t = open(os.path.join(out, f), encoding='utf-8').read()
+            o = re.findall(r'<option value="([a-z0-9-]+)"', t.split('name="package"')[1].split('</select>')[0])
+            check(o == slugs + ['not-sure'], '/' + f[:-5] + ': its form lists the four rungs')
+        dah = open(os.path.join(out, 'elope-in-dahlonega.html'), encoding='utf-8').read()
+        check('How many people can be on the bridge?' not in dah and 'sixty feet in the air.' in dah, '/elope-in-dahlonega: the bridge question and its answer are gone from the page and its hidden data; the ceremony answer ends at "sixty feet in the air."')
+        ll = open(os.path.join(out, 'llms.txt'), encoding='utf-8').read()
+        sec = ll[ll.index('## Elopements'):ll.index('\n## ', ll.index('## Elopements') + 5)]
+        bullets = re.findall(r'^- ([^,]+), (\$[\d,]+) plus tax:', sec, re.M)
+        check(bullets == want and 'A couple inquires for their date with the form there.' in sec and ll[:ll.index('## Elopements')] == open(os.path.join(ROOT, 'llms.txt'), encoding='utf-8').read()[:ll.index('## Elopements')],
+              'llms.txt: its elopements section lists the four rungs at the sheet\'s prices in the cards\' own lines; the rest of the file is main\'s')
         others = run('git', 'diff', '--no-index', '--stat', ROOT + '/index.html', out + '/index.html').stdout.strip()
-        check(others == '', 'the home page in the preview is main\'s (the ladder touches only its two pages and the copies of the form)')
+        check(others == '', 'the home page in the preview is main\'s')
 
 print('THE HASH PAGE and the guard')
 on_disk = open(L.HASH_PAGE, encoding='utf-8').read() if os.path.exists(L.HASH_PAGE) else ''
