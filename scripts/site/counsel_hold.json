@@ -1,0 +1,20 @@
+{
+  "status": "PROPOSED. Counsel's memo of 2026-12-21 (chief docs/briefs/2026-12-21-counsel-deposit-texts-alcohol.md), copied to the letter. Mick rules it on his Dec 26 to 28 review. Nothing here is live.",
+  "numbers": {"hold_cents": 75000, "hold_hours": 48, "deposit_pct": 30, "balance_days_before": 30},
+  "agreement_paragraph": "A $750 hold on your card keeps your dates for 48 hours. If you have not signed and paid your retainer by then, we release the dates and the hold, and you owe nothing. A non-refundable retainer of **{{retainer_amount}}**, 30% of your total, reserves your dates; your $750 is part of it. You authorize us to charge the balance of **{{balance_amount}}** to the card you saved, thirty days before you arrive, on {{balance_due_date}}. If that charge does not go through, we will tell you that day and try again; if it has not gone through within seven days, we may release your dates and keep the retainer.",
+  "hold_screen": [
+    "A $750 hold on your card keeps your dates for 48 hours.",
+    "If you have not signed and paid your retainer by then, we release the dates and the hold, and you owe nothing."
+  ],
+  "retainer_screen": [
+    "A non-refundable retainer of **{{retainer_amount}}**, 30% of your total, reserves your dates; your $750 is part of it.",
+    "You authorize us to charge the balance of **{{balance_amount}}** to the card you saved, thirty days before you arrive, on {{balance_due_date}}."
+  ],
+  "retainer_label": "Retainer deposit (non-refundable)",
+  "sms_a_box": "Text me about my inquiry and booking.",
+  "sms_a_disclosure": "Loxley Forest will text you about your inquiry and stay: replies, booking details and arrival notes. Message frequency varies. Message and data rates may apply. Reply STOP to stop, HELP for help. Not required to book. Privacy · Terms",
+  "sms_b_box": "Also text me occasional offers.",
+  "sms_b_disclosure": "By checking this box, you agree Loxley Forest may send you marketing texts about open dates and offers, using automated technology. Up to 4 messages a month. Message and data rates may apply. Reply STOP to stop, HELP for help. Agreeing is not a condition of any purchase. Privacy · Terms",
+  "privacy": "Text messages. If you tick a box to get texts from us, we use your mobile number only for the texts you chose. We do not share mobile numbers or text message consent with third parties or affiliates for marketing or promotional purposes.",
+  "terms": "Loxley Forest texts only people who tick a box, about their inquiry or stay. Message frequency varies. Message and data rates may apply. Reply HELP for help, STOP to stop. Carriers are not liable for delayed or undelivered messages."
+}

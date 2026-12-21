@@ -34,6 +34,7 @@ crossing walk (js/crossing.js) is not on this page by ruling; it is a later deci
 import re
 
 import build_v2 as B
+import checkout_hold as H   # the hold, the 30% and the text box, STAGED; off, nothing below runs (dark/checkout-hold)
 
 ACORN = B.ACORN
 
@@ -429,7 +430,7 @@ def page_elopements():
               <label for="el-phone">Phone</label>
               <input type="tel" id="el-phone" name="phone" autocomplete="tel">
             </div>
-
+{(chr(10) + '            ' + H.form_row('el') + chr(10)) if H.on() else ''}
             <div class="lf-form__row">
               <label for="el-date">Preferred date or month</label>
               <input type="text" id="el-date" name="preferred_date" placeholder="e.g. May 2027 or 5/12/2027">
