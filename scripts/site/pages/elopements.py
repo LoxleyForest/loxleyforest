@@ -334,6 +334,7 @@ def schema_elopements():
 # On (LF_PREVIEW_LADDER=1, or Mick's hash): the four staged cards in place of today's, the line under them, the
 # guest answer without the bridge count, and the form's options. Every number comes from the sheet through L.
 import ladder2027 as L
+import writer_words as WW      # the Writer's launch words for two places on this page: their own switch and hash
 import elopements_air as A   # the Amangiri pass: cuts only, its own switch and hash; off, nothing of it runs
 
 # In the private preview only, a line that is his to confirm carries a small mark; an approved build prints none.
@@ -617,6 +618,8 @@ def page_elopements():
 '''
     if A.on():
         body = A.apply(body)
+    if WW.on():
+        body = WW.apply_elopements(body)
     return 'elopements.html', head, gtm, body, '/book', False
 
 
@@ -632,6 +635,7 @@ print(f"not-included line sha256 {_hashlib.sha256(NOT_INCLUDED.encode('utf-8')).
 print(L.state())
 L.guard()
 print(A.state())
+print(WW.state())
 PAGES = [page_elopements]
 
 
