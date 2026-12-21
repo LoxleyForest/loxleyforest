@@ -6,7 +6,7 @@ DARK. Off (every committed build) nothing is written into any page and no page l
 built page is main's byte for byte. On only by LF_PREVIEW_BANNER=1 (a private preview copy) or by his hash.
 
 WHAT IT DOES, on. Directly under the hero of each page in PLACES, an empty, hidden box. js/holiday-banner.js asks the
-engine for the open arrival days (GET /v1/your-day/dates?package=PACKAGE, the read /your-day already uses), keeps the
+engine for the open arrival days (read(): GET /v1/your-day/dates?package=the-vow, the read /your-day already uses), keeps the
 ones inside FROM..TO, and only if there is at least one writes the banner: the headline, the dates themselves, and
 one button to the elopement form. The engine down, slow, answering an error, or with no open date in the window: the
 box stays empty and hidden, and NOT ONE WORD of the banner is in the page a reader sees. No failure sentence exists,
@@ -31,8 +31,23 @@ APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
 
 # Where it stands (under the hero) and what it reads. The window is the ticket's: February and March.
 PLACES = ('index.html', 'elopements.html')
-PACKAGE = 'the-vow'            # the package whose open arrival days are read (today's two-night Vow; the staged ladder's
-                               # the-canopy-vow takes its place the day that ladder is live)
+# What it reads. Today: the open arrival days of the two-night Vow, the read /your-day uses. With the 2027 ladder ON
+# (scripts/site/ladder2027.py, branches dark/ladder-2027-pages; not on this branch, so here it is always today's):
+# the Forge's read for the staged rungs, GET /v1/ladder/dates?package=the-canopy-vow (loxley-rescue
+# dark/ladder-2027-days, 2026-12-21), which answers 404 while the engine's own switch is off. The banner follows the
+# ladder's switch by itself the day the two branches meet; a 404 or an empty list shows nothing, either way.
+LIVE_READ = ('/v1/your-day/dates', 'the-vow')
+STAGED_READ = ('/v1/ladder/dates', 'the-canopy-vow')
+
+
+def read():
+    try:
+        import ladder2027
+        return STAGED_READ if ladder2027.on() else LIVE_READ
+    except ImportError:
+        return LIVE_READ
+
+
 FROM, TO = '2027-02-01', '2027-03-31'
 SHOW = 6                       # how many dates are written out; a layout number, never shown
 
@@ -45,7 +60,7 @@ WORDS = {
 HIS_TO_RULE = [
     'The label before the dates, "Open in February and March:", is the seat\'s. His to confirm or replace.',
     'Where it stands: under the hero on the home page and on /elopements. His to say where else, or less.',
-    'It reads the open arrival days of The Vow (two nights), the read /your-day uses today. A Firelight night or The Falls is not in it.',
+    'It reads the open arrival days of The Vow (two nights), the read /your-day uses today. A Firelight night or The Falls is not in it. With the 2027 ladder on it reads The Canopy Vow\'s open days from the engine\'s staged read instead, by itself, and shows nothing until the engine\'s own ladder switch is on.',
     'It shows the first six open dates and then "+ N" for the rest, N counted live. If he would rather see every date, or weekends only, say.',
     'It takes itself down: with no open February or March date left, or after March 31, nothing shows. The engine not answering: nothing shows, and no page ever says why.',
     'The button goes to the elopement form (/elopements#inquiry). It does not fill in a date.',
@@ -53,7 +68,8 @@ HIS_TO_RULE = [
 
 
 def sha256():
-    return hashlib.sha256(json.dumps({'words': WORDS, 'places': PLACES, 'package': PACKAGE, 'from': FROM, 'to': TO},
+    # The words, where they stand and the window. Not the read: it follows the ladder's switch and is no word.
+    return hashlib.sha256(json.dumps({'words': WORDS, 'places': PLACES, 'from': FROM, 'to': TO},
                                      ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 
 
@@ -81,7 +97,8 @@ def insert(name, body):
     assert end > 0 and 'lf-hero' in body[:end], f'{name}: the hero is no longer the first section; the banner goes under it'
     end += len('</section>')
     href = '#inquiry' if name == 'elopements.html' else '/elopements#inquiry'
-    data = json.dumps(dict(WORDS, package=PACKAGE, start=FROM, end=TO, show=SHOW, href=href), ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
+    path, package = read()
+    data = json.dumps(dict(WORDS, path=path, package=package, start=FROM, end=TO, show=SHOW, href=href), ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
     box = ('\n\n    <!-- ========== The holiday banner, STAGED (scripts/site/holiday_banner.py). Empty and hidden until the engine\n'
            '         answers with an open date; js/holiday-banner.js writes every word of it then, and nothing otherwise. ========== -->\n'
            f'    {STYLE}\n    <aside class="lf-hb" id="lf-hb" hidden></aside>\n'

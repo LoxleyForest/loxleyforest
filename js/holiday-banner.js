@@ -7,6 +7,9 @@
    for the open arrival days:
      GET /v1/your-day/dates?package=<key> -> {dates: [{check_in}, ...]}
                                              (or a bare list of days)
+     or, on a page built with the staged 2027 ladder on,
+     GET /v1/ladder/dates?package=<key>   -> the same shape (404 while
+                                             the engine's switch is off)
    keeps the days inside the window, and ONLY IF there is at least one
    writes the banner: the headline, the dates themselves (the first
    `show`, then "+ N" for the rest, N counted from this answer), and one
@@ -36,6 +39,8 @@
 
   // One read a visitor, not one a page view (the Forge, 2026-12-21: the read is rate limited): the answer is kept
   // in this tab's session for half an hour, the days only. Storage refused or empty: it simply asks.
+  // The read is the page's to name (the staged ladder has its own); only one of our two reads is ever asked.
+  var PATH = W.path === '/v1/ladder/dates' ? '/v1/ladder/dates' : '/v1/your-day/dates';
   var KEY = 'lf_hb_' + W.package, KEEP = 30 * 60 * 1000;
   function kept() {
     try { var c = JSON.parse(sessionStorage.getItem(KEY) || 'null'); return c && Date.now() - c.at < KEEP && Array.isArray(c.dates) ? c.dates : null; } catch (e) { return null; }
@@ -44,7 +49,7 @@
   var ctl = window.AbortController ? new AbortController() : null;
   var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
   var had = kept();
-  (had ? Promise.resolve({ dates: had }) : fetch(api + '/v1/your-day/dates?package=' + encodeURIComponent(W.package), ctl ? { signal: ctl.signal } : {})
+  (had ? Promise.resolve({ dates: had }) : fetch(api + PATH + '?package=' + encodeURIComponent(W.package), ctl ? { signal: ctl.signal } : {})
     .then(function (r) { if (!r.ok) throw new Error('no'); return r.json(); })
     .then(function (r) {
       var all = (Array.isArray(r) ? r : (r && r.dates) || []).map(function (d) { return d && typeof d === 'object' ? d.check_in : d; })

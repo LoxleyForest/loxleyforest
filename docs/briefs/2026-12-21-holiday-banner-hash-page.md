@@ -1,6 +1,6 @@
 # The holiday banner · the one hash page · for Mick's own yes
 
-Branch dark/holiday-banner. Nothing here is live. **The hash: `142cc122f167a41906f5744d5770e4846b32be897352a49cf0de8cdc1947b3b9`.**
+Branch dark/holiday-banner. Nothing here is live. **The hash: `e9d7306d0ae6c63c10b859b2a260f0a65500358083bdd16d765ccb98a7215711`.**
 
 ## The banner, as a visitor reads it (under the hero on the home page and on /elopements)
 
@@ -16,9 +16,9 @@ With the engine not answering, or no open February or March date: nothing at all
 
 1. The label before the dates, "Open in February and March:", is the seat's. His to confirm or replace.
 2. Where it stands: under the hero on the home page and on /elopements. His to say where else, or less.
-3. It reads the open arrival days of The Vow (two nights), the read /your-day uses today. A Firelight night or The Falls is not in it.
+3. It reads the open arrival days of The Vow (two nights), the read /your-day uses today. A Firelight night or The Falls is not in it. With the 2027 ladder on it reads The Canopy Vow's open days from the engine's staged read instead, by itself, and shows nothing until the engine's own ladder switch is on.
 4. It shows the first six open dates and then "+ N" for the rest, N counted live. If he would rather see every date, or weekends only, say.
 5. It takes itself down: with no open February or March date left, or after March 31, nothing shows. The engine not answering: nothing shows, and no page ever says why.
 6. The button goes to the elopement form (/elopements#inquiry). It does not fill in a date.
 
-The hash, again: 142cc122f167a41906f5744d5770e4846b32be897352a49cf0de8cdc1947b3b9
+The hash, again: e9d7306d0ae6c63c10b859b2a260f0a65500358083bdd16d765ccb98a7215711

@@ -18,6 +18,8 @@
      THE ENGINE DOWN (no answer), answering 500, answering 404 (its Invitation switch off), or answering nonsense:
        nothing shows, the box stays empty and hidden, no word of the banner is on the screen, no script error.
      ZERO OPEN DATES in the window (an empty list, or only days in other months): nothing shows; never "0".
+   WITH THE 2027 LADDER ON: the read is the Forge's GET /v1/ladder/dates?package=the-canopy-vow; 404, an empty list or
+     an unstaged key shows nothing; the words hash does not move.
    ONE READ A VISITOR: a second page in the same visit does not ask the engine again. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
@@ -102,13 +104,13 @@ async function main() {
   // engine: {dates: [...]} | 'down' | 500 | 404 | 'nonsense'
   async function open(url, engine, desk) {
     const ctx = await browser.newContext(desk ? { viewport: { width: 1280, height: 900 } } : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    const rec = { reads: [] };
+    const rec = { reads: [], paths: [] };
     await ctx.route('**/*', async (route) => {
       const u = new URL(route.request().url());
       if (u.origin === base) return route.continue();
       if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return route.continue();
-      if (u.hostname === 'book.loxleyforest.com' && u.pathname === '/v1/your-day/dates') {
-        rec.reads.push(u.searchParams.get('package'));
+      if (u.hostname === 'book.loxleyforest.com' && (u.pathname === '/v1/your-day/dates' || u.pathname === '/v1/ladder/dates')) {
+        rec.reads.push(u.searchParams.get('package')); rec.paths.push(u.pathname);
         const cors = { 'Access-Control-Allow-Origin': '*' };
         if (engine === 'down') return route.abort('connectionrefused');
         if (engine === 500 || engine === 404) return route.fulfill({ status: engine, contentType: 'application/json', headers: cors, body: '{"error":"not found"}' });
@@ -143,7 +145,7 @@ async function main() {
         check(!s.hidden && s.shown && s.h === WORDS.headline && s.label === WORDS.dates_label, 'the engine up: the banner shows, "' + WORDS.headline + '"');
         check(s.days.join('|') === MANY_LABELS.concat(['+ 2']).join('|'), 'the engine\'s own February and March days, in order, six written out and "+ 2" counted from its answer; January, April, a past day and a repeat left out (' + s.days.join(', ') + ')');
         check(s.go && s.go[0] === WORDS.button && s.go[1] === href, 'the live button, "' + WORDS.button + '", to the elopement form (' + (s.go || [])[1] + ')');
-        check(!s.sideways && rec.reads.join() === 'the-vow', 'nothing runs off the side of the screen; one read of the engine, for the-vow');
+        check(!s.sideways && rec.reads.join() === 'the-vow' && rec.paths.join() === '/v1/your-day/dates', 'nothing runs off the side of the screen; one read of the engine, GET /v1/your-day/dates for the-vow');
         if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.evaluate(() => { document.getElementById('lf-hb').scrollIntoView({ block: 'center' }); document.querySelectorAll('.lf-rise').forEach((n) => { n.style.opacity = 1; n.style.transform = 'none'; }); }); await page.waitForTimeout(500); await page.screenshot({ path: path.join(SHOTS, 'banner' + (url === '/' ? '-home' : '-elopements') + (desk ? '-desk' : '-phone') + '.png') }); }
         await ctx.close();
       }
@@ -171,6 +173,24 @@ async function main() {
     const s = await look(page);
     check(rec.reads.length === 1 && s.days.length === 7, 'the home page, then /elopements in the same visit: the banner shows on both and the engine is asked once (' + rec.reads.length + ')');
     await ctx.close();
+  }
+  // ---- with the 2027 ladder on (a stand-in for scripts/site/ladder2027.py set into a second copy, as the two branches
+  // will meet): the banner reads the Forge's staged read for The Canopy Vow, and shows nothing while that read is 404.
+  console.log('WITH THE 2027 LADDER ON (a stand-in for its switch)');
+  {
+    fs.writeFileSync(path.join(copy, 'scripts', 'site', 'ladder2027.py'), 'def on():\n    return True\n');
+    const rb = sh('python3', ['scripts/site/build_v2.py'], { cwd: copy, env: Object.assign({}, process.env, { LF_PREVIEW_BANNER: '1' }) });
+    const h = fs.readFileSync(path.join(copy, 'index.html'), 'utf8');
+    check(rb.status === 0 && /"package": "the-canopy-vow"/.test(h) && /"path": "\/v1\/ladder\/dates"/.test(h), 'the page names the staged read: /v1/ladder/dates for the-canopy-vow');
+    check(sh('python3', ['-c', 'import sys; sys.path.insert(0, "scripts/site"); import holiday_banner as H; print(H.sha256())'], { cwd: copy }).stdout.trim() === HASH, 'and the words hash does not move with the read');
+    let r = await open('/', D(MANY), false), s = await look(r.page);
+    check(r.rec.paths.join() === '/v1/ladder/dates' && r.rec.reads.join() === 'the-canopy-vow' && s.days.join('|') === MANY_LABELS.concat(['+ 2']).join('|'), 'the engine\'s ladder on: one read, GET /v1/ladder/dates?package=the-canopy-vow, and its February and March days shown');
+    await r.ctx.close();
+    for (const [engine, what] of [[404, 'the engine\'s ladder switch off (404)'], [{ package: 'the-canopy-vow', dates: [] }, 'an empty list'], [{ package: null, available: false, reason: 'not_staged', dates: [] }, 'a key the engine does not stage']]) {
+      r = await open('/', engine, false); s = await look(r.page);
+      check(s.hidden && s.html === '' && s.screenText.indexOf(WORDS.headline) < 0, what + ': nothing shows');
+      await r.ctx.close();
+    }
   }
   check(errors.length === 0, 'no script error in any run' + (errors.length ? ': ' + errors[0] : ''));
 
