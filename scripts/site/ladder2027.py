@@ -19,12 +19,11 @@ WAITING. The seat wrote none. Each line carries where it came from:
   None        his list of Dec 21, as he wrote it (a price, a night count, the credit and its days set in from the sheet)
   'live'      a line of today's live card, kept
   'counsel'   Counsel's sentence, word for word (chief docs/briefs/2026-12-21-counsel-gift-wording-and-retainer.md):
-              The Dawn Table line, and the winery line, which is HIS TO CONFIRM (his list had the tasting inside the
-              package; Counsel ranks that the riskiest shape)
+              The Dawn Table line, and the winery line, confirmed by him the same day ("paid at the winery.")
   'confirm'   the seat's smallest change to a live line, HIS TO CONFIRM
-COPY LOCKS kept by guard(): no champagne, toast or bottle on any card; The Dawn Table, never "The Morning After" or
-"champagne brunch"; the pizza DOUGH only, no sauce or toppings; no private dinner or chef; never "wood-fired"; no
-number of people on the bridge; no old price.
+COPY LOCKS kept by guard(): no champagne, toast or bottle on any card (canon law 2, his words of Dec 21: "No letter,
+page or package promises or prices alcohol."); The Dawn Table, never "The Morning After" or "champagne brunch"; no
+private dinner or chef; never "wood-fired"; no number of people on the bridge; no old price.
 """
 import hashlib
 import json
@@ -114,7 +113,7 @@ CARDS = [
         ['3 hours of editorial photography', None],
         ['Lush seasonal florals', None],
         ['A hot multi-course Dahlonega drop-off celebration feast', None],
-        [WINERY, 'counsel-confirm'],
+        [WINERY, 'counsel'],
         ['Custom cake', None],
         ['The pizza dough on the other evening', None],
         [DAWN_TABLE, 'counsel'],
@@ -147,7 +146,7 @@ CARDS = [
         ['5 hours of editorial photography and a highlight film', None],
         ['Full floral styling', None],
         ['The drop-off feast', None],
-        [WINERY, 'counsel-confirm'],
+        [WINERY, 'counsel'],
         ['Custom cake', None],
         ['The pizza dough', None],
         [DAWN_TABLE, 'counsel'],
@@ -162,8 +161,9 @@ WORDS = {
     'cards': CARDS,
     'go': 'Inquire for your date',                             # the live cards' link; The Falls takes it too
     'plus_tax': 'plus tax',
-    # The live line less its last sentence, "Pizza on the Sky Deck is ours too." (the lock: name the dough only).
-    'not_included': ["Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here.", 'confirm'],
+    # The live line, whole. "Pizza on the Sky Deck is ours too." stands: for an elopement the dough, sauce, cheese and
+    # toppings are ours (his ruling of 2026-12-21, "so a $5K-$10.5K couple isn't grocery shopping"; his Nov 11 ruling).
+    'not_included': ["Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.", 'live'],
     # The live line's first sentence. Its second, "For The Vow, Firelight, and The Crossing, half reserves your date; the
     # rest is due thirty days before you arrive.", is cut: the money is said at the checkout, in Counsel's words (W3).
     'under_cards': ['Each is for the two of you and up to {guests} guests.', 'live'],
@@ -198,7 +198,6 @@ LLMS_HALF = ' For The Vow, Firelight, and The Crossing, half reserves your date;
 WORDS['cuts'] = [
     # (where, the sentence cut whole)
     ['/elopements, every card: the gift line (The Dawn Table line stands in each list in its place)', 'And from us: The Morning After, champagne brunch carried across the bridge, and a small cake.'],
-    ['/elopements, every card, the end of the "Not included" line', 'Pizza on the Sky Deck is ours too.'],
     ['/elopements, under the cards', 'For The Vow, Firelight, and The Crossing, half reserves your date; the rest is due thirty days before you arrive.'],
     ['/elope-in-dahlonega, the answer to its first question, on the page and in its hidden data; /eloping-from-atlanta, the block under its top', S_OLD_RUNGS],
     ['/your-day, the note under its package picker', 'The Falls opens in October 2027 and takes no date yet; ask for it on the elopements page.'],
@@ -263,14 +262,14 @@ def llms_section(text):
 
 # What the review page must put to him in one pass.
 QUESTIONS = [
-    'THE WINERY LINE on The Crossing and The Falls is Counsel\'s: "An afternoon tasting reserved for you at a licensed local winery, paid at the winery." His list had the tasting inside the package; Counsel ranks that the riskiest shape (the house would be dealing in alcohol). His to confirm.',
+    'RULED Dec 21, built in: the winery line on The Crossing and The Falls is Counsel\'s, "An afternoon tasting reserved for you at a licensed local winery, paid at the winery." (his word: "paid at the winery."). Canon law 2, his words: "No letter, page or package promises or prices alcohol."; the build stops on champagne, a toast or a bottle.',
+    'RULED Dec 21: for an elopement the pizza\'s dough, sauce, cheese and toppings are ours. The cards still say only "The pizza dough", as he wrote them; a fuller line waits for the Writer\'s words by hash. "Pizza on the Sky Deck is ours too." stays in the "Not included" line, as live.',
     'THE DAWN TABLE LINE on every card is Counsel\'s, word for word. No champagne, toast or bottle is on any card. The live cards\' "a champagne toast" and "A bouquet, a boutonniere" lines are gone with the old lists.',
     'Each card opens with the live cards\' own line for its nights ("Two nights in the treehouse.", "Three nights."); his list gave the nights in its table, not as a line.',
     'The photography hours on each card ("3 hours", "2 hours", "1.5 hours", "5 hours") are typed from his list; the Forge\'s sheet does not carry them. Every price, night count, the credit and its days come from the sheet.',
     'Firelight\'s note keeps the first sentence of today\'s ("Monday to Thursday nights, $2,950 plus tax."). The Friday to Sunday price and "Through June 30, 2027." are cut.',
     'The Falls: "Friday to Monday" stands on its picture; its note reads "Two weekends a month, June to December 2027." No weekend is named on the card until the engine names them (his ruling 5). The card takes an inquiry. Its dimmed photograph is unchanged; whether it brightens is his, with the pictures.',
     'The cards no longer say how the money goes. The live line "half reserves your date; the rest is due thirty days before you arrive" is cut, and nothing stands in its place: the hold and the 30% are said at the checkout in Counsel\'s words (W3). If he wants a money line under the cards, it needs Counsel\'s sentence.',
-    '"Not included" loses its last sentence, "Pizza on the Sky Deck is ours too.", because the lock is to name the dough only until he rules whose toppings.',
     'The Question: "Canopy" and "Waterfall" are read as where the question is asked; each price prints "plus tax" as the elopement cards do. The waterfall is not finished; a proposal there before it is ready is his to rule.',
     'The page heading over the cards is the live one, "Four tiers. One unforgettable beginning." It is on the cut list for the Amangiri pass.',
     '/proposals is linked from nowhere and is in no menu or sitemap. Where The Question is linked from is his. A held landing page already claims /proposals (pages/pseo.py, never written); the staged page takes the address and the held one retires with his yes.',
@@ -353,7 +352,11 @@ def typed_numbers():
     return re.findall(r'\$\s?\d[\d,]*|\b\d+\s+(?:nights?|guests?|days?|weekends?|teasers?)\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:nights?|guests|weekends?)\b', flat, re.I)
 
 
-LOCKS = ('champagne', 'toast', 'bottle', 'wine included', 'the morning after,', 'morning after brunch', 'wood-fired', 'wood fired', 'sauce', 'topping',
+# Canon law 2, typed by him on 2026-12-21: "No letter, page or package promises or prices alcohol." So champagne, a toast
+# and a bottle are locked out for good. Sauce and toppings are NOT locked here: on an elopement they are ours (his ruling
+# of the same day), and the cards say only "the pizza dough" until the Writer's line comes by hash. On a STAY page the
+# pizza names the dough only; check_ladder.py holds the stay pages to that.
+LOCKS = ('champagne', 'toast', 'bottle', 'wine included', 'the morning after,', 'morning after brunch', 'wood-fired', 'wood fired',
          'private dinner', 'private chef', 'chef', 'rated for', 'eight', 'the elevation', 'the bridge and cellar', 'the canopy vow', 'firelight midweek',
          'wedding venue', 'event venue', 'banquet', 'day-use', 'engineer', '—', ' – ')
 

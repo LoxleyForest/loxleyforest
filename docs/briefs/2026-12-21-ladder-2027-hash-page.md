@@ -1,6 +1,6 @@
 # The 2027 ladder · /elopements, The Question and the rest of the site · the one hash page · for Mick's own yes
 
-Branch dark/ladder-2027-pages. Nothing here is live. **The hash: `a0f455e6e67af593b6cc74cbb6124395d7360757b16bde9c45a1b9183aa1369a`.** One word strikes any line.
+Branch dark/ladder-2027-pages. Nothing here is live. **The hash: `9b8b8eb4371b70b0202da19b25a61494f3c617820aea51c76a8517b69fd12b96`.** One word strikes any line.
 
 Built from your rulings of the morning of Dec 21: the names are The Question, Firelight, The Vow, The Crossing, The Falls. Each card is your list, phrase for phrase, one to a line. Every price, night count, the credit and its days are read from the STAGED sheet (scripts/site/ladder_2027.json; THE SITE'S STAND-IN in the Forge's shape until the Forge restages its sheet under the new keys). Prices are before tax, as the live cards print them. No line is WAITING.
 
@@ -14,12 +14,12 @@ Built from your rulings of the morning of Dec 21: the names are The Question, Fi
 - 3 hours of editorial photography
 - Lush seasonal florals
 - A hot multi-course Dahlonega drop-off celebration feast
-- An afternoon tasting reserved for you at a licensed local winery, paid at the winery.   ← COUNSEL'S SENTENCE, HIS TO CONFIRM
+- An afternoon tasting reserved for you at a licensed local winery, paid at the winery.   (Counsel's sentence)
 - Custom cake
 - The pizza dough on the other evening
 - The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door.   (Counsel's sentence)
 
-Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here.   ← HIS TO CONFIRM
+Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.   (today's live line)
 [Inquire for your date]
 
 ### The Vow · $4,950 plus tax
@@ -33,7 +33,7 @@ Not included: your marriage license, which you bring; hair and makeup; and food 
 - The pizza dough
 - The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door.   (Counsel's sentence)
 
-Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here.   ← HIS TO CONFIRM
+Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.   (today's live line)
 [Inquire for your date]
 
 ### Firelight · $2,950 plus tax
@@ -46,7 +46,7 @@ Not included: your marriage license, which you bring; hair and makeup; and food 
 - The pizza dough
 - The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door.   (Counsel's sentence)
 
-Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here.   ← HIS TO CONFIRM
+Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.   (today's live line)
 Monday to Thursday nights, $2,950 plus tax.   ← HIS TO CONFIRM
 [Inquire for your date]
 
@@ -60,12 +60,12 @@ Monday to Thursday nights, $2,950 plus tax.   ← HIS TO CONFIRM
 - 5 hours of editorial photography and a highlight film
 - Full floral styling
 - The drop-off feast
-- An afternoon tasting reserved for you at a licensed local winery, paid at the winery.   ← COUNSEL'S SENTENCE, HIS TO CONFIRM
+- An afternoon tasting reserved for you at a licensed local winery, paid at the winery.   (Counsel's sentence)
 - Custom cake
 - The pizza dough
 - The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door.   (Counsel's sentence)
 
-Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here.   ← HIS TO CONFIRM
+Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.   (today's live line)
 Two weekends a month, June to December 2027.   ← HIS TO CONFIRM
 [Inquire for your date]
 
@@ -96,7 +96,6 @@ Browser title: "The Question | Loxley Forest". Search snippet: "Ask the question
 ## Sentences cut whole, on this switch (no word written)
 
 - /elopements, every card: the gift line (The Dawn Table line stands in each list in its place): "And from us: The Morning After, champagne brunch carried across the bridge, and a small cake."
-- /elopements, every card, the end of the "Not included" line: "Pizza on the Sky Deck is ours too."
 - /elopements, under the cards: "For The Vow, Firelight, and The Crossing, half reserves your date; the rest is due thirty days before you arrive."
 - /elope-in-dahlonega, the answer to its first question, on the page and in its hidden data; /eloping-from-atlanta, the block under its top: "The Crossing and The Elevation include our signature rope bridge ceremony."
 - /your-day, the note under its package picker: "The Falls opens in October 2027 and takes no date yet; ask for it on the elopements page."
@@ -108,14 +107,14 @@ The /your-day picker lists: The Crossing, $6,950 plus tax, The Vow, $4,950 plus 
 
 ## For his ruling, in one pass
 
-1. THE WINERY LINE on The Crossing and The Falls is Counsel's: "An afternoon tasting reserved for you at a licensed local winery, paid at the winery." His list had the tasting inside the package; Counsel ranks that the riskiest shape (the house would be dealing in alcohol). His to confirm.
-2. THE DAWN TABLE LINE on every card is Counsel's, word for word. No champagne, toast or bottle is on any card. The live cards' "a champagne toast" and "A bouquet, a boutonniere" lines are gone with the old lists.
-3. Each card opens with the live cards' own line for its nights ("Two nights in the treehouse.", "Three nights."); his list gave the nights in its table, not as a line.
-4. The photography hours on each card ("3 hours", "2 hours", "1.5 hours", "5 hours") are typed from his list; the Forge's sheet does not carry them. Every price, night count, the credit and its days come from the sheet.
-5. Firelight's note keeps the first sentence of today's ("Monday to Thursday nights, $2,950 plus tax."). The Friday to Sunday price and "Through June 30, 2027." are cut.
-6. The Falls: "Friday to Monday" stands on its picture; its note reads "Two weekends a month, June to December 2027." No weekend is named on the card until the engine names them (his ruling 5). The card takes an inquiry. Its dimmed photograph is unchanged; whether it brightens is his, with the pictures.
-7. The cards no longer say how the money goes. The live line "half reserves your date; the rest is due thirty days before you arrive" is cut, and nothing stands in its place: the hold and the 30% are said at the checkout in Counsel's words (W3). If he wants a money line under the cards, it needs Counsel's sentence.
-8. "Not included" loses its last sentence, "Pizza on the Sky Deck is ours too.", because the lock is to name the dough only until he rules whose toppings.
+1. RULED Dec 21, built in: the winery line on The Crossing and The Falls is Counsel's, "An afternoon tasting reserved for you at a licensed local winery, paid at the winery." (his word: "paid at the winery."). Canon law 2, his words: "No letter, page or package promises or prices alcohol."; the build stops on champagne, a toast or a bottle.
+2. RULED Dec 21: for an elopement the pizza's dough, sauce, cheese and toppings are ours. The cards still say only "The pizza dough", as he wrote them; a fuller line waits for the Writer's words by hash. "Pizza on the Sky Deck is ours too." stays in the "Not included" line, as live.
+3. THE DAWN TABLE LINE on every card is Counsel's, word for word. No champagne, toast or bottle is on any card. The live cards' "a champagne toast" and "A bouquet, a boutonniere" lines are gone with the old lists.
+4. Each card opens with the live cards' own line for its nights ("Two nights in the treehouse.", "Three nights."); his list gave the nights in its table, not as a line.
+5. The photography hours on each card ("3 hours", "2 hours", "1.5 hours", "5 hours") are typed from his list; the Forge's sheet does not carry them. Every price, night count, the credit and its days come from the sheet.
+6. Firelight's note keeps the first sentence of today's ("Monday to Thursday nights, $2,950 plus tax."). The Friday to Sunday price and "Through June 30, 2027." are cut.
+7. The Falls: "Friday to Monday" stands on its picture; its note reads "Two weekends a month, June to December 2027." No weekend is named on the card until the engine names them (his ruling 5). The card takes an inquiry. Its dimmed photograph is unchanged; whether it brightens is his, with the pictures.
+8. The cards no longer say how the money goes. The live line "half reserves your date; the rest is due thirty days before you arrive" is cut, and nothing stands in its place: the hold and the 30% are said at the checkout in Counsel's words (W3). If he wants a money line under the cards, it needs Counsel's sentence.
 9. The Question: "Canopy" and "Waterfall" are read as where the question is asked; each price prints "plus tax" as the elopement cards do. The waterfall is not finished; a proposal there before it is ready is his to rule.
 10. The page heading over the cards is the live one, "Four tiers. One unforgettable beginning." It is on the cut list for the Amangiri pass.
 11. /proposals is linked from nowhere and is in no menu or sitemap. Where The Question is linked from is his. A held landing page already claims /proposals (pages/pseo.py, never written); the staged page takes the address and the held one retires with his yes.
@@ -126,4 +125,4 @@ The /your-day picker lists: The Crossing, $6,950 plus tax, The Vow, $4,950 plus 
 16. Three held landing pages, never written, still describe the old ladder in their drafts (what an elopement costs, vow renewal, elopement or courthouse). They stay held.
 17. /our-story, /gallery and the Atlanta page's story speak of how the treehouse was engineered; the build story, not a bridge claim; left, listed once.
 
-The hash, again: a0f455e6e67af593b6cc74cbb6124395d7360757b16bde9c45a1b9183aa1369a
+The hash, again: 9b8b8eb4371b70b0202da19b25a61494f3c617820aea51c76a8517b69fd12b96
