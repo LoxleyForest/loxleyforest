@@ -4,6 +4,8 @@ Branch dark/checkout-hold. Nothing here is live. **The hash: `318cc20734b06ee14d
 
 Every sentence is Counsel's, PROPOSED (memo of Dec 21), copied to the letter, except two labels marked as the seat's. The amounts in bold are whatever the engine sends; the page computes nothing.
 
+**With the switch off, what is different on the live site if this branch merged? Nothing a visitor meets.** One script, js/offer.js (the private offer page's), carries the new screens inside it. Until these words are approved AND the engine sends the staged terms, it does exactly what the live script does; the old check of that page passes unchanged.
+
 ## 1. The hold step (the Invitation, when the engine offers a hold)
 
 **Hold your date** (the live heading)
