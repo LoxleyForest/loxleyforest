@@ -430,6 +430,31 @@ async function main() {
       'Hold posts the token and the names, then the made offer is read and its agreement shown');
     await ctx.close();
   }
+  // ---- the house's own look (2026-12-19): with the house's mark the read says house=1; without it, never
+  {
+    const { ctx, page, rec } = await open('invite, a couple', { invite: invitation() });
+    await page.goto(BASE + '/elopement/offer#invite=' + INVITE);
+    await until(() => visible(page, '#eo-askbtn'));
+    check(rec.invites.length === 1 && !('house' in rec.invites[0]), "a couple's own read of their page carries no house mark");
+    await ctx.close();
+  }
+  {
+    const { ctx, page, rec } = await open('invite, the house', { invite: invitation() });
+    await page.goto(BASE + '/elopement/offer?house=1#invite=' + INVITE);
+    await until(() => visible(page, '#eo-askbtn'));
+    check(rec.invites.length === 1 && rec.invites[0].house === '1' && rec.invites[0].token === INVITE, "opened with ?house=1: the read of /v1/invitation says house=1");
+    await page.goto(BASE + '/elopement/offer#invite=' + INVITE);
+    await page.reload();
+    await until(() => visible(page, '#eo-askbtn'));
+    check(rec.invites.length >= 2 && rec.invites[rec.invites.length - 1].house === '1', 'the mark stays in that browser: a later look, with no ?house in the link, still says house=1');
+    const n = rec.invites.length;
+    await page.goto(BASE + '/elopement/offer?house=0#invite=' + INVITE);
+    await page.reload();
+    await until(() => visible(page, '#eo-askbtn'));
+    check(rec.invites.length > n && !('house' in rec.invites[rec.invites.length - 1]), '?house=0 clears it: the next read carries no mark');
+    check(!has(page.url(), INVITE), 'the token is still out of the address bar');
+    await ctx.close();
+  }
   {
     const { ctx, page } = await open('invite gone', { invite: null });
     await page.goto(BASE + '/elopement/offer#invite=' + INVITE);

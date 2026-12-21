@@ -392,7 +392,13 @@
   function readInvite(token, checkIn) {
     say(w('loading'));
     if (DEMO) { render('invite', token, checkIn ? shifted(DEMO, checkIn, DEMO.open_dates) : DEMO); return; }
-    G.api(API, '/v1/invitation?token=' + encodeURIComponent(token) + (checkIn ? '&check_in=' + encodeURIComponent(checkIn) : ''), null, 20000)
+    // The house's own look at a couple's page (the Chief's route of 2026-12-19; the engine counts the days a couple's page
+    // is opened, forge/page-opens): when this browser carries the house's mark (lf_house, kept by the funnel script: set by ?house=1
+    // on any page, cleared by ?house=0) the read says house=1, as every funnel step does, and the engine keeps it apart
+    // from the couple's own opens. A couple's browser never has the mark, and their read is exactly as before.
+    var house = false;
+    try { house = localStorage.getItem('lf_house') === '1'; } catch (e) {}
+    G.api(API, '/v1/invitation?token=' + encodeURIComponent(token) + (checkIn ? '&check_in=' + encodeURIComponent(checkIn) : '') + (house ? '&house=1' : ''), null, 20000)
       .then(function (o) {
         if (o && o.words && typeof o.words === 'object') engineWords = o.words;
         if (o.status && o.status !== 'open') return ended();
@@ -725,8 +731,15 @@
       open = []; picked = null; month = null;
       body.hidden = true; body.textContent = '';
       wait.hidden = false; wait.textContent = w('yd_dates_loading');
+      // The 2027 ladder, STAGED (scripts/site/ladder2027.py; branch dark/ladder-2027-pages): a package row that names
+      // the Forge's staged read is asked there, GET /v1/ladder/dates?package= (the same shape; loxley-rescue
+      // dark/ladder-2027-days). That read answers 404 while the engine's own ladder switch is off, which is no fault
+      // to tell a couple about: it is read as no open days. No live row names it, so the live page asks as before.
+      var row = PK.filter(function (p) { return p.key === pkg; })[0] || {};
+      var stagedRead = row.dates === '/v1/ladder/dates';
       var got = DEMO_PUBLIC ? Promise.resolve({ dates: (DEMO_PUBLIC.open || {})[pkg] || [] })
-        : G.api(API, '/v1/your-day/dates?package=' + encodeURIComponent(pkg), null, 20000);
+        : G.api(API, (stagedRead ? '/v1/ladder/dates' : '/v1/your-day/dates') + '?package=' + encodeURIComponent(pkg), null, 20000)
+          .catch(function (e) { if (stagedRead && e && e.status === 404) return { dates: [] }; throw e; });
       got.then(function (r) {
         // The engine answers {package, from, to, dates: [{check_in, check_out}]} (gatehouse/your_day.py, live 2026-12-05);
         // a bare list of ISO days is read the same way.

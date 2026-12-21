@@ -1,0 +1,70 @@
+{
+ "staged": true,
+ "site_stand_in": "THE SITE'S STAND-IN, in the Forge's shape, under the final keys of Mick's rulings of the morning of 2026-12-21 (the-question, firelight, the-vow, the-crossing, the-falls). The Forge's own gatehouse/ladder_2027.json replaces it byte for byte the hour the Forge restages (ladder2027.py --sync); check_ladder.py says which this is and holds every number to the rulings to the cent.",
+ "packages": {
+  "firelight": {
+   "name": "Firelight",
+   "price_cents": 295000,
+   "nights": 1,
+   "check_in_days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu"
+   ]
+  },
+  "the-vow": {
+   "name": "The Vow",
+   "price_cents": 495000,
+   "nights": 2
+  },
+  "the-crossing": {
+   "name": "The Crossing",
+   "price_cents": 695000,
+   "nights": 2
+  },
+  "the-falls": {
+   "name": "The Falls",
+   "price_cents": 1050000,
+   "nights": 3,
+   "check_in_days": [
+    "fri"
+   ],
+   "season": [
+    "2027-06",
+    "2027-12"
+   ],
+   "weekends_per_month": 2,
+   "weekends": null
+  }
+ },
+ "proposal_stay": {
+  "key": "the-question",
+  "name": "The Question",
+  "nights": 2,
+  "sites": {
+   "canopy": {
+    "price_cents": 225000
+   },
+   "waterfall": {
+    "price_cents": 245000
+   }
+  },
+  "holds": [
+   "the stay",
+   "a hidden-camera local pro photographer",
+   "5 same-night teasers",
+   "the full gallery"
+  ],
+  "credit_cents": 50000,
+  "credit_days": 60
+ },
+ "checkout": {
+  "hold_cents": 75000,
+  "hold_hours": 48,
+  "hold_counts_toward_retainer": true,
+  "retainer_pct": 30,
+  "retainer_of": "the package price before taxes and fees",
+  "balance_days_before": 30
+ }
+}
