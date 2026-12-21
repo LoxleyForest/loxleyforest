@@ -1,8 +1,8 @@
 # The 2027 ladder · /elopements, The Question and the rest of the site · the one hash page · for Mick's own yes
 
-Branch dark/ladder-2027-pages. Nothing here is live. **The hash: `9b8b8eb4371b70b0202da19b25a61494f3c617820aea51c76a8517b69fd12b96`.** One word strikes any line.
+Branch dark/ladder-2027-pages. Nothing here is live. **The hash: `fde67ca81b9bd96c046f260c5e7f66159c9c9e52ff3a6d051d457218b221b7d3`.** One word strikes any line.
 
-Built from your rulings of the morning of Dec 21: the names are The Question, Firelight, The Vow, The Crossing, The Falls. Each card is your list, phrase for phrase, one to a line. Every price, night count, the credit and its days are read from the STAGED sheet (scripts/site/ladder_2027.json; THE SITE'S STAND-IN in the Forge's shape until the Forge restages its sheet under the new keys). Prices are before tax, as the live cards print them. No line is WAITING.
+Built from your rulings of the morning of Dec 21: the names are The Question, Firelight, The Vow, The Crossing, The Falls. Each card is your list, phrase for phrase, one to a line. Every price, night count, the credit and its days are read from the STAGED sheet (scripts/site/ladder_2027.json; the Forge's own file). Prices are before tax, as the live cards print them. No line is WAITING.
 
 ## /elopements: the cards, in the page's order
 
@@ -66,7 +66,7 @@ Monday to Thursday nights, $2,950 plus tax.   ← HIS TO CONFIRM
 - The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door.   (Counsel's sentence)
 
 Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too.   (today's live line)
-Two weekends a month, June to December 2027.   ← HIS TO CONFIRM
+Two weekends a month, June to December 2027.
 [Inquire for your date]
 
 ## /elopements: under the cards
@@ -125,4 +125,4 @@ The /your-day picker lists: The Crossing, $6,950 plus tax, The Vow, $4,950 plus 
 16. Three held landing pages, never written, still describe the old ladder in their drafts (what an elopement costs, vow renewal, elopement or courthouse). They stay held.
 17. /our-story, /gallery and the Atlanta page's story speak of how the treehouse was engineered; the build story, not a bridge claim; left, listed once.
 
-The hash, again: 9b8b8eb4371b70b0202da19b25a61494f3c617820aea51c76a8517b69fd12b96
+The hash, again: fde67ca81b9bd96c046f260c5e7f66159c9c9e52ff3a6d051d457218b221b7d3

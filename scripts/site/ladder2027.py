@@ -60,7 +60,7 @@ CO = SHEET['checkout']
 # The house limit is his ruling 1, not a price: the two of you and up to six ceremony guests. It is the live line's
 # own number and is kept here once.
 CEREMONY_GUESTS = 6
-_teasers = [int(m.group(1)) for h in PS['holds'] for m in [re.match(r'(\d+) same-night teasers$', h)] if m]
+_teasers = [int(m.group(1)) for h in PS['holds'] for m in [re.match(r'(\d+) same-night teasers\b', h)] if m]
 assert len(_teasers) == 1, 'the sheet\'s proposal stay names its same-night teasers once'
 TEASERS = _teasers[0]
 
@@ -152,7 +152,7 @@ CARDS = [
         [DAWN_TABLE, 'counsel'],
     ], falls=True,
        tag=['{stay_days}', None],                              # "Friday to Monday", his ruling, from the sheet's check-in day and nights
-       note=['{W} weekends a month, {season}.', 'confirm'],    # was "One weekend a month, from October 2027."
+       note=['{W} weekends a month, {season}.', None],   # RULED Dec 21, about 1:45 PM, his words: "2nd and 4th Friday of each month (June–December 2027)"; the mark is off.    # was "One weekend a month, from October 2027."
        img='waterfall-falls', alt='The waterfall at Loxley Forest, the falls over the rock shelf'),
 ]
 
