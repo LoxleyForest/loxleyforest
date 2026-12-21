@@ -134,7 +134,7 @@ with tempfile.TemporaryDirectory() as tmp:
         files = sorted(os.path.basename(f) for f in glob.glob(os.path.join(out, '*.html'))) + ['llms.txt']
         changed = [f for f in files if not os.path.exists(os.path.join(ROOT, f)) or open(os.path.join(out, f), encoding='utf-8').read() != open(os.path.join(ROOT, f), encoding='utf-8').read()]
         want_changed = ['christmas-new-years-elopement.html', 'elope-in-dahlonega.html', 'elopement-offer.html', 'elopements.html', 'eloping-from-atlanta.html',
-                        'proposals.html', 'romantic-getaways-near-atlanta.html', 'your-day.html', 'llms.txt']
+                        'proposals.html', 'your-day.html', 'llms.txt']   # the romantic page's bridge sentence went live with the bridge cut (2026-12-21)
         check(sorted(changed) == sorted(want_changed), 'the switch moves these and no other: ' + ', '.join(changed))
         old = re.compile(r"The Crossing|\bThe Vow\b|Firelight(?! Midweek)|The Elevation|\$(?:4,500|6,500|2,500|3,750)\b|rated for|engineer's|half reserves|October 2027|One weekend a month|Friday, Saturday or Sunday|June 30, 2027|\beight people|\b8 people|people at (?:a|one) time|up to five more|get on the list for 2027")
         # Not read here: the private offer page's own "Half today" and "Half, ..." (its approved words). Those are the
