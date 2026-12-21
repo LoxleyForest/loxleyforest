@@ -100,7 +100,8 @@
   // engine sent, **bold** as <strong>. Text nodes only; nothing is parsed as HTML.
   function rich(sentences, o) {
     var v = { retainer_amount: G.money(o.retainer_cents || 0), balance_amount: G.money(o.balance_cents || 0),
-      balance_due_date: o.balance_due ? G.long(o.balance_due) : '' };
+      balance_due_date: o.balance_due ? G.long(o.balance_due) : '',
+      retainer_rest: o.due_today_cents != null ? G.money(o.due_today_cents) : '' };
     var text = [].concat(sentences).join(' ').replace(/\{\{(\w+)\}\}/g, function (m, k) { return v[k] != null ? v[k] : ''; });
     return text.split('**').map(function (part, i) { return i % 2 ? el('strong', { text: part }) : part; });
   }

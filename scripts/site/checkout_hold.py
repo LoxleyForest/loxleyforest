@@ -9,11 +9,14 @@ main's byte for byte. (2) The engine: js/offer.js shows a hold or a 30% screen o
 sentences were written for. If the engine sends staged terms this page has no approved words for, or other numbers,
 the page shows only its "Questions?" line and never the old "Half today" beside a 30% amount.
 
-THE WORDS are Counsel's, to the letter (scripts/site/counsel_hold.json, copied from chief
-docs/briefs/2026-12-21-counsel-deposit-texts-alcohol.md): the hold screen prints the agreement paragraph's
-sentences 1 and 2, the retainer screen its sentences 3 and 4, under the label "Retainer deposit (non-refundable)".
-Counsel's sentences name $750, 48 hours and 30% in their own words; the page never computes an amount and prints the
-merged amounts only as the engine sends them. scripts/site/check_hold.js holds all of it.
+THE WORDS are Counsel's, to the letter (scripts/site/counsel_hold.json). Since Mick's rulings of the morning of
+2026-12-21 (the $750 hold is APPLIED to the retainer; the retainer is 30% of the package price BEFORE taxes and fees)
+they are Counsel's second memo, chief docs/briefs/2026-12-21-counsel-gift-wording-and-retainer.md, section 1: its
+"Hold screen" pair and its "Retainer screen" pair, each word for word, the second under the label "Retainer deposit
+(non-refundable)". (The first build printed the first memo's paragraph, sentences 1 to 4; that draft is kept in the
+file only so the check can tell "the Forge has not restaged yet" from a real difference.) Counsel's sentences name
+$750, 48 hours and 30% in their own words; the page never computes an amount, and the one figure it prints, on the
+pay button, is the engine's. scripts/site/check_hold.js holds all of it.
 The seat wrote TWO LABELS of its own, both marked for his ear, because a field and a section need a name:
 SEAT_WORDS below.
 
@@ -41,7 +44,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 COUNSEL_PATH = os.path.join(HERE, 'counsel_hold.json')
-MEMO = os.path.join(os.path.dirname(ROOT), 'chief', 'docs', 'briefs', '2026-12-21-counsel-deposit-texts-alcohol.md')
+MEMOS = [os.path.join(os.path.dirname(ROOT), 'chief', 'docs', 'briefs', n) for n in
+         ('2026-12-21-counsel-gift-wording-and-retainer.md', '2026-12-21-counsel-deposit-texts-alcohol.md')]
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-checkout-hold-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_HOLD') == '1'
@@ -63,19 +67,18 @@ if SMS_B:
     WORDS.update(sms_b_box=C['sms_b_box'], sms_b_disclosure=C['sms_b_disclosure'])
 
 HIS_TO_RULE = [
-    'The $750: taken as a card authorization and RELEASED if they do not go on (Counsel\'s draft), or kept. If kept, sentence 2 ends "...and keep the $750".',
-    'Whether the $750 counts toward the 30% (the draft: "your $750 is part of it").',
-    'Seven days on a failed balance charge before the dates may be released and the retainer kept (sentence 5; in the agreement, not on a screen).',
-    '"30% of your total" with tax or without: The Falls reads $3,658.50 with tax, $3,150 without. The page prints whichever the engine sends.',
-    'THE ENGINE DOES NOT TAKE A $750 HOLD OR A 30% RETAINER YET, and will not this week (the Forge, Dec 21): the live checkout still charges half. These screens can show nothing until the engine is rewired after his rulings, so approving these words alone changes no charge.',
-    'The pay button prints the engine\'s own figure for today. Whether that is the retainer less the $750 or the whole retainer with the hold let go is not settled: the hold today is an authorization the engine never captures (the Forge). The sentence "your $750 is part of it" rests on that ruling.',
+    'RULED Dec 21 and built in: the $750 hold is applied to the retainer (not released and billed again); the retainer is 30% of the package price before taxes and fees ($3,150 on The Falls); the balance carries all taxes and fees.',
+    'STILL HIS (Counsel): seven days on a failed balance charge before the dates may be released and the retainer kept; and what a booking made inside thirty days of arrival pays at signing.',
+    'FOR THE ACCOUNTANT, a flag only (Counsel): whether tax is due when the 30% is collected or only on a retainer that is kept.',
+    'THE ENGINE DOES NOT TAKE A $750 HOLD OR A 30% RETAINER YET: the live checkout still charges half. The Forge is building that wiring (its F16) for his go; it has never captured a hold into a charge before, and the Chief advises it goes live on its own yes after one test booking end to end. Until the engine sends the staged terms these screens show nothing, so approving these words alone changes no charge.',
+    'The pay button prints the engine\'s own figure for today (the rest of the retainer after the $750). The page works out nothing.',
     'A TICKED BOX IS NOT YET RECORDED ANYWHERE. The engine keeps no text consent today and has no text rail (the Forge). The box must stay behind this switch until the engine can keep each consent with its time and its words.',
     'Version B, a second empty box "Also text me occasional offers.", is built and OFF (SMS_B). A TCPA attorney reads it before it is ever on.',
     'The box also stands on the public inquiry forms (/elopements, /book and the landing pages that lift them), so the people who review a texting registration can see it without a private link. It posts a new field, sms_opt_in, that the Forge must keep. Say if it should be at checkout only.',
     'Where the engine has no mobile number for the couple, a field opens under the ticked box. Its label, "Mobile number", is the seat\'s.',
     'On /terms Counsel\'s paragraph needs a heading like every section there. "Text Messages" is the seat\'s.',
     'The live privacy page says "We will never sell, rent, or share your personal information with third parties. Period." Counsel\'s paragraph sits beside it and does not change it.',
-    'The Invitation\'s and /your-day\'s money line ("Half, {{retainer}}, holds the date once Mick sends your agreement and you sign...") is replaced by Counsel\'s sentences 3 and 4 when the staged terms are on. The live "Half today" label and its line are replaced by "Retainer deposit (non-refundable)" and the same two sentences.',
+    'The Invitation\'s and /your-day\'s money line ("Half, {{retainer}}, holds the date once Mick sends your agreement and you sign...") is replaced by Counsel\'s retainer pair when the staged terms are on. The live "Half today" label and its line are replaced by "Retainer deposit (non-refundable)" and the same two sentences.',
     'The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".',
     'The agreement itself is the engine\'s text. The page shows what the engine sends; the check compares these sentences with the Forge\'s staged agreement the day its branch holds one.',
 ]
@@ -148,6 +151,7 @@ def hash_page():
          '**With the switch off, what is different on the live site if this branch merged? Nothing a visitor meets.** One script, '
          'js/offer.js (the private offer page\'s), carries the new screens inside it. Until these words are approved AND the engine sends '
          'the staged terms, it does exactly what the live script does; the old check of that page passes unchanged.', '',
+         'These are Counsel\'s SECOND memo\'s two pairs (Dec 21, to your rulings of that morning). The hash moved with them; 318cc207... is retired.', '',
          '## 1. The hold step (the Invitation, when the engine offers a hold)', '',
          '**Hold your date** (the live heading)', '', w['hold_screen'][0] + ' ' + w['hold_screen'][1], '',
          '[the text box, below] [Hold our date] (the live button), then the card.', '',

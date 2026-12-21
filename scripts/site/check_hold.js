@@ -15,7 +15,7 @@
    OFF, as committed: every built page is main's; the live flow is today's ("Half today", no box); and if the
      engine ever sends staged terms to a page with no approved words, the page shows only its "Questions?" line.
    ON (a preview copy, LF_PREVIEW_HOLD=1): without staged terms from the engine, today's screens exactly; with
-     them, the hold step prints sentences 1 and 2, the retainer step the label and sentences 3 and 4 with the
+     them, the hold step prints Counsel's hold pair, the retainer step the label and his retainer pair, with the
      engine's own amounts, the pay button the engine's own figure; other numbers from the engine close the page.
    THE BOX (Twilio): empty when the page opens, in every place it stands; not required (a couple signs and pays
      without it, and the post says false); not tied to the agreement (ticking it signs nothing, and the
@@ -38,7 +38,7 @@ const SHOTS = process.env.SHOTS || '';
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
 const C = JSON.parse(fs.readFileSync(path.join(__dirname, 'counsel_hold.json'), 'utf8'));
 const N = C.numbers;
-const MEMO = path.join(ROOT, '..', 'chief', 'docs', 'briefs', '2026-12-21-counsel-deposit-texts-alcohol.md');
+const MEMOS = ['2026-12-21-counsel-gift-wording-and-retainer.md', '2026-12-21-counsel-deposit-texts-alcohol.md'].map((n) => path.join(ROOT, '..', 'chief', 'docs', 'briefs', n));
 
 let passes = 0, failures = 0;
 function check(ok, what) { if (ok) { passes++; console.log('  ok   ' + what); } else { failures++; console.log('  FAIL ' + what); } }
@@ -71,36 +71,35 @@ function offer(over) {
   return Object.assign({ status: 'open', package: { key: 'the-vow', name: 'The Canopy Vow', includes: ['A made-up line'] },
     check_in: '2027-05-14', check_out: '2027-05-16', nights: 2, greeting: GREETING, extras: [], party: 2,
     lines: [{ label: 'The Canopy Vow', cents: 495000 }, { label: 'Taxes', cents: 80200 }], total_cents: 575200, modes: ['deposit', 'full'],
-    retainer_cents: 172560, balance_cents: 402640, balance_due: '2027-04-14', due_today_cents: 97560,
+    retainer_cents: 148500, balance_cents: 426700, balance_due: '2027-04-14', due_today_cents: 73500,
     check_in_time: '3:00 p.m.', clearing: false, agreement: AGREEMENT, sms: { phone_on_file: false } }, over || {});
 }
 function invitation(over) {
   return Object.assign({ package: { key: 'the-vow', name: 'The Canopy Vow', includes: ['A made-up line'] },
     check_in: '2027-05-14', check_out: '2027-05-16', nights: 2, party: 2, extras: [], days: [],
     lines: [{ label: 'The Canopy Vow', cents: 495000 }, { label: 'Taxes', cents: 80200 }], total_cents: 575200, modes: ['deposit', 'full'],
-    retainer_cents: 172560, balance_cents: 402640, balance_due: '2027-04-14', check_in_time: '3:00 p.m.', open_dates: [],
+    retainer_cents: 148500, balance_cents: 426700, balance_due: '2027-04-14', check_in_time: '3:00 p.m.', open_dates: [],
     hold: { mode: 'hold', hours: 48, until: null } }, over || {});
 }
-const merged = (sentences, o) => sentences.join(' ').replace(/\*\*/g, '').replace('{{retainer_amount}}', money(o.retainer_cents))
-  .replace('{{balance_amount}}', money(o.balance_cents)).replace('{{balance_due_date}}', 'Wednesday, April 14, 2027');
+const merged = (sentences) => sentences.join(' ');   // Counsel's second pairs carry no amount: they are printed as written
 
 async function main() {
   // ------------------------------------------------------------------ the words
   console.log('THE WORDS: Counsel\'s, to the letter');
-  if (fs.existsSync(MEMO)) {
-    const memo = fs.readFileSync(MEMO, 'utf8');
-    const all = [C.agreement_paragraph, C.retainer_label, C.sms_a_box, C.sms_a_disclosure, C.sms_b_box, C.sms_b_disclosure, C.privacy, C.terms].concat(C.hold_screen, C.retainer_screen);
-    const missing = all.filter((s) => memo.indexOf(s) < 0);
-    check(missing.length === 0, 'all ' + all.length + ' sentences and labels are in Counsel\'s memo, letter for letter' + (missing.length ? ': NOT ' + missing[0].slice(0, 60) : ''));
-  } else note('Counsel\'s memo is not on this machine (' + MEMO + '); the copy in counsel_hold.json stands unchecked against it');
-  const sentences = C.agreement_paragraph.split(/(?<=\.) (?=[A-Z])/);
-  check(sentences.length === 5 && sentences[0] === C.hold_screen[0] && sentences[1] === C.hold_screen[1], 'the hold screen prints the agreement paragraph\'s sentences 1 and 2, word for word');
-  check(sentences[2] === C.retainer_screen[0] && sentences[3] === C.retainer_screen[1], 'the retainer screen prints its sentences 3 and 4, word for word');
+  if (MEMOS.every((m) => fs.existsSync(m))) {
+    const second = fs.readFileSync(MEMOS[0], 'utf8'), first = fs.readFileSync(MEMOS[1], 'utf8');
+    const money = [C.agreement_paragraph, C.hold_screen.join(' '), C.retainer_screen.join(' ')];
+    check(money.every((s) => second.indexOf(s) >= 0), 'THE MONEY WORDS are in Counsel\'s second memo (his rulings of Dec 21 morning) letter for letter: the paragraph, the hold screen\'s pair, the retainer screen\'s pair');
+    const rest = [C.retainer_label, C.sms_a_box, C.sms_a_disclosure, C.sms_b_box, C.sms_b_disclosure, C.privacy, C.terms];
+    const missing = rest.filter((s) => first.indexOf(s) < 0);
+    check(missing.length === 0, 'the label, the text box\'s words (A and B) and the privacy and terms paragraphs are in Counsel\'s first memo letter for letter' + (missing.length ? ': NOT ' + missing[0].slice(0, 60) : ''));
+  } else note('Counsel\'s memos are not on this machine; the copy in counsel_hold.json stands unchecked against them');
+  check(/^We hold \$750 on your card to keep your dates for 48 hours\. If you do not go on, we release it and you owe nothing\.$/.test(C.hold_screen.join(' ')), 'the hold screen\'s pair is Counsel\'s "Hold screen", two sentences');
+  check(/^Your \$750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees\. The balance, with all taxes and fees, is charged to this card thirty days before you arrive\.$/.test(C.retainer_screen.join(' ')), 'the retainer screen\'s pair is Counsel\'s "Retainer screen": the $750 applied, 30% of the package price before taxes and fees');
   check(C.retainer_label === 'Retainer deposit (non-refundable)', 'the label is "Retainer deposit (non-refundable)"');
-  const p = C.agreement_paragraph;
-  check(p.split('$' + (N.hold_cents / 100)).length === 3 && p.indexOf(N.hold_hours + ' hours') > 0 && p.indexOf(N.deposit_pct + '% of your total') > 0 && p.indexOf('thirty days before you arrive') > 0
-    && N.balance_days_before === 30 && !/\$\d/.test(p.replace(/\$750/g, '')),
-    'the only numbers the sentences name are $' + (N.hold_cents / 100) + ', ' + N.hold_hours + ' hours, ' + N.deposit_pct + '% and thirty days: the ones the page checks the engine against');
+  const all3 = [C.agreement_paragraph, C.hold_screen.join(' '), C.retainer_screen.join(' ')].join(' ');
+  check(!/\$\d/.test(all3.replace(/\$750/g, '')) && all3.indexOf(N.hold_hours + ' hours') > 0 && all3.indexOf(N.deposit_pct + '% of') > 0 && /thirty days before you arrive/.test(all3) && N.hold_cents === 75000 && N.balance_days_before === 30,
+    'the only numbers the sentences name are $750, 48 hours, 30% and thirty days: the ones the page checks the engine against');
   // The Forge's staged agreement (loxley-rescue dark/ladder-2027, pushed or still only on this machine): Counsel's
   // paragraph between its payment markers, compared to the letter.
   const RESCUE = path.join(ROOT, '..', 'loxley-rescue'), AG = 'canon/agreements/PROPOSED-elopement-hosting-2027-payment.md';
@@ -113,10 +112,10 @@ async function main() {
   if (forge) {
     const m = /<!-- payment:begin -->\n([\s\S]*?)\n<!-- payment:end -->/.exec(forge);
     const theirs = m ? m[1].trim() : '';
-    check(theirs === C.agreement_paragraph, 'THE FORGE\'S STAGED AGREEMENT (' + ref + ' at ' + sh('git', ['-C', RESCUE, 'rev-parse', '--short', ref]).stdout.trim() + ', ' + AG + '): its payment paragraph equals Counsel\'s here to the letter');
-    const their = theirs.split(/(?<=\.) (?=[A-Z])/);
-    check(their[0] === C.hold_screen[0] && their[1] === C.hold_screen[1] && their[2] === C.retainer_screen[0] && their[3] === C.retainer_screen[1],
-      'so the hold screen prints the Forge\'s sentences 1 and 2 and the retainer screen its 3 and 4, to the letter');
+    const at = sh('git', ['-C', RESCUE, 'rev-parse', '--short', ref]).stdout.trim();
+    if (theirs === C.agreement_paragraph) check(true, 'THE FORGE\'S STAGED AGREEMENT (' + ref + ' at ' + at + ', ' + AG + '): its payment paragraph equals Counsel\'s second draft here to the letter');
+    else if (theirs === C.agreement_paragraph_first_draft) note('THE FORGE HAS NOT RESTAGED YET (' + ref + ' at ' + at + '): its payment paragraph is still Counsel\'s FIRST draft, to the letter. The comparison with the second draft is OPEN until it restages.');
+    else check(false, 'the Forge\'s staged payment paragraph (' + ref + ' at ' + at + ') is neither of Counsel\'s drafts: settle it with the Chief before either side moves');
     const sheet = sh('git', ['-C', RESCUE, 'show', ref + ':gatehouse/ladder_2027.json']);
     if (sheet.status === 0) {
       const co = JSON.parse(sheet.stdout).checkout || {};
@@ -247,10 +246,9 @@ async function main() {
     const { ctx, page, rec } = await open(on, { offer: o }, OFFER);
     check((await T(page, 'label[for="eo-way-deposit"] .eo-way__label')) === C.retainer_label, 'the way to pay is labelled "' + C.retainer_label + '"');
     const line = await T(page, 'label[for="eo-way-deposit"] .eo-way__line');
-    check(line === merged(C.retainer_screen, o), 'under it, sentences 3 and 4 word for word, with the engine\'s own amounts and date: "' + (line || '').slice(0, 70) + '..."');
-    const strong = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('label[for="eo-way-deposit"] .eo-way__line strong'), (s) => s.textContent));
-    check(strong.join('|') === money(o.retainer_cents) + '|' + money(o.balance_cents), 'the two amounts are the engine\'s, in bold (' + strong.join(', ') + ')');
-    check((await T(page, '#eo-paybtn')) === 'Sign and pay ' + money(o.due_today_cents), 'the pay button names the engine\'s own figure for today (' + money(o.due_today_cents) + ', the retainer less the hold), not one worked out on the page');
+    check(line === merged(C.retainer_screen), 'under it, Counsel\'s retainer pair word for word: "' + (line || '').slice(0, 70) + '..."');
+    check(!/\$\d/.test((line || '').replace(/\$750/g, '')), 'the pair names no amount but the $750: the page works out nothing');
+    check((await T(page, '#eo-paybtn')) === 'Sign and pay ' + money(o.due_today_cents), 'the pay button names the engine\'s own figure for today (' + money(o.due_today_cents) + ', the rest of the retainer after the $750), not one worked out on the page');
     check(!/Half today/.test(await bodyText(page)), '"Half today" is nowhere');
     const box = await page.evaluate(() => { const i = document.getElementById('eo-sms_opt_in'); return i ? { checked: i.checked, required: i.required, inTick: !!i.closest('.gh-agree'), type: i.type } : null; });
     check(box && box.type === 'checkbox' && box.checked === false && box.required === false && box.inTick === false, 'THE BOX: there, empty, not required, its own box apart from the agreement\'s');
@@ -303,9 +301,9 @@ async function main() {
     const { ctx, page, rec } = await open(on, { invite: inv, holdAnswer: { token: TOKEN, client_secret: 'cs_test_hold' } }, INV);
     check((await T(page, '#eo-hold-h')) === 'Hold your date', 'the live heading, "Hold your date"');
     const foot = await page.evaluate(() => { const p = document.querySelector('.eo-hold'); return p ? p.textContent : null; });
-    check(foot === C.hold_screen.join(' '), 'under it, sentences 1 and 2 word for word: "' + (foot || '').slice(0, 60) + '..."');
+    check(foot === C.hold_screen.join(' '), 'under it, Counsel\'s hold pair word for word: "' + (foot || '').slice(0, 60) + '..."');
     const subs = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()));
-    check(subs.indexOf(merged(C.retainer_screen, inv)) >= 0 && !/Half, /.test(await bodyText(page)), 'the money line above is sentences 3 and 4 with the engine\'s amounts; "Half" is gone');
+    check(subs.indexOf(merged(C.retainer_screen)) >= 0 && !/Half, /.test(await bodyText(page)), 'the money line above is Counsel\'s retainer pair; "Half" is gone');
     const box = await page.evaluate(() => { const i = document.getElementById('eo-hold-sms_opt_in'); return i ? { checked: i.checked, required: i.required } : null; });
     check(box && box.checked === false && box.required === false, 'THE BOX: there, empty, not required');
     await shot(page, 'hold-step');
