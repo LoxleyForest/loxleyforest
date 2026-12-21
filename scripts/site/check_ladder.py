@@ -139,10 +139,13 @@ with tempfile.TemporaryDirectory() as tmp:
         cards_html = el.split('id="packages"')[1].split('</section>')[0]
         ll0 = open(os.path.join(out, 'llms.txt'), encoding='utf-8').read()
         own = visible('<body>' + cards_html) + ' ' + visible(pr) + ' ' + ll0[ll0.index('## Elopements'):ll0.index('\n## ', ll0.index('## Elopements') + 5)]
-        locks = re.findall(r"[Cc]hampagne|\b[Tt]oast|[Bb]ottle|The Morning After|[Ww]ood[- ]fired|[Ss]auce|[Tt]opping|[Pp]rivate dinner|[Pp]rivate chef|Builder's Tour|[Aa] bouquet, a boutonniere|half reserves", own)
-        check(not locks, 'THE COPY LOCKS on the cards, The Question and llms.txt\'s elopements section: no champagne, toast or bottle, no "The Morning After", no "wood-fired", no sauce or toppings, no private dinner' + (': ' + ', '.join(sorted(set(locks))) if locks else ''))
+        locks = re.findall(r"[Cc]hampagne|\\b[Tt]oast|[Bb]ottle|The Morning After|[Ww]ood[- ]fired|[Pp]rivate dinner|[Pp]rivate chef|Builder's Tour|[Aa] bouquet, a boutonniere|half reserves", own)
+        check(not locks, 'THE COPY LOCKS on the cards, The Question and llms.txt\'s elopements section: no champagne, toast or bottle (canon law 2), no "The Morning After", no "wood-fired", no private dinner' + (': ' + ', '.join(sorted(set(locks))) if locks else ''))
         check(own.count('The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door') >= 8, 'The Dawn Table stands on every card and in every llms.txt line, in Counsel\'s words, "a gift from us"')
-        check(cards_html.count('An afternoon tasting reserved for you at a licensed local winery, paid at the winery.') == 2 and cards_html.count("COUNSEL'S LINE, HIS TO CONFIRM") == 2, 'the winery line is Counsel\'s, on The Crossing and The Falls only, marked his to confirm in the preview')
+        check(cards_html.count('An afternoon tasting reserved for you at a licensed local winery, paid at the winery.') == 2 and "COUNSEL'S LINE" not in cards_html, 'the winery line is Counsel\'s, "paid at the winery.", on The Crossing and The Falls only (confirmed by him Dec 21; no mark)')
+        stay = ' '.join(visible(open(os.path.join(out, f), encoding='utf-8').read()) for f in ('index.html', 'treehouses.html', 'experiences.html', 'book.html'))
+        check(not re.search(r'[Ss]auce|[Tt]opping', stay) and 'fresh dough' in stay, 'the STAY pages (/, /treehouses, /experiences, /book) name the pizza\'s dough only: no sauce, no toppings (those are ours for an elopement, his ruling of Dec 21)')
+        check(cards_html.count('Pizza on the Sky Deck is ours too.') == 4, 'each card\'s "Not included" line is the live one, whole, ending "Pizza on the Sky Deck is ours too."')
         # ---- THE REST OF THE SITE (W5): every page and llms.txt, on the same switch
         print('ON: every other page, and llms.txt')
         import glob
