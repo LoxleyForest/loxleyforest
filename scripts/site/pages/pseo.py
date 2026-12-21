@@ -232,11 +232,7 @@ def words(s):
 def load(folder=DATA_DIR):
     def read(name):
         return json.load(open(os.path.join(folder, name), encoding='utf-8'))
-    data = {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
-    # The 2027 ladder, STAGED (scripts/site/ladder2027.py, W5): with its switch, the old-ladder and bridge-count
-    # sentences are cut whole from what the landing pages are built from. Off, the data is as read.
-    import ladder2027
-    return ladder2027.pseo_apply(data) if ladder2027.on() else data
+    return {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
 
 
 def slug_of(p):
