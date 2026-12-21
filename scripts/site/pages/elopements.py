@@ -548,6 +548,13 @@ print(f"not-included line sha256 {_hashlib.sha256(NOT_INCLUDED.encode('utf-8')).
 PAGES = [page_elopements]
 
 CSS = '''
+/* TEARDOWN FIX 1 (branch dark/teardown, 2026-12-21): on a phone the hero's one button, "Inquire about your date",
+   began 882 px down an 844 px screen, so the first screen of the page the elopement ads land on offered nothing
+   to tap. The picture takes less of a phone's first screen on this page (it was 62%), and the button is on it.
+   No word and no picture changes. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .v2[data-lf-path="/elopements"] .lf-hero .hero__media { height: 42svh; min-height: 300px; }
+}
 .lf-el-coda { margin: 34px auto 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.3; color: var(--forest-deep); }
 
 .lf-spaces { display: grid; gap: 48px; margin-top: 44px; }
