@@ -181,7 +181,7 @@ UNDER_CARDS = 'Each is for the two of you and up to six guests. For The Vow, Fir
 FAQ = [
     ('How many guests can attend?',
      # "sharing your night in the canopy" cut (the Critic, 2026-11-08): it read as eight overnight in a treehouse that holds six.
-     'Each package is for the two of you and up to six guests. Intimate by design. The bridge is rated for eight people at one time, everyone counted: on the bridge that is the two of you, your officiant, and up to five more, your photographer among them. Because Loxley Forest is our home and yours during your stay, all ceremony guests are welcomed as part of your booking party.'),
+     'Each package is for the two of you and up to six guests. Intimate by design. Because Loxley Forest is our home and yours during your stay, all ceremony guests are welcomed as part of your booking party.'),
     # No officiant is named in the record: the answer says only what the agreement does.
     ('Do you provide an officiant?',
      'We arrange your officiant.'),
