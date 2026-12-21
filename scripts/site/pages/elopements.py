@@ -334,6 +334,8 @@ def schema_elopements():
 # On (LF_PREVIEW_LADDER=1, or Mick's hash): the four staged cards in place of today's, the line under them, the
 # guest answer without the bridge count, and the form's options. Every number comes from the sheet through L.
 import ladder2027 as L
+import writer_words as WW      # the Writer's launch words for two places on this page: their own switch and hash
+import elopements_air as A   # the Amangiri pass: cuts only, its own switch and hash; off, nothing of it runs
 
 # In the private preview only, a line that is his to confirm carries a small mark; an approved build prints none.
 _MARK = {'confirm': 'HIS TO CONFIRM', 'counsel-confirm': "COUNSEL'S LINE, HIS TO CONFIRM"}
@@ -401,6 +403,8 @@ def page_elopements():
     if L.on():
         data['offers'] = ladder_schema_offers()
         data['description'] = PACKAGES_LEAD + ' ' + L.fill(L.WORDS['under_cards'][0])
+    if A.on():
+        data['description'] = A.apply_plain(data['description'])
     head = B.set_schema(head, data)
     if L.PREVIEW:
         head = head.replace('</head>', '  <meta name="robots" content="noindex, nofollow, noarchive">\n</head>', 1)
@@ -612,6 +616,10 @@ def page_elopements():
       <p>Loxley Forest is a luxury treehouse accommodation where couples celebrate life's most meaningful moments: elopements, anniversaries, proposals, and intimate family gatherings, surrounded by 42 acres of mountain forest, 60 feet in the air. Our elopement experience add-ons transform your treehouse stay into something sacred. Simple. Beautiful. Intentional.</p>
     </section>
 '''
+    if A.on():
+        body = A.apply(body)
+    if WW.on():
+        body = WW.apply_elopements(body)
     return 'elopements.html', head, gtm, body, '/book', False
 
 
@@ -626,6 +634,8 @@ print(f"not-included line sha256 {_hashlib.sha256(NOT_INCLUDED.encode('utf-8')).
 
 print(L.state())
 L.guard()
+print(A.state())
+print(WW.state())
 PAGES = [page_elopements]
 
 
@@ -732,4 +742,4 @@ CSS = '''
 
 .lf-el-legal { background: var(--parchment); padding: 0 var(--pad-x) 64px; }
 .lf-el-legal p { max-width: 46rem; margin: 0 auto; padding-top: 28px; border-top: 1px solid rgba(61, 50, 40, 0.16); text-align: center; font-size: 0.95rem; line-height: 1.6; color: var(--stone); }
-'''
+''' + (A.CSS if A.on() else '')

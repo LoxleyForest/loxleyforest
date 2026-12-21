@@ -170,6 +170,10 @@ def words_block():
         # The 2027 ladder, STAGED (W5): the note that The Falls opens in October 2027 is cut whole. The approved words
         # and their hash above are untouched; this page only stops saying the one sentence.
         data['yd_falls_note'] = ''
+    if el is not None and el.WW.on():
+        # The Writer's headline for /your-day (writer_words.py, its own switch and hash). The approved words and their
+        # hash above are untouched; the page is only given the new headline to print. It is /your-day's alone.
+        data['yd_h1'] = el.WW.headline()
     body = json.dumps(data, ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
     return f'<script type="application/json" id="lf-offer-words">{body}</script>'
 
