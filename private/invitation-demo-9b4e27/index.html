@@ -446,7 +446,13 @@
   function readInvite(token, checkIn) {
     say(w('loading'));
     if (DEMO) { render('invite', token, checkIn ? shifted(DEMO, checkIn, DEMO.open_dates) : DEMO); return; }
-    G.api(API, '/v1/invitation?token=' + encodeURIComponent(token) + (checkIn ? '&check_in=' + encodeURIComponent(checkIn) : ''), null, 20000)
+    // The house's own look at a couple's page (the Chief's route of 2026-12-19; the engine counts the days a couple's page
+    // is opened, forge/page-opens): when this browser carries the house's mark (lf_house, kept by the funnel script: set by ?house=1
+    // on any page, cleared by ?house=0) the read says house=1, as every funnel step does, and the engine keeps it apart
+    // from the couple's own opens. A couple's browser never has the mark, and their read is exactly as before.
+    var house = false;
+    try { house = localStorage.getItem('lf_house') === '1'; } catch (e) {}
+    G.api(API, '/v1/invitation?token=' + encodeURIComponent(token) + (checkIn ? '&check_in=' + encodeURIComponent(checkIn) : '') + (house ? '&house=1' : ''), null, 20000)
       .then(function (o) {
         if (o && o.words && typeof o.words === 'object') engineWords = o.words;
         if (o.status && o.status !== 'open') return ended();

@@ -71,14 +71,6 @@
         ]
       },
       {
-        "q": "How many people can be on the bridge?",
-        "a": "The bridge is rated for eight people at one time, everyone counted: on the bridge that is the two of you, your officiant, and up to five more, your photographer among them.",
-        "sources": [
-          "loxleyforest/scripts/site/pages/elopements.py:55",
-          "loxley-rescue/canon/agreements/elopement-hosting.md:23"
-        ]
-      },
-      {
         "q": "What should we bring?",
         "a": "Comfortable shoes for the trails. Layers, because mountain weather changes. Groceries if you plan to cook, and ice for the cooler. A book you've been meaning to read.",
         "sources": [
@@ -450,13 +442,6 @@
         "a": "Children are welcome. The treehouse sleeps 4 comfortably, and up to 6 guests in all. No smoking.",
         "sources": [
           "loxleyforest/scripts/site/pages/faq.py:26-27"
-        ]
-      },
-      {
-        "q": "How many people can be on the bridge?",
-        "a": "It is rated for eight people at one time, everyone counted, your officiant and photographer too.",
-        "sources": [
-          "loxley-rescue/canon/agreements/elopement-hosting.md:23"
         ]
       },
       {
