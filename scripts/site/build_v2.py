@@ -621,7 +621,7 @@ def treehouse_two(photo=('img_2546', 'A treehouse deck with chairs above the for
 INCLUDED = '''          <ul class="lf-acorns lf-rise">
             <li>A queen bed framed by panoramic windows</li>
             <li>A private deck above the forest floor</li>
-            <li><b>Fire &amp; Flour:</b> fresh dough and a wood-fired oven on your sky deck</li>
+            <li><b>Fire &amp; Flour:</b> fresh dough and a stone-fired oven on your sky deck</li>
             <li>A pop-up projector for cinema night in the canopy</li>
             <li>A fire pit on the forest floor</li>
             <li>Heated for the cold seasons, with windows that open to the forest in summer</li>
@@ -673,7 +673,7 @@ def feature(name, value=True):
 TREEHOUSE_FEATURES = [feature(n) for n in (
     'Sixty feet up in the forest canopy', 'A hundred-foot suspended rope bridge to the door',
     'A queen bed framed by panoramic windows', 'Full bathroom', 'A private deck above the forest floor',
-    'A wood-fired pizza oven on the sky deck, with fresh dough', 'A fire pit on the forest floor',
+    'A stone-fired pizza oven on the sky deck, with fresh dough', 'A fire pit on the forest floor',
     'Heated for the cold seasons', 'A kitchen', 'WiFi', 'A pop-up projector for cinema night',
     '42 acres of cove forest to explore', 'Children welcome', 'Dogs welcome, up to two')] + [feature('Television', False)]
 
@@ -703,7 +703,7 @@ def schema_treehouse():
         'name': 'The treehouse at Loxley Forest', 'url': SITE + '/treehouses',
         'description': ('A hand-built treehouse with a canvas peak, sixty feet up in living oaks, reached by a hundred-foot '
                         'suspended rope bridge strung with small warm lights. A queen bed framed by panoramic windows, a full '
-                        'bathroom, a private deck and a wood-fired pizza oven on the sky deck. Sleeps 4 comfortably, up to 6 '
+                        'bathroom, a private deck and a stone-fired pizza oven on the sky deck. Sleeps 4 comfortably, up to 6 '
                         'guests in all. Children and up to two well-behaved dogs are welcome. No smoking. Check-in from 3:00 PM, '
                         'check-out by 11:00 AM.'),
         'image': [SITE + '/images/v2/' + n + '.webp' for n in TREEHOUSE_PHOTOS[RA_PHOTOS]['schema']],
