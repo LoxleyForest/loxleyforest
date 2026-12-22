@@ -190,7 +190,7 @@ async function main() {
   async function open(srv, engine, hash) {
     const base = 'http://127.0.0.1:' + srv.address().port;
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    const rec = { checkouts: [], holds: [], mounts: 0 };
+    const rec = { checkouts: [], holds: [], offerHolds: [], offerReads: 0, booked: 0, mounts: 0 };
     await ctx.route('**/*', async (route) => {
       const req = route.request(), u = new URL(req.url());
       if (u.origin === base) return route.continue();
@@ -200,10 +200,13 @@ async function main() {
         if (req.method() === 'OPTIONS') return json({});
         let body = {}; try { body = JSON.parse(req.postData() || '{}'); } catch (e) {}
         if (u.pathname === '/v1/funnel') return json({ ok: true });
-        if (u.pathname === '/v1/offer') return json(engine.offer || { error: 'not found' }, engine.offer ? 200 : 404);
+        // engine.offers: one answer per read, the last one repeating (an offer read again after a hold or a refusal).
+        if (u.pathname === '/v1/offer') { rec.offerReads++; const o = engine.offers ? engine.offers[Math.min(rec.offerReads, engine.offers.length) - 1] : engine.offer; return json(o || { error: 'not found' }, o ? 200 : 404); }
+        if (u.pathname === '/v1/offer/hold') { rec.offerHolds.push(body); const a = engine.offerHold || { status: 404, body: { error: 'not found' } }; return json(a.body, a.status); }
+        if (u.pathname === '/v1/booked') { rec.booked++; return json(engine.booked || { error: 'not found' }, engine.booked ? 200 : 404); }
         if (u.pathname === '/v1/invitation') return json(engine.invite || { error: 'not found' }, engine.invite ? 200 : 404);
         if (u.pathname === '/v1/invitation/hold') { rec.holds.push(body); return json(engine.holdAnswer || { token: TOKEN }); }
-        if (u.pathname === '/v1/offer/checkout') { rec.checkouts.push(body); return json({ client_secret: 'cs_test_x' }); }
+        if (u.pathname === '/v1/offer/checkout') { rec.checkouts.push(body); const a = engine.checkout || { status: 200, body: { client_secret: 'cs_test_x' } }; return json(a.body, a.status); }
         return json({ error: 'not found' }, 404);
       }
       if (u.hostname === 'js.stripe.com') {
@@ -306,7 +309,8 @@ async function main() {
   console.log('ON: inside thirty days (staged terms on, the engine offers no retainer)');
   {
     // The engine's shape for such a day: the whole due at signing, no balance; its own figure for today when a hold was paid.
-    const whole = { modes: ['full'], retainer_cents: 0, balance_cents: 0, balance_due: null };
+    // (The engine still sends the 30% as retainer_cents inside thirty days, the agreement names it; no sentence here prints it.)
+    const whole = { modes: ['full'], retainer_cents: 148500, balance_cents: 0, balance_due: null };
     const o = offer(Object.assign({ staged_terms: TERMS, due_today_cents: 500200 }, whole));
     const { ctx, page, rec } = await open(on, { offer: o }, OFFER);
     const t = await bodyText(page), pair = merged(C.retainer_screen_inside_30);
@@ -336,6 +340,127 @@ async function main() {
     const subs = await inv.page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()));
     check(subs.indexOf(pair) >= 0 && !/Inside thirty days the whole of it/.test(await bodyText(inv.page)), 'the Invitation for such a day: its money line is the same pair, not the live "Inside thirty days the whole of it..."');
     await inv.ctx.close();
+  }
+
+  console.log('ON: the engine\'s 2027 checkout (its F16): the Hold step on a made offer, the rest on the held card, its refusals');
+  {
+    // The engine's own shape for a 2027 offer: one way to pay, hold {state, until, hours}, due_today_cents.
+    const o27 = (state, over) => offer(Object.assign({ staged_terms: TERMS, modes: ['deposit'], hold: { state: state, until: state === 'authorized' ? '2027-01-10T17:00:00+00:00' : null, hours: 48 } }, over || {}));
+    const sign = async (page) => { await page.fill('#eo-name', 'Ana Example'); await page.check('#eo-tick'); await page.click('#eo-paybtn'); await page.waitForTimeout(700); };
+    const QUESTIONS = /Questions\? Call or text Mick/;
+    for (const state of ['none', 'paying', 'failed', 'released']) {
+      const { ctx, page } = await open(on, { offer: o27(state) }, OFFER);
+      check((await T(page, '#eo-hold-h')) === 'Hold your date' && (await T(page, '.eo-hold')) === merged(C.hold_screen) && (await T(page, '#eo-holdbtn')) === 'Hold our date' && !(await page.$('#eo-paybtn')) && !(await page.$('#eo-tick')),
+        'a made offer, hold.state "' + state + '": the Hold step (the live heading and button, Counsel\'s hold pair) and no sign step');
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(on, { offer: o27('captured') }, OFFER);
+      const t = await bodyText(page);
+      check(QUESTIONS.test(t) && !(await page.$('#eo-paybtn')) && !(await page.$('#eo-holdbtn')), 'hold.state "captured" on an offer still open (it should never be; money is already taken): no pay button, no Hold, only the "Questions?" line');
+      await ctx.close();
+    }
+    {
+      const { ctx, page, rec } = await open(on, { offers: [o27('none'), o27('authorized')], offerHold: { status: 200, body: { client_secret: 'cs_test_hold', amount_cents: 75000, hours: 48, status: 'paying' } } }, OFFER);
+      await shot(page, 'offer-hold-step');
+      await page.click('#eo-holdbtn'); await page.waitForTimeout(700);
+      check(rec.offerHolds.length === 1 && rec.offerHolds[0].token === TOKEN && Object.keys(rec.offerHolds[0]).join() === 'token', 'Hold our date: POST /v1/offer/hold with the token and nothing else');
+      check((await T(page, '#eo-pay')) === 'stripe test mount' && rec.checkouts.length === 0, 'the engine\'s hold page opens in place; nothing is signed or charged');
+      await ctx.close();
+    }
+    {
+      const { ctx, page, rec } = await open(on, { offers: [o27('none'), o27('authorized')], offerHold: { status: 200, body: { client_secret: null, amount_cents: 75000, hours: 48, status: 'authorized' } } }, OFFER);
+      await page.click('#eo-holdbtn'); await page.waitForTimeout(900);
+      check(rec.offerReads === 2 && !!(await page.$('#eo-paybtn')) && !(await page.$('#eo-holdbtn')) && rec.mounts === 0, 'the card is already held (no page to open): the offer is read again and shows the sign step');
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(on, { offer: o27('none'), offerHold: { status: 409, body: { error: 'hold_opening' } } }, OFFER);
+      await page.click('#eo-holdbtn'); await page.waitForTimeout(600);
+      const e = await T(page, '#eo-error');
+      check(/try again in a moment/.test(e) && (await page.evaluate(() => !document.getElementById('eo-holdbtn').disabled)), 'hold_opening: the live try-again line, and the button works again');
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(on, { offer: o27('none'), offerHold: { status: 503, body: { error: 'hold_unavailable' } } }, OFFER);
+      await page.click('#eo-holdbtn'); await page.waitForTimeout(600);
+      check(/try again in a moment/.test(await T(page, '#eo-error')), 'hold_unavailable: the live try-again line');
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(on, { offer: o27('none'), offerHold: { status: 409, body: { error: 'rest_page_open' } } }, OFFER);
+      await page.click('#eo-holdbtn'); await page.waitForTimeout(600);
+      const e = await T(page, '#eo-error');
+      check(QUESTIONS.test(e) && !/try again/.test(e) && (await page.evaluate(() => document.getElementById('eo-holdbtn').disabled)), 'rest_page_open: only the "Questions?" line, never "try again", and the button stays off (WORDS OWED for this code)');
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(on, { offer: o27('none'), offerHold: { status: 409, body: { error: 'offer_closed' } } }, OFFER);
+      await page.click('#eo-holdbtn'); await page.waitForTimeout(600);
+      check(!(await page.$('#eo-holdbtn')) && QUESTIONS.test(await bodyText(page)), 'offer_closed at the Hold: the live ended line');
+      await ctx.close();
+    }
+    {
+      // back from Stripe's hold page: /v1/booked says the card is held and names the offer
+      const { ctx, page, rec } = await open(on, { offer: o27('authorized'), booked: { kind: 'offer_hold', status: 'hold', offer_token: TOKEN, hold: { status: 'authorized', amount_cents: 75000, until: '2027-01-10T17:00:00+00:00' } } }, 'x');
+      await page.goto('http://127.0.0.1:' + on.address().port + '/elopement/offer?session_id=cs_test_back'); await page.waitForTimeout(1500);
+      check(rec.booked >= 1 && !!(await page.$('#eo-paybtn')) && !(await page.$('#eo-holdbtn')), 'back from the hold page: /v1/booked says "hold" with the offer\'s token, and the offer opens at its sign step');
+      await ctx.close();
+    }
+    {
+      const { ctx, page, rec } = await open(on, { booked: { kind: 'offer_hold' } }, 'x');
+      await page.goto('http://127.0.0.1:' + on.address().port + '/elopement/offer?session_id=cs_test_back'); await page.waitForTimeout(1500);
+      check(rec.booked >= 1 && /Something went wrong/.test(await bodyText(page)) && !(await page.$('#eo-paybtn')), 'back from a hold page still paying, lapsed or let go (no status, no token): the live failure line, nothing to sign');
+      await ctx.close();
+    }
+    {
+      const { ctx, page, rec } = await open(on, { offer: o27('authorized'), checkout: { status: 200, body: { client_secret: null, confirmed: true, stay: 7, total_cents: 575200, due_now_cents: 73500, later: [], manage_token: 'm' } } }, OFFER);
+      check((await T(page, 'label[for="eo-way-deposit"] .eo-way__label')) === C.retainer_label && !(await page.$('#eo-way-full')), 'held: the sign step, one way to pay, "' + C.retainer_label + '"');
+      await sign(page);
+      const t = await bodyText(page);
+      check(rec.checkouts.length === 1 && rec.mounts === 0 && /The date is yours\./.test(t) && !/Something went wrong/.test(t), 'THE REST WENT ON THE HELD CARD (client_secret null, confirmed true): the live "The date is yours." end; no card form is mounted and no failure is said');
+      await shot(page, 'rest-on-held-card');
+      await ctx.close();
+    }
+    {
+      const { ctx, page, rec } = await open(on, { offers: [o27('authorized'), o27('authorized', { clearing: true })], checkout: { status: 200, body: { client_secret: null, confirmed: false, stay: 7 } } }, OFFER);
+      await sign(page);
+      check(rec.offerReads === 2 && rec.mounts === 0 && !/The date is yours|Something went wrong/.test(await bodyText(page)), 'client_secret null and not confirmed: the offer is read again and the page says what the engine says; no card form, no "The date is yours"');
+      await ctx.close();
+    }
+    {
+      const { ctx, page, rec } = await open(on, { offer: o27('authorized'), checkout: { status: 200, body: { client_secret: 'cs_test_bank', confirmed: false } } }, OFFER);
+      await sign(page);
+      check((await T(page, '#eo-pay')) === 'stripe test mount', 'the bank wants the couple (a client_secret): the card step opens in place, as today');
+      await ctx.close();
+    }
+    for (const code of ['hold_needed', 'hold_changed']) {
+      const { ctx, page, rec } = await open(on, { offers: [o27('authorized'), o27(code === 'hold_needed' ? 'none' : 'released')], checkout: { status: 422, body: { error: code } } }, OFFER);
+      await sign(page); await page.waitForTimeout(300);
+      check(rec.offerReads === 2 && (await T(page, '#eo-holdbtn')) === 'Hold our date' && !(await page.$('#eo-paybtn')), code + ' at signing: the offer is read again and shows the Hold step');
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(on, { offer: o27('authorized'), checkout: { status: 402, body: { error: 'card_declined' } } }, OFFER);
+      await sign(page);
+      const e = await T(page, '#eo-error');
+      check(/try again in a moment/.test(e) && (await page.evaluate(() => !document.getElementById('eo-paybtn').disabled)), 'card_declined: the sign step stays with the live try-again line (WORDS OWED for this code)');
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(on, { offer: o27('authorized'), checkout: { status: 503, body: { error: 'payment_unanswered' } } }, OFFER);
+      await sign(page);
+      const t = await bodyText(page);
+      check(QUESTIONS.test(t) && !/try again|The date is yours/.test(t) && !(await page.$('#eo-paybtn')), 'payment_unanswered: THE PAY BUTTON IS GONE, nothing says "try again"; only the "Questions?" line (WORDS OWED for this code)');
+      await ctx.close();
+    }
+    {
+      // the Invitation's Hold when the card hold could not open: the offer page, with its own Hold step
+      const { ctx, page, rec } = await open(on, { invite: invitation({ staged_terms: TERMS }), offer: o27('none'), holdAnswer: { token: TOKEN, client_secret: null, hold: { client_secret: null, error: 'hold_unavailable' } } }, INV);
+      await page.click('#eo-askbtn'); await page.waitForTimeout(900);
+      check(rec.holds.length === 1 && rec.mounts === 0 && (await T(page, '#eo-holdbtn')) === 'Hold our date', 'the Invitation\'s Hold answered with no hold page: the made offer opens with its own Hold step');
+      await ctx.close();
+    }
   }
 
   console.log('ON: the hold step (the Invitation, the engine offering a hold on staged terms)');

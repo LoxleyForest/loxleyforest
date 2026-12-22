@@ -507,6 +507,47 @@
       return;
     }
 
+    // Staged (the engine's F16): a made offer whose $750 is not yet held on a card (hold.state none, paying,
+    // failed or released) shows the Hold step in place of the sign step: the live heading and button, Counsel's
+    // hold pair, then Stripe's page for the hold, mounted in place. Back from Stripe, /v1/booked says "hold" and
+    // the offer is read again, held, with the sign step.
+    var hs = terms && o.hold && typeof o.hold.state === 'string' ? o.hold.state : null;
+    // "captured" on an offer still open should never be (the Forge, 2026-12-22: the $750 is taken only after the
+    // rest is paid, and then the offer is booked). If it ever is, money is already taken: no pay button, no Hold;
+    // the page says only its "Questions?" line.
+    if (hs === 'captured') { say([w('questions')]); return; }
+    if (hs && hs !== 'authorized') {
+      var hErr = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
+      var hBtn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-holdbtn', text: w('hold_button') });
+      var hFoot = part('eo-hold-h', w('hold_h'), [el('p', { 'class': 'eo-hold' }, rich(H.hold_screen, o))]);
+      var hAct = el('section', { 'class': 'eo-part eo-sign', 'aria-label': hBtn.textContent }, [hErr, hBtn]);
+      var hPay = el('div', { 'class': 'eo-pay', id: 'eo-pay', tabindex: '-1' });
+      show(common.concat([openDatesBlock(o, 'offer', token), hFoot, hAct, hPay, call]));
+      hBtn.addEventListener('click', function () {
+        hErr.textContent = '';
+        hBtn.disabled = true;
+        G.api(API, '/v1/offer/hold', { token: token }, 30000).then(function (r) {
+          if (r && r.client_secret) {
+            [hFoot, hAct].forEach(function (n) { n.hidden = true; });
+            return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
+              hPay.focus({ preventScroll: true }); hPay.scrollIntoView({ block: 'start' });
+            });
+          }
+          // No page to open: the card is already held (or the engine says so), so the offer is read again.
+          return load(token);
+        }).catch(function (e) {
+          var code = e && e.body && e.body.error;
+          if (code === 'offer_closed' || (e && e.status === 404)) return ended();
+          // rest_page_open: a payment page for this stay is still open, so pressing again cannot help yet.
+          // No sentence is written here for it: the button stays off and the page says only its "Questions?" line.
+          if (code === 'rest_page_open') { hErr.textContent = w('questions'); return; }
+          hBtn.disabled = false;
+          hErr.textContent = [w('failure'), w('questions')].join(' ');
+        });
+      });
+      return;
+    }
+
     // A made offer: the ways to pay, the agreement, the signature, the payment.
     var payBtn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-paybtn' });
     function label() { vars.today_amount = today(); payBtn.textContent = w('pay'); }
@@ -560,6 +601,10 @@
         agreement_version: o.agreement.version, choices: answers };
       if (offerSms) Object.assign(sent, offerSms.read());
       G.api(API, '/v1/offer/checkout', sent, 30000).then(function (r) {
+        // Staged (the engine's F16): the rest went on the card already held. Booked: the live end. Not yet
+        // booked and no page to open: the offer is read again and says where it stands. Never a card form
+        // mounted on nothing.
+        if (terms && r && !r.client_secret) return r.confirmed === true ? done('thanks') : load(token);
         [ways, agreement, sign].forEach(function (n) { n.hidden = true; });
         return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
           pay.focus({ preventScroll: true });
@@ -572,6 +617,12 @@
         if (code === 'payment_clearing') return done('clearing');
         if (code === 'offer_closed' || (e && e.status === 404)) return ended();
         if (code === 'agreement_changed') return load(token);
+        // Staged (the engine's F16). The card is not held, or its hold no longer fits today's money: the offer
+        // is read again and shows the Hold step. We do not know whether the charge went through: the couple must
+        // not pay again, so the sign step is taken away and the page says only its "Questions?" line (no
+        // sentence is written here; the words for it are Counsel's or the Writer's to come).
+        if (terms && (code === 'hold_needed' || code === 'hold_changed')) return load(token);
+        if (terms && code === 'payment_unanswered') { say([w('questions')]); return; }
         error.textContent = [w('failure'), w('questions')].join(' ');
       });
     });
