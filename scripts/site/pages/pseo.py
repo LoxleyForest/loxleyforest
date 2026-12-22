@@ -614,7 +614,9 @@ def rendered_rules(p, page):
     door = '/success-elopement' if p['form'] == 'elopement' else '/success'
     if f'<input type="hidden" name="page" value="/{p["slug"]}">' not in page or f'action="{door}.html"' not in page:
         out.append(('render', f'as written, lacks its form posting to {door} with the hidden page field'))
-    rest = re.sub(r'<li class="ps-fact">.*?</li>|<figure class="ps-quote">.*?</figure>', ' ', page, flags=re.S)
+    # The text opt-in box (checkout_hold.py, staged, only with its switch) rides in the lifted form. Its disclosure is
+    # Counsel's, read under its own hash, and its "Message and data rates may apply." is no price of ours.
+    rest = re.sub(r'<li class="ps-fact">.*?</li>|<figure class="ps-quote">.*?</figure>|<div class="lf-sms">.*?</div>', ' ', page, flags=re.S)
     for c, m in text_rules(visible(rest)):
         if c != 'schema':   # markup is the page itself here; the copy was read for it before
             out.append((c, f'as written, {m}'))

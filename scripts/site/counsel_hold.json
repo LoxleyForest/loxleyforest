@@ -1,0 +1,38 @@
+{
+  "status": "PROPOSED. Every money sentence here is copied by script, byte for byte, from the Forge's staged blocks (loxley-rescue dark/ladder-2027, canon/agreements/PROPOSED-elopement-hosting-2027-payment.md: payment, hold-screen, retainer-screen, retainer-screen-inside-30; and canon/agreements/PROPOSED-checkout-2027-screen-lines.md: payment_unanswered, card_declined, rest_page_open), never retyped and never taken from a memo. They are Counsel's card sentences of 2026-12-22 (chief docs/briefs/2026-12-22-counsel-card-sentences.md) and the Writer's three screen lines after Counsel's read (chief docs/briefs/2026-12-22-writer-checkout-screen-lines.md). agreement_paragraph_previous is the paragraph as staged on Dec 21, kept only so the check can tell \"the Forge has not pushed its restage yet\" from a real difference. The text-box and privacy words are Counsel's first memo's (chief docs/briefs/2026-12-21-counsel-deposit-texts-alcohol.md, section 2), unchanged. Nothing here is live.",
+  "numbers": {
+    "hold_cents": 75000,
+    "hold_hours": 48,
+    "deposit_pct": 30,
+    "balance_days_before": 30
+  },
+  "agreement_paragraph": "A $750 hold on your card keeps your dates for 48 hours. If you do not sign and pay within 48 hours, we release the hold and the dates, and you owe nothing. When you sign, the $750 becomes part of your retainer and we charge the rest, {{retainer_rest}}, to that card or one you give us then. Your non-refundable retainer is **{{retainer_amount}}**, 30% of your package price before taxes and fees. You authorize us to charge the balance of **{{balance_amount}}**, with all taxes and fees, to the card that paid the rest, thirty days before you arrive, on {{balance_due_date}}. If that charge does not go through, we will tell you that day and try again; if it has not gone through within seven days, we may release your dates and keep the retainer.",
+  "hold_screen": [
+    "We hold $750 on your card to keep your dates for 48 hours.",
+    "Nothing is charged until you sign and pay your retainer, and the $750 goes toward it.",
+    "Otherwise, at 48 hours, we release the hold and the dates."
+  ],
+  "retainer_screen": [
+    "Your $750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees.",
+    "The balance, with all taxes and fees, goes on the card that pays the rest of your retainer, thirty days before you arrive."
+  ],
+  "retainer_screen_inside_30": [
+    "Your $750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged today.",
+    "30% of the package price before taxes and fees is your non-refundable retainer."
+  ],
+  "line_payment_unanswered": "We're confirming your payment now. The $750 already on your card is part of it, not a second charge. There's nothing you need to do, and a second try to pay is stopped. You can close this page. If it goes through, your confirmation comes by email; if it doesn't, nothing is charged and you can sign and pay again here.",
+  "line_card_declined": "That payment didn't go through, so nothing was charged. The $750 hold on your card is still in place, and your date is still held for now. You can try again right away, with the same card or another.",
+  "line_rest_page_open": "A payment page for your date is already open, in another tab or on another device. It's best to finish there. If you've lost it, it closes on its own and you can try again here in a little while.",
+  "retainer_label": "Retainer deposit (non-refundable)",
+  "sms_a_box": "Text me about my inquiry and booking.",
+  "sms_a_disclosure": "Loxley Forest will text you about your inquiry and stay: replies, booking details and arrival notes. Message frequency varies. Message and data rates may apply. Reply STOP to stop, HELP for help. Not required to book. Privacy · Terms",
+  "sms_b_box": "Also text me occasional offers.",
+  "sms_b_disclosure": "By checking this box, you agree Loxley Forest may send you marketing texts about open dates and offers, using automated technology. Up to 4 messages a month. Message and data rates may apply. Reply STOP to stop, HELP for help. Agreeing is not a condition of any purchase. Privacy · Terms",
+  "privacy": "Text messages. If you tick a box to get texts from us, we use your mobile number only for the texts you chose. We do not share mobile numbers or text message consent with third parties or affiliates for marketing or promotional purposes.",
+  "terms": "Loxley Forest texts only people who tick a box, about their inquiry or stay. Message frequency varies. Message and data rates may apply. Reply HELP for help, STOP to stop. Carriers are not liable for delayed or undelivered messages.",
+  "agreement_paragraph_previous": "A $750 hold on your card keeps your dates for 48 hours. If you do not sign within 48 hours, we release the hold and the dates, and you owe nothing. When you sign, the $750 becomes part of your retainer and we charge the rest, {{retainer_rest}}, to the same card. Your non-refundable retainer is **{{retainer_amount}}**, 30% of your package price before taxes and fees. You authorize us to charge the balance of **{{balance_amount}}**, with all taxes and fees, to that card thirty days before you arrive, on {{balance_due_date}}. If that charge does not go through, we will tell you that day and try again; if it has not gone through within seven days, we may release your dates and keep the retainer.",
+  "opening_hold": "When it reads right, hold the date at the bottom, and the next step makes it yours.",
+  "opening_was": "When it reads right, sign at the bottom, and the date is yours.",
+  "day_page": "A $750 hold on your card keeps your dates for 48 hours. When you sign, it becomes part of your non-refundable retainer, 30% of the package price before taxes and fees, and the balance, with all taxes and fees, is charged thirty days before you arrive.",
+  "day_page_inside_30": "A $750 hold on your card keeps your dates for 48 hours. When you sign, the $750 goes toward your total and the rest, with all taxes and fees, is paid then; 30% of the package price before taxes and fees is your non-refundable retainer."
+}
