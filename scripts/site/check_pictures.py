@@ -29,7 +29,9 @@ check(set(PX.PICK) == set(PX.OPTION_B) and all(v in ('A', 'B') for v in PX.PICK.
 for slot, (new, alt) in list(PX.OPTION_C.items()) + [('slot 4, frame ' + k, v) for k, v in PX.COUPLE_FRAMES.items()]:
     check(os.path.exists(os.path.join(ROOT, 'images', 'v2', f'{new}-800.webp')) and new.startswith('ap-dec12-') and len(alt) > 30 and not re.search(r'[A-Z][a-z]+ and [A-Z][a-z]+|\b(Mr|Mrs|bride|groom|Dahlonega|Atlanta)\b', alt),
           f'{slot} ({new}): the file is in images/v2/, and neither its name nor its alt carries a person\'s name or a town')
-check(PX.CREDIT.endswith('Amber Palmer') and PX.COUPLE is None and all(v in 'ABC' for v in PX.PICK.values()), 'the photographer\'s credit is "' + PX.CREDIT + '"; no couple\'s frame is staged until he picks')
+check(PX.CREDIT.endswith('Amber Palmer') and all(v in 'ABC' for v in PX.PICK.values()), 'the photographer\'s credit is "' + PX.CREDIT + '"')
+check((PX.PICK['elopements-fire-circle'], PX.PICK['offer-fire-circle'], PX.PICK['elopements-rope-bridge'], PX.COUPLE) == ('A', 'B', 'B', '2') and PX.sha256() == 'b42239eeab6b8e05cc26f63e21976c4c8de5a73d48ef85e9402b0e7855451d3d',
+      'HIS PICKS of Dec 22 are the ones staged (A, B, B, frame 2), and they hash to b42239ee..., the hash printed for that pick before it was set')
 names = run('git', 'ls-files', cwd=ROOT).stdout
 check(not re.search(r'officiant|vows-kiss', names, re.I), 'the frame with the officiant behind the couple is in no file of the repo')
 hashes = {}
@@ -59,7 +61,16 @@ with tempfile.TemporaryDirectory() as tmp:
         check(len(sp) == 3 and bridge[0] in sp[0] and bridge[1] in sp[0] and 'eq3a0154' not in sp[0], '/elopements, the Rope Bridge card: the picked picture and its alt; the old picture is gone from the card')
         check(fire_card[0] in sp[1] and fire_card[1] in sp[1] and 'img_1717' not in sp[1], '/elopements, the Fire Circle card: the lantern-lit circle and its alt; the old fire pit is gone from the card')
         check('img_2546' in sp[2], 'the Sky Deck card is untouched')
-        strip = lambda t: re.sub(r'<figure class="lf-space[^"]*">.*?</figure>', '', t, flags=re.S)
+        couple = PX.COUPLE_FRAMES[PX.COUPLE] if PX.COUPLE else None
+        cf = re.findall(r'<figure class="lf-el-couple[^"]*">.*?</figure>', on['elopements.html'], flags=re.S)
+        if couple:
+            coda = on['elopements.html'].find('Wake up married in the sky.'); three = on['elopements.html'].find('class="lf-spaces"')
+            check(len(cf) == 1 and couple[0] in cf[0] and couple[1] in cf[0] and PX.CREDIT in cf[0] and coda < on['elopements.html'].find(cf[0]) < three,
+                  '/elopements, the couple\'s picture (frame %s): one figure at the foot of "The aisle", above the three ceremony cards, with its alt and "%s" under it' % (PX.COUPLE, PX.CREDIT))
+            check(not re.search(r'officiant-behind|vows-kiss', on['elopements.html'], re.I) and on['elopements.html'].count(PX.CREDIT) == 1 + sum(1 for s in PX.OPTION_C if PX.PICK.get(s) == 'C'), 'the credit shows once for each of her frames in use, and the frame with the officiant is nowhere')
+        else:
+            check(cf == [], 'no couple\'s picture is staged')
+        strip = lambda t: re.sub(r'\s*<figure class="(?:lf-space|lf-el-couple)[^"]*">.*?</figure>', '', t, flags=re.S)
         check(strip(on['elopements.html']).replace('<!-- preview -->', '') == strip(off['elopements.html']) or len(strip(on['elopements.html'])) == len(strip(off['elopements.html'])), 'nothing else on /elopements differs: every word, the hero and the cards\' captions are main\'s')
         words = lambda fig: re.sub(r'<(img|source|picture|/picture)[^>]*>', '', fig)
         check([words(f) for f in sp] == [words(f) for f in figures(off['elopements.html'], 'lf-space')], 'each card\'s title, caption and note are main\'s to the letter')

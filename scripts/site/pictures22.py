@@ -53,7 +53,9 @@ EAGER = True   # the "Where it happens" set loads at once (on the same switch)
 # HIS PICK, A or B, for the two Fire Circle slots (the Chief, Dec 22: the lit wreath reads as the holidays, and he
 # said to skip Christmas-specific frames for evergreen slots). A is the frame in SWAPS above; B is below. The pick
 # is inside the hash: a changed pick is a new hash.
-PICK = {'elopements-fire-circle': 'A', 'offer-fire-circle': 'A', 'elopements-rope-bridge': 'A'}
+# HIS PICKS (Mick, 2026-12-22, 6:51 PM, by the Chief): "Fire Circle card: A", "\"Where it happens\" set: B",
+# "Rope Bridge card: B (dusk, lights and the tent)", "Couple frame: 2 (the kiss at the circle)".
+PICK = {'elopements-fire-circle': 'A', 'offer-fire-circle': 'B', 'elopements-rope-bridge': 'B'}
 if PREVIEW and os.environ.get('LF_PREVIEW_PICK'):   # a private preview of another pick, e.g. LF_PREVIEW_PICK=BBA: the Fire Circle card, the set's Fire Circle, the Rope Bridge card
     _p = os.environ['LF_PREVIEW_PICK']
     assert len(_p) in (3, 4) and set(_p[:3]) <= set('ABC') and _p[1] != 'C' and _p[3:] in ('', '-', '2', '3', '4'), 'LF_PREVIEW_PICK: three letters (A, B or C; the set\'s is A or B), then the couple\'s frame (2, 3, 4) or nothing'
@@ -77,7 +79,7 @@ OPTION_C = {
 # SLOT 4, the couple: one picture, 600 wide, at the foot of "The aisle" on /elopements, under "Then stay the night.
 # Wake up married in the sky." and above "Three ways to say forever" (the seat's proposal; where it sits is his).
 # None staged until he picks a frame. A frame serves one place: the same frame may not be a card's C and slot 4.
-COUPLE = globals().get('_COUPLE_PREVIEW')            # None, or '2', '3', '4'
+COUPLE = globals().get('_COUPLE_PREVIEW', '2')       # his pick: frame 2, the kiss at the circle (None, '2', '3' or '4'; a preview may name another)
 COUPLE_FRAMES = {
     '2': ('ap-dec12-fire-circle', OPTION_C['elopements-fire-circle'][1]),
     '3': ('ap-dec12-bridge-end', 'A couple at the end of the rope bridge, holding a bouquet, the forest behind them'),
@@ -103,7 +105,7 @@ HIS_TO_RULE = [
     'Every alt here is the seat\'s own sentence, and so is the label "Photograph:" before the photographer\'s name. Strike or change any; the hash moves.',
     'THE DEC 12 FRAMES show the couple\'s faces. Their written yes for website use is his word of Dec 22. The officiant stands behind them in the kiss at the vows (frame 01), a third person with no yes on record: that frame is NOT used. The bouquet is the florist\'s work (his rule of Dec 17: paid vendor work in a frame needs nobody\'s yes).',
     'THE ROPE BRIDGE CARD, A OR B: his dressed aisle by day, or the lit bridge at dusk. THE ROOM: nothing in either shoot beats the frame staged (the plain room by day, the summer shoot\'s strongest interior); every interior in the fall shoot is dressed for Christmas, and two show a hand. Its one near equal is the same room at golden hour, which is already the home page\'s room picture.',
-    'THE FIRE CIRCLE, A OR B, in both places above. The Chief\'s read: the wreath lit with small lights reads as the holidays, and he said to skip Christmas-specific frames for evergreen slots. The hash printed here is for the picks staged now (A everywhere); each other pick has its own hash, which the seat sends the hour he picks.',
+    'HIS PICKS ARE STAGED (Dec 22): the Fire Circle card keeps A (the whole circle at dusk, the wreath lit), the "Where it happens" set takes B (three lanterns close), the Rope Bridge card takes B (the lit bridge at dusk and the treehouse), and the couple\'s picture is frame 2. A changed pick is a new hash; `pictures22.py --hashes` prints every one.',
     'The old fire pit picture (img_1717) also stands on /experiences (chapter five, Fireside Cooking), /gallery and two landing-page blocks. Those are stay pages, where a dressed frame may not go (his rule), so they are NOT touched here; what they carry instead is his to say.',
     'The narrow room picture (ra-room) also stands on the home page\'s stay block (build_v2.py line 928). Not touched here: it is not an elopement slot and was not named.',
     'The bridge card\'s new picture is tall (3 by 4); the card crops it as it crops every picture there.',
@@ -165,8 +167,10 @@ def eager():
 def hash_page():
     L = ['# The quick picture swaps of Dec 22 · the one hash page · for Mick\'s own yes', '',
          f'Branch dark/pictures. Nothing here is live. **The hash: `{sha256()}`.** One word strikes any swap.', '',
-         'Four pictures change, on elopement pages only, and the four photographs under "Where it happens" load at once so no blank block shows. '
-         'Every frame is yours or cleared, and none holds a person. No sentence a visitor reads changes; each picture\'s alt (the sentence a screen reader says) is below.', '']
+         'YOUR PICKS of Dec 22 are staged: Fire Circle card A, "Where it happens" set B, Rope Bridge card B, couple frame 2. The hash above is for exactly these.', '',
+         'Four pictures change and one is added, on elopement pages only, and the four photographs under "Where it happens" load at once so no blank block shows. '
+         'Every frame is yours or cleared. One holds people: the Dec 12 couple, in the added picture, with the photographer\'s credit under it; their written yes for website use is your word of Dec 22, and no name of theirs is anywhere. '
+         'The one sentence a visitor reads that is new is that credit, "' + CREDIT + '"; each picture\'s alt (the sentence a screen reader says) is below.', '']
     for slot, (where, old, new, alt) in SWAPS.items():
         L += [f'## {where}', '', f'- today: `images/v2/{old}-800.webp`']
         if slot in OPTION_B:
@@ -180,7 +184,7 @@ def hash_page():
             L += [f'- HIS PICK. {OPTION_NOTES[slot]}', f'- side by side: `tmp/pictures/{slot}-options.png` in the worktree', '']
         else:
             L += [f'- staged: `images/v2/{new}-800.webp`', f'- its alt: "{alt}"   ← THE SEAT\'S SENTENCE, his to confirm', '']
-    L += ['## Slot 4, the couple: a new picture on /elopements, none staged until he picks', '',
+    L += ['## Slot 4, the couple: a new picture on /elopements (your pick: frame ' + str(COUPLE) + ')', '',
           'Where (the seat\'s proposal): at the foot of "The aisle", under "Then stay the night. Wake up married in the sky." and above "Three ways to say forever", one picture 600 wide, with "' + CREDIT + '" under it.', '']
     L += [f'- **frame {k}**{" (staged now)" if COUPLE == k else ""}: `images/v2/{n}-800.webp`, its alt: "{a}"   ← THE SEAT\'S SENTENCE, his to confirm' for k, (n, a) in COUPLE_FRAMES.items()]
     L += ['- The pixels: her files here are small copies, 1,206 across. That holds for one picture 600 wide and for a card; on a sharp desk screen a card\'s tall cut of a wide frame is a little soft (about 600 of her pixels across a card 380 wide). Not enough for the page\'s top.',
