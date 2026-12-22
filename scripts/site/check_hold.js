@@ -99,9 +99,17 @@ async function main() {
   check(C.retainer_screen.length === 2 && C.retainer_screen_inside_30.length === 2 && /^Your \$750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees\.$/.test(C.retainer_screen[0]) && /is your non-refundable retainer\.$/.test(C.retainer_screen_inside_30[1]),
     'each retainer screen is a pair: the $750 applied, 30% of the package price before taxes and fees named as the non-refundable part');
   check(C.retainer_label === 'Retainer deposit (non-refundable)', 'the label is "Retainer deposit (non-refundable)"');
+  {
+    const chief = path.join(ROOT, '..', 'chief', 'docs', 'log.md');
+    if (fs.existsSync(chief)) check(fs.readFileSync(chief, 'utf8').indexOf('"' + C.opening_hold + '"') >= 0, 'the opening\'s new last sentence is the Writer\'s as the Chief recorded it, letter for letter');
+    else note('the Chief\'s log is not on this machine; the opening\'s sentence stands unchecked against it');
+    const own = /'opening': \(([\s\S]*?)\),\n/.exec(fs.readFileSync(path.join(__dirname, 'pages', 'offer.py'), 'utf8'));
+    const live = own ? own[1].split('\n').map((l) => l.trim().replace(/^'|'$/g, '')).join('').replace(/\\'/g, "'") : '';
+    check(live.slice(-C.opening_was.length) === C.opening_was, 'the page\'s live opening still ends with the sentence this one replaces ("' + C.opening_was + '")');
+  }
   check(!/nothing is charged today/i.test(JSON.stringify(C)) && !/nothing is charged today/i.test(fs.readFileSync(path.join(__dirname, 'checkout_hold.py'), 'utf8').split('POLISH_WORDS = {')[1].split('}')[0]),
     'no staged word says "Nothing is charged today" (Counsel, Dec 22: false for a couple who signs the same day)');
-  const all3 = [C.agreement_paragraph, C.hold_screen.join(' '), C.retainer_screen.join(' '), C.retainer_screen_inside_30.join(' ')].join(' ');
+  const all3 = [C.agreement_paragraph, C.hold_screen.join(' '), C.retainer_screen.join(' '), C.retainer_screen_inside_30.join(' '), C.day_page, C.day_page_inside_30].join(' ');
   check(!/\$\d/.test(all3.replace(/\$750/g, '')) && all3.indexOf(N.hold_hours + ' hours') > 0 && all3.indexOf(N.deposit_pct + '% of') > 0 && /thirty days before you arrive/.test(all3) && N.hold_cents === 75000 && N.balance_days_before === 30,
     'the only numbers the sentences name are $750, 48 hours, 30% and thirty days: the ones the page checks the engine against');
   // The Forge's staged agreement (loxley-rescue dark/ladder-2027, pushed or still only on this machine): Counsel's
@@ -121,7 +129,7 @@ async function main() {
     else if (theirs === C.agreement_paragraph_previous) check(false, 'THE FORGE\'S RESTAGE IS NOT ON ' + ref + ' YET (at ' + at + '): its payment paragraph is still the one staged on Dec 21. Do not commit or call a hash final until it is pushed.');
     else check(false, 'the Forge\'s staged payment paragraph (' + ref + ' at ' + at + ') is neither Counsel\'s card-sentence draft nor the one before it: settle it with the Chief before either side moves');
     // The Forge's restage of 2026-12-21 gives the two screens their own marked blocks (hold-screen, retainer-screen).
-    for (const [name, mine] of [['hold-screen', C.hold_screen.join(' ')], ['retainer-screen', C.retainer_screen.join(' ')], ['retainer-screen-inside-30', C.retainer_screen_inside_30.join(' ')]]) {
+    for (const [name, mine] of [['hold-screen', C.hold_screen.join(' ')], ['retainer-screen', C.retainer_screen.join(' ')], ['retainer-screen-inside-30', C.retainer_screen_inside_30.join(' ')], ['day-page', C.day_page], ['day-page-inside-30', C.day_page_inside_30]]) {
       const b = new RegExp('<!-- ' + name + ':begin -->\\n([\\s\\S]*?)\\n<!-- ' + name + ':end -->').exec(forge);
       if (b) check(b[1].trim() === mine, 'and its ' + name + ' block equals the pair printed here to the letter');
       else note('the Forge\'s staged agreement (' + ref + ' at ' + at + ') has no ' + name + ' block yet; the screen\'s pair is compared with it the day it has');
@@ -211,6 +219,8 @@ async function main() {
         // engine.offers: one answer per read, the last one repeating (an offer read again after a hold or a refusal).
         if (u.pathname === '/v1/offer') { rec.offerReads++; const o = engine.offers ? engine.offers[Math.min(rec.offerReads, engine.offers.length) - 1] : engine.offer; return json(o || { error: 'not found' }, o ? 200 : 404); }
         if (u.pathname === '/v1/offer/hold') { rec.offerHolds.push(body); const a = engine.offerHold || { status: 404, body: { error: 'not found' } }; return json(a.body, a.status); }
+        if (/^\/v1\/(your-day|ladder)\/dates$/.test(u.pathname)) return json({ package: 'x', dates: [{ check_in: '2027-02-12', check_out: '2027-02-14' }, { check_in: '2027-02-19', check_out: '2027-02-21' }] });
+        if (u.pathname === '/v1/your-day') return json(engine.day || { error: 'not found' }, engine.day ? 200 : 404);
         if (u.pathname === '/v1/booked') { rec.booked++; return json(engine.booked || { error: 'not found' }, engine.booked ? 200 : 404); }
         if (u.pathname === '/v1/invitation') return json(engine.invite || { error: 'not found' }, engine.invite ? 200 : 404);
         if (u.pathname === '/v1/invitation/hold') { rec.holds.push(body); return json(engine.holdAnswer || { token: TOKEN }); }
@@ -344,9 +354,9 @@ async function main() {
     const l4 = await T(four.page, 'label[for="eo-way-full"] .eo-way__line');
     check(/no balance later/.test(l4 || '') && (await bodyText(four.page)).indexOf(C.retainer_screen_inside_30[0]) < 0, 'outside thirty days (the engine offers the retainer): "All of it today" keeps its live line; the inside-thirty pair is nowhere');
     await four.ctx.close();
-    const inv = await open(on, { invite: invitation(Object.assign({ staged_terms: TERMS }, whole)) }, INV);
+    const inv = await open(on, { invite: invitation(Object.assign({ staged_terms: TERMS, day_page_words: C.day_page_inside_30 }, whole)) }, INV);
     const subs = await inv.page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()));
-    check(subs.indexOf(pair) >= 0 && !/Inside thirty days the whole of it/.test(await bodyText(inv.page)), 'the Invitation for such a day: its money line is the same pair, not the live "Inside thirty days the whole of it..."');
+    check(subs.indexOf(C.day_page_inside_30) >= 0 && subs.indexOf(pair) < 0 && !/Inside thirty days the whole of it/.test(await bodyText(inv.page)), 'the Invitation for such a day: its money line is Counsel\'s inside-thirty day-page sentence as the engine sent it; neither the retainer screen\'s pair nor the live "Inside thirty days the whole of it..."');
     await inv.ctx.close();
   }
 
@@ -376,6 +386,9 @@ async function main() {
       check(ag && ag.shown && ag.before && /A made-up paragraph\./.test(ag.text), 'THE AGREEMENT IS ON THE HOLD STEP, above the Hold button: the engine\'s own text in its box; no word written');
       check(ag && ag.lead === false && !/Last, the agreement/.test(await bodyText(page)) && ag.named === 'eo-ag-title' && ag.title === 'Elopement Hosting Agreement', 'no line stands above it there ("Last, the agreement..." belongs to the sign step); the box is named by the agreement\'s own heading');
       check(!(await page.$('#eo-tick')) && !(await page.$('#eo-name')), 'and nothing is signed there: no name field, no tick');
+      const lead = await T(page, '[data-eo-lead]');
+      check(lead === 'Mick here. You\'ll walk in the way everyone does, ten minutes under the trees, until the laurel opens up and the bridge is there. Everything for your day is below. ' + C.opening_hold,
+        'THE OPENING on the Hold step ends with the Writer\'s sentence, every other word the live one: "' + C.opening_hold + '"');
       await shot(page, 'offer-hold-step');
       await page.click('#eo-holdbtn'); await page.waitForTimeout(700);
       check(rec.offerHolds.length === 1 && rec.offerHolds[0].token === TOKEN && Object.keys(rec.offerHolds[0]).join() === 'token', 'Hold our date: POST /v1/offer/hold with the token and nothing else');
@@ -447,6 +460,8 @@ async function main() {
     {
       const { ctx, page, rec } = await open(on, { offer: o27('authorized'), checkout: { status: 200, body: { client_secret: null, confirmed: true, stay: 7, total_cents: 575200, due_now_cents: 73500, later: [], manage_token: 'm' } } }, OFFER);
       check((await T(page, 'label[for="eo-way-deposit"] .eo-way__label')) === C.retainer_label && !(await page.$('#eo-way-full')), 'held: the sign step, one way to pay, "' + C.retainer_label + '"');
+      const lead2 = await T(page, '[data-eo-lead]');
+      check(lead2.slice(-C.opening_was.length) === C.opening_was && lead2.indexOf(C.opening_hold) < 0, 'once the card is held the opening ends with the live sentence again ("' + C.opening_was + '"): signing is at the bottom');
       await sign(page);
       const t = await bodyText(page);
       check(rec.checkouts.length === 1 && rec.mounts === 0 && /The date is yours\./.test(t) && !/Something went wrong/.test(t), 'THE REST WENT ON THE HELD CARD (client_secret null, confirmed true): the live "The date is yours." end; no card form is mounted and no failure is said');
@@ -536,13 +551,25 @@ async function main() {
 
   console.log('ON: the hold step (the Invitation, the engine offering a hold on staged terms)');
   {
-    const inv = invitation({ staged_terms: TERMS });
+    const inv = invitation({ staged_terms: TERMS, day_page_words: C.day_page });   // the engine's sentence for the day (the sixth tip's key on the Invitation too)
     const { ctx, page, rec } = await open(on, { invite: inv, holdAnswer: { token: TOKEN, client_secret: 'cs_test_hold' } }, INV);
     check((await T(page, '#eo-hold-h')) === 'Hold your date', 'the live heading, "Hold your date"');
     const foot = await page.evaluate(() => { const p = document.querySelector('.eo-hold'); return p ? p.textContent : null; });
     check(foot === C.hold_screen.join(' '), 'under it, Counsel\'s hold pair word for word: "' + (foot || '').slice(0, 60) + '..."');
     const subs = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()));
-    check(subs.indexOf(merged(C.retainer_screen)) >= 0 && !/Half, /.test(await bodyText(page)), 'the money line above is Counsel\'s retainer pair; "Half" is gone');
+    check(subs.indexOf(C.day_page) >= 0 && subs.indexOf(merged(C.retainer_screen)) < 0 && !/Half, /.test(await bodyText(page)), 'the money line above is Counsel\'s day-page sentence as the engine sent it (the retainer screen\'s pair is for the sign step alone); "Half" is gone');
+    {
+      // An Invitation whose answer carries no day_page_words (The Falls, The Question; or an engine that does not send it yet): price only.
+      const bare = await open(on, { invite: invitation({ staged_terms: TERMS, hold: { mode: 'ask', hours: 48, until: null } }) }, INV);
+      const t = await bodyText(bare.page);
+      const sb = await bare.page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()));
+      check(sb.indexOf(C.day_page) < 0 && sb.indexOf(merged(C.retainer_screen)) < 0 && !/Half, |\$1,485|retainer/i.test(sb.join(' ')) && /\$5,752/.test(t) && !!(await bare.page.$('#eo-askbtn')), 'an ASK Invitation with no day_page_words in its answer: the price and the Ask button, and no money line at all (no pair, no retainer figure, no "Half")');
+      await bare.ctx.close();
+      const ask = await open(on, { invite: invitation({ staged_terms: TERMS, day_page_words: C.day_page, hold: { mode: 'ask', hours: 48, until: null } }) }, INV);
+      const sa = await ask.page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()));
+      check(sa.indexOf(C.day_page) >= 0 && !!(await ask.page.$('#eo-askbtn')), 'an ASK Invitation whose answer carries the sentence: Counsel\'s day-page sentence, then the ask line and its button');
+      await ask.ctx.close();
+    }
     const box = await page.evaluate(() => { const i = document.getElementById('eo-hold-sms_opt_in'); return i ? { checked: i.checked, required: i.required } : null; });
     check(box && box.checked === false && box.required === false, 'THE BOX: there, empty, not required');
     await shot(page, 'hold-step');
@@ -557,6 +584,41 @@ async function main() {
     const foot = await T(page, '.eo-hold'), t = await bodyText(page);
     check(foot.indexOf(C.hold_screen[0]) < 0 && /Half, /.test(t) && !(await page.$('.lf-sms')), 'the engine not yet switched: the live hold line and "Half, ..." as today, no box');
     await ctx.close();
+  }
+
+  console.log('ON: /your-day, a couple who has held nothing (Counsel\'s own pair; the engine sends the sentence as day_page_words)');
+  {
+    const day = (over) => Object.assign({ available: true, package: { key: 'the-vow', name: 'The Vow', includes: ['A made-up line'] }, check_in: '2027-02-12', check_out: '2027-02-14', nights: 2, extras: [], days: [], open_dates: [],
+      lines: [{ label: 'The Vow', cents: 495000 }, { label: 'Georgia sales tax (8%)', cents: 39600 }, { label: 'Lumpkin County hotel-motel tax (8%)', cents: 39600 }, { label: 'Georgia hotel-motel fee ($5 a night)', cents: 1000 }],
+      summary_lines: [{ label: 'The Vow', cents: 495000 }, { label: 'Taxes & fees', cents: 80200 }, { label: 'Total', cents: 575200 }], total_cents: 575200, modes: ['deposit'], retainer_cents: 148500, balance_cents: 426700,
+      balance_due: '2027-01-13', ladder: '2027', staged_terms: TERMS, due_today_cents: 73500 }, over || {});
+    const yd = async (answer) => {
+      const o = await open(on, { day: answer }, 'x');
+      await o.page.goto('http://127.0.0.1:' + on.address().port + '/your-day', { waitUntil: 'load' }); await o.page.waitForTimeout(1800);
+      const d = await o.page.$('.yd-cal .gh-month button:not([disabled])'); if (d) { await d.click(); await o.page.waitForTimeout(900); }
+      const r = await o.page.evaluate(() => ({ subs: Array.prototype.map.call(document.querySelectorAll('#eo .eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()), all: document.getElementById('eo').innerText.replace(/\s+/g, ' '), ask: !!document.getElementById('eo-askbtn') }));
+      await o.ctx.close(); return r;
+    };
+    let r = await yd(day({ day_page_words: C.day_page }));
+    check(r.subs.indexOf(C.day_page) >= 0 && r.all.indexOf(C.retainer_screen[0]) < 0 && !/Half, /.test(r.all) && r.ask, 'a day more than thirty days out: the money line is Counsel\'s day-page sentence, word for word: "' + C.day_page.slice(0, 62) + '..."; the retainer screen\'s pair is not on /your-day');
+    r = await yd(day({ day_page_words: C.day_page_inside_30, modes: ['full'], balance_cents: 0, balance_due: null, due_today_cents: 500200 }));
+    check(r.subs.indexOf(C.day_page_inside_30) >= 0 && r.all.indexOf(C.retainer_screen_inside_30[0]) < 0, 'a day inside thirty days: Counsel\'s inside-thirty sentence, word for word: "' + C.day_page_inside_30.slice(0, 62) + '..."');
+    r = await yd(day({ day_page_words: 'A sentence nobody approved: half now, half later.' }));
+    check(!/nobody approved|Half|retainer/i.test(r.subs.join(' ')) && r.all.indexOf('nobody approved') < 0 && r.ask && /\$5,752/.test(r.all), 'the engine sends a sentence that is NOT one of the two approved here: it is not printed; the page shows the day, the price and the Ask button with no money line');
+    r = await yd(day());
+    check(r.all.indexOf(C.day_page) < 0 && r.all.indexOf(C.retainer_screen[0]) < 0 && !/Half, /.test(r.all) && r.ask, 'the engine sends no day_page_words: no money line at all (never the retainer screen\'s pair, never "Half")');
+    check(!/\{\{|\*\*/.test(C.day_page + C.day_page_inside_30), 'neither sentence carries a field to fill or a mark: each is printed as written');
+    // PRICE ONLY (the Forge's planned shape for The Falls and The Question): the package, the dates, the rows and nothing of the terms.
+    const po = { available: true, price_only: true, package: { key: 'the-falls', name: 'The Falls', includes: ['A made-up line'] }, check_in: '2027-06-11', check_out: '2027-06-14', nights: 3, extras: [], days: [], open_dates: [],
+      lines: [{ label: 'The Falls', cents: 1050000 }, { label: 'Georgia sales tax (8%)', cents: 84000 }, { label: 'Lumpkin County hotel-motel tax (8%)', cents: 84000 }, { label: 'Georgia hotel-motel fee ($5 a night)', cents: 1500 }],
+      summary_lines: [{ label: 'The Falls', cents: 1050000 }, { label: 'Taxes & fees', cents: 169500 }, { label: 'Total', cents: 1219500 }], total_cents: 1219500, ladder: '2027' };
+    r = await yd(po);
+    check(/The Falls ?\$10,500/.test(r.all) && /Total ?\$12,195/.test(r.all) && r.ask && r.subs.every((t) => !/Half|\$0|retainer|thirty days|whole of it|\$3,150/i.test(t)) && !/Half, |\$3,150|Inside thirty days the whole/.test(r.all),
+      '/your-day, A PRICE-ONLY answer (The Falls): the price rows and the Ask button; no money line, no retainer figure ($3,150 is nowhere), never "Half" or "Inside thirty days the whole of it..."');
+    const pinv = await open(on, { invite: Object.assign({}, po, { hold: { mode: 'ask', hours: 48, until: null } }) }, INV);
+    const pt = await bodyText(pinv.page);
+    check(/\$12,195/.test(pt) && !!(await pinv.page.$('#eo-askbtn')) && !/Half, |\$3,150|Inside thirty days the whole|retainer/i.test(pt), 'an Invitation, price only: the same: the price and the Ask button, no money line, no retainer figure');
+    await pinv.ctx.close();
   }
 
   console.log('THE CALM SUMMARY (part of the words and the hash)');

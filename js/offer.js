@@ -96,6 +96,17 @@
     return !!(t && n && t.deposit_pct === n.deposit_pct && t.hold_cents === n.hold_cents && t.hold_hours === n.hold_hours);
   }
   function staleTerms(o) { return !!(o && o.staged_terms && !staged(o)); }
+  // The page's own opening ends "sign at the bottom, and the date is yours." While the Hold is still ahead (a 2027
+  // offer whose card is not yet held, or a 2027 Invitation that offers a hold) the bottom is the Hold button, so that
+  // one sentence gives way to the Writer's (H.opening_hold, by hash); every other word stays. Once the card is held
+  // the sign step is at the bottom and the live sentence stands. An opening Mick wrote himself is never touched.
+  function openingFor(o, invite, terms) {
+    var own = w('opening');
+    if (!terms || !H.opening_hold || !H.opening_was || own.slice(-H.opening_was.length) !== H.opening_was) return own;
+    var hs = o.hold || {};
+    var ahead = invite ? hs.mode === 'hold' : (typeof hs.state === 'string' && hs.state !== 'authorized' && hs.state !== 'captured' && hs.changed !== true);
+    return ahead ? own.slice(0, own.length - H.opening_was.length) + H.opening_hold : own;
+  }
   // Counsel's sentences: {{retainer_amount}}, {{balance_amount}}, {{balance_due_date}} filled from what the
   // engine sent, **bold** as <strong>. Text nodes only; nothing is parsed as HTML.
   function rich(sentences, o) {
@@ -481,7 +492,7 @@
     top.eyebrow.textContent = [vars.package, vars.dates].filter(Boolean).join(' · ');
     if (!pub) {
       top.h1.textContent = w('headline');
-      top.lead.textContent = (typeof o.opening === 'string' && o.opening.trim()) || w('opening');
+      top.lead.textContent = (typeof o.opening === 'string' && o.opening.trim()) || openingFor(o, invite, terms);
       top.lead.hidden = !top.lead.textContent;
     }
 
@@ -496,7 +507,18 @@
     var common = [noteBlock(o), daysBlock(o), provided, gifts, photosBlock(o), priceBlock(o)];
     var call = el('p', { 'class': 'eo-call', text: w('questions') });
     // (The ladder branch's guard, merged: a 2027 answer on a public page with no approved checkout words has no payment line at all.)
-    var plan = bare27 ? null
+    // /your-day AND THE INVITATION, a couple who has held nothing (Counsel, 2026-12-22): the engine sends the sentence
+    // for the day asked (day_page_words: its day-page block, or the inside-thirty one). The page prints it only when
+    // it is, letter for letter, one of the two approved here; anything else, or none (The Falls and The Question,
+    // whose agreement the engine cannot fill yet: price only), and the page shows no money line at all. The retainer
+    // screen's own pair belongs to the made offer's sign step alone.
+    var dayWords = (pub || invite) && terms ? ((o.day_page_words === H.day_page || o.day_page_words === H.day_page_inside_30) && o.day_page_words ? el('p', { 'class': 'eo-sub' }, rich(o.day_page_words, o)) : null) : undefined;
+    // PRICE ONLY (the Forge, 2026-12-22, on Counsel's ruling): for The Falls and The Question the engine's answer says
+    // price_only true and carries no terms at all (no retainer, no balance, no ways to pay). Then no payment line is
+    // printed either: never "Half, $0.00" or "Inside thirty days the whole of it..." from an answer with no terms.
+    var priceOnly = !!(o && o.price_only === true);
+    var plan = bare27 || priceOnly ? null
+      : dayWords !== undefined ? dayWords
       : terms && modes.indexOf('deposit') >= 0 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen, o))
       : inside30 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen_inside_30, o))
       : el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });

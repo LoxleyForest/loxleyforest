@@ -73,7 +73,7 @@ SEAT_WORDS = {
 }
 
 WORDS = {k: C[k] for k in ('hold_screen', 'retainer_screen', 'retainer_screen_inside_30', 'line_payment_unanswered', 'line_card_declined',
-                         'line_rest_page_open', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
+                         'line_rest_page_open', 'opening_hold', 'opening_was', 'day_page', 'day_page_inside_30', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
 WORDS.update(SEAT_WORDS)
 if SMS_B:
     WORDS.update(sms_b_box=C['sms_b_box'], sms_b_disclosure=C['sms_b_disclosure'])
@@ -93,7 +93,9 @@ HIS_TO_RULE = [
     'Where the engine has no mobile number for the couple, a field opens under the ticked box. Its label, "Mobile number", is the seat\'s.',
     'On /terms Counsel\'s paragraph needs a heading like every section there. "Text Messages" is the seat\'s.',
     'The live privacy page says "We will never sell, rent, or share your personal information with third parties. Period." Counsel\'s paragraph sits beside it and does not change it.',
-    'The Invitation\'s and /your-day\'s money line ("Half, {{retainer}}, holds the date once Mick sends your agreement and you sign...") is replaced by Counsel\'s retainer pair when the staged terms are on. The live "Half today" label and its line are replaced by "Retainer deposit (non-refundable)" and the same two sentences.',
+    'The Invitation\'s and /your-day\'s money line ("Half, {{retainer}}, holds the date once Mick sends your agreement and you sign...") is replaced, when the staged terms are on, by Counsel\'s own sentence for a couple who has held nothing (section 2f), as the engine sends it for the day asked. On the made offer the live "Half today" label and its line are replaced by "Retainer deposit (non-refundable)" and the retainer pair.',
+    'THE FALLS AND THE QUESTION show their PRICE ONLY on /your-day and on an Invitation (Counsel\'s ruling of Dec 22, while the engine cannot fill an agreement for them): the price rows and the button, no money line, no retainer figure.',
+    'STILL OWED, before the second go: the agreement\'s payment paragraph, read-only, above the Hold button on a Hold Invitation (the engine\'s sixth tip brings it). Not built; nothing of it shows.',
     'The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".',
     'The agreement itself is the engine\'s text. The page shows what the engine sends; the check compares these sentences with the Forge\'s staged agreement the day its branch holds one.',
 ]
@@ -176,19 +178,19 @@ def hash_page():
          '**With the switch off, what is different on the live site if this branch merged? Nothing a visitor meets.** One script, '
          'js/offer.js (the private offer page\'s), carries the new screens inside it. Until these words are approved AND the engine sends '
          'the staged terms, it does exactly what the live script does; the old check of that page passes unchanged.', '',
-         'The retainer pair and its inside-thirty-days twin are Counsel\'s card sentences of Dec 22; the hold screen is his three sentences of the same day; the declined-card line allows a second card (your ruling of Dec 22). The hash moved with them; 7dbbc885..., 043d5bbd..., 8a23bec2... and 318cc207... are retired.', '',
+         'The retainer pair and its inside-thirty-days twin are Counsel\'s card sentences of Dec 22; the hold screen is his three sentences of the same day; the declined-card line allows a second card (your ruling of Dec 22). Added the evening of Dec 22: Counsel\'s own sentences for /your-day and the Invitation (2f) and the opening\'s last sentence while the Hold is ahead (2e). The hash moved with them; 5ebe3d9c..., 7dbbc885..., 043d5bbd..., 8a23bec2... and 318cc207... are retired.', '',
          '## 1. The hold step (the Invitation, when the engine offers a hold)', '',
          '**Hold your date** (the live heading)', '', ' '.join(w['hold_screen']), '',
          '[the text box, below] [Hold our date] (the live button), then the card.', '',
          '## 2. The retainer step (the made offer, the ways to pay)', '',
          f'( ) **{w["retainer_label"]}**', '', w['retainer_screen'][0] + ' ' + w['retainer_screen'][1], '',
          '( ) **All of it today** (live, unchanged)', '',
-         'The same two sentences stand as the money line on the Invitation and on /your-day.', '',
+         'These two sentences are for the made offer\'s sign step alone. The Invitation and /your-day have Counsel\'s own (section 2f).', '',
          '## 2b. The same step for a booking made inside thirty days of arrival (the engine offers no retainer)', '',
          '(•) **All of it today** (the live label, the only way to pay)', '', w['retainer_screen_inside_30'][0] + ' ' + w['retainer_screen_inside_30'][1], '',
          'Counsel\'s twin of the retainer pair (memo of Dec 21, the thirty-day sentence). It stands in place of the live lines '
          '"{{today_amount}} by card, Link or Klarna, and no balance later." and "Inside thirty days the whole of it, {{total}}, is paid when you sign." '
-         'only when the staged terms are on. The same two sentences stand as the money line on the Invitation and on /your-day for such a day.', '',
+         'only when the staged terms are on, on the made offer. The Invitation and /your-day have Counsel\'s own for such a day (section 2f).', '',
          '## 2c. Three lines for when the payment does not go straight through (the Writer\'s, after Counsel\'s read, Dec 22)', '',
          '**We sent the charge and have no answer yet** (the pay button is taken away; this line and the "Questions?" line show):', '', w['line_payment_unanswered'], '',
          '**The card was declined** (under the pay button, which works again):', '', w['line_card_declined'], '',
@@ -199,6 +201,16 @@ def hash_page():
          'tapped, it lists the engine\'s own tax rows. "Taxes and fees included." and "All in: taxes and fees counted, nothing added later." are cut. '
          'Every amount is the engine\'s to the cent; ".00" is left off only when the cents are zero, here, on the pay button and in the lines beside it; the agreement keeps its cents. '
          'The four photographs under "Where it happens" load at once.', '',
+         '## 2e. The page\'s opening, while the Hold is still ahead (the Writer\'s sentence, the Chief\'s pick of three, Dec 22)', '',
+         f'On a 2027 offer whose card is not yet held, and on a 2027 Invitation that offers a hold, the opening\'s last sentence reads: "{w["opening_hold"]}"', '',
+         f'in place of the live "{w["opening_was"]}" Every other word of the opening stays. Once the card is held and the page shows the sign step, the live sentence stands again, '
+         'because signing is then at the bottom. An offer with no hold, and an opening Mick wrote himself for a couple, are never touched.', '',
+         '## 2f. The money line on /your-day and on the Invitation (both kinds), for a couple who has held nothing yet (Counsel\'s own, Dec 22)', '',
+         'A day more than thirty days out:', '', w['day_page'], '',
+         'A day inside thirty days:', '', w['day_page_inside_30'], '',
+         'The engine picks which and sends it with the day (its answer\'s day_page_words); the page prints it only when it is one of these two, letter for letter, and prints no money line at all when it is not. '
+         'On an Ask Invitation it stands above the ask line and its button; on a Hold Invitation it is the money line, and the hold-screen sentences (section 1) stay at the button. '
+         'The engine sends it on /your-day now and on the Invitation from its next tip; until then a 2027 Invitation shows its price and its button and no money line.', '',
          '## 3. The text box, Version A: one box, empty when the page opens, never required', '',
          f'[ ] {w["sms_a_box"]}', '', w['sms_a_disclosure'] + '   ("Privacy" and "Terms" are links)', '',
          f'If ticked and the engine has no number for them, a field opens: "{w["sms_phone_label"]}"   ← THE SEAT\'S LABEL, his to confirm', '',
@@ -249,6 +261,9 @@ def sync(ref):
     c['hold_screen'] = sentences(a['hold-screen'])
     c['retainer_screen'] = sentences(a['retainer-screen'])
     c['retainer_screen_inside_30'] = sentences(a['retainer-screen-inside-30'])
+    # Counsel's own pair for /your-day (a public page, before any card is held), each one paragraph, kept whole.
+    c['day_page'] = a['day-page']
+    c['day_page_inside_30'] = a['day-page-inside-30']
     for code in ('payment_unanswered', 'card_declined', 'rest_page_open'):
         c['line_' + code] = l[code]
     open(COUNSEL_PATH, 'w', encoding='utf-8').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')
