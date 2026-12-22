@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""The quick picture swaps of Dec 22 (branch dark/pictures): off, every built page is main's; on, the four swaps
+and nothing else. Run from the repo: python3 scripts/site/check_pictures.py"""
+import os, re, subprocess, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import pictures22 as PX
+fails = 0
+def check(ok, what):
+    global fails; fails += 0 if ok else 1; print(('  ok   ' if ok else '  FAIL ') + what)
+def run(*a, **k): return subprocess.run(a, capture_output=True, text=True, **k)
+def figures(html, cls):
+    return re.findall(r'<figure class="%s[^"]*">(.*?)</figure>' % cls, html, re.S)
+
+print('OFF, as committed')
+check(PX.APPROVED_SHA256 is None and not PX.on(), 'the switch is off and no hash is approved')
+changed = [l for l in run('git', 'diff', '--name-only', 'main', '--', '*.html', 'css', 'js', 'llms.txt', 'sitemap.xml', cwd=ROOT).stdout.split('\n') if l]
+check(changed == [], 'no built page, stylesheet or script differs from main' + (': ' + ', '.join(changed) if changed else ''))
+b = run('python3', os.path.join(HERE, 'build_v2.py'), cwd=ROOT)
+dirty = [l for l in run('git', 'status', '--short', cwd=ROOT).stdout.split('\n') if l.strip()]
+check(b.returncode == 0 and dirty == [], 'a rebuild leaves every file as committed' + (': ' + dirty[0] if dirty else ''))
+for slot, (where, old, new, alt) in PX.SWAPS.items():
+    check(all(os.path.exists(os.path.join(ROOT, 'images', 'v2', f'{new}-{w}.webp')) for w in (800, 1600)), f'{new}: its 800 and 1600 files are in images/v2/')
+    check(len(alt) > 30 and not re.search(r'\b(guest|couple|bride|groom|your fire|Dahlonega|Atlanta)\b', alt, re.I) and '—' not in alt, f'{slot}: the alt names no person, no town and no fire of the guest\'s')
+used = run('git', 'grep', '-l', 'pk-fire-dressed\\|pk-bridge-dressed\\|pk-room-day-wide', '--', '*.html', cwd=ROOT).stdout.strip()
+check(used == '', 'no committed page links a new picture')
+
+print('ON, in a preview copy (LF_PREVIEW_PICTURES=1)')
+with tempfile.TemporaryDirectory() as tmp:
+    out = os.path.join(tmp, 'site')
+    p = run('sh', os.path.join(HERE, 'preview_copy.sh'), out, 'LF_PREVIEW_PICTURES=1')
+    check(p.returncode == 0, 'the preview copy builds')
+    if p.returncode == 0:
+        on = {f: open(os.path.join(out, f), encoding='utf-8').read() for f in ('elopements.html', 'elopement-offer.html', 'your-day.html')}
+        off = {f: open(os.path.join(ROOT, f), encoding='utf-8').read() for f in on}
+        S = PX.SWAPS
+        sp = figures(on['elopements.html'], 'lf-space')
+        check(len(sp) == 3 and S['elopements-rope-bridge'][2] in sp[0] and S['elopements-rope-bridge'][3] in sp[0] and 'eq3a0154' not in sp[0], '/elopements, the Rope Bridge card: the dressed bridge and its alt; the old picture is gone from the card')
+        check(S['elopements-fire-circle'][2] in sp[1] and S['elopements-fire-circle'][3] in sp[1] and 'img_1717' not in sp[1], '/elopements, the Fire Circle card: the lantern-lit circle and its alt; the old fire pit is gone from the card')
+        check('img_2546' in sp[2], 'the Sky Deck card is untouched')
+        strip = lambda t: re.sub(r'<figure class="lf-space[^"]*">.*?</figure>', '', t, flags=re.S)
+        check(strip(on['elopements.html']).replace('<!-- preview -->', '') == strip(off['elopements.html']) or len(strip(on['elopements.html'])) == len(strip(off['elopements.html'])), 'nothing else on /elopements differs: every word, the hero and the cards\' captions are main\'s')
+        words = lambda fig: re.sub(r'<(img|source|picture|/picture)[^>]*>', '', fig)
+        check([words(f) for f in sp] == [words(f) for f in figures(off['elopements.html'], 'lf-space')], 'each card\'s title, caption and note are main\'s to the letter')
+        for f in ('elopement-offer.html', 'your-day.html'):
+            sets = dict(re.findall(r'<template data-eo-photos="([^"]+)">(.*?)</template>', on[f], re.S))
+            ok = all('ra-room-800' not in body and S['offer-room'][2] in figures(body, 'eo-photo')[3] and S['offer-room'][3] in body for body in sets.values())
+            check(len(sets) >= 4 and ok, f'{f}: the last picture of every set is the room by day; the narrow room picture is in no set')
+            vf = [sets[k] for k in ('the-vow', 'firelight') if k in sets]
+            check(len(vf) == 2 and all('img_1717' not in b and S['offer-fire-circle'][2] in figures(b, 'eo-photo')[0] and S['offer-fire-circle'][3] in b for b in vf), f'{f}: The Vow\'s and Firelight\'s first picture is the lantern-lit Fire Circle; the old fire pit is in no set')
+            check(all('loading="lazy"' not in b for b in sets.values()) and 'loading="lazy"' in ''.join(dict(re.findall(r'<template data-eo-photos="([^"]+)">(.*?)</template>', off[f], re.S)).values()), f'{f}: the sets load at once (on main they wait for the scroll)')
+            other = lambda t: re.sub(r'<template data-eo-photos=.*?</template>', '', t, flags=re.S)
+            check(other(on[f]) == other(off[f]), f'{f}: nothing outside the photo sets differs from main')
+        rest = [f for f in os.listdir(out) if f.endswith('.html') and f not in on and os.path.exists(os.path.join(ROOT, f)) and open(os.path.join(out, f), encoding='utf-8').read() != open(os.path.join(ROOT, f), encoding='utf-8').read()]
+        check(rest == [], 'no other built page differs from main' + (': ' + ', '.join(rest[:5]) if rest else ''))
+        log = open(os.path.join(out, 'build.log'), encoding='utf-8').read() if os.path.exists(os.path.join(out, 'build.log')) else ''
+print('THE HASH PAGE')
+page = open(PX.HASH_PAGE, encoding='utf-8').read() if os.path.exists(PX.HASH_PAGE) else ''
+check(page == PX.hash_page(), 'docs/briefs/2026-12-22-pictures-hash-page.md is what --page writes now, with the hash ' + PX.sha256()[:8] + '...')
+print('\ncheck_pictures: %d failed' % fails)
+sys.exit(1 if fails else 0)

@@ -34,6 +34,7 @@ crossing walk (js/crossing.js) is not on this page by ruling; it is a later deci
 import re
 
 import build_v2 as B
+import pictures22 as PX   # the quick picture swaps of Dec 22, staged and off (branch dark/pictures)
 
 ACORN = B.ACORN
 
@@ -328,12 +329,20 @@ def schema_elopements():
     }
 
 
+_SPACE_SLOT = {'The Fire Circle': 'elopements-fire-circle', 'The Rope Bridge': 'elopements-rope-bridge'}
+
+
+def _space_pic(title, img, alt):
+    """A space card's picture and alt: the staged swap when the pictures switch is on (pictures22), else its own."""
+    return PX.pick(_SPACE_SLOT[title], img, alt) if title in _SPACE_SLOT else (img, alt)
+
+
 def page_elopements():
     # The hero's preloads and picture share one source (build_v2.hero_preload, hero_picture): one file per screen.
     head, gtm = B.head_from('elopements.html', B.hero_preload('aerial-bridge'))
     head = B.set_schema(head, schema_elopements())
     spaces = ''.join(
-        f'<figure class="lf-space lf-rise">{B.pic(img, alt, "(min-width: 900px) 33vw, 100vw")}<figcaption>'
+        f'<figure class="lf-space lf-rise">{B.pic(*_space_pic(title, img, alt), "(min-width: 900px) 33vw, 100vw")}<figcaption>'
         f'<span class="lf-chapter__n">{kicker}</span><h3 class="lf-h3">{title}</h3><p>{words}</p><p class="lf-space__note">{note}</p></figcaption></figure>'
         for img, alt, title, kicker, words, note in SPACES)
     packages = ''.join(package(*p) for p in ordered_packages()) + waterfall()
