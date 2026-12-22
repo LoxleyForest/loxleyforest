@@ -367,6 +367,12 @@ async function main() {
       && b.choices['marketing-release'] === CHOICE.options[1], 'the token, half today, the typed name, the tick, the version and their answer');
     check((await text(page, '#eo-pay')) === 'stripe test mount' && !(await visible(page, '.gh-agreement')) && !(await visible(page, '#eo-paybtn')),
       'Stripe in place of the agreement and the button');
+    // What is DRAWN, not what is marked hidden (2026-12-22: the sections' own display rule outranked the hidden
+    // attribute, so the old step stayed on screen above the card form and the row above never saw it).
+    const drawn = await page.evaluate(() => ['.eo-ways', '.gh-agreement', '#eo-name', '#eo-tick', '#eo-paybtn', '#eo-pay'].map((s) => { const n = document.querySelector(s); return !!n && n.getClientRects().length > 0; }));
+    check(drawn.slice(0, 5).every((d) => d === false) && drawn[5] === true,
+      'AFTER "Sign and pay", ON THE SCREEN: the ways to pay, the agreement, the signature field, its tick and the old pay button are not drawn; the card form is' + (drawn.slice(0, 5).some(Boolean) ? ' (STILL DRAWN: ' + ['the ways to pay', 'the agreement', 'the signature field', 'the tick', 'the pay button'].filter((_, i) => drawn[i]).join(', ') + ')' : ''));
+    await shot(page, 'after-sign-and-pay-' + width + '.png');
     check(!(await visible(page, '.eo-done')), 'no thank-you before the payment succeeds');
     clean(rec, 'ready ' + width);
     await ctx.close();
