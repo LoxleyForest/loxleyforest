@@ -1,0 +1,30 @@
+{
+  "status": "PROPOSED. Counsel's second memo of 2026-12-21 (chief docs/briefs/2026-12-21-counsel-gift-wording-and-retainer.md, section 1), to Mick's rulings of that morning: the $750 hold is applied to the retainer; the retainer is 30% of the package price before taxes and fees. Copied to the letter. retainer_screen_inside_30 is Counsel's twin of the retainer screen for a booking made inside thirty days of arrival (chief docs/briefs/2026-12-21-counsel-thirty-day-sentence.md; the Forge's block retainer-screen-inside-30), copied to the letter. The text-box and privacy words are the first memo's (chief docs/briefs/2026-12-21-counsel-deposit-texts-alcohol.md, section 2), unchanged. Nothing here is live.",
+  "numbers": {
+    "hold_cents": 75000,
+    "hold_hours": 48,
+    "deposit_pct": 30,
+    "balance_days_before": 30
+  },
+  "agreement_paragraph": "A $750 hold on your card keeps your dates for 48 hours. If you do not sign within 48 hours, we release the hold and the dates, and you owe nothing. When you sign, the $750 becomes part of your retainer and we charge the rest, {{retainer_rest}}, to the same card. Your non-refundable retainer is **{{retainer_amount}}**, 30% of your package price before taxes and fees. You authorize us to charge the balance of **{{balance_amount}}**, with all taxes and fees, to that card thirty days before you arrive, on {{balance_due_date}}. If that charge does not go through, we will tell you that day and try again; if it has not gone through within seven days, we may release your dates and keep the retainer.",
+  "hold_screen": [
+    "We hold $750 on your card to keep your dates for 48 hours.",
+    "If you do not go on, we release it and you owe nothing."
+  ],
+  "retainer_screen": [
+    "Your $750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees.",
+    "The balance, with all taxes and fees, is charged to this card thirty days before you arrive."
+  ],
+  "retainer_screen_inside_30": [
+    "Your $750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged to this card today.",
+    "30% of the package price before taxes and fees is your non-refundable retainer."
+  ],
+  "retainer_label": "Retainer deposit (non-refundable)",
+  "sms_a_box": "Text me about my inquiry and booking.",
+  "sms_a_disclosure": "Loxley Forest will text you about your inquiry and stay: replies, booking details and arrival notes. Message frequency varies. Message and data rates may apply. Reply STOP to stop, HELP for help. Not required to book. Privacy · Terms",
+  "sms_b_box": "Also text me occasional offers.",
+  "sms_b_disclosure": "By checking this box, you agree Loxley Forest may send you marketing texts about open dates and offers, using automated technology. Up to 4 messages a month. Message and data rates may apply. Reply STOP to stop, HELP for help. Agreeing is not a condition of any purchase. Privacy · Terms",
+  "privacy": "Text messages. If you tick a box to get texts from us, we use your mobile number only for the texts you chose. We do not share mobile numbers or text message consent with third parties or affiliates for marketing or promotional purposes.",
+  "terms": "Loxley Forest texts only people who tick a box, about their inquiry or stay. Message frequency varies. Message and data rates may apply. Reply HELP for help, STOP to stop. Carriers are not liable for delayed or undelivered messages.",
+  "agreement_paragraph_first_draft": "A $750 hold on your card keeps your dates for 48 hours. If you have not signed and paid your retainer by then, we release the dates and the hold, and you owe nothing. A non-refundable retainer of **{{retainer_amount}}**, 30% of your total, reserves your dates; your $750 is part of it. You authorize us to charge the balance of **{{balance_amount}}** to the card you saved, thirty days before you arrive, on {{balance_due_date}}. If that charge does not go through, we will tell you that day and try again; if it has not gone through within seven days, we may release your dates and keep the retainer."
+}
