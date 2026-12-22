@@ -439,7 +439,15 @@
 
   // ---------------------------------------------------------- the page
   function render(kind, token, o) {
+    // THE 2027 TERMS NEED THEIR OWN WORDS (found against the Forge's real engine, 2026-12-22). An answer that carries
+    // staged_terms is priced on the 2027 ladder: a 30% retainer, never half. This page's money lines say "Half". The
+    // words for the 2027 terms come with the checkout's own block (lf-hold-words, branch dark/checkout-hold); on a
+    // page without them, nothing is said about money at all: only the "Questions?" line. Never "Half" beside 30%.
+    // A second form, his pick (ladder2027.GUARD_27 'day', the public page only): the day, the engine's own price rows
+    // and "Ask for this date" stand as today, and ONE line is left out: the payment-terms line. No word is written.
+    var bare27 = !!(o && o.staged_terms && !document.getElementById('lf-hold-words'));
     var invite = kind === 'invite', pub = kind === 'public';
+    if (bare27 && !(pub && root.getAttribute('data-guard27') === 'day')) { say([w('questions')]); return; }
     vars.package = o.package && o.package.name || '';
     vars.dates = o.check_in && o.check_out ? dates(o.check_in, o.check_out) : '';
     vars.first_names = invite ? (namesInLink() || (DEMO ? 'The two of you' : '')) : (o.greeting || '');
@@ -453,7 +461,8 @@
     vars.hold_hours = o.hold && o.hold.hours ? String(o.hold.hours) : '';
     var cday = ceremonyDay(o.days || []);
     vars.sunset = cday && cday.sunset || '';
-    if (staleTerms(o)) return failed();
+    // (bare27: no approved words at all, and the ladder's guard above has already decided what this page may show.)
+    if (staleTerms(o) && !bare27) return failed();
     var terms = staged(o);
     var modes = o.modes || [];
     var mode = modes.indexOf('deposit') >= 0 ? 'deposit' : 'full';
@@ -486,7 +495,9 @@
       el('ul', { 'class': 'eo-list' }, o.extras.map(function (x) { return el('li', { text: x }); }))]) : null;
     var common = [noteBlock(o), daysBlock(o), provided, gifts, photosBlock(o), priceBlock(o)];
     var call = el('p', { 'class': 'eo-call', text: w('questions') });
-    var plan = terms && modes.indexOf('deposit') >= 0 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen, o))
+    // (The ladder branch's guard, merged: a 2027 answer on a public page with no approved checkout words has no payment line at all.)
+    var plan = bare27 ? null
+      : terms && modes.indexOf('deposit') >= 0 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen, o))
       : inside30 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen_inside_30, o))
       : el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
 
@@ -721,8 +732,15 @@
       open = []; picked = null; month = null;
       body.hidden = true; body.textContent = '';
       wait.hidden = false; wait.textContent = w('yd_dates_loading');
+      // The 2027 ladder, STAGED (scripts/site/ladder2027.py; branch dark/ladder-2027-pages): a package row that names
+      // the Forge's staged read is asked there, GET /v1/ladder/dates?package= (the same shape; loxley-rescue
+      // dark/ladder-2027-days). That read answers 404 while the engine's own ladder switch is off, which is no fault
+      // to tell a couple about: it is read as no open days. No live row names it, so the live page asks as before.
+      var row = PK.filter(function (p) { return p.key === pkg; })[0] || {};
+      var stagedRead = row.dates === '/v1/ladder/dates';
       var got = DEMO_PUBLIC ? Promise.resolve({ dates: (DEMO_PUBLIC.open || {})[pkg] || [] })
-        : G.api(API, '/v1/your-day/dates?package=' + encodeURIComponent(pkg), null, 20000);
+        : G.api(API, (stagedRead ? '/v1/ladder/dates' : '/v1/your-day/dates') + '?package=' + encodeURIComponent(pkg), null, 20000)
+          .catch(function (e) { if (stagedRead && e && e.status === 404) return { dates: [] }; throw e; });
       got.then(function (r) {
         // The engine answers {package, from, to, dates: [{check_in, check_out}]} (gatehouse/your_day.py, live 2026-12-05);
         // a bare list of ISO days is read the same way.
@@ -782,7 +800,10 @@
       drawPick();
       say(w('loading'));
       var got = DEMO_PUBLIC ? Promise.resolve(shifted((DEMO_PUBLIC.days || {})[pkg] || {}, day, (DEMO_PUBLIC.open || {})[pkg] || []))
-        : G.api(API, '/v1/your-day', { package: pkg, check_in: day }, 20000);
+        // A staged row (the 2027 ladder) says so to the engine, which answers the 2027 ladder's money only to a page
+        // that sends ladder "2027" (the Forge's F16, 2026-12-22); a live row sends what it always has.
+        : G.api(API, '/v1/your-day', (PK.filter(function (p) { return p.key === pkg; })[0] || {}).dates === '/v1/ladder/dates'
+          ? { package: pkg, check_in: day, ladder: '2027' } : { package: pkg, check_in: day }, 20000);
       got.then(function (o) {
         if (!o || o.available === false) {
           var why = o && o.reason === 'too_soon' ? w('yd_too_soon') : w('yd_not_open');
