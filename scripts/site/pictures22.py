@@ -50,21 +50,42 @@ SWAPS = {
 }
 EAGER = True   # the "Where it happens" set loads at once (on the same switch)
 
+# HIS PICK, A or B, for the two Fire Circle slots (the Chief, Dec 22: the lit wreath reads as the holidays, and he
+# said to skip Christmas-specific frames for evergreen slots). A is the frame in SWAPS above; B is below. The pick
+# is inside the hash: a changed pick is a new hash.
+PICK = {'elopements-fire-circle': 'A', 'offer-fire-circle': 'A'}
+if PREVIEW and os.environ.get('LF_PREVIEW_PICK'):   # a private preview of another pick, e.g. LF_PREVIEW_PICK=BB (the card, then the set)
+    _p = os.environ['LF_PREVIEW_PICK']
+    assert len(_p) == 2 and set(_p) <= set('AB'), 'LF_PREVIEW_PICK is two letters, each A or B'
+    PICK = {'elopements-fire-circle': _p[0], 'offer-fire-circle': _p[1]}
+OPTION_B = {
+    'elopements-fire-circle': ('pk-fire-dressed-5', 'Lit lanterns on cut stumps with greenery along the edge of the Fire Circle, bare winter woods behind'),
+    'offer-fire-circle': ('pk-fire-dressed-8', 'Three lit lanterns on cut stumps among pine and magnolia leaves'),
+}
+OPTION_NOTES = {
+    'elopements-fire-circle': 'A: the whole circle at dusk, lanterns and a wreath lit with small lights; the card\'s tall shape cuts the lanterns at the sides and leaves the unlit pit and gravel two thirds of the picture. '
+                              'B: a tall frame by day, so the card holds all of it: three lit lanterns on stumps down the circle\'s edge with magnolia and pine, the ring at the right; a plain green wreath with no lights sits small at the back; the woods are bare.',
+    'offer-fire-circle': 'A: the whole circle at dusk from a step back, the lit wreath in the middle. B: a close frame of three lit lanterns on stumps among pine and magnolia; the ring itself is not in it, and a few of the wreath\'s small lights show in the top left corner. '
+                         'No wide frame of the whole circle at dusk exists without the lit wreath: every one he took that evening has it.',
+}
+
 WAITING = [
     'Slot 1, the top of /elopements: waits for the Dec 12 photographer\'s delivered set. The live picture (the bridge from above at golden hour) stays.',
     'Slot 4, a couple on /elopements: waits for the same set. The page has no place for a couple today; where it goes is his to say when the frames are in.',
 ]
 HIS_TO_RULE = [
     'The four alts are the seat\'s own sentences. Strike or change any; the hash moves.',
-    'The Fire Circle frames show a lit wreath and winter greenery (Dec 12). He said to skip Christmas-specific frames for evergreen slots: say if the wreath reads as Christmas to him; frames 5 and 8 of the same set show lanterns and greenery with no wreath.',
+    'THE FIRE CIRCLE, A OR B, in both places above. The Chief\'s read: the wreath lit with small lights reads as the holidays, and he said to skip Christmas-specific frames for evergreen slots. The hash printed here is for the picks staged now (A and A); each other pick has its own hash, which the seat sends the hour he picks.',
+    'The Rope Bridge card\'s new picture is a WINTER frame on an evergreen card: a strong blue sky behind bare trees. It is his own frame and the bridge dressed is its point, so it is staged; he sees the choice here.',
     'The old fire pit picture (img_1717) also stands on /experiences (chapter five, Fireside Cooking), /gallery and two landing-page blocks. Those are stay pages, where a dressed frame may not go (his rule), so they are NOT touched here; what they carry instead is his to say.',
     'The narrow room picture (ra-room) also stands on the home page\'s stay block (build_v2.py line 928). Not touched here: it is not an elopement slot and was not named.',
     'The bridge card\'s new picture is tall (3 by 4); the card crops it as it crops every picture there.',
+    'Seen while taking these pictures, for after the launch, NOT touched: on a desk screen the live "Rather talk it through?" card sits fixed at the bottom right once a visitor has scrolled, and at 1280 wide it covers the third ceremony card\'s title until it is closed. The pictures for this page are taken with that card put away.',
 ]
 
 
 def sha256():
-    held = {'swaps': {k: list(v[1:]) for k, v in SWAPS.items()}, 'eager': EAGER}
+    held = {'swaps': {k: [v[1]] + (list(OPTION_B[k]) if PICK.get(k) == 'B' else list(v[2:])) for k, v in SWAPS.items()}, 'eager': EAGER}
     return hashlib.sha256(json.dumps(held, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 
 
@@ -79,6 +100,8 @@ def on():
 def pick(slot, name, alt):
     """The picture and alt for a slot: the new ones when on and the slot still holds the picture this swap was made for."""
     where, old, new, new_alt = SWAPS[slot]
+    if PICK.get(slot) == 'B':
+        new, new_alt = OPTION_B[slot]
     if not on():
         return name, alt
     if name != old:
@@ -98,7 +121,14 @@ def hash_page():
          'Four pictures change, on elopement pages only, and the four photographs under "Where it happens" load at once so no blank block shows. '
          'Every frame is yours or cleared, and none holds a person. No sentence a visitor reads changes; each picture\'s alt (the sentence a screen reader says) is below.', '']
     for slot, (where, old, new, alt) in SWAPS.items():
-        L += [f'## {where}', '', f'- today: `images/v2/{old}-800.webp`', f'- staged: `images/v2/{new}-800.webp`', f'- its alt: "{alt}"   ← THE SEAT\'S SENTENCE, his to confirm', '']
+        L += [f'## {where}', '', f'- today: `images/v2/{old}-800.webp`']
+        if slot in OPTION_B:
+            b, b_alt = OPTION_B[slot]
+            L += [f'- **A**{" (staged now)" if PICK[slot] == "A" else ""}: `images/v2/{new}-800.webp`, its alt: "{alt}"   ← THE SEAT\'S SENTENCE, his to confirm',
+                  f'- **B**{" (staged now)" if PICK[slot] == "B" else ""}: `images/v2/{b}-800.webp`, its alt: "{b_alt}"   ← THE SEAT\'S SENTENCE, his to confirm',
+                  f'- HIS PICK, A or B. {OPTION_NOTES[slot]}', f'- side by side: `tmp/pictures/{slot}-A-and-B.png` in the worktree', '']
+        else:
+            L += [f'- staged: `images/v2/{new}-800.webp`', f'- its alt: "{alt}"   ← THE SEAT\'S SENTENCE, his to confirm', '']
     L += ['## Waiting, nothing swapped', ''] + [f'- {x}' for x in WAITING] + ['', '## For his ruling, in one pass', '']
     L += [f'{i}. {q}' for i, q in enumerate(HIS_TO_RULE, 1)]
     L += ['', f'The hash, again: {sha256()}']

@@ -7,8 +7,10 @@ Four pictures change, on elopement pages only, and the four photographs under "W
 ## /elopements, "Three ways to say forever", the Fire Circle card
 
 - today: `images/v2/img_1717-800.webp`
-- staged: `images/v2/pk-fire-dressed-1-800.webp`
-- its alt: "The stone Fire Circle at dusk: lanterns lit on cut stumps, greenery around the ring, a wreath strung with small lights"   ← THE SEAT'S SENTENCE, his to confirm
+- **A** (staged now): `images/v2/pk-fire-dressed-1-800.webp`, its alt: "The stone Fire Circle at dusk: lanterns lit on cut stumps, greenery around the ring, a wreath strung with small lights"   ← THE SEAT'S SENTENCE, his to confirm
+- **B**: `images/v2/pk-fire-dressed-5-800.webp`, its alt: "Lit lanterns on cut stumps with greenery along the edge of the Fire Circle, bare winter woods behind"   ← THE SEAT'S SENTENCE, his to confirm
+- HIS PICK, A or B. A: the whole circle at dusk, lanterns and a wreath lit with small lights; the card's tall shape cuts the lanterns at the sides and leaves the unlit pit and gravel two thirds of the picture. B: a tall frame by day, so the card holds all of it: three lit lanterns on stumps down the circle's edge with magnolia and pine, the ring at the right; a plain green wreath with no lights sits small at the back; the woods are bare.
+- side by side: `tmp/pictures/elopements-fire-circle-A-and-B.png` in the worktree
 
 ## /elopements, "Three ways to say forever", the Rope Bridge card
 
@@ -19,8 +21,10 @@ Four pictures change, on elopement pages only, and the four photographs under "W
 ## the elopement offer's page and /your-day, "Where it happens", the first picture for The Vow and Firelight
 
 - today: `images/v2/img_1717-800.webp`
-- staged: `images/v2/pk-fire-dressed-2-800.webp`
-- its alt: "The Fire Circle at dusk from a step back, lanterns glowing on stumps along its edge and a lit wreath behind"   ← THE SEAT'S SENTENCE, his to confirm
+- **A** (staged now): `images/v2/pk-fire-dressed-2-800.webp`, its alt: "The Fire Circle at dusk from a step back, lanterns glowing on stumps along its edge and a lit wreath behind"   ← THE SEAT'S SENTENCE, his to confirm
+- **B**: `images/v2/pk-fire-dressed-8-800.webp`, its alt: "Three lit lanterns on cut stumps among pine and magnolia leaves"   ← THE SEAT'S SENTENCE, his to confirm
+- HIS PICK, A or B. A: the whole circle at dusk from a step back, the lit wreath in the middle. B: a close frame of three lit lanterns on stumps among pine and magnolia; the ring itself is not in it, and a few of the wreath's small lights show in the top left corner. No wide frame of the whole circle at dusk exists without the lit wreath: every one he took that evening has it.
+- side by side: `tmp/pictures/offer-fire-circle-A-and-B.png` in the worktree
 
 ## the elopement offer's page and /your-day, "Where it happens", the last picture of every package
 
@@ -36,9 +40,11 @@ Four pictures change, on elopement pages only, and the four photographs under "W
 ## For his ruling, in one pass
 
 1. The four alts are the seat's own sentences. Strike or change any; the hash moves.
-2. The Fire Circle frames show a lit wreath and winter greenery (Dec 12). He said to skip Christmas-specific frames for evergreen slots: say if the wreath reads as Christmas to him; frames 5 and 8 of the same set show lanterns and greenery with no wreath.
-3. The old fire pit picture (img_1717) also stands on /experiences (chapter five, Fireside Cooking), /gallery and two landing-page blocks. Those are stay pages, where a dressed frame may not go (his rule), so they are NOT touched here; what they carry instead is his to say.
-4. The narrow room picture (ra-room) also stands on the home page's stay block (build_v2.py line 928). Not touched here: it is not an elopement slot and was not named.
-5. The bridge card's new picture is tall (3 by 4); the card crops it as it crops every picture there.
+2. THE FIRE CIRCLE, A OR B, in both places above. The Chief's read: the wreath lit with small lights reads as the holidays, and he said to skip Christmas-specific frames for evergreen slots. The hash printed here is for the picks staged now (A and A); each other pick has its own hash, which the seat sends the hour he picks.
+3. The Rope Bridge card's new picture is a WINTER frame on an evergreen card: a strong blue sky behind bare trees. It is his own frame and the bridge dressed is its point, so it is staged; he sees the choice here.
+4. The old fire pit picture (img_1717) also stands on /experiences (chapter five, Fireside Cooking), /gallery and two landing-page blocks. Those are stay pages, where a dressed frame may not go (his rule), so they are NOT touched here; what they carry instead is his to say.
+5. The narrow room picture (ra-room) also stands on the home page's stay block (build_v2.py line 928). Not touched here: it is not an elopement slot and was not named.
+6. The bridge card's new picture is tall (3 by 4); the card crops it as it crops every picture there.
+7. Seen while taking these pictures, for after the launch, NOT touched: on a desk screen the live "Rather talk it through?" card sits fixed at the bottom right once a visitor has scrolled, and at 1280 wide it covers the third ceremony card's title until it is closed. The pictures for this page are taken with that card put away.
 
 The hash, again: d8e91b19b0d14d0cb0a1f426a579de145eb9ef8d4c50049551124f6f55874f93

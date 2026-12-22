@@ -22,6 +22,16 @@ check(b.returncode == 0 and dirty == [], 'a rebuild leaves every file as committ
 for slot, (where, old, new, alt) in PX.SWAPS.items():
     check(all(os.path.exists(os.path.join(ROOT, 'images', 'v2', f'{new}-{w}.webp')) for w in (800, 1600)), f'{new}: its 800 and 1600 files are in images/v2/')
     check(len(alt) > 30 and not re.search(r'\b(guest|couple|bride|groom|your fire|Dahlonega|Atlanta)\b', alt, re.I) and '—' not in alt, f'{slot}: the alt names no person, no town and no fire of the guest\'s')
+for slot, (new, alt) in PX.OPTION_B.items():
+    check(all(os.path.exists(os.path.join(ROOT, 'images', 'v2', f'{new}-{w}.webp')) for w in (800, 1600)) and len(alt) > 30 and not re.search(r'\b(guest|couple|bride|groom|your fire|Dahlonega|Atlanta|Christmas)\b', alt, re.I),
+          f'{slot}, option B ({new}): its files are in images/v2/ and its alt names no person, no town, no holiday')
+check(set(PX.PICK) == set(PX.OPTION_B) and all(v in ('A', 'B') for v in PX.PICK.values()), 'each Fire Circle slot has a pick, A or B (staged now: ' + ', '.join(f'{k} {v}' for k, v in PX.PICK.items()) + ')')
+hashes = {}
+for a in 'AB':
+    for b in 'AB':
+        r = run('python3', '-c', f"import sys; sys.path.insert(0, {HERE!r}); import pictures22 as P; P.PICK.update({{'elopements-fire-circle': {a!r}, 'offer-fire-circle': {b!r}}}); print(P.sha256())")
+        hashes[a + b] = r.stdout.strip()
+check(len(set(hashes.values())) == 4 and hashes[PX.PICK['elopements-fire-circle'] + PX.PICK['offer-fire-circle']] == PX.sha256(), 'each of the four picks has its own hash: ' + ', '.join(f'{k} {v[:8]}' for k, v in hashes.items()))
 used = run('git', 'grep', '-l', 'pk-fire-dressed\\|pk-bridge-dressed\\|pk-room-day-wide', '--', '*.html', cwd=ROOT).stdout.strip()
 check(used == '', 'no committed page links a new picture')
 
@@ -35,8 +45,10 @@ with tempfile.TemporaryDirectory() as tmp:
         off = {f: open(os.path.join(ROOT, f), encoding='utf-8').read() for f in on}
         S = PX.SWAPS
         sp = figures(on['elopements.html'], 'lf-space')
+        fire_card = PX.OPTION_B['elopements-fire-circle'] if PX.PICK['elopements-fire-circle'] == 'B' else S['elopements-fire-circle'][2:]
+        fire_set = PX.OPTION_B['offer-fire-circle'] if PX.PICK['offer-fire-circle'] == 'B' else S['offer-fire-circle'][2:]
         check(len(sp) == 3 and S['elopements-rope-bridge'][2] in sp[0] and S['elopements-rope-bridge'][3] in sp[0] and 'eq3a0154' not in sp[0], '/elopements, the Rope Bridge card: the dressed bridge and its alt; the old picture is gone from the card')
-        check(S['elopements-fire-circle'][2] in sp[1] and S['elopements-fire-circle'][3] in sp[1] and 'img_1717' not in sp[1], '/elopements, the Fire Circle card: the lantern-lit circle and its alt; the old fire pit is gone from the card')
+        check(fire_card[0] in sp[1] and fire_card[1] in sp[1] and 'img_1717' not in sp[1], '/elopements, the Fire Circle card: the lantern-lit circle and its alt; the old fire pit is gone from the card')
         check('img_2546' in sp[2], 'the Sky Deck card is untouched')
         strip = lambda t: re.sub(r'<figure class="lf-space[^"]*">.*?</figure>', '', t, flags=re.S)
         check(strip(on['elopements.html']).replace('<!-- preview -->', '') == strip(off['elopements.html']) or len(strip(on['elopements.html'])) == len(strip(off['elopements.html'])), 'nothing else on /elopements differs: every word, the hero and the cards\' captions are main\'s')
@@ -47,7 +59,7 @@ with tempfile.TemporaryDirectory() as tmp:
             ok = all('ra-room-800' not in body and S['offer-room'][2] in figures(body, 'eo-photo')[3] and S['offer-room'][3] in body for body in sets.values())
             check(len(sets) >= 4 and ok, f'{f}: the last picture of every set is the room by day; the narrow room picture is in no set')
             vf = [sets[k] for k in ('the-vow', 'firelight') if k in sets]
-            check(len(vf) == 2 and all('img_1717' not in b and S['offer-fire-circle'][2] in figures(b, 'eo-photo')[0] and S['offer-fire-circle'][3] in b for b in vf), f'{f}: The Vow\'s and Firelight\'s first picture is the lantern-lit Fire Circle; the old fire pit is in no set')
+            check(len(vf) == 2 and all('img_1717' not in b and fire_set[0] in figures(b, 'eo-photo')[0] and fire_set[1] in b for b in vf), f'{f}: The Vow\'s and Firelight\'s first picture is the lantern-lit Fire Circle; the old fire pit is in no set')
             check(all('loading="lazy"' not in b for b in sets.values()) and 'loading="lazy"' in ''.join(dict(re.findall(r'<template data-eo-photos="([^"]+)">(.*?)</template>', off[f], re.S)).values()), f'{f}: the sets load at once (on main they wait for the scroll)')
             other = lambda t: re.sub(r'<template data-eo-photos=.*?</template>', '', t, flags=re.S)
             check(other(on[f]) == other(off[f]), f'{f}: nothing outside the photo sets differs from main')
