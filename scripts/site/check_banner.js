@@ -217,19 +217,22 @@ async function main() {
   console.log('THE DISPLAY RULE: every open day, or weekends only (scripts/site/holiday_banner.py DAYS)');
   {
     const MIX = ['2027-02-01', '2027-02-02', '2027-02-05', '2027-02-06', '2027-02-10', '2027-02-12', '2027-02-13', '2027-02-19', '2027-02-20', '2027-02-26', '2027-03-01'];   // Mon, Tue, Fri, Sat, Wed, Fri, Sat, Fri, Sat, Fri, Mon
+    // STAGED, his ruling of 2026-12-22: weekends only, the two kept weekends in.
+    check(/"only": "fri-sat"/.test(fs.readFileSync(path.join(copy, 'index.html'), 'utf8')), 'STAGED: the page carries the weekends rule');
     let r = await open('/', { staged: 404, live: D(MIX) }, false), s = await look(r.page);
-    check(s.days.join('|') === ['Mon, Feb 1', 'Tue, Feb 2', 'Fri, Feb 5', 'Sat, Feb 6', 'Wed, Feb 10', 'Fri, Feb 12', '+ 5'].join('|'), 'AS BUILT ("all"): every open day in order, the first six and "+ 5"');
-    await r.ctx.close();
-    const rb = sh('python3', ['scripts/site/build_v2.py'], { cwd: copy, env: Object.assign({}, process.env, { LF_PREVIEW_BANNER: '1', LF_PREVIEW_BANNER_DAYS: 'weekends' }) });
-    const h = fs.readFileSync(path.join(copy, 'index.html'), 'utf8');
-    check(rb.status === 0 && /"only": "fri-sat"/.test(h), 'with DAYS "weekends" the page carries the rule');
-    check(sh('python3', ['-c', 'import os, sys; os.environ["LF_PREVIEW_BANNER"]="1"; os.environ["LF_PREVIEW_BANNER_DAYS"]="weekends"; sys.path.insert(0, "scripts/site"); import holiday_banner as H; print(H.sha256() + "|" + str(H.hash_page() == open(H.HASH_PAGE, encoding="utf-8").read()))'], { cwd: copy }).stdout.trim() === HASH + '|True',
-      'setting it moves NEITHER the words hash NOR the hash page: a display rule, no word');
-    r = await open('/', { staged: 404, live: D(MIX) }, false); s = await look(r.page);
-    check(s.days.join('|') === ['Fri, Feb 5', 'Sat, Feb 6', 'Fri, Feb 12', 'Sat, Feb 13', 'Fri, Feb 19', 'Sat, Feb 20', '+ 1'].join('|'), 'WEEKENDS ONLY: Fridays and Saturdays, the first six, and the count counts only those ("+ 1" for Fri, Feb 26): ' + s.days.join(', '));
+    check(s.days.join('|') === ['Fri, Feb 5', 'Sat, Feb 6', 'Fri, Feb 12', 'Sat, Feb 13', 'Fri, Feb 19', 'Sat, Feb 20', '+ 1'].join('|'), 'WEEKENDS ONLY (staged): Fridays and Saturdays, the first six, and the count counts only those ("+ 1" for Fri, Feb 26): ' + s.days.join(', '));
+    check(s.days.indexOf('Fri, Feb 19') >= 0 && s.days.indexOf('Sat, Feb 20') >= 0, 'the weekend of Feb 19 to 20 is in it (he kept it in); Feb 26 is counted');
     await r.ctx.close();
     r = await open('/', { staged: 404, live: D(['2027-02-01', '2027-02-02', '2027-02-03']) }, false); s = await look(r.page);
     check(s.hidden && s.html === '', 'weekends only, and no Friday or Saturday open: nothing shows'); await r.ctx.close();
+    const rb = sh('python3', ['scripts/site/build_v2.py'], { cwd: copy, env: Object.assign({}, process.env, { LF_PREVIEW_BANNER: '1', LF_PREVIEW_BANNER_DAYS: 'all' }) });
+    const h = fs.readFileSync(path.join(copy, 'index.html'), 'utf8');
+    check(rb.status === 0 && !/"only"/.test(h), 'with DAYS "all" the page carries no rule');
+    check(sh('python3', ['-c', 'import os, sys; os.environ["LF_PREVIEW_BANNER"]="1"; os.environ["LF_PREVIEW_BANNER_DAYS"]="all"; sys.path.insert(0, "scripts/site"); import holiday_banner as H; print(H.sha256() + "|" + str(H.hash_page() == open(H.HASH_PAGE, encoding="utf-8").read()))'], { cwd: copy }).stdout.trim() === HASH + '|True',
+      'the other look moves NEITHER the words hash NOR the hash page: a display rule, no word');
+    r = await open('/', { staged: 404, live: D(MIX) }, false); s = await look(r.page);
+    check(s.days.join('|') === ['Mon, Feb 1', 'Tue, Feb 2', 'Fri, Feb 5', 'Sat, Feb 6', 'Wed, Feb 10', 'Fri, Feb 12', '+ 5'].join('|'), 'the other look ("all"): every open day in order, the first six and "+ 5"');
+    await r.ctx.close();
   }
   check(errors.length === 0, 'no script error in any run' + (errors.length ? ': ' + errors[0] : ''));
 

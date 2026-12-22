@@ -50,10 +50,11 @@ def read():
 
 FROM, TO = '2027-02-01', '2027-03-31'
 SHOW = 6                       # how many dates are written out; a layout number, never shown
-# WHICH OPEN DAYS ARE LISTED, his look (the Chief, 2026-12-22): 'all' (as built: every open arrival day) or 'weekends'
-# (Fridays and Saturdays only; the count after them counts only those). A display rule, no word: not in the hash and
-# not on the hash page. One value; LF_PREVIEW_BANNER_DAYS=weekends previews the other in a private copy.
-DAYS = os.environ.get('LF_PREVIEW_BANNER_DAYS', 'all') if os.environ.get('LF_PREVIEW_BANNER') == '1' else 'all'
+# WHICH OPEN DAYS ARE LISTED, HIS LOOK. Mick, 2026-12-22, 6:51 PM by the Chief: "Holiday banner display: Weekends only
+# (keep Feb 19–20 and Feb 26–27 in)." So 'weekends' (Fridays and Saturdays only; the count after them counts only
+# those); 'all' lists every open arrival day. A display rule, no word: not in the hash and not on the hash page. No day
+# is left out by name: the two weekends he kept for couples stay in. LF_PREVIEW_BANNER_DAYS=all previews the other.
+DAYS = os.environ.get('LF_PREVIEW_BANNER_DAYS', 'weekends') if os.environ.get('LF_PREVIEW_BANNER') == '1' else 'weekends'
 assert DAYS in ('all', 'weekends')
 
 WORDS = {
