@@ -35,7 +35,6 @@ import sys
 from html import escape
 
 import build_v2 as B
-import checkout_hold as H   # the hold, the 30% and the text box, STAGED; off, nothing below runs (dark/checkout-hold)
 
 PHONE = '706-502-4823'
 URL = 'https://loxleyforest.com/elopement/offer'
@@ -391,7 +390,7 @@ def page_offer():
       </div>
     </section>
     {photo_templates()}
-    {words_block()}{chr(10) + '    ' + H.words_block() if H.on() else ''}
+    {words_block()}
 '''
     return 'elopement-offer.html', h, gtm, body, '/book', True
 
@@ -443,7 +442,7 @@ def page_your_day():
     </section>
     {packages_block()}
     {photo_templates()}
-    {words_block()}{chr(10) + '    ' + H.words_block() if H.on() else ''}
+    {words_block()}
 '''
     return 'your-day.html', h, gtm, body, '/book', True
 
@@ -496,7 +495,6 @@ def _demo_file(src, out, page_url, title, fixture):
     print('wrote', f'private/{DEMO_FOLDER}/{out}', len(html))
 
 
-print(H.state())
 PAGES = [page_offer, page_your_day]
 AFTER = [demo_page]
 
@@ -540,6 +538,8 @@ CSS = '''
 .eo-choice label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; cursor: pointer; line-height: 1.4; }
 .eo-choice input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--forest-deep); }
 .eo-sign { display: grid; gap: 12px; }
+/* A hidden section on this page is not drawn: the display rules above outrank the hidden attribute (2026-12-22). */
+.eo [hidden] { display: none !important; }
 .eo-sign .lf-btn { width: 100%; justify-content: center; min-height: 56px; font-size: 16px; }
 .eo-pay { min-height: 0; }
 .eo-pay:empty { display: none; }
@@ -601,4 +601,4 @@ CSS = '''
 .yd-cal .gh-day { min-height: 46px; }
 .yd-ask .lf-inq { max-width: 640px; margin: 0 auto; }
 .yd-ask .lf-eyebrow:empty, .yd-ask .lf-lead:empty { display: none; }
-''' + (H.CSS if H.on() else '')
+'''

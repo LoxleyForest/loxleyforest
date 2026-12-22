@@ -82,59 +82,6 @@
   var W = (function () {
     try { var n = document.getElementById('lf-offer-words'); return (n && JSON.parse(n.textContent)) || {}; } catch (e) { return {}; }
   })();
-  // THE HOLD, THE 30% AND THE TEXT BOX, STAGED (scripts/site/checkout_hold.py; branch dark/checkout-hold). H is
-  // the page's second words block, written only once Mick has approved it by hash (or in the private preview);
-  // absent, as on every live page, nothing below changes a thing. The screens show only when the ENGINE sends
-  // staged_terms {deposit_pct, hold_cents, hold_hours} and they equal the numbers Counsel's sentences were
-  // written for (H.numbers). Staged terms with no words for them, or other numbers: staleTerms(), and the page
-  // says only its "Questions?" line, never "Half today" beside a 30% amount. The page computes no amount.
-  var H = (function () {
-    try { var n = document.getElementById('lf-hold-words'); return (n && JSON.parse(n.textContent)) || null; } catch (e) { return null; }
-  })();
-  function staged(o) {
-    var t = o && o.staged_terms, n = H && H.numbers;
-    return !!(t && n && t.deposit_pct === n.deposit_pct && t.hold_cents === n.hold_cents && t.hold_hours === n.hold_hours);
-  }
-  function staleTerms(o) { return !!(o && o.staged_terms && !staged(o)); }
-  // Counsel's sentences: {{retainer_amount}}, {{balance_amount}}, {{balance_due_date}} filled from what the
-  // engine sent, **bold** as <strong>. Text nodes only; nothing is parsed as HTML.
-  function rich(sentences, o) {
-    var v = { retainer_amount: G.money(o.retainer_cents || 0), balance_amount: G.money(o.balance_cents || 0),
-      balance_due_date: o.balance_due ? G.long(o.balance_due) : '',
-      retainer_rest: o.due_today_cents != null ? G.money(o.due_today_cents) : '' };
-    var text = [].concat(sentences).join(' ').replace(/\{\{(\w+)\}\}/g, function (m, k) { return v[k] != null ? v[k] : ''; });
-    return text.split('**').map(function (part, i) { return i % 2 ? el('strong', { text: part }) : part; });
-  }
-  // The text opt-in box (Twilio: it starts EMPTY, nothing here ever ticks it, it is not required, and it is
-  // apart from the agreement's tick). read() is what the post carries.
-  function smsBox(o, id) {
-    if (!H) return null;
-    function one(key, box, fine) {
-      var input = el('input', { type: 'checkbox', id: id + '-' + key, name: key });
-      var tail = 'Privacy \u00b7 Terms', body = String(fine || '');
-      var kids = body.slice(-tail.length) === tail
-        ? [body.slice(0, -tail.length), el('a', { href: '/privacy', target: '_blank', rel: 'noopener', text: 'Privacy' }), ' \u00b7 ',
-          el('a', { href: '/terms', target: '_blank', rel: 'noopener', text: 'Terms' })] : [body];
-      return { input: input, node: el('div', { 'class': 'lf-sms' }, [
-        el('label', { 'class': 'lf-sms__box', 'for': input.id }, [input, ' ', el('span', { text: box })]),
-        el('p', { 'class': 'lf-sms__fine' }, kids)]) };
-    }
-    var a = one('sms_opt_in', H.sms_a_box, H.sms_a_disclosure);
-    var b = H.sms_b === true && H.sms_b_box ? one('sms_offers', H.sms_b_box, H.sms_b_disclosure) : null;
-    var onFile = !!(o && o.sms && o.sms.phone_on_file === true);
-    var phone = el('input', { type: 'tel', id: id + '-sms-phone', name: 'sms_phone', autocomplete: 'tel' });
-    var phoneRow = el('div', { 'class': 'gh-field lf-sms__phone', hidden: true }, [el('label', { 'for': phone.id, text: H.sms_phone_label }), phone]);
-    function sync() { phoneRow.hidden = onFile || !(a.input.checked || (b && b.input.checked)); }
-    a.input.addEventListener('change', sync);
-    if (b) b.input.addEventListener('change', sync);
-    return { node: el('div', { 'class': 'eo-sms' }, [a.node, b && b.node, phoneRow]),
-      read: function () {
-        var out = { sms_opt_in: a.input.checked === true };
-        if (b) out.sms_offers = b.input.checked === true;
-        if (!phoneRow.hidden && phone.value.trim()) out.sms_phone = phone.value.trim();
-        return out;
-      } };
-  }
   var DEMO = !PUBLIC && W.demo && typeof W.demo === 'object' ? W.demo : null;
   var DEMO_PUBLIC = PUBLIC && W.demo_public && typeof W.demo_public === 'object' ? W.demo_public : null;
   var keys = window.__ghKeys || {};
@@ -206,8 +153,6 @@
       stayVars(s);
       if (s.status === 'reserved' || s.status === 'paid') return done('thanks');
       if (s.status === 'held') return done('clearing');
-      // Staged: the $750 hold taken on a card; the made offer is theirs to sign for the hold's hours.
-      if (H && s.status === 'hold' && s.offer_token) return load(s.offer_token);
       failed();
     }).catch(failed);
   }
@@ -220,11 +165,6 @@
       if (o.check_in && o.check_out) vars.dates = dates(o.check_in, o.check_out);
       if (o.status === 'booked') return done('thanks');
       if (o.status !== 'open') return ended();
-      // Staged (the Forge, 2026-12-22): a clearing answer that carries clearing_of is not a bank payment on its
-      // way. "card": the charge at signing has no answer yet, so the page says the Writer's line for that (when the
-      // approved words carry it) and never the bank sentence. Any other value, or no approved words: no pay button,
-      // only the "Questions?" line. No clearing_of at all is a bank payment, exactly as today.
-      if (o.clearing && o.clearing_of != null) return say([o.clearing_of === 'card' && H && H.line_payment_unanswered, w('questions')]);
       if (o.clearing) return done('clearing');
       render('offer', token, o);
     }).catch(function (e) {
@@ -417,18 +357,9 @@
     vars.hold_hours = o.hold && o.hold.hours ? String(o.hold.hours) : '';
     var cday = ceremonyDay(o.days || []);
     vars.sunset = cday && cday.sunset || '';
-    if (staleTerms(o)) return failed();
-    var terms = staged(o);
     var modes = o.modes || [];
     var mode = modes.indexOf('deposit') >= 0 ? 'deposit' : 'full';
-    // Staged: the retainer less a hold already paid is the engine's own figure (due_today_cents), never worked out here.
-    // Staged, and the engine offers no retainer (a booking made inside thirty days of arrival): Counsel's twin of the
-    // retainer pair stands where the live whole-amount lines did, and today's figure is again the engine's own.
-    var inside30 = terms && modes.indexOf('deposit') < 0 && !!H.retainer_screen_inside_30;
-    function today() {
-      if (mode === 'deposit') return G.money(terms && o.due_today_cents != null ? o.due_today_cents : o.retainer_cents);
-      return G.money(inside30 && o.due_today_cents != null ? o.due_today_cents : o.total_cents);
-    }
+    function today() { return G.money(mode === 'deposit' ? o.retainer_cents : o.total_cents); }
     vars.today_amount = today();
 
     top.eyebrow.textContent = [vars.package, vars.dates].filter(Boolean).join(' · ');
@@ -448,9 +379,7 @@
       el('ul', { 'class': 'eo-list' }, o.extras.map(function (x) { return el('li', { text: x }); }))]) : null;
     var common = [noteBlock(o), daysBlock(o), provided, gifts, photosBlock(o), priceBlock(o)];
     var call = el('p', { 'class': 'eo-call', text: w('questions') });
-    var plan = terms && modes.indexOf('deposit') >= 0 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen, o))
-      : inside30 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen_inside_30, o))
-      : el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
+    var plan = el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
 
     if (pub) {
       // The public door: how the money would go, the open days near it, and the one button, which
@@ -467,35 +396,20 @@
       // and one button: Ask (nothing held) or, on Mick's word, Hold.
       var holding = !!(o.hold && o.hold.mode === 'hold');
       var footKey = holding ? 'hold_line' : 'ask_line';
-      // Staged: a hold on a card. Counsel's sentences 1 and 2 stand in place of the hold line, and the text box under them.
-      var paidHold = holding && terms;
-      var sms = paidHold ? smsBox(o, 'eo-hold') : null;
-      var holdPay = paidHold ? el('div', { 'class': 'eo-pay', id: 'eo-pay', tabindex: '-1' }) : null;
       var foot = part(holding ? 'eo-hold-h' : 'eo-ask-h', w(holding ? 'hold_h' : 'ask_h'),
-        [paidHold ? el('p', { 'class': 'eo-hold' }, rich(H.hold_screen, o))
-          : el('p', { 'class': 'eo-hold', text: (o.words && typeof o.words[footKey] === 'string' && o.words[footKey].trim()) || w(footKey) }),
-        sms && sms.node]);
+        [el('p', { 'class': 'eo-hold', text: (o.words && typeof o.words[footKey] === 'string' && o.words[footKey].trim()) || w(footKey) })]);
       var err = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
       var btn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-askbtn', text: w(holding ? 'hold_button' : 'ask_button') });
       var act = el('section', { 'class': 'eo-part eo-sign', 'aria-label': btn.textContent }, [err, btn]);
-      show(common.concat([plan, openDatesBlock(o, 'invite', token), foot, act, holdPay, call]));
+      show(common.concat([plan, openDatesBlock(o, 'invite', token), foot, act, call]));
       btn.addEventListener('click', function () {
         err.textContent = '';
         // The demo sends nothing, holds nothing and charges nothing.
         if (DEMO) { done('asked', String(o.demo_line || '')); return; }
         btn.disabled = true;
-        var holdBody = { token: token, names: vars.first_names };
-        if (sms) Object.assign(holdBody, sms.read());
-        var req = holding ? G.api(API, '/v1/invitation/hold', holdBody, 30000)
+        var req = holding ? G.api(API, '/v1/invitation/hold', { token: token, names: vars.first_names }, 30000)
           : G.api(API, '/v1/invitation/ask', { token: token }, 30000);
         req.then(function (r) {
-          // Staged: the engine answers a hold on a card with Stripe's secret; the card step opens in place.
-          if (paidHold && r && r.client_secret) {
-            [foot, act].forEach(function (n) { n.hidden = true; });
-            return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
-              holdPay.focus({ preventScroll: true }); holdPay.scrollIntoView({ block: 'start' });
-            });
-          }
           if (holding) { if (r && r.token) return load(r.token); return failed(); }
           if (r && r.asked) return done('asked');
           failed();
@@ -512,48 +426,6 @@
       return;
     }
 
-    // Staged (the engine's F16): a made offer whose $750 is not yet held on a card (hold.state none, paying,
-    // failed or released) shows the Hold step in place of the sign step: the live heading and button, Counsel's
-    // hold pair, then Stripe's page for the hold, mounted in place. Back from Stripe, /v1/booked says "hold" and
-    // the offer is read again, held, with the sign step.
-    var hs = terms && o.hold && typeof o.hold.state === 'string' ? o.hold.state : null;
-    // "captured" on an offer still open should never be (the Forge, 2026-12-22: the $750 is taken only after the
-    // rest is paid, and then the offer is booked). If it ever is, money is already taken: no pay button, no Hold;
-    // the page says only its "Questions?" line.
-    if (hs === 'captured') { say([w('questions')]); return; }
-    if (hs && hs !== 'authorized') {
-      var hErr = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
-      var hBtn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-holdbtn', text: w('hold_button') });
-      var hFoot = part('eo-hold-h', w('hold_h'), [el('p', { 'class': 'eo-hold' }, rich(H.hold_screen, o))]);
-      var hAct = el('section', { 'class': 'eo-part eo-sign', 'aria-label': hBtn.textContent }, [hErr, hBtn]);
-      var hPay = el('div', { 'class': 'eo-pay', id: 'eo-pay', tabindex: '-1' });
-      show(common.concat([openDatesBlock(o, 'offer', token), hFoot, hAct, hPay, call]));
-      hBtn.addEventListener('click', function () {
-        hErr.textContent = '';
-        hBtn.disabled = true;
-        G.api(API, '/v1/offer/hold', { token: token }, 30000).then(function (r) {
-          if (r && r.client_secret) {
-            [hFoot, hAct].forEach(function (n) { n.hidden = true; });
-            return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
-              hPay.focus({ preventScroll: true }); hPay.scrollIntoView({ block: 'start' });
-            });
-          }
-          // No page to open: the card is already held (or the engine says so), so the offer is read again.
-          return load(token);
-        }).catch(function (e) {
-          var code = e && e.body && e.body.error;
-          if (code === 'offer_closed' || (e && e.status === 404)) return ended();
-          // rest_page_open: a payment page for this stay is still open, so pressing again cannot help yet.
-          hBtn.disabled = false;
-          // The Writer's line for it (after Counsel's read), when the approved words carry it: they may try again here later.
-          if (code === 'rest_page_open' && H.line_rest_page_open) { hErr.textContent = H.line_rest_page_open; return; }
-          if (code === 'rest_page_open') { hBtn.disabled = true; hErr.textContent = w('questions'); return; }
-          hErr.textContent = [w('failure'), w('questions')].join(' ');
-        });
-      });
-      return;
-    }
-
     // A made offer: the ways to pay, the agreement, the signature, the payment.
     var payBtn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-paybtn' });
     function label() { vars.today_amount = today(); payBtn.textContent = w('pay'); }
@@ -565,14 +437,12 @@
       var line = el('span', { 'class': 'eo-way__line' });
       wayLines.push([m, line]);
       return el('label', { 'class': 'eo-way', 'for': input.id }, [input,
-        el('span', { 'class': 'eo-way__label', text: m === 'deposit' && terms ? H.retainer_label : w(m === 'deposit' ? 'half_label' : 'whole_label') }), line]);
+        el('span', { 'class': 'eo-way__label', text: w(m === 'deposit' ? 'half_label' : 'whole_label') }), line]);
     }));
     // Each way's own line names its own amount today.
     wayLines.forEach(function (pair) {
       var keep = mode; mode = pair[0]; vars.today_amount = today();
-      if (pair[0] === 'deposit' && terms) pair[1].replaceChildren.apply(pair[1], rich(H.retainer_screen, o));
-      else if (pair[0] === 'full' && inside30) pair[1].replaceChildren.apply(pair[1], rich(H.retainer_screen_inside_30, o));
-      else pair[1].textContent = w(pair[0] === 'deposit' ? 'half_line' : 'whole_line');
+      pair[1].textContent = w(pair[0] === 'deposit' ? 'half_line' : 'whole_line');
       mode = keep;
     });
     label();
@@ -585,12 +455,10 @@
     var name = el('input', { id: 'eo-name', name: 'name', type: 'text', autocomplete: 'name', autocapitalize: 'words', required: true });
     var tick = el('input', { id: 'eo-tick', type: 'checkbox', required: true });
     var error = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
-    // Staged: the text box, its own box under the agreement's tick; never read by the checks below.
-    var offerSms = terms ? smsBox(o, 'eo') : null;
     var sign = el('section', { 'class': 'eo-part eo-sign', 'aria-label': w('sign_label') }, [
       el('div', { 'class': 'gh-field' }, [el('label', { 'for': 'eo-name', text: w('sign_label') }), name]),
       el('label', { 'class': 'gh-agree', 'for': 'eo-tick' }, [tick, el('span', { text: w('tick') })]),
-      offerSms && offerSms.node, error, payBtn]);
+      error, payBtn]);
     var pay = el('div', { 'class': 'eo-pay', id: 'eo-pay', tabindex: '-1' });
     show(common.concat([openDatesBlock(o, 'offer', token), ways, agreement, sign, pay, call]));
 
@@ -603,14 +471,8 @@
       if (missing) { error.textContent = w(choices.length ? 'need_sign' : 'need_sign_plain'); missing.focus(); return; }
       error.textContent = '';
       payBtn.disabled = true;
-      var sent = { token: token, mode: mode, typed_name: typed, accepted: true,
-        agreement_version: o.agreement.version, choices: answers };
-      if (offerSms) Object.assign(sent, offerSms.read());
-      G.api(API, '/v1/offer/checkout', sent, 30000).then(function (r) {
-        // Staged (the engine's F16): the rest went on the card already held. Booked: the live end. Not yet
-        // booked and no page to open: the offer is read again and says where it stands. Never a card form
-        // mounted on nothing.
-        if (terms && r && !r.client_secret) return r.confirmed === true ? done('thanks') : load(token);
+      G.api(API, '/v1/offer/checkout', { token: token, mode: mode, typed_name: typed, accepted: true,
+        agreement_version: o.agreement.version, choices: answers }, 30000).then(function (r) {
         [ways, agreement, sign].forEach(function (n) { n.hidden = true; });
         return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
           pay.focus({ preventScroll: true });
@@ -623,14 +485,6 @@
         if (code === 'payment_clearing') return done('clearing');
         if (code === 'offer_closed' || (e && e.status === 404)) return ended();
         if (code === 'agreement_changed') return load(token);
-        // Staged (the engine's F16). The card is not held, or its hold no longer fits today's money: the offer
-        // is read again and shows the Hold step. We do not know whether the charge went through: the couple must
-        // not pay again, so the sign step is taken away and the page says the Writer's line for it (after Counsel's
-        // read, from the approved words) with its "Questions?" line.
-        if (terms && (code === 'hold_needed' || code === 'hold_changed')) return load(token);
-        if (terms && code === 'payment_unanswered') { say([H.line_payment_unanswered, w('questions')]); return; }
-        // Declined: nothing was taken and the hold stands; the Writer's line says so, and the button works again.
-        if (terms && code === 'card_declined' && H.line_card_declined) { error.textContent = H.line_card_declined; return; }
         error.textContent = [w('failure'), w('questions')].join(' ');
       });
     });
