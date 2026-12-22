@@ -81,21 +81,21 @@ function invitation(over) {
     retainer_cents: 148500, balance_cents: 426700, balance_due: '2027-04-14', check_in_time: '3:00 p.m.', open_dates: [],
     hold: { mode: 'hold', hours: 48, until: null } }, over || {});
 }
-const merged = (sentences) => sentences.join(' ');   // Counsel's second pairs carry no amount: they are printed as written
+const merged = (sentences) => sentences.join(' ');
+const calm = (c) => (c % 100 === 0 ? money(c).replace(/\.00$/, '') : money(c));   // the page's printer on a staged screen: ".00" off only when the cents are zero   // Counsel's second pairs carry no amount: they are printed as written
 
 async function main() {
   // ------------------------------------------------------------------ the words
   console.log('THE WORDS: Counsel\'s, to the letter');
   if (MEMOS.every((m) => fs.existsSync(m))) {
     const second = fs.readFileSync(MEMOS[0], 'utf8'), first = fs.readFileSync(MEMOS[1], 'utf8');
-    check(second.indexOf(C.hold_screen.join(' ')) >= 0, 'the hold screen\'s pair is in Counsel\'s second memo (Dec 21) letter for letter; the paragraph and the two retainer pairs are his card sentences of Dec 22, held to the Forge\'s staged blocks below, byte for byte');
+    // The money words (the paragraph, the hold screen, the two retainer pairs, the three lines) have moved past every memo since Dec 22: the Forge's staged blocks below are their one witness, byte for byte.
     const rest = [C.retainer_label, C.sms_a_box, C.sms_a_disclosure, C.sms_b_box, C.sms_b_disclosure, C.privacy, C.terms];
     const missing = rest.filter((s) => first.indexOf(s) < 0);
     check(missing.length === 0, 'the label, the text box\'s words (A and B) and the privacy and terms paragraphs are in Counsel\'s first memo letter for letter' + (missing.length ? ': NOT ' + missing[0].slice(0, 60) : ''));
-    const wr = fs.readFileSync(MEMOS[3], 'utf8');
-    check([C.line_payment_unanswered, C.line_card_declined, C.line_rest_page_open].every((s) => wr.indexOf(s) >= 0), 'the three screen lines are in the Writer\'s brief (after Counsel\'s read) letter for letter');
   } else note('Counsel\'s memos are not on this machine; the copy in counsel_hold.json stands unchecked against them');
-  check(/^We hold \$750 on your card to keep your dates for 48 hours\. If you do not go on, we release it and you owe nothing\.$/.test(C.hold_screen.join(' ')), 'the hold screen\'s pair is Counsel\'s "Hold screen", two sentences');
+  check(C.hold_screen.length === 3 && /^We hold \$750 on your card to keep your dates for 48 hours\.$/.test(C.hold_screen[0]) && /the \$750 goes toward it\.$/.test(C.hold_screen[1]) && /at 48 hours, we release the hold and the dates\.$/.test(C.hold_screen[2]),
+    'the hold screen is Counsel\'s three sentences of Dec 22: the hold, nothing charged until they sign and pay the retainer with the $750 toward it, the release at 48 hours');
   check(C.retainer_screen.length === 2 && C.retainer_screen_inside_30.length === 2 && /^Your \$750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees\.$/.test(C.retainer_screen[0]) && /is your non-refundable retainer\.$/.test(C.retainer_screen_inside_30[1]),
     'each retainer screen is a pair: the $750 applied, 30% of the package price before taxes and fees named as the non-refundable part');
   check(C.retainer_label === 'Retainer deposit (non-refundable)', 'the label is "Retainer deposit (non-refundable)"');
@@ -267,7 +267,7 @@ async function main() {
     const line = await T(page, 'label[for="eo-way-deposit"] .eo-way__line');
     check(line === merged(C.retainer_screen), 'under it, Counsel\'s retainer pair word for word: "' + (line || '').slice(0, 70) + '..."');
     check(!/\$\d/.test((line || '').replace(/\$750/g, '')), 'the pair names no amount but the $750: the page works out nothing');
-    check((await T(page, '#eo-paybtn')) === 'Sign and pay ' + money(o.due_today_cents), 'the pay button names the engine\'s own figure for today (' + money(o.due_today_cents) + ', the rest of the retainer after the $750), not one worked out on the page');
+    check((await T(page, '#eo-paybtn')) === 'Sign and pay ' + calm(o.due_today_cents), 'the pay button names the engine\'s own figure for today (' + calm(o.due_today_cents) + ', the rest of the retainer after the $750), not one worked out on the page');
     check(!/Half today/.test(await bodyText(page)), '"Half today" is nowhere');
     const box = await page.evaluate(() => { const i = document.getElementById('eo-sms_opt_in'); return i ? { checked: i.checked, required: i.required, inTick: !!i.closest('.gh-agree'), type: i.type } : null; });
     check(box && box.type === 'checkbox' && box.checked === false && box.required === false && box.inTick === false, 'THE BOX: there, empty, not required, its own box apart from the agreement\'s');
@@ -327,14 +327,14 @@ async function main() {
     check(line === pair, 'under it, Counsel\'s inside-thirty-days pair word for word: "' + (line || '').slice(0, 70) + '..."');
     check(!/\$\d/.test((line || '').replace(/\$750/g, '')), 'the pair names no amount but the $750: the page works out nothing');
     check(t.indexOf(C.retainer_screen[1]) < 0 && !/no balance later|Half today|Retainer deposit/.test(t), 'neither "thirty days before you arrive", the live whole-amount line, "Half today" nor the retainer label is on the screen');
-    check((await T(page, '#eo-paybtn')) === 'Sign and pay ' + money(500200), 'the pay button names the engine\'s own figure for today (' + money(500200) + '), not one worked out on the page');
+    check((await T(page, '#eo-paybtn')) === 'Sign and pay ' + calm(500200), 'the pay button names the engine\'s own figure for today (' + calm(500200) + '), not one worked out on the page');
     check(!!(await page.$('#eo-sms_opt_in')), 'the text box stands at the sign step as on any staged offer');
     await shot(page, 'retainer-step-inside-30');
     await page.fill('#eo-name', 'Ana Example'); await page.check('#eo-tick'); await page.click('#eo-paybtn'); await page.waitForTimeout(600);
     check(rec.checkouts.length === 1 && rec.checkouts[0].mode === 'full', 'signed: the post says mode full');
     await ctx.close();
     const two = await open(on, { offer: offer(Object.assign({ staged_terms: TERMS, due_today_cents: undefined }, whole)) }, OFFER);
-    check((await T(two.page, '#eo-paybtn')) === 'Sign and pay ' + money(o.total_cents), 'the engine sends no figure for today: the button names its total (' + money(o.total_cents) + ')');
+    check((await T(two.page, '#eo-paybtn')) === 'Sign and pay ' + calm(o.total_cents), 'the engine sends no figure for today: the button names its total (' + calm(o.total_cents) + ')');
     await two.ctx.close();
     const three = await open(on, { offer: offer(Object.assign({ due_today_cents: undefined, sms: undefined }, whole)) }, OFFER);
     const t3 = await bodyText(three.page);
@@ -515,15 +515,11 @@ async function main() {
     await ctx.close();
   }
 
-  console.log('THE CALM SUMMARY, built and OFF (LF_PREVIEW_POLISH=1 in a second preview copy)');
+  console.log('THE CALM SUMMARY (part of the words and the hash)');
   {
-    const copy2 = path.join(tmp, 'site-polish');
-    const pc2 = sh('sh', [path.join(__dirname, 'preview_copy.sh'), copy2, 'LF_PREVIEW_HOLD=1', 'LF_PREVIEW_POLISH=1']);
-    check(pc2.status === 0, 'the second preview copy builds (the words and the calm summary on)');
-    const pol = await serve(copy2);
-    const PW = JSON.parse(/<script type="application\/json" id="lf-hold-words">([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(copy2, 'elopement-offer.html'), 'utf8'))[1]).polish;
-    check(fs.readFileSync(path.join(copy, 'elopement-offer.html'), 'utf8').indexOf('"polish"') < 0 && fs.readFileSync(path.join(ROOT, 'elopement-offer.html'), 'utf8').indexOf('See each tax') < 0,
-      'OFF: neither the committed page nor the words-on preview carries a word of it');
+    const pol = on;      // the calm summary is part of the words since the restage of Dec 22: the one preview copy carries it
+    const PW = JSON.parse(/<script type="application\/json" id="lf-hold-words">([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(copy, 'elopement-offer.html'), 'utf8'))[1]).polish;
+    check(fs.readFileSync(path.join(ROOT, 'elopement-offer.html'), 'utf8').indexOf('See each tax') < 0, 'OFF: the committed page carries no word of it');
     // The engine's 2027 answer as the Forge describes it: four itemised rows, and summary_lines beside them.
     const four = [{ label: 'The Vow', cents: 495000 }, { label: 'Georgia sales tax (8%)', cents: 39600 }, { label: 'Lumpkin County hotel-motel tax (8%)', cents: 39600 }, { label: 'Georgia hotel-motel fee ($5 a night)', cents: 1000 }];
     const three = [{ label: 'The Vow', cents: 495000 }, { label: 'Taxes & fees', cents: 80200 }, { label: 'Total', cents: 575200 }];
@@ -550,9 +546,6 @@ async function main() {
       const odd2 = await open(pol, { offer: offer(Object.assign({ summary_lines: three }, base, { hold: { state: 'authorized', until: '2027-01-10T17:00:00+00:00', hours: 48 }, due_today_cents: 73550 })) }, OFFER);
       check((await T(odd2.page, '#eo-paybtn')) === 'Sign and pay $735.50', 'and keeps cents that are not zero: "' + (await T(odd2.page, '#eo-paybtn')) + '"');
       await odd2.ctx.close();
-      const plain = await open(on, { offer: offer({ staged_terms: TERMS, modes: ['deposit'], hold: { state: 'authorized', until: null, hours: 48 }, due_today_cents: 73500 }) }, OFFER);
-      check((await T(plain.page, '#eo-paybtn')) === 'Sign and pay $735.00', 'without the calm summary\'s switch the button prints cents as today');
-      await plain.ctx.close();
       await shot(page, 'calm-summary');
       await ctx.close();
     }
@@ -576,13 +569,6 @@ async function main() {
       check(s.label === 'All in' && s.sum === '$5,752.00' && !s.each, 'summary_lines whose last row is not the engine\'s own total: today\'s block shows instead; the page adds nothing up and prints no second total');
       await ctx.close();
     }
-    {
-      const { ctx, page } = await open(on, { offer: offer(Object.assign({ summary_lines: three }, base)) }, OFFER);
-      const s = await read(page);
-      check(s.h[0] === 'The price, to the dollar' && s.label === 'All in' && !s.each && s.lazy === 4, 'the same engine answer on the words-on copy WITHOUT the calm summary\'s switch: today\'s block, the photographs as today');
-      await ctx.close();
-    }
-    pol.close();
   }
 
   console.log('THE BOX on the public forms, in the browser');

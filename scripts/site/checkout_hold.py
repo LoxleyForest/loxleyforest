@@ -54,11 +54,10 @@ HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-checkout-hold-hash-
 PREVIEW = os.environ.get('LF_PREVIEW_HOLD') == '1'
 APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
 SMS_B = False            # Version B's second box (offers). Off. A TCPA attorney reads it before it is ever on.
-# THE CALM SUMMARY (Mick, 2026-12-22, by the Chief; chief docs/briefs/2026-12-22-checkout-polish-words.md), BUILT AND
-# OFF: its words are not approved, and Counsel's new hold pair is still to come through the Forge's block, so that
-# the hash moves ONCE, with all of it. Off, nothing of it is written and sha256() is unmoved. LF_PREVIEW_POLISH=1
-# shows it in a private preview copy. When the words land: fold POLISH_WORDS into WORDS and drop this switch.
-POLISH = os.environ.get('LF_PREVIEW_POLISH') == '1'
+# THE CALM SUMMARY (Mick, 2026-12-22, by the Chief; chief docs/briefs/2026-12-22-checkout-polish-words.md): part of
+# these words and of their one hash since the restage of Dec 22 (it was built behind LF_PREVIEW_POLISH until Counsel's
+# three-sentence hold screen came through the Forge's block, so the hash moved once, with all of it).
+POLISH = True
 POLISH_WORDS = {
     'total_label': 'Total',            # for "All in" (the Chief's pick of the Writer's two; not approved)
     'see_each_tax': 'See each tax',    # the Chief's three words for the closed list of the engine's own tax rows; not approved
@@ -103,7 +102,7 @@ HIS_TO_RULE = [
 def sha256():
     held = {'words': WORDS, 'numbers': N}
     if POLISH:
-        held['polish'] = POLISH_WORDS      # a preview's hash only; off, the hash is the words' and the numbers' as before
+        held['polish'] = POLISH_WORDS
     return hashlib.sha256(json.dumps(held, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 
 
@@ -176,9 +175,9 @@ def hash_page():
          '**With the switch off, what is different on the live site if this branch merged? Nothing a visitor meets.** One script, '
          'js/offer.js (the private offer page\'s), carries the new screens inside it. Until these words are approved AND the engine sends '
          'the staged terms, it does exactly what the live script does; the old check of that page passes unchanged.', '',
-         'The retainer pair and its inside-thirty-days twin are Counsel\'s reworded card sentences of Dec 22; the hold pair is unchanged since Dec 21. The hash moved with them; 043d5bbd..., 8a23bec2... and 318cc207... are retired.', '',
+         'The retainer pair and its inside-thirty-days twin are Counsel\'s card sentences of Dec 22; the hold screen is his three sentences of the same day; the declined-card line allows a second card (your ruling of Dec 22). The hash moved with them; 7dbbc885..., 043d5bbd..., 8a23bec2... and 318cc207... are retired.', '',
          '## 1. The hold step (the Invitation, when the engine offers a hold)', '',
-         '**Hold your date** (the live heading)', '', w['hold_screen'][0] + ' ' + w['hold_screen'][1], '',
+         '**Hold your date** (the live heading)', '', ' '.join(w['hold_screen']), '',
          '[the text box, below] [Hold our date] (the live button), then the card.', '',
          '## 2. The retainer step (the made offer, the ways to pay)', '',
          f'( ) **{w["retainer_label"]}**', '', w['retainer_screen'][0] + ' ' + w['retainer_screen'][1], '',
@@ -193,6 +192,12 @@ def hash_page():
          '**We sent the charge and have no answer yet** (the pay button is taken away; this line and the "Questions?" line show):', '', w['line_payment_unanswered'], '',
          '**The card was declined** (under the pay button, which works again):', '', w['line_card_declined'], '',
          '**A payment page for the date is already open** (under the Hold button):', '', w['line_rest_page_open'], '',
+         '## 2d. The calm summary (yours of Dec 22), on a 2027 offer, when the engine sends its three rows', '',
+         'No heading (today: "The price, to the dollar"). The engine\'s rows in its own labels: the package and its price, then "Taxes & fees". '
+         f'Then **{POLISH_WORDS["total_label"]}** (today: "All in") and the engine\'s total. Under it a closed line, **{POLISH_WORDS["see_each_tax"]}**   ← THE CHIEF\'S THREE WORDS, his to confirm; '
+         'tapped, it lists the engine\'s own tax rows. "Taxes and fees included." and "All in: taxes and fees counted, nothing added later." are cut. '
+         'Every amount is the engine\'s to the cent; ".00" is left off only when the cents are zero, here, on the pay button and in the lines beside it; the agreement keeps its cents. '
+         'The four photographs under "Where it happens" load at once.', '',
          '## 3. The text box, Version A: one box, empty when the page opens, never required', '',
          f'[ ] {w["sms_a_box"]}', '', w['sms_a_disclosure'] + '   ("Privacy" and "Terms" are links)', '',
          f'If ticked and the engine has no number for them, a field opens: "{w["sms_phone_label"]}"   ← THE SEAT\'S LABEL, his to confirm', '',
@@ -213,7 +218,48 @@ def state():
     return f'checkout hold: words sha256 {sha256()} ({"ON" if on() else "off: every page is main\'s"}{", preview" if PREVIEW else ""}; Version B {"on" if SMS_B else "off"})'
 
 
+FORGE_REPO = os.path.join(os.path.dirname(ROOT), 'loxley-rescue')
+FORGE_FILES = {'agreement': 'canon/agreements/PROPOSED-elopement-hosting-2027-payment.md', 'lines': 'canon/agreements/PROPOSED-checkout-2027-screen-lines.md'}
+
+
+def sync(ref):
+    """Copy every staged sentence from the Forge's marked blocks at `ref` into counsel_hold.json, byte for byte (never
+    retyped, never from a memo). A screen is kept as its sentences, split at each full stop, and must join back to the
+    block exactly. Returns the block hashes it read."""
+    import re
+    import subprocess
+
+    def blocks(path):
+        t = subprocess.run(['git', '-C', FORGE_REPO, 'show', f'{ref}:{path}'], capture_output=True)
+        if t.returncode:
+            raise SystemExit(f'checkout hold: {ref} has no {path}')
+        t = t.stdout.decode('utf-8')
+        return {n: re.search(r'<!-- %s:begin -->\n([\s\S]*?)\n<!-- %s:end -->' % (n, n), t).group(1) for n in re.findall(r'<!-- ([a-z0-9_-]+):begin -->', t)}
+
+    def sentences(s):
+        parts = re.split(r'(?<=\.) ', s)
+        assert ' '.join(parts) == s and len(parts) >= 2, s
+        return parts
+    a, l = blocks(FORGE_FILES['agreement']), blocks(FORGE_FILES['lines'])
+    c = json.load(open(COUNSEL_PATH, encoding='utf-8'))
+    if a['payment'] != c['agreement_paragraph']:
+        c['agreement_paragraph_previous'] = c['agreement_paragraph']
+    c['agreement_paragraph'] = a['payment']
+    c['hold_screen'] = sentences(a['hold-screen'])
+    c['retainer_screen'] = sentences(a['retainer-screen'])
+    c['retainer_screen_inside_30'] = sentences(a['retainer-screen-inside-30'])
+    for code in ('payment_unanswered', 'card_declined', 'rest_page_open'):
+        c['line_' + code] = l[code]
+    open(COUNSEL_PATH, 'w', encoding='utf-8').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')
+    return {n: hashlib.sha256(v.encode('utf-8')).hexdigest()[:8] for n, v in list(a.items()) + list(l.items())}
+
+
 if __name__ == '__main__':
+    if '--sync' in sys.argv:        # python3 scripts/site/checkout_hold.py --sync [ref]   (default: the Forge's pushed branch)
+        ref = ([x for x in sys.argv[2:] if not x.startswith('--')] or ['origin/dark/ladder-2027'])[0]
+        print('copied from', ref, sync(ref))
+        print('now: --page, rebuild, check_hold.js; the hash has moved if a word did')
+        sys.exit(0)
     if '--page' in sys.argv:
         os.makedirs(os.path.dirname(HASH_PAGE), exist_ok=True)
         open(HASH_PAGE, 'w', encoding='utf-8').write(hash_page())

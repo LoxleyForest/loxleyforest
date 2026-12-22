@@ -1,18 +1,18 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `7dbbc8856f407e4a5bcfc428e850b6ff171bf2f747cd4838055931c6989840a5`.**
+Branch dark/checkout-hold. Nothing here is live. **The hash: `5ebe3d9c20b92575eb27872f62d62aff7d6f3561034d0d2eadbe1525f158c177`.**
 
 Every money sentence is Counsel's or the Writer's, PROPOSED, copied by script from the Forge's staged blocks (Counsel's card sentences of Dec 22), except two labels marked as the seat's. The amounts in bold are whatever the engine sends; the page computes nothing.
 
 **With the switch off, what is different on the live site if this branch merged? Nothing a visitor meets.** One script, js/offer.js (the private offer page's), carries the new screens inside it. Until these words are approved AND the engine sends the staged terms, it does exactly what the live script does; the old check of that page passes unchanged.
 
-The retainer pair and its inside-thirty-days twin are Counsel's reworded card sentences of Dec 22; the hold pair is unchanged since Dec 21. The hash moved with them; 043d5bbd..., 8a23bec2... and 318cc207... are retired.
+The retainer pair and its inside-thirty-days twin are Counsel's card sentences of Dec 22; the hold screen is his three sentences of the same day; the declined-card line allows a second card (your ruling of Dec 22). The hash moved with them; 7dbbc885..., 043d5bbd..., 8a23bec2... and 318cc207... are retired.
 
 ## 1. The hold step (the Invitation, when the engine offers a hold)
 
 **Hold your date** (the live heading)
 
-We hold $750 on your card to keep your dates for 48 hours. If you do not go on, we release it and you owe nothing.
+We hold $750 on your card to keep your dates for 48 hours. Nothing is charged until you sign and pay your retainer, and the $750 goes toward it. Otherwise, at 48 hours, we release the hold and the dates.
 
 [the text box, below] [Hold our date] (the live button), then the card.
 
@@ -42,11 +42,15 @@ We're confirming your payment now. The $750 already on your card is part of it, 
 
 **The card was declined** (under the pay button, which works again):
 
-That payment didn't go through, so nothing was charged. The $750 hold on your card is still in place, and your date is still held for now. You can try again right away.
+That payment didn't go through, so nothing was charged. The $750 hold on your card is still in place, and your date is still held for now. You can try again right away, with the same card or another.
 
 **A payment page for the date is already open** (under the Hold button):
 
 A payment page for your date is already open, in another tab or on another device. It's best to finish there. If you've lost it, it closes on its own and you can try again here in a little while.
+
+## 2d. The calm summary (yours of Dec 22), on a 2027 offer, when the engine sends its three rows
+
+No heading (today: "The price, to the dollar"). The engine's rows in its own labels: the package and its price, then "Taxes & fees". Then **Total** (today: "All in") and the engine's total. Under it a closed line, **See each tax**   ← THE CHIEF'S THREE WORDS, his to confirm; tapped, it lists the engine's own tax rows. "Taxes and fees included." and "All in: taxes and fees counted, nothing added later." are cut. Every amount is the engine's to the cent; ".00" is left off only when the cents are zero, here, on the pay button and in the lines beside it; the agreement keeps its cents. The four photographs under "Where it happens" load at once.
 
 ## 3. The text box, Version A: one box, empty when the page opens, never required
 
@@ -98,4 +102,4 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 16. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
 17. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: 7dbbc8856f407e4a5bcfc428e850b6ff171bf2f747cd4838055931c6989840a5
+The hash, again: 5ebe3d9c20b92575eb27872f62d62aff7d6f3561034d0d2eadbe1525f158c177
