@@ -1,12 +1,12 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `043d5bbd7cae85a0dbd6768e924da216f59a7239cc5fa3ddf94319762d566845`.**
+Branch dark/checkout-hold. Nothing here is live. **The hash: `7dbbc8856f407e4a5bcfc428e850b6ff171bf2f747cd4838055931c6989840a5`.**
 
-Every sentence is Counsel's, PROPOSED (memo of Dec 21), copied to the letter, except two labels marked as the seat's. The amounts in bold are whatever the engine sends; the page computes nothing.
+Every money sentence is Counsel's or the Writer's, PROPOSED, copied by script from the Forge's staged blocks (Counsel's card sentences of Dec 22), except two labels marked as the seat's. The amounts in bold are whatever the engine sends; the page computes nothing.
 
 **With the switch off, what is different on the live site if this branch merged? Nothing a visitor meets.** One script, js/offer.js (the private offer page's), carries the new screens inside it. Until these words are approved AND the engine sends the staged terms, it does exactly what the live script does; the old check of that page passes unchanged.
 
-These are Counsel's SECOND memo's two pairs (Dec 21, to your rulings of that morning). The hash moved with them; 318cc207... is retired.
+The retainer pair and its inside-thirty-days twin are Counsel's reworded card sentences of Dec 22; the hold pair is unchanged since Dec 21. The hash moved with them; 043d5bbd..., 8a23bec2... and 318cc207... are retired.
 
 ## 1. The hold step (the Invitation, when the engine offers a hold)
 
@@ -20,7 +20,7 @@ We hold $750 on your card to keep your dates for 48 hours. If you do not go on, 
 
 ( ) **Retainer deposit (non-refundable)**
 
-Your $750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees. The balance, with all taxes and fees, is charged to this card thirty days before you arrive.
+Your $750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees. The balance, with all taxes and fees, goes on the card that pays the rest of your retainer, thirty days before you arrive.
 
 ( ) **All of it today** (live, unchanged)
 
@@ -30,9 +30,23 @@ The same two sentences stand as the money line on the Invitation and on /your-da
 
 (•) **All of it today** (the live label, the only way to pay)
 
-Your $750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged to this card today. 30% of the package price before taxes and fees is your non-refundable retainer.
+Your $750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged today. 30% of the package price before taxes and fees is your non-refundable retainer.
 
 Counsel's twin of the retainer pair (memo of Dec 21, the thirty-day sentence). It stands in place of the live lines "{{today_amount}} by card, Link or Klarna, and no balance later." and "Inside thirty days the whole of it, {{total}}, is paid when you sign." only when the staged terms are on. The same two sentences stand as the money line on the Invitation and on /your-day for such a day.
+
+## 2c. Three lines for when the payment does not go straight through (the Writer's, after Counsel's read, Dec 22)
+
+**We sent the charge and have no answer yet** (the pay button is taken away; this line and the "Questions?" line show):
+
+We're confirming your payment now. The $750 already on your card is part of it, not a second charge. There's nothing you need to do, and a second try to pay is stopped. You can close this page. If it goes through, your confirmation comes by email; if it doesn't, nothing is charged and you can sign and pay again here.
+
+**The card was declined** (under the pay button, which works again):
+
+That payment didn't go through, so nothing was charged. The $750 hold on your card is still in place, and your date is still held for now. You can try again right away.
+
+**A payment page for the date is already open** (under the Hold button):
+
+A payment page for your date is already open, in another tab or on another device. It's best to finish there. If you've lost it, it closes on its own and you can try again here in a little while.
 
 ## 3. The text box, Version A: one box, empty when the page opens, never required
 
@@ -56,7 +70,7 @@ Loxley Forest texts only people who tick a box, about their inquiry or stay. Mes
 
 ## Not on a screen: the whole agreement paragraph these come from (the engine's to carry, the Forge's F5)
 
-> A $750 hold on your card keeps your dates for 48 hours. If you do not sign within 48 hours, we release the hold and the dates, and you owe nothing. When you sign, the $750 becomes part of your retainer and we charge the rest, {{retainer_rest}}, to the same card. Your non-refundable retainer is **{{retainer_amount}}**, 30% of your package price before taxes and fees. You authorize us to charge the balance of **{{balance_amount}}**, with all taxes and fees, to that card thirty days before you arrive, on {{balance_due_date}}. If that charge does not go through, we will tell you that day and try again; if it has not gone through within seven days, we may release your dates and keep the retainer.
+> A $750 hold on your card keeps your dates for 48 hours. If you do not sign and pay within 48 hours, we release the hold and the dates, and you owe nothing. When you sign, the $750 becomes part of your retainer and we charge the rest, {{retainer_rest}}, to that card or one you give us then. Your non-refundable retainer is **{{retainer_amount}}**, 30% of your package price before taxes and fees. You authorize us to charge the balance of **{{balance_amount}}**, with all taxes and fees, to the card that paid the rest, thirty days before you arrive, on {{balance_due_date}}. If that charge does not go through, we will tell you that day and try again; if it has not gone through within seven days, we may release your dates and keep the retainer.
 
 ## Built and OFF: Version B, the second box
 
@@ -72,15 +86,16 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 4. THE ENGINE DOES NOT TAKE A $750 HOLD OR A 30% RETAINER YET: the live checkout still charges half. The Forge is building that wiring (its F16) for his go; it has never captured a hold into a charge before, and the Chief advises it goes live on its own yes after one test booking end to end. Until the engine sends the staged terms these screens show nothing, so approving these words alone changes no charge.
 5. The pay button prints the engine's own figure for today (the rest of the retainer after the $750). The page works out nothing.
 6. THE ENGINE'S 2027 CHECKOUT (the Forge's F16, written dark on Dec 22): a made offer whose $750 is not yet held shows the Hold step (the live heading "Hold your date", Counsel's hold pair, the live button "Hold our date") in place of the sign step. When the rest goes on the held card the page ends on the live "The date is yours." with no card form.
-7. WORDS OWED, Counsel's or the Writer's, by hash, before this goes live. The page writes no sentence for the engine's new refusals and says a live line meanwhile: card_declined (nothing taken, the hold stands): "Something went wrong just now. Please try again in a moment."; payment_unanswered (we do not know yet whether the card was charged; they must not pay again): the pay button is taken away and only "Questions? Call or text Mick..." shows; rest_page_open (a payment page is still open): only the "Questions?" line; hold_opening and hold_unavailable: the try-again line.
-8. A TICKED BOX IS NOT YET RECORDED ANYWHERE. The engine keeps no text consent today and has no text rail (the Forge). The box must stay behind this switch until the engine can keep each consent with its time and its words.
-9. Version B, a second empty box "Also text me occasional offers.", is built and OFF (SMS_B). A TCPA attorney reads it before it is ever on.
-10. The box also stands on the public inquiry forms (/elopements, /book and the landing pages that lift them), so the people who review a texting registration can see it without a private link. It posts a new field, sms_opt_in, that the Forge must keep. Say if it should be at checkout only.
-11. Where the engine has no mobile number for the couple, a field opens under the ticked box. Its label, "Mobile number", is the seat's.
-12. On /terms Counsel's paragraph needs a heading like every section there. "Text Messages" is the seat's.
-13. The live privacy page says "We will never sell, rent, or share your personal information with third parties. Period." Counsel's paragraph sits beside it and does not change it.
-14. The Invitation's and /your-day's money line ("Half, {{retainer}}, holds the date once Mick sends your agreement and you sign...") is replaced by Counsel's retainer pair when the staged terms are on. The live "Half today" label and its line are replaced by "Retainer deposit (non-refundable)" and the same two sentences.
-15. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
-16. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
+7. THE ENGINE'S THREE REFUSALS now have the Writer's lines after Counsel's read (section 2c), copied from the Forge's staged blocks. hold_opening and hold_unavailable keep the live line "Something went wrong just now. Please try again in a moment."
+8. A RELOAD while a card charge is unanswered shows the same "confirming your payment" line, not the live bank-payment line: the page reads the engine's field clearing_of "card" (the Forge writes it in the pass after its checkout; until then a reload would still show the bank line).
+9. A TICKED BOX IS NOT YET RECORDED ANYWHERE. The engine keeps no text consent today and has no text rail (the Forge). The box must stay behind this switch until the engine can keep each consent with its time and its words.
+10. Version B, a second empty box "Also text me occasional offers.", is built and OFF (SMS_B). A TCPA attorney reads it before it is ever on.
+11. The box also stands on the public inquiry forms (/elopements, /book and the landing pages that lift them), so the people who review a texting registration can see it without a private link. It posts a new field, sms_opt_in, that the Forge must keep. Say if it should be at checkout only.
+12. Where the engine has no mobile number for the couple, a field opens under the ticked box. Its label, "Mobile number", is the seat's.
+13. On /terms Counsel's paragraph needs a heading like every section there. "Text Messages" is the seat's.
+14. The live privacy page says "We will never sell, rent, or share your personal information with third parties. Period." Counsel's paragraph sits beside it and does not change it.
+15. The Invitation's and /your-day's money line ("Half, {{retainer}}, holds the date once Mick sends your agreement and you sign...") is replaced by Counsel's retainer pair when the staged terms are on. The live "Half today" label and its line are replaced by "Retainer deposit (non-refundable)" and the same two sentences.
+16. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
+17. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: 043d5bbd7cae85a0dbd6768e924da216f59a7239cc5fa3ddf94319762d566845
+The hash, again: 7dbbc8856f407e4a5bcfc428e850b6ff171bf2f747cd4838055931c6989840a5

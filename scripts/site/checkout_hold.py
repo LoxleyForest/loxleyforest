@@ -48,7 +48,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 COUNSEL_PATH = os.path.join(HERE, 'counsel_hold.json')
 MEMOS = [os.path.join(os.path.dirname(ROOT), 'chief', 'docs', 'briefs', n) for n in
          ('2026-12-21-counsel-gift-wording-and-retainer.md', '2026-12-21-counsel-deposit-texts-alcohol.md',
-          '2026-12-21-counsel-thirty-day-sentence.md')]
+          '2026-12-21-counsel-thirty-day-sentence.md', '2026-12-22-writer-checkout-screen-lines.md')]
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-checkout-hold-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_HOLD') == '1'
@@ -64,7 +64,8 @@ SEAT_WORDS = {
     'terms_heading': 'Text Messages',          # the heading over Counsel's paragraph on /terms (its sections each have one)
 }
 
-WORDS = {k: C[k] for k in ('hold_screen', 'retainer_screen', 'retainer_screen_inside_30', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
+WORDS = {k: C[k] for k in ('hold_screen', 'retainer_screen', 'retainer_screen_inside_30', 'line_payment_unanswered', 'line_card_declined',
+                         'line_rest_page_open', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
 WORDS.update(SEAT_WORDS)
 if SMS_B:
     WORDS.update(sms_b_box=C['sms_b_box'], sms_b_disclosure=C['sms_b_disclosure'])
@@ -76,7 +77,8 @@ HIS_TO_RULE = [
     'THE ENGINE DOES NOT TAKE A $750 HOLD OR A 30% RETAINER YET: the live checkout still charges half. The Forge is building that wiring (its F16) for his go; it has never captured a hold into a charge before, and the Chief advises it goes live on its own yes after one test booking end to end. Until the engine sends the staged terms these screens show nothing, so approving these words alone changes no charge.',
     'The pay button prints the engine\'s own figure for today (the rest of the retainer after the $750). The page works out nothing.',
     'THE ENGINE\'S 2027 CHECKOUT (the Forge\'s F16, written dark on Dec 22): a made offer whose $750 is not yet held shows the Hold step (the live heading "Hold your date", Counsel\'s hold pair, the live button "Hold our date") in place of the sign step. When the rest goes on the held card the page ends on the live "The date is yours." with no card form.',
-    'WORDS OWED, Counsel\'s or the Writer\'s, by hash, before this goes live. The page writes no sentence for the engine\'s new refusals and says a live line meanwhile: card_declined (nothing taken, the hold stands): "Something went wrong just now. Please try again in a moment."; payment_unanswered (we do not know yet whether the card was charged; they must not pay again): the pay button is taken away and only "Questions? Call or text Mick..." shows; rest_page_open (a payment page is still open): only the "Questions?" line; hold_opening and hold_unavailable: the try-again line.',
+    'THE ENGINE\'S THREE REFUSALS now have the Writer\'s lines after Counsel\'s read (section 2c), copied from the Forge\'s staged blocks. hold_opening and hold_unavailable keep the live line "Something went wrong just now. Please try again in a moment."',
+    'A RELOAD while a card charge is unanswered shows the same "confirming your payment" line, not the live bank-payment line: the page reads the engine\'s field clearing_of "card" (the Forge writes it in the pass after its checkout; until then a reload would still show the bank line).',
     'A TICKED BOX IS NOT YET RECORDED ANYWHERE. The engine keeps no text consent today and has no text rail (the Forge). The box must stay behind this switch until the engine can keep each consent with its time and its words.',
     'Version B, a second empty box "Also text me occasional offers.", is built and OFF (SMS_B). A TCPA attorney reads it before it is ever on.',
     'The box also stands on the public inquiry forms (/elopements, /book and the landing pages that lift them), so the people who review a texting registration can see it without a private link. It posts a new field, sms_opt_in, that the Forge must keep. Say if it should be at checkout only.',
@@ -151,12 +153,12 @@ def hash_page():
     w = WORDS
     L = ['# The $750 hold, the 30% retainer and the text box · the one hash page · for Mick\'s own yes', '',
          f'Branch dark/checkout-hold. Nothing here is live. **The hash: `{sha256()}`.**', '',
-         'Every sentence is Counsel\'s, PROPOSED (memo of Dec 21), copied to the letter, except two labels marked as the seat\'s. '
+         'Every money sentence is Counsel\'s or the Writer\'s, PROPOSED, copied by script from the Forge\'s staged blocks (Counsel\'s card sentences of Dec 22), except two labels marked as the seat\'s. '
          'The amounts in bold are whatever the engine sends; the page computes nothing.', '',
          '**With the switch off, what is different on the live site if this branch merged? Nothing a visitor meets.** One script, '
          'js/offer.js (the private offer page\'s), carries the new screens inside it. Until these words are approved AND the engine sends '
          'the staged terms, it does exactly what the live script does; the old check of that page passes unchanged.', '',
-         'These are Counsel\'s SECOND memo\'s two pairs (Dec 21, to your rulings of that morning). The hash moved with them; 318cc207... is retired.', '',
+         'The retainer pair and its inside-thirty-days twin are Counsel\'s reworded card sentences of Dec 22; the hold pair is unchanged since Dec 21. The hash moved with them; 043d5bbd..., 8a23bec2... and 318cc207... are retired.', '',
          '## 1. The hold step (the Invitation, when the engine offers a hold)', '',
          '**Hold your date** (the live heading)', '', w['hold_screen'][0] + ' ' + w['hold_screen'][1], '',
          '[the text box, below] [Hold our date] (the live button), then the card.', '',
@@ -169,6 +171,10 @@ def hash_page():
          'Counsel\'s twin of the retainer pair (memo of Dec 21, the thirty-day sentence). It stands in place of the live lines '
          '"{{today_amount}} by card, Link or Klarna, and no balance later." and "Inside thirty days the whole of it, {{total}}, is paid when you sign." '
          'only when the staged terms are on. The same two sentences stand as the money line on the Invitation and on /your-day for such a day.', '',
+         '## 2c. Three lines for when the payment does not go straight through (the Writer\'s, after Counsel\'s read, Dec 22)', '',
+         '**We sent the charge and have no answer yet** (the pay button is taken away; this line and the "Questions?" line show):', '', w['line_payment_unanswered'], '',
+         '**The card was declined** (under the pay button, which works again):', '', w['line_card_declined'], '',
+         '**A payment page for the date is already open** (under the Hold button):', '', w['line_rest_page_open'], '',
          '## 3. The text box, Version A: one box, empty when the page opens, never required', '',
          f'[ ] {w["sms_a_box"]}', '', w['sms_a_disclosure'] + '   ("Privacy" and "Terms" are links)', '',
          f'If ticked and the engine has no number for them, a field opens: "{w["sms_phone_label"]}"   ← THE SEAT\'S LABEL, his to confirm', '',
