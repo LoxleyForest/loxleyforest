@@ -701,7 +701,11 @@
       el('ul', { 'class': 'eo-list' }, o.extras.map(function (x) { return el('li', { text: x }); }))]) : null;
     var common = [noteBlock(o), daysBlock(o), provided, gifts, photosBlock(o), priceBlock(o)];
     var call = el('p', { 'class': 'eo-call', text: w('questions') });
-    var plan = bare27 ? null : el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
+    // PRICE ONLY (the Forge, 2026-12-22, on Counsel's ruling): for The Falls and The Question the engine's answer says
+    // price_only true and carries no terms at all (no retainer, no balance, no ways to pay). Then no payment line is
+    // printed either: never "Half, $0.00" or "Inside thirty days the whole of it..." from an answer with no terms.
+    var priceOnly = !!(o && o.price_only === true);
+    var plan = bare27 || priceOnly ? null : el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
 
     if (pub) {
       // The public door: how the money would go, the open days near it, and the one button, which

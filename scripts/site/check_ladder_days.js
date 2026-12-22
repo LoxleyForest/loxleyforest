@@ -102,6 +102,11 @@ function serve(root) {
     r = await open(on2, days, live);
     check(/Half, \$2,876\.00, holds the date/.test(r.after), 'on that same copy an answer without staged terms still shows today\'s line');
     check(fs.readFileSync(path.join(ROOT, 'your-day.html'), 'utf8').indexOf('data-guard27') < 0, 'the form\'s mark is not in the committed page (the ladder is off there)');
+    // PRICE ONLY (the Forge's planned shape for The Falls and The Question): no terms in the answer at all.
+    const po = { available: true, price_only: true, package: { key: 'the-vow', name: 'The Vow', includes: ['A made-up line'] }, check_in: '2027-02-12', check_out: '2027-02-14', nights: 2, extras: [], days: [], open_dates: [],
+      lines: day27.lines, total_cents: 575200, ladder: '2027' };
+    r = await open(on2, days, po);
+    check(/\$5,752\.00/.test(r.after) && r.after.indexOf(W.yd_ask_button) >= 0 && !/Half|\$0\.00|Inside thirty days|whole of it|holds the date/.test(r.after), 'A PRICE-ONLY answer (no terms at all): the day, the price rows and the Ask button; no payment line, never "Half, $0.00" or "Inside thirty days the whole of it..."');
   }
   // THE FALLBACK FORM, "questions" (LF_PREVIEW_GUARD=questions in its own preview copy): only the "Questions?" line.
   {
