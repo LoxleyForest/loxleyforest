@@ -73,7 +73,7 @@ SEAT_WORDS = {
 }
 
 WORDS = {k: C[k] for k in ('hold_screen', 'retainer_screen', 'retainer_screen_inside_30', 'line_payment_unanswered', 'line_card_declined',
-                         'line_rest_page_open', 'opening_hold', 'opening_was', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
+                         'line_rest_page_open', 'opening_hold', 'opening_was', 'day_page', 'day_page_inside_30', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
 WORDS.update(SEAT_WORDS)
 if SMS_B:
     WORDS.update(sms_b_box=C['sms_b_box'], sms_b_disclosure=C['sms_b_disclosure'])
@@ -183,12 +183,12 @@ def hash_page():
          '## 2. The retainer step (the made offer, the ways to pay)', '',
          f'( ) **{w["retainer_label"]}**', '', w['retainer_screen'][0] + ' ' + w['retainer_screen'][1], '',
          '( ) **All of it today** (live, unchanged)', '',
-         'The same two sentences stand as the money line on the Invitation and on /your-day.', '',
+         'The same two sentences stand as the money line on the Invitation. /your-day has Counsel\'s own (section 2f).', '',
          '## 2b. The same step for a booking made inside thirty days of arrival (the engine offers no retainer)', '',
          '(•) **All of it today** (the live label, the only way to pay)', '', w['retainer_screen_inside_30'][0] + ' ' + w['retainer_screen_inside_30'][1], '',
          'Counsel\'s twin of the retainer pair (memo of Dec 21, the thirty-day sentence). It stands in place of the live lines '
          '"{{today_amount}} by card, Link or Klarna, and no balance later." and "Inside thirty days the whole of it, {{total}}, is paid when you sign." '
-         'only when the staged terms are on. The same two sentences stand as the money line on the Invitation and on /your-day for such a day.', '',
+         'only when the staged terms are on. The same two sentences stand as the money line on the Invitation for such a day. /your-day has Counsel\'s own (section 2f).', '',
          '## 2c. Three lines for when the payment does not go straight through (the Writer\'s, after Counsel\'s read, Dec 22)', '',
          '**We sent the charge and have no answer yet** (the pay button is taken away; this line and the "Questions?" line show):', '', w['line_payment_unanswered'], '',
          '**The card was declined** (under the pay button, which works again):', '', w['line_card_declined'], '',
@@ -203,6 +203,11 @@ def hash_page():
          f'On a 2027 offer whose card is not yet held, and on a 2027 Invitation that offers a hold, the opening\'s last sentence reads: "{w["opening_hold"]}"', '',
          f'in place of the live "{w["opening_was"]}" Every other word of the opening stays. Once the card is held and the page shows the sign step, the live sentence stands again, '
          'because signing is then at the bottom. An offer with no hold, and an opening Mick wrote himself for a couple, are never touched.', '',
+         '## 2f. /your-day\'s money line, for a couple who has held nothing yet (Counsel\'s own, Dec 22)', '',
+         'A day more than thirty days out:', '', w['day_page'], '',
+         'A day inside thirty days:', '', w['day_page_inside_30'], '',
+         'The engine picks which and sends it with the day (its answer\'s day_page_words); the page prints it only when it is one of these two, letter for letter, and prints no money line at all when it is not. '
+         'These stand in place of the retainer pair on /your-day only; the Invitation keeps the retainer pair until Counsel says otherwise.', '',
          '## 3. The text box, Version A: one box, empty when the page opens, never required', '',
          f'[ ] {w["sms_a_box"]}', '', w['sms_a_disclosure'] + '   ("Privacy" and "Terms" are links)', '',
          f'If ticked and the engine has no number for them, a field opens: "{w["sms_phone_label"]}"   ← THE SEAT\'S LABEL, his to confirm', '',
@@ -253,6 +258,9 @@ def sync(ref):
     c['hold_screen'] = sentences(a['hold-screen'])
     c['retainer_screen'] = sentences(a['retainer-screen'])
     c['retainer_screen_inside_30'] = sentences(a['retainer-screen-inside-30'])
+    # Counsel's own pair for /your-day (a public page, before any card is held), each one paragraph, kept whole.
+    c['day_page'] = a['day-page']
+    c['day_page_inside_30'] = a['day-page-inside-30']
     for code in ('payment_unanswered', 'card_declined', 'rest_page_open'):
         c['line_' + code] = l[code]
     open(COUNSEL_PATH, 'w', encoding='utf-8').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')

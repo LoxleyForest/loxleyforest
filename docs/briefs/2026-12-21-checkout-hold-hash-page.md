@@ -1,6 +1,6 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `ccf78aa72980b7515d25faa9c3a1c1547a6abfec8167e2fb2078fae19d00128a`.**
+Branch dark/checkout-hold. Nothing here is live. **The hash: `8e206be59ea518652e2e1b8b8f2e2f149f70845f1ba14a8f54a5775aa9289659`.**
 
 Every money sentence is Counsel's or the Writer's, PROPOSED, copied by script from the Forge's staged blocks (Counsel's card sentences of Dec 22), except two labels marked as the seat's. The amounts in bold are whatever the engine sends; the page computes nothing.
 
@@ -24,7 +24,7 @@ Your $750 becomes part of your non-refundable retainer, 30% of the package price
 
 ( ) **All of it today** (live, unchanged)
 
-The same two sentences stand as the money line on the Invitation and on /your-day.
+The same two sentences stand as the money line on the Invitation. /your-day has Counsel's own (section 2f).
 
 ## 2b. The same step for a booking made inside thirty days of arrival (the engine offers no retainer)
 
@@ -32,7 +32,7 @@ The same two sentences stand as the money line on the Invitation and on /your-da
 
 Your $750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged today. 30% of the package price before taxes and fees is your non-refundable retainer.
 
-Counsel's twin of the retainer pair (memo of Dec 21, the thirty-day sentence). It stands in place of the live lines "{{today_amount}} by card, Link or Klarna, and no balance later." and "Inside thirty days the whole of it, {{total}}, is paid when you sign." only when the staged terms are on. The same two sentences stand as the money line on the Invitation and on /your-day for such a day.
+Counsel's twin of the retainer pair (memo of Dec 21, the thirty-day sentence). It stands in place of the live lines "{{today_amount}} by card, Link or Klarna, and no balance later." and "Inside thirty days the whole of it, {{total}}, is paid when you sign." only when the staged terms are on. The same two sentences stand as the money line on the Invitation for such a day. /your-day has Counsel's own (section 2f).
 
 ## 2c. Three lines for when the payment does not go straight through (the Writer's, after Counsel's read, Dec 22)
 
@@ -57,6 +57,18 @@ No heading (today: "The price, to the dollar"). The engine's rows in its own lab
 On a 2027 offer whose card is not yet held, and on a 2027 Invitation that offers a hold, the opening's last sentence reads: "When it reads right, hold the date at the bottom, and the next step makes it yours."
 
 in place of the live "When it reads right, sign at the bottom, and the date is yours." Every other word of the opening stays. Once the card is held and the page shows the sign step, the live sentence stands again, because signing is then at the bottom. An offer with no hold, and an opening Mick wrote himself for a couple, are never touched.
+
+## 2f. /your-day's money line, for a couple who has held nothing yet (Counsel's own, Dec 22)
+
+A day more than thirty days out:
+
+A $750 hold on your card keeps your dates for 48 hours. When you sign, it becomes part of your non-refundable retainer, 30% of the package price before taxes and fees, and the balance, with all taxes and fees, is charged thirty days before you arrive.
+
+A day inside thirty days:
+
+A $750 hold on your card keeps your dates for 48 hours. When you sign, the $750 goes toward your total and the rest, with all taxes and fees, is paid then; 30% of the package price before taxes and fees is your non-refundable retainer.
+
+The engine picks which and sends it with the day (its answer's day_page_words); the page prints it only when it is one of these two, letter for letter, and prints no money line at all when it is not. These stand in place of the retainer pair on /your-day only; the Invitation keeps the retainer pair until Counsel says otherwise.
 
 ## 3. The text box, Version A: one box, empty when the page opens, never required
 
@@ -108,4 +120,4 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 16. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
 17. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: ccf78aa72980b7515d25faa9c3a1c1547a6abfec8167e2fb2078fae19d00128a
+The hash, again: 8e206be59ea518652e2e1b8b8f2e2f149f70845f1ba14a8f54a5775aa9289659

@@ -723,7 +723,12 @@
     var common = [noteBlock(o), daysBlock(o), provided, gifts, photosBlock(o), priceBlock(o)];
     var call = el('p', { 'class': 'eo-call', text: w('questions') });
     // (The ladder branch's guard, merged: a 2027 answer on a public page with no approved checkout words has no payment line at all.)
+    // /your-day, a couple who has held nothing (Counsel, 2026-12-22): the engine sends the sentence for the day asked
+    // (day_page_words: its day-page block, or the inside-thirty one). The page prints it only when it is, letter for
+    // letter, one of the two approved here; anything else, or none, and the public page shows no money line at all.
+    var dayWords = pub && terms ? ((o.day_page_words === H.day_page || o.day_page_words === H.day_page_inside_30) && o.day_page_words ? el('p', { 'class': 'eo-sub' }, rich(o.day_page_words, o)) : null) : undefined;
     var plan = bare27 ? null
+      : dayWords !== undefined ? dayWords
       : terms && modes.indexOf('deposit') >= 0 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen, o))
       : inside30 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen_inside_30, o))
       : el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
