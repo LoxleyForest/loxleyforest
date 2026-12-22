@@ -26,6 +26,12 @@ for slot, (new, alt) in PX.OPTION_B.items():
     check(all(os.path.exists(os.path.join(ROOT, 'images', 'v2', f'{new}-{w}.webp')) for w in (800, 1600)) and len(alt) > 30 and not re.search(r'\b(guest|couple|bride|groom|your fire|Dahlonega|Atlanta|Christmas)\b', alt, re.I),
           f'{slot}, option B ({new}): its files are in images/v2/ and its alt names no person, no town, no holiday')
 check(set(PX.PICK) == set(PX.OPTION_B) and all(v in ('A', 'B') for v in PX.PICK.values()), 'each Fire Circle slot has a pick, A or B (staged now: ' + ', '.join(f'{k} {v}' for k, v in PX.PICK.items()) + ')')
+for slot, (new, alt) in list(PX.OPTION_C.items()) + [('slot 4, frame ' + k, v) for k, v in PX.COUPLE_FRAMES.items()]:
+    check(os.path.exists(os.path.join(ROOT, 'images', 'v2', f'{new}-800.webp')) and new.startswith('ap-dec12-') and len(alt) > 30 and not re.search(r'[A-Z][a-z]+ and [A-Z][a-z]+|\b(Mr|Mrs|bride|groom|Dahlonega|Atlanta)\b', alt),
+          f'{slot} ({new}): the file is in images/v2/, and neither its name nor its alt carries a person\'s name or a town')
+check(PX.CREDIT.endswith('Amber Palmer') and PX.COUPLE is None and all(v in 'ABC' for v in PX.PICK.values()), 'the photographer\'s credit is "' + PX.CREDIT + '"; no couple\'s frame is staged until he picks')
+names = run('git', 'ls-files', cwd=ROOT).stdout
+check(not re.search(r'officiant|vows-kiss', names, re.I), 'the frame with the officiant behind the couple is in no file of the repo')
 hashes = {}
 for a in 'AB':
     for b in 'AB':
