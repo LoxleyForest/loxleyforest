@@ -37,7 +37,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SHEET_PATH = os.path.join(HERE, 'ladder_2027.json')
 FORGE_REPO = os.path.join(os.path.dirname(ROOT), 'loxley-rescue')
-FORGE_REFS = ('origin/dark/ladder-2027', 'dark/ladder-2027')   # pushed, or still only in the shared repo on this machine
+# The Forge's sheet is its F5 on dark/ladder-2027; dark/ladder-2027-days (the open-days read the site's picker asks)
+# carries that branch merged in, and is sometimes pushed first. Of these, the reader takes the one whose history
+# holds all the others (the newest in one line); if they have parted ways, the first that exists.
+FORGE_REFS = ('origin/dark/ladder-2027', 'origin/dark/ladder-2027-days', 'dark/ladder-2027')
 FORGE_FILE = 'gatehouse/ladder_2027.json'
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-ladder-2027-hash-page.md')
 # The page's file, named here and not in pages/proposals.py: pages/pseo.py holds a landing page of the same address
@@ -268,7 +271,7 @@ QUESTIONS = [
     'Each card opens with the live cards\' own line for its nights ("Two nights in the treehouse.", "Three nights."); his list gave the nights in its table, not as a line.',
     'The photography hours on each card ("3 hours", "2 hours", "1.5 hours", "5 hours") are typed from his list; the Forge\'s sheet does not carry them. Every price, night count, the credit and its days come from the sheet.',
     'Firelight\'s note keeps the first sentence of today\'s ("Monday to Thursday nights, $2,950 plus tax."). The Friday to Sunday price and "Through June 30, 2027." are cut.',
-    'The Falls: "Friday to Monday" stands on its picture; its note reads "Two weekends a month, June to December 2027." No weekend is named on the card until the engine names them (his ruling 5). The card takes an inquiry. Its dimmed photograph is unchanged; whether it brightens is his, with the pictures.',
+    'The Falls: "Friday to Monday" stands on its picture; its note reads "Two weekends a month, June to December 2027." The sheet names the fourteen weekends (his ruling of Dec 21: the 2nd and 4th Friday of each month, with Nov 19 and Dec 17 in place of Thanksgiving weekend and Christmas Eve); the card prints none of them, and the dates a couple can pick come from the engine. Listing them on the card would be new words. The card takes an inquiry. Its dimmed photograph is unchanged; whether it brightens is his, with the pictures.',
     'The cards no longer say how the money goes. The live line "half reserves your date; the rest is due thirty days before you arrive" is cut, and nothing stands in its place: the hold and the 30% are said at the checkout in Counsel\'s words (W3). If he wants a money line under the cards, it needs Counsel\'s sentence.',
     'The Question: "Canopy" and "Waterfall" are read as where the question is asked; each price prints "plus tax" as the elopement cards do. The waterfall is not finished; a proposal there before it is ready is his to rule.',
     'The page heading over the cards is the live one, "Four tiers. One unforgettable beginning." It is on the cut list for the Amangiri pass.',
@@ -375,11 +378,18 @@ def broken_rules():
 def forge_ref():
     """The Forge's branch as this machine can read it: (ref, short commit), or (None, None) while it does not exist."""
     subprocess.run(['git', '-C', FORGE_REPO, 'fetch', '-q', 'origin'], capture_output=True, timeout=60)
+    have = []
     for ref in FORGE_REFS:
         r = subprocess.run(['git', '-C', FORGE_REPO, 'rev-parse', '--short', '--verify', '-q', ref + '^{commit}'], capture_output=True, text=True)
         if r.returncode == 0 and subprocess.run(['git', '-C', FORGE_REPO, 'cat-file', '-e', f'{ref}:{FORGE_FILE}'], capture_output=True).returncode == 0:
-            return ref, r.stdout.strip()
-    return None, None
+            have.append((ref, r.stdout.strip()))
+    if not have:
+        return None, None
+    inside = lambda a, b: subprocess.run(['git', '-C', FORGE_REPO, 'merge-base', '--is-ancestor', a, b], capture_output=True).returncode == 0
+    for ref, at in have:
+        if all(inside(other, ref) for other, _ in have):
+            return ref, at
+    return have[0]
 
 
 def forge_bytes():

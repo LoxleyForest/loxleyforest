@@ -1,6 +1,6 @@
 # The 2027 ladder · /elopements, The Question and the rest of the site · the one hash page · for Mick's own yes
 
-Branch dark/ladder-2027-pages. Nothing here is live. **The hash: `fde67ca81b9bd96c046f260c5e7f66159c9c9e52ff3a6d051d457218b221b7d3`.** One word strikes any line.
+Branch dark/ladder-2027-pages. Nothing here is live. **The hash: `81671818b46933d0746edf5ee0d1637d84a7ef81d19a2101baa594ac36c25c5a`.** One word strikes any line.
 
 Built from your rulings of the morning of Dec 21: the names are The Question, Firelight, The Vow, The Crossing, The Falls. Each card is your list, phrase for phrase, one to a line. Every price, night count, the credit and its days are read from the STAGED sheet (scripts/site/ladder_2027.json; the Forge's own file). Prices are before tax, as the live cards print them. No line is WAITING.
 
@@ -113,7 +113,7 @@ The /your-day picker lists: The Crossing, $6,950 plus tax, The Vow, $4,950 plus 
 4. Each card opens with the live cards' own line for its nights ("Two nights in the treehouse.", "Three nights."); his list gave the nights in its table, not as a line.
 5. The photography hours on each card ("3 hours", "2 hours", "1.5 hours", "5 hours") are typed from his list; the Forge's sheet does not carry them. Every price, night count, the credit and its days come from the sheet.
 6. Firelight's note keeps the first sentence of today's ("Monday to Thursday nights, $2,950 plus tax."). The Friday to Sunday price and "Through June 30, 2027." are cut.
-7. The Falls: "Friday to Monday" stands on its picture; its note reads "Two weekends a month, June to December 2027." No weekend is named on the card until the engine names them (his ruling 5). The card takes an inquiry. Its dimmed photograph is unchanged; whether it brightens is his, with the pictures.
+7. The Falls: "Friday to Monday" stands on its picture; its note reads "Two weekends a month, June to December 2027." The sheet names the fourteen weekends (his ruling of Dec 21: the 2nd and 4th Friday of each month, with Nov 19 and Dec 17 in place of Thanksgiving weekend and Christmas Eve); the card prints none of them, and the dates a couple can pick come from the engine. Listing them on the card would be new words. The card takes an inquiry. Its dimmed photograph is unchanged; whether it brightens is his, with the pictures.
 8. The cards no longer say how the money goes. The live line "half reserves your date; the rest is due thirty days before you arrive" is cut, and nothing stands in its place: the hold and the 30% are said at the checkout in Counsel's words (W3). If he wants a money line under the cards, it needs Counsel's sentence.
 9. The Question: "Canopy" and "Waterfall" are read as where the question is asked; each price prints "plus tax" as the elopement cards do. The waterfall is not finished; a proposal there before it is ready is his to rule.
 10. The page heading over the cards is the live one, "Four tiers. One unforgettable beginning." It is on the cut list for the Amangiri pass.
@@ -125,4 +125,4 @@ The /your-day picker lists: The Crossing, $6,950 plus tax, The Vow, $4,950 plus 
 16. Three held landing pages, never written, still describe the old ladder in their drafts (what an elopement costs, vow renewal, elopement or courthouse). They stay held.
 17. /our-story, /gallery and the Atlanta page's story speak of how the treehouse was engineered; the build story, not a bridge claim; left, listed once.
 
-The hash, again: fde67ca81b9bd96c046f260c5e7f66159c9c9e52ff3a6d051d457218b221b7d3
+The hash, again: 81671818b46933d0746edf5ee0d1637d84a7ef81d19a2101baa594ac36c25c5a
