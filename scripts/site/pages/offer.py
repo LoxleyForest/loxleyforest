@@ -553,6 +553,8 @@ CSS = '''
 .eo-choice label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; cursor: pointer; line-height: 1.4; }
 .eo-choice input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--forest-deep); }
 .eo-sign { display: grid; gap: 12px; }
+/* A hidden section on this page is not drawn: the display rules above outrank the hidden attribute (2026-12-22). */
+.eo [hidden] { display: none !important; }
 .eo-sign .lf-btn { width: 100%; justify-content: center; min-height: 56px; font-size: 16px; }
 .eo-pay { min-height: 0; }
 .eo-pay:empty { display: none; }
