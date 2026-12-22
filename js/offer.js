@@ -347,8 +347,11 @@
     // staged_terms is priced on the 2027 ladder: a 30% retainer, never half. This page's money lines say "Half". The
     // words for the 2027 terms come with the checkout's own block (lf-hold-words, branch dark/checkout-hold); on a
     // page without them, nothing is said about money at all: only the "Questions?" line. Never "Half" beside 30%.
-    if (o && o.staged_terms && !document.getElementById('lf-hold-words')) { say([w('questions')]); return; }
+    // A second form, his pick (ladder2027.GUARD_27 'day', the public page only): the day, the engine's own price rows
+    // and "Ask for this date" stand as today, and ONE line is left out: the payment-terms line. No word is written.
+    var bare27 = !!(o && o.staged_terms && !document.getElementById('lf-hold-words'));
     var invite = kind === 'invite', pub = kind === 'public';
+    if (bare27 && !(pub && root.getAttribute('data-guard27') === 'day')) { say([w('questions')]); return; }
     vars.package = o.package && o.package.name || '';
     vars.dates = o.check_in && o.check_out ? dates(o.check_in, o.check_out) : '';
     vars.first_names = invite ? (namesInLink() || (DEMO ? 'The two of you' : '')) : (o.greeting || '');
@@ -384,7 +387,7 @@
       el('ul', { 'class': 'eo-list' }, o.extras.map(function (x) { return el('li', { text: x }); }))]) : null;
     var common = [noteBlock(o), daysBlock(o), provided, gifts, photosBlock(o), priceBlock(o)];
     var call = el('p', { 'class': 'eo-call', text: w('questions') });
-    var plan = el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
+    var plan = bare27 ? null : el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
 
     if (pub) {
       // The public door: how the money would go, the open days near it, and the one button, which

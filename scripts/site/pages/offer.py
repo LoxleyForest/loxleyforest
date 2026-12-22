@@ -203,6 +203,12 @@ PHOTOS = {
 PHOTOS['firelight'] = PHOTOS['the-vow']
 
 
+def _guard27():
+    """The public page's mark for the second form of the 2027 guard (ladder2027.GUARD_27 'day'), only with the ladder on."""
+    el = sys.modules.get('lfpage_elopements')
+    return ' data-guard27="day"' if el is not None and el.L.on() and el.L.GUARD_27 == 'day' else ''
+
+
 def photo_templates():
     el = sys.modules.get('lfpage_elopements')
     if el is not None and el.L.on():   # the 2027 ladder, STAGED (W5): each new rung borrows a live set of frames
@@ -433,7 +439,7 @@ def page_your_day():
 
     <!-- ========== THE PICKER AND THE DAY (js/offer.js, public mode): GET /v1/your-day/dates, then
          POST /v1/your-day. A read; nothing is held and nothing is charged. ========== -->
-    <section class="lf-sec lf-parch eo" id="eo" data-api="{B.API}" data-phone="{PHONE}" data-mode="public" aria-live="polite">
+    <section class="lf-sec lf-parch eo" id="eo" data-api="{B.API}" data-phone="{PHONE}" data-mode="public"{_guard27()} aria-live="polite">
       <div class="eo__in">
         <div class="yd-pick" data-yd-pick></div>
         <p class="eo-wait" role="status" data-eo-wait></p>

@@ -37,12 +37,13 @@ function serve(root) {
   async function open(srv, engine, dayAnswer) {
     const base = 'http://127.0.0.1:' + srv.address().port;
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-    const rec = [], posts = [];
+    const rec = [], posts = [], all = [];
     await ctx.route('**/*', (route) => {
       const u = new URL(route.request().url());
       if (u.origin === base) return route.continue();
       if (u.hostname === 'book.loxleyforest.com') {
         const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' };
+        if (route.request().method() !== 'OPTIONS' && u.pathname !== '/v1/funnel') all.push(route.request().method() + ' ' + u.pathname);
         if (/\/dates$/.test(u.pathname)) {
           rec.push(u.pathname + '?package=' + u.searchParams.get('package'));
           if (typeof engine === 'number') return route.fulfill({ status: engine, contentType: 'application/json', headers: cors, body: '{"error":"not found"}' });
@@ -63,7 +64,17 @@ function serve(root) {
     const day = await page.$('.yd-cal button:not([disabled])');
     if (day) { await day.click(); await page.waitForTimeout(700); }
     const after = await page.evaluate(() => document.getElementById('eo').innerText.replace(/\s+/g, ' ').trim());
-    await ctx.close(); return { rec, seen, posts, after };
+    // The Ask button, where there is one: what it does (it may fill the inquiry form and nothing else).
+    let ask = null;
+    const btn = await page.$('#eo-askbtn');
+    if (btn) {
+      const before = all.length;
+      await btn.click(); await page.waitForTimeout(700);
+      ask = await page.evaluate(() => { const f = document.querySelector('form[name="elopement-inquiry"]'); const v = (n) => { const e = f && f.querySelector('[name="' + n + '"]'); return e ? e.value : null; };
+        return { package: v('package'), check_in: v('check_in'), preferred_date: v('preferred_date') }; });
+      ask.engineCalls = all.slice(before);
+    }
+    await ctx.close(); return { rec, seen, posts, after, ask };
   }
   const days = { package: 'x', dates: [{ check_in: '2027-02-12', check_out: '2027-02-14' }, { check_in: '2027-02-19', check_out: '2027-02-21' }] };
   let r = await open(off, days);
@@ -84,6 +95,22 @@ function serve(root) {
   const live = Object.assign({}, day27); delete live.staged_terms; live.retainer_cents = 287600; live.balance_cents = 287600;
   r = await open(on, days, live);
   check(/Half, \$2,876\.00, holds the date/.test(r.after), 'an answer WITHOUT staged terms (today\'s ladder) still shows today\'s line, half and half');
+  // THE SECOND FORM OF THAT GUARD, his pick (ladder2027.GUARD_27 'day'; LF_PREVIEW_GUARD=day in its own preview copy).
+  {
+    const copy2 = path.join(tmp, 'site-guard-day');
+    const pc2 = spawnSync('sh', [path.join(__dirname, 'preview_copy.sh'), copy2, 'LF_PREVIEW_LADDER=1', 'LF_PREVIEW_GUARD=day'], { encoding: 'utf8' });
+    check(pc2.status === 0, 'the second preview copy builds (the guard\'s second form)');
+    const on2 = await serve(copy2);
+    r = await open(on2, days, day27);
+    check(/The Vow/.test(r.after) && /\$4,950\.00/.test(r.after) && /\$5,752\.00/.test(r.after) && r.after.indexOf(W.yd_ask_button) >= 0, 'GUARD FORM "day", a 2027 day with no checkout words: the day, the engine\'s own price rows and "' + W.yd_ask_button + '" stand');
+    check(!/Half|\$1,485|holds the date once|comes off the same card|retainer/i.test(r.after), 'and the payment-terms line is ABSENT: no "Half", no retainer figure, no word about how it is paid');
+    check(r.after.indexOf(W.yd_ask_line) >= 0, 'the line beside the button is the live one: "' + W.yd_ask_line + '"');
+    check(r.ask && r.ask.package === 'the-vow' && r.ask.check_in === '2027-02-12' && r.ask.engineCalls.length === 0, 'THE ASK BUTTON fills the inquiry form (the package and the day) and calls the engine for nothing: no hold, no pay step' + (r.ask ? ' (calls after the press: ' + (r.ask.engineCalls.join(', ') || 'none') + ')' : ''));
+    r = await open(on2, days, live);
+    check(/Half, \$2,876\.00, holds the date/.test(r.after), 'on that same copy an answer without staged terms still shows today\'s line');
+    check(fs.readFileSync(path.join(copy, 'your-day.html'), 'utf8').indexOf('data-guard27') < 0 && fs.readFileSync(path.join(ROOT, 'your-day.html'), 'utf8').indexOf('data-guard27') < 0, 'the mark for the second form is in neither the committed page nor the first preview copy');
+    on2.close();
+  }
   r = await open(on, 404);
   check(r.seen.text.indexOf(W.yd_no_dates) >= 0 && r.seen.text.indexOf(W.failure) < 0, 'the engine\'s ladder switch off (404): the approved line, "' + W.yd_no_dates.slice(0, 44) + '...", and no word of a fault');
   r = await open(on, { package: 'the-crossing', dates: [] });

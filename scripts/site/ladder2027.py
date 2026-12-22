@@ -51,6 +51,16 @@ PROPOSALS_FILE = 'proposals' + '.html'
 PREVIEW = os.environ.get('LF_PREVIEW_LADDER') == '1'
 APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
 
+# /your-day, when the engine answers a 2027 day and the checkout's approved words (branch dark/checkout-hold) are not
+# on the site yet. Two forms, his pick by the Chief; neither writes a word, so neither is in the hash.
+#   'questions' (staged now): only the "Questions?" line. True and safe; a dead end for the couple.
+#   'day': the day, the engine's price rows and "Ask for this date" as today, with ONE line left out: the
+#          payment-terms line, whose only words here say "Half". The Ask button there fills the inquiry form and
+#          nothing else: no hold, no pay step, no call to the engine.
+# Either way a private Invitation or a made offer priced on the 2027 ladder shows only the "Questions?" line here.
+GUARD_27 = os.environ.get('LF_PREVIEW_GUARD', 'questions') if os.environ.get('LF_PREVIEW_LADDER') == '1' else 'questions'
+assert GUARD_27 in ('questions', 'day')
+
 # The sheet, in the Forge's own shape (its message of 2026-12-21): packages keyed by slug with name, price_cents
 # (before tax), nights, check_in_days, all_in_cents, retainer_cents, balance_cents, and on The Falls season,
 # weekends_per_month, weekends (null until named: offer no Falls date); proposal_stay {nights, sites {canopy,
