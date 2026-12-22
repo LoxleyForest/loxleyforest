@@ -657,6 +657,11 @@
 
   // ---------------------------------------------------------- the page
   function render(kind, token, o) {
+    // THE 2027 TERMS NEED THEIR OWN WORDS (found against the Forge's real engine, 2026-12-22). An answer that carries
+    // staged_terms is priced on the 2027 ladder: a 30% retainer, never half. This page's money lines say "Half". The
+    // words for the 2027 terms come with the checkout's own block (lf-hold-words, branch dark/checkout-hold); on a
+    // page without them, nothing is said about money at all: only the "Questions?" line. Never "Half" beside 30%.
+    if (o && o.staged_terms && !document.getElementById('lf-hold-words')) { say([w('questions')]); return; }
     var invite = kind === 'invite', pub = kind === 'public';
     vars.package = o.package && o.package.name || '';
     vars.dates = o.check_in && o.check_out ? dates(o.check_in, o.check_out) : '';

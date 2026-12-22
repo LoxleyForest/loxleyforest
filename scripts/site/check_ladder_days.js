@@ -34,7 +34,7 @@ function serve(root) {
   const off = await serve(ROOT), on = await serve(copy);
   const browser = await chromium.launch({ executablePath: EXE });
   const errors = [];
-  async function open(srv, engine) {
+  async function open(srv, engine, dayAnswer) {
     const base = 'http://127.0.0.1:' + srv.address().port;
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const rec = [], posts = [];
@@ -48,7 +48,8 @@ function serve(root) {
           if (typeof engine === 'number') return route.fulfill({ status: engine, contentType: 'application/json', headers: cors, body: '{"error":"not found"}' });
           return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(engine) });
         }
-        if (u.pathname === '/v1/your-day' && route.request().method() === 'POST') { try { posts.push(JSON.parse(route.request().postData() || '{}')); } catch (e) {} }
+        if (u.pathname === '/v1/your-day' && route.request().method() === 'POST') { try { posts.push(JSON.parse(route.request().postData() || '{}')); } catch (e) {}
+          if (dayAnswer) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(dayAnswer) }); }
         return route.fulfill({ status: route.request().method() === 'OPTIONS' ? 200 : 404, contentType: 'application/json', headers: cors, body: '{}' });
       }
       return route.fulfill({ status: 200, contentType: /\.js|gtm/.test(u.pathname) ? 'text/javascript' : 'text/plain', body: '' });
@@ -61,7 +62,8 @@ function serve(root) {
     // One open day tapped: what the page asks the engine for that day.
     const day = await page.$('.yd-cal button:not([disabled])');
     if (day) { await day.click(); await page.waitForTimeout(700); }
-    await ctx.close(); return { rec, seen, posts };
+    const after = await page.evaluate(() => document.getElementById('eo').innerText.replace(/\s+/g, ' ').trim());
+    await ctx.close(); return { rec, seen, posts, after };
   }
   const days = { package: 'x', dates: [{ check_in: '2027-02-12', check_out: '2027-02-14' }, { check_in: '2027-02-19', check_out: '2027-02-21' }] };
   let r = await open(off, days);
@@ -72,6 +74,16 @@ function serve(root) {
   check(r.seen.names.join('|') === 'The Crossing|The Vow', 'ON: the picker lists ' + r.seen.names.join(' and '));
   check(r.rec.length >= 1 && r.rec.every((x) => /^\/v1\/ladder\/dates\?package=the-(crossing|vow)$/.test(x)), 'and asks the engine\'s staged read (' + r.rec[0] + '), never the live one');
   check(r.seen.openDays >= 2 && r.seen.text.indexOf(W.yd_no_dates) < 0, 'the engine\'s days are open days on the calendar (' + r.seen.openDays + ' buttons)');
+  // The engine's real 2027 answer for a day outside thirty days (its shape read from the Forge's engine at 9d1ba7f on 2026-12-22):
+  // the 30% retainer, staged_terms. This page's own money line says "Half": it must say nothing about money instead.
+  const day27 = { available: true, package: { key: 'the-vow', name: 'The Vow', includes: ['A made-up line'] }, check_in: '2027-02-12', check_out: '2027-02-14', nights: 2, extras: [], days: [], open_dates: [],
+    lines: [{ label: 'The Vow', cents: 495000 }, { label: 'Georgia sales tax (8%)', cents: 39600 }, { label: 'Lumpkin County hotel-motel tax (8%)', cents: 39600 }, { label: 'Georgia hotel-motel fee ($5 a night)', cents: 1000 }],
+    total_cents: 575200, modes: ['deposit'], retainer_cents: 148500, balance_cents: 426700, balance_due: '2027-01-13', ladder: '2027', staged_terms: { deposit_pct: 30, hold_cents: 75000, hold_hours: 48 }, due_today_cents: 73500 };
+  r = await open(on, days, day27);
+  check(r.after.indexOf(W.questions) >= 0 && !/Half|\$1,485|holds the date|All in|\$5,752/.test(r.after), 'ON, THE ENGINE ANSWERS A 2027 DAY and this page has no approved words for the 2027 terms: it says only "' + W.questions + '"; never "Half" beside the 30% figure, no price at all');
+  const live = Object.assign({}, day27); delete live.staged_terms; live.retainer_cents = 287600; live.balance_cents = 287600;
+  r = await open(on, days, live);
+  check(/Half, \$2,876\.00, holds the date/.test(r.after), 'an answer WITHOUT staged terms (today\'s ladder) still shows today\'s line, half and half');
   r = await open(on, 404);
   check(r.seen.text.indexOf(W.yd_no_dates) >= 0 && r.seen.text.indexOf(W.failure) < 0, 'the engine\'s ladder switch off (404): the approved line, "' + W.yd_no_dates.slice(0, 44) + '...", and no word of a fault');
   r = await open(on, { package: 'the-crossing', dates: [] });
