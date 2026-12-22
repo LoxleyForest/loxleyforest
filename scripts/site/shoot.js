@@ -29,7 +29,7 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
   for (const spec of PATHS) {
     const full = /:full$/.test(spec), url = spec.replace(/:full$/, ''), hash = (url.split('#')[1] || '');
     const name = url.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '') || 'home';
-    for (const [kind, opts] of [['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: +(process.env.SCALE || 2) }], ['desk', { viewport: { width: 1280, height: 900 } }]]) {
+    for (const [kind, opts] of [['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }], ['desk', { viewport: { width: 1280, height: 900 } }]]) {
       const ctx = await browser.newContext(opts);
       await ctx.route('**/*', (r) => { const h = new URL(r.request().url()); return h.origin === base || /fonts\.(googleapis|gstatic)\.com$/.test(h.hostname) ? r.continue() : r.abort(); });
       const page = await ctx.newPage();

@@ -232,11 +232,7 @@ def words(s):
 def load(folder=DATA_DIR):
     def read(name):
         return json.load(open(os.path.join(folder, name), encoding='utf-8'))
-    data = {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
-    # The 2027 ladder, STAGED (scripts/site/ladder2027.py, W5): with its switch, the old-ladder and bridge-count
-    # sentences are cut whole from what the landing pages are built from. Off, the data is as read.
-    import ladder2027
-    return ladder2027.pseo_apply(data) if ladder2027.on() else data
+    return {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
 
 
 def slug_of(p):
@@ -614,7 +610,9 @@ def rendered_rules(p, page):
     door = '/success-elopement' if p['form'] == 'elopement' else '/success'
     if f'<input type="hidden" name="page" value="/{p["slug"]}">' not in page or f'action="{door}.html"' not in page:
         out.append(('render', f'as written, lacks its form posting to {door} with the hidden page field'))
-    rest = re.sub(r'<li class="ps-fact">.*?</li>|<figure class="ps-quote">.*?</figure>', ' ', page, flags=re.S)
+    # The text opt-in box (checkout_hold.py, staged, only with its switch) rides in the lifted form. Its disclosure is
+    # Counsel's, read under its own hash, and its "Message and data rates may apply." is no price of ours.
+    rest = re.sub(r'<li class="ps-fact">.*?</li>|<figure class="ps-quote">.*?</figure>|<div class="lf-sms">.*?</div>', ' ', page, flags=re.S)
     for c, m in text_rules(visible(rest)):
         if c != 'schema':   # markup is the page itself here; the copy was read for it before
             out.append((c, f'as written, {m}'))
