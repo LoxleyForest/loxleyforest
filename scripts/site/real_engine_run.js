@@ -121,6 +121,16 @@ function serve(dir) {
       return { hold: q('#eo-holdbtn'), pay: q('#eo-paybtn'), ask: q('#eo-askbtn'), error: q('#eo-error'), holdLine: q('.eo-hold'), ways: Array.prototype.map.call(document.querySelectorAll('.eo-way'), (n) => n.textContent.replace(/\s+/g, ' ').trim()),
         payBox: q('#eo-pay'), done: q('.eo-done'), wait: q('[data-eo-wait]'), mounted: window.__mounted || null, tail: all.slice(-260) };
     });
+    // The page's photographs load as they come into view; a picture of the whole page taken at once shows blank
+    // blocks where they would be. So the page is walked top to bottom first and every image waited for.
+    const pics = await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
+      const imgs = Array.prototype.slice.call(document.querySelectorAll('#eo img'));
+      await Promise.all(imgs.map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000); })));
+      window.scrollTo(0, 0);
+      return { n: imgs.length, broken: imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src')) };
+    });
+    seen.pics = pics;
     fs.mkdirSync(path.join(ROOT, 'tmp', 'real'), { recursive: true });
     await page.screenshot({ path: path.join(ROOT, 'tmp', 'real', String(st.state).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png'), fullPage: true });
     rows.push({ st, did, calls, seen, errors });
@@ -147,6 +157,7 @@ function serve(dir) {
     L.push('', 'The page showed: ' + [s.hold && 'Hold button "' + s.hold + '"', s.pay && 'pay button "' + s.pay + '"', s.ask && 'Invitation button "' + s.ask + '"', s.holdLine && 'hold line "' + s.holdLine + '"',
       s.ways.length && 'ways to pay: ' + s.ways.map((x) => '"' + x + '"').join(' | '), s.error && 'error line "' + s.error + '"', s.payBox && 'card box "' + s.payBox + '" (secret ' + s.mounted + ')', s.done && 'end "' + s.done + '"',
       s.wait && 'only this line: "' + s.wait + '"'].filter(Boolean).join('; ') + '.', '');
+    if (s.pics && s.pics.broken.length) L.push('**A photograph did not load: ' + s.pics.broken.join(', ') + '**', '');
     if (r.errors.length) L.push('**SCRIPT ERROR on the page: ' + r.errors[0] + '**', '');
   }
   if (outside.length) L.push('Other hosts the page asked for (answered empty here): ' + Array.from(new Set(outside)).join(', '), '');

@@ -54,6 +54,15 @@ HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-checkout-hold-hash-
 PREVIEW = os.environ.get('LF_PREVIEW_HOLD') == '1'
 APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
 SMS_B = False            # Version B's second box (offers). Off. A TCPA attorney reads it before it is ever on.
+# THE CALM SUMMARY (Mick, 2026-12-22, by the Chief; chief docs/briefs/2026-12-22-checkout-polish-words.md), BUILT AND
+# OFF: its words are not approved, and Counsel's new hold pair is still to come through the Forge's block, so that
+# the hash moves ONCE, with all of it. Off, nothing of it is written and sha256() is unmoved. LF_PREVIEW_POLISH=1
+# shows it in a private preview copy. When the words land: fold POLISH_WORDS into WORDS and drop this switch.
+POLISH = os.environ.get('LF_PREVIEW_POLISH') == '1'
+POLISH_WORDS = {
+    'total_label': 'Total',            # for "All in" (the Chief's pick of the Writer's two; not approved)
+    'see_each_tax': 'See each tax',    # the Chief's three words for the closed list of the engine's own tax rows; not approved
+}
 
 C = json.load(open(COUNSEL_PATH, encoding='utf-8'))
 N = C['numbers']
@@ -92,7 +101,10 @@ HIS_TO_RULE = [
 
 
 def sha256():
-    return hashlib.sha256(json.dumps({'words': WORDS, 'numbers': N}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+    held = {'words': WORDS, 'numbers': N}
+    if POLISH:
+        held['polish'] = POLISH_WORDS      # a preview's hash only; off, the hash is the words' and the numbers' as before
+    return hashlib.sha256(json.dumps(held, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 
 
 def approved():
@@ -106,6 +118,8 @@ def on():
 def words_block():
     """What js/offer.js reads, written into the offer page and /your-day only when on. '</' is escaped."""
     data = dict(WORDS, numbers=N, sms_b=SMS_B, preview=PREVIEW and not approved())
+    if POLISH:
+        data['polish'] = POLISH_WORDS
     body = json.dumps(data, ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
     return f'<script type="application/json" id="lf-hold-words">{body}</script>'
 
@@ -146,6 +160,10 @@ CSS = '''
 .lf-sms__fine a { color: inherit; text-decoration: underline; }
 .lf-sms__phone { margin: 10px 0 0 36px; }
 .eo-way__line strong, .eo-hold strong, .eo-sub strong { font-weight: 600; }
+.eo-each { margin: 2px 0 0; }
+.eo-each > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.95rem; color: var(--stone); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.eo-each > summary::-webkit-details-marker { display: none; }
+.eo-each[open] > summary { margin-bottom: 6px; }
 '''
 
 

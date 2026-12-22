@@ -513,6 +513,67 @@ async function main() {
     await ctx.close();
   }
 
+  console.log('THE CALM SUMMARY, built and OFF (LF_PREVIEW_POLISH=1 in a second preview copy)');
+  {
+    const copy2 = path.join(tmp, 'site-polish');
+    const pc2 = sh('sh', [path.join(__dirname, 'preview_copy.sh'), copy2, 'LF_PREVIEW_HOLD=1', 'LF_PREVIEW_POLISH=1']);
+    check(pc2.status === 0, 'the second preview copy builds (the words and the calm summary on)');
+    const pol = await serve(copy2);
+    const PW = JSON.parse(/<script type="application\/json" id="lf-hold-words">([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(copy2, 'elopement-offer.html'), 'utf8'))[1]).polish;
+    check(fs.readFileSync(path.join(copy, 'elopement-offer.html'), 'utf8').indexOf('"polish"') < 0 && fs.readFileSync(path.join(ROOT, 'elopement-offer.html'), 'utf8').indexOf('See each tax') < 0,
+      'OFF: neither the committed page nor the words-on preview carries a word of it');
+    // The engine's 2027 answer as the Forge describes it: four itemised rows, and summary_lines beside them.
+    const four = [{ label: 'The Vow', cents: 495000 }, { label: 'Georgia sales tax (8%)', cents: 39600 }, { label: 'Lumpkin County hotel-motel tax (8%)', cents: 39600 }, { label: 'Georgia hotel-motel fee ($5 a night)', cents: 1000 }];
+    const three = [{ label: 'The Vow', cents: 495000 }, { label: 'Taxes & fees', cents: 80200 }, { label: 'Total', cents: 575200 }];
+    const base = { staged_terms: TERMS, modes: ['deposit'], hold: { state: 'none', until: null, hours: 48 }, lines: four, total_cents: 575200 };
+    const read = (page) => page.evaluate(() => { const q = (s) => Array.prototype.map.call(document.querySelectorAll(s), (n) => n.textContent.replace(/\s+/g, ' ').trim());
+      const d = document.querySelector('.eo-each'); return { h: q('#eo-price-h'), rows: q('.eo-price:not(.eo-each .eo-price) li'), label: q('.eo-total__label')[0], sum: q('.eo-total__sum')[0], subs: q('.eo-sub'),
+        each: d ? { open: d.open, summary: d.querySelector('summary').textContent, rows: Array.prototype.map.call(d.querySelectorAll('li'), (n) => n.textContent.replace(/\s+/g, ' ').trim()), drawn: d.querySelector('li').checkVisibility() } : null,   // a closed list keeps its boxes; checkVisibility() says whether it is shown
+        lazy: Array.prototype.filter.call(document.querySelectorAll('.eo-photos img'), (i) => i.loading === 'lazy').length, imgs: document.querySelectorAll('.eo-photos img').length }; });
+    {
+      const { ctx, page } = await open(pol, { offer: offer(Object.assign({ summary_lines: three }, base)) }, OFFER);
+      const s = await read(page);
+      check(s.h.length === 0 && s.rows.join('|') === 'The Vow$4,950|Taxes & fees$802' && s.label === PW.total_label && s.label === 'Total' && s.sum === '$5,752',
+        'the engine sends summary_lines: no heading; two rows in the engine\'s own labels, "Total", each amount the engine\'s with ".00" left off (' + s.rows.join(', ') + ', ' + s.label + ' ' + s.sum + ')');
+      check(!s.subs.some((t) => /Taxes and fees included|All in/.test(t)) && !/The price, to the dollar|All in/.test(await bodyText(page)), 'neither "The price, to the dollar", "All in" nor "Taxes and fees included." is on the screen');
+      check(s.each && s.each.open === false && s.each.drawn === false && s.each.summary === PW.see_each_tax && s.each.rows.join('|') === 'Georgia sales tax (8%)$396|Lumpkin County hotel-motel tax (8%)$396|Georgia hotel-motel fee ($5 a night)$10',
+        'the engine\'s three tax rows (its package row is already above) are one tap away, closed when the page opens, under "' + PW.see_each_tax + '"');
+      await page.click('.eo-each summary'); await page.waitForTimeout(200);
+      check(await page.evaluate(() => document.querySelector('.eo-each li').checkVisibility()), 'tapped, the three rows are shown');
+      check(s.imgs === 4 && s.lazy === 0, 'the four photographs under "Where it happens" load at once, none waits for the scroll');
+      check((await T(page, '#eo-holdbtn')) === 'Hold our date', 'the Hold step stands under it as before');
+      await shot(page, 'calm-summary');
+      await ctx.close();
+    }
+    {
+      const odd = [{ label: 'The Vow', cents: 495050 }, { label: 'Taxes & fees', cents: 80208 }, { label: 'Total', cents: 575258 }];
+      const { ctx, page } = await open(pol, { offer: offer(Object.assign({}, base, { summary_lines: odd, total_cents: 575258 })) }, OFFER);
+      const s = await read(page);
+      check(s.rows.join('|') === 'The Vow$4,950.50|Taxes & fees$802.08' && s.sum === '$5,752.58', 'cents that are not zero are printed to the cent, never rounded (' + s.rows.join(', ') + ', ' + s.sum + ')');
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(pol, { offer: offer(base) }, OFFER);
+      const s = await read(page);
+      check(s.h[0] === 'The price, to the dollar' && s.label === 'All in' && s.sum === '$5,752.00' && s.rows.length === 4 && !s.each, 'the engine sends no summary_lines: today\'s block exactly (the heading, the four rows with cents, "All in")');
+      await ctx.close();
+    }
+    {
+      const wrong = [{ label: 'The Vow', cents: 495000 }, { label: 'Taxes & fees', cents: 80200 }, { label: 'Total', cents: 575100 }];
+      const { ctx, page } = await open(pol, { offer: offer(Object.assign({ summary_lines: wrong }, base)) }, OFFER);
+      const s = await read(page);
+      check(s.label === 'All in' && s.sum === '$5,752.00' && !s.each, 'summary_lines whose last row is not the engine\'s own total: today\'s block shows instead; the page adds nothing up and prints no second total');
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(on, { offer: offer(Object.assign({ summary_lines: three }, base)) }, OFFER);
+      const s = await read(page);
+      check(s.h[0] === 'The price, to the dollar' && s.label === 'All in' && !s.each && s.lazy === 4, 'the same engine answer on the words-on copy WITHOUT the calm summary\'s switch: today\'s block, the photographs as today');
+      await ctx.close();
+    }
+    pol.close();
+  }
+
   console.log('THE BOX on the public forms, in the browser');
   for (const [srvPage, id] of [['/elopements', 'el-sms_opt_in'], ['/book', 'bk-sms_opt_in']]) {
     const base = 'http://127.0.0.1:' + on.address().port;
