@@ -370,10 +370,11 @@ async function main() {
     }
     {
       const { ctx, page, rec } = await open(on, { offers: [o27('none'), o27('authorized')], offerHold: { status: 200, body: { client_secret: 'cs_test_hold', amount_cents: 75000, hours: 48, status: 'paying' } } }, OFFER);
-      const ag = await page.evaluate(() => { const b = document.querySelector('.gh-agreement'), h = document.getElementById('eo-holdbtn'), l = document.getElementById('eo-ag-h');
-        return b && h && l ? { shown: b.checkVisibility(), text: b.innerText.replace(/\s+/g, ' ').trim(), before: !!(b.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING), lead: l.textContent } : null; });
-      check(ag && ag.shown && ag.before && /A made-up paragraph\./.test(ag.text) && ag.lead === 'Last, the agreement. It\'s in plain words, and it says what happens if plans change or the weather turns.',
-        'THE AGREEMENT IS ON THE HOLD STEP, above the Hold button: the engine\'s own text in its box, under the sign step\'s own live line; no word written');
+      const ag = await page.evaluate(() => { const b = document.querySelector('.gh-agreement'), h = document.getElementById('eo-holdbtn');
+        return b && h ? { shown: b.checkVisibility(), text: b.innerText.replace(/\s+/g, ' ').trim(), before: !!(b.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING), lead: !!document.getElementById('eo-ag-h'),
+          inputs: b.querySelectorAll('input, fieldset').length, named: b.getAttribute('aria-labelledby'), title: (document.getElementById('eo-ag-title') || {}).textContent || '' } : null; });
+      check(ag && ag.shown && ag.before && /A made-up paragraph\./.test(ag.text), 'THE AGREEMENT IS ON THE HOLD STEP, above the Hold button: the engine\'s own text in its box; no word written');
+      check(ag && ag.lead === false && !/Last, the agreement/.test(await bodyText(page)) && ag.named === 'eo-ag-title' && ag.title === 'Elopement Hosting Agreement', 'no line stands above it there ("Last, the agreement..." belongs to the sign step); the box is named by the agreement\'s own heading');
       check(!(await page.$('#eo-tick')) && !(await page.$('#eo-name')), 'and nothing is signed there: no name field, no tick');
       await shot(page, 'offer-hold-step');
       await page.click('#eo-holdbtn'); await page.waitForTimeout(700);
@@ -381,6 +382,21 @@ async function main() {
       check((await T(page, '#eo-pay')) === 'stripe test mount' && rec.checkouts.length === 0, 'the engine\'s hold page opens in place; nothing is signed or charged');
       check(await page.evaluate(() => document.getElementById('eo-holdbtn').getClientRects().length === 0 && document.getElementById('eo-hold-h').getClientRects().length === 0 && document.querySelector('.gh-agreement').getClientRects().length === 0), 'and the Hold step, its agreement box with it, is off the screen in fact (no box drawn), not only marked hidden: nothing sits above the card form');
       await ctx.close();
+    }
+    {
+      // READ-ONLY on the Hold step: an agreement that asks a question shows its text there without the question or its
+      // choices; the sign step asks it once.
+      const asks = { text: '# Elopement Hosting Agreement\n\nA made-up paragraph.\n\n## Photography\n\nPhotography of your ceremony is included.\n\nMay we? [[choice:marketing-release]]\n\n## The Legal Part\n\nA made-up last paragraph.\n', version: 'v-asks',
+        choices: [{ id: 'marketing-release', question: 'May we?', options: ['Yes, and we would be proud to', 'Yes, but please leave our names out of it', 'Not for now, ask us again when we have seen them'], default: null }] };
+      const h = await open(on, { offer: o27('none', { agreement: asks }) }, OFFER);
+      const a1 = await h.page.evaluate(() => { const b = document.querySelector('.gh-agreement'); return { t: b.innerText.replace(/\s+/g, ' ').trim(), n: b.querySelectorAll('input, fieldset, legend').length }; });
+      check(a1.n === 0 && !/May we\?|Yes, and we would be proud|\[\[choice/.test(a1.t) && /Photography of your ceremony is included\./.test(a1.t) && /A made-up last paragraph\./.test(a1.t),
+        'the Hold step\'s agreement is READ-ONLY: its text whole but for the question, which is not asked there (no choices, no marker left behind)');
+      await h.ctx.close();
+      const s2 = await open(on, { offer: o27('authorized', { agreement: asks }) }, OFFER);
+      const a2 = await s2.page.evaluate(() => { const b = document.querySelector('.gh-agreement'); return { n: b.querySelectorAll('input[type=radio]').length, t: b.innerText, lead: (document.getElementById('eo-ag-h') || {}).textContent || '' }; });
+      check(a2.n === 3 && /May we\?/.test(a2.t) && /^Last, the agreement\./.test(a2.lead), 'the SIGN step asks that question once, with its three choices, under its own live line, as today');
+      await s2.ctx.close();
     }
     {
       const { ctx, page, rec } = await open(on, { offers: [o27('none'), o27('authorized')], offerHold: { status: 200, body: { client_secret: null, amount_cents: 75000, hours: 48, status: 'authorized' } } }, OFFER);

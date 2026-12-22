@@ -785,11 +785,19 @@
       var hFoot = part('eo-hold-h', w('hold_h'), [el('p', { 'class': 'eo-hold' }, rich(H.hold_screen, o))]);
       var hAct = el('section', { 'class': 'eo-part eo-sign', 'aria-label': hBtn.textContent }, [hErr, hBtn]);
       var hPay = el('div', { 'class': 'eo-pay', id: 'eo-pay', tabindex: '-1' });
-      // The agreement, one step earlier (Counsel, by the Chief, 2026-12-22): the engine's own text, in the same box
-      // and under the same line as on the sign step, above the Hold button, so a couple can read what they will sign
-      // before a card is held. No word is written; nothing answered here is kept or sent (the sign step asks again).
-      var hAg = o.agreement && o.agreement.text ? el('section', { 'class': 'eo-part', 'aria-labelledby': 'eo-ag-h' },
-        [el('p', { 'class': 'eo-lead-in', id: 'eo-ag-h', text: w('agreement_lead') }), agreementBox(o.agreement, {}, 'eo-ag-h')]) : null;
+      // The agreement, one step earlier (Counsel, by the Chief, 2026-12-22): the engine's own text in the sign step's
+      // box, above the Hold button, so a couple can read what they will sign before a card is held. READ-ONLY here:
+      // each question the agreement asks ([[choice:id]]) is left out, since the sign step asks it once and an answer
+      // given twice, the first thrown away, would confuse. No line stands above it (the sign step's "Last, the
+      // agreement..." is not last here); the box is named by the agreement's own first heading. No word is written.
+      var hAg = null;
+      if (o.agreement && o.agreement.text) {
+        var plainText = String(o.agreement.text).split('\n').filter(function (line) { return !/\[\[choice:[\w-]+\]\]/.test(line); }).join('\n');
+        var hBox = agreementBox({ text: plainText, choices: [] }, {}, 'eo-ag-title');
+        var hTitle = hBox.querySelector('h1, h2, h3');
+        if (hTitle) hTitle.id = 'eo-ag-title'; else hBox.removeAttribute('aria-labelledby');
+        hAg = el('section', { 'class': 'eo-part' }, [hBox]);
+      }
       show(common.concat([openDatesBlock(o, 'offer', token), hAg, hFoot, hAct, hPay, call]));
       hBtn.addEventListener('click', function () {
         hErr.textContent = ''; hErr.classList.remove('eo-note');
