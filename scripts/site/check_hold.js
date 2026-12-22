@@ -99,6 +99,14 @@ async function main() {
   check(C.retainer_screen.length === 2 && C.retainer_screen_inside_30.length === 2 && /^Your \$750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees\.$/.test(C.retainer_screen[0]) && /is your non-refundable retainer\.$/.test(C.retainer_screen_inside_30[1]),
     'each retainer screen is a pair: the $750 applied, 30% of the package price before taxes and fees named as the non-refundable part');
   check(C.retainer_label === 'Retainer deposit (non-refundable)', 'the label is "Retainer deposit (non-refundable)"');
+  {
+    const chief = path.join(ROOT, '..', 'chief', 'docs', 'log.md');
+    if (fs.existsSync(chief)) check(fs.readFileSync(chief, 'utf8').indexOf('"' + C.opening_hold + '"') >= 0, 'the opening\'s new last sentence is the Writer\'s as the Chief recorded it, letter for letter');
+    else note('the Chief\'s log is not on this machine; the opening\'s sentence stands unchecked against it');
+    const own = /'opening': \(([\s\S]*?)\),\n/.exec(fs.readFileSync(path.join(__dirname, 'pages', 'offer.py'), 'utf8'));
+    const live = own ? own[1].split('\n').map((l) => l.trim().replace(/^'|'$/g, '')).join('').replace(/\\'/g, "'") : '';
+    check(live.slice(-C.opening_was.length) === C.opening_was, 'the page\'s live opening still ends with the sentence this one replaces ("' + C.opening_was + '")');
+  }
   check(!/nothing is charged today/i.test(JSON.stringify(C)) && !/nothing is charged today/i.test(fs.readFileSync(path.join(__dirname, 'checkout_hold.py'), 'utf8').split('POLISH_WORDS = {')[1].split('}')[0]),
     'no staged word says "Nothing is charged today" (Counsel, Dec 22: false for a couple who signs the same day)');
   const all3 = [C.agreement_paragraph, C.hold_screen.join(' '), C.retainer_screen.join(' '), C.retainer_screen_inside_30.join(' ')].join(' ');
@@ -370,12 +378,36 @@ async function main() {
     }
     {
       const { ctx, page, rec } = await open(on, { offers: [o27('none'), o27('authorized')], offerHold: { status: 200, body: { client_secret: 'cs_test_hold', amount_cents: 75000, hours: 48, status: 'paying' } } }, OFFER);
+      const ag = await page.evaluate(() => { const b = document.querySelector('.gh-agreement'), h = document.getElementById('eo-holdbtn');
+        return b && h ? { shown: b.checkVisibility(), text: b.innerText.replace(/\s+/g, ' ').trim(), before: !!(b.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING), lead: !!document.getElementById('eo-ag-h'),
+          inputs: b.querySelectorAll('input, fieldset').length, named: b.getAttribute('aria-labelledby'), title: (document.getElementById('eo-ag-title') || {}).textContent || '' } : null; });
+      check(ag && ag.shown && ag.before && /A made-up paragraph\./.test(ag.text), 'THE AGREEMENT IS ON THE HOLD STEP, above the Hold button: the engine\'s own text in its box; no word written');
+      check(ag && ag.lead === false && !/Last, the agreement/.test(await bodyText(page)) && ag.named === 'eo-ag-title' && ag.title === 'Elopement Hosting Agreement', 'no line stands above it there ("Last, the agreement..." belongs to the sign step); the box is named by the agreement\'s own heading');
+      check(!(await page.$('#eo-tick')) && !(await page.$('#eo-name')), 'and nothing is signed there: no name field, no tick');
+      const lead = await T(page, '[data-eo-lead]');
+      check(lead === 'Mick here. You\'ll walk in the way everyone does, ten minutes under the trees, until the laurel opens up and the bridge is there. Everything for your day is below. ' + C.opening_hold,
+        'THE OPENING on the Hold step ends with the Writer\'s sentence, every other word the live one: "' + C.opening_hold + '"');
       await shot(page, 'offer-hold-step');
       await page.click('#eo-holdbtn'); await page.waitForTimeout(700);
       check(rec.offerHolds.length === 1 && rec.offerHolds[0].token === TOKEN && Object.keys(rec.offerHolds[0]).join() === 'token', 'Hold our date: POST /v1/offer/hold with the token and nothing else');
       check((await T(page, '#eo-pay')) === 'stripe test mount' && rec.checkouts.length === 0, 'the engine\'s hold page opens in place; nothing is signed or charged');
-      check(await page.evaluate(() => document.getElementById('eo-holdbtn').getClientRects().length === 0 && document.getElementById('eo-hold-h').getClientRects().length === 0), 'and the Hold step is off the screen in fact (no box drawn), not only marked hidden: the button does not sit above the card form');
+      check(await page.evaluate(() => document.getElementById('eo-holdbtn').getClientRects().length === 0 && document.getElementById('eo-hold-h').getClientRects().length === 0 && document.querySelector('.gh-agreement').getClientRects().length === 0), 'and the Hold step, its agreement box with it, is off the screen in fact (no box drawn), not only marked hidden: nothing sits above the card form');
       await ctx.close();
+    }
+    {
+      // READ-ONLY on the Hold step: an agreement that asks a question shows its text there without the question or its
+      // choices; the sign step asks it once.
+      const asks = { text: '# Elopement Hosting Agreement\n\nA made-up paragraph.\n\n## Photography\n\nPhotography of your ceremony is included.\n\nMay we? [[choice:marketing-release]]\n\n## The Legal Part\n\nA made-up last paragraph.\n', version: 'v-asks',
+        choices: [{ id: 'marketing-release', question: 'May we?', options: ['Yes, and we would be proud to', 'Yes, but please leave our names out of it', 'Not for now, ask us again when we have seen them'], default: null }] };
+      const h = await open(on, { offer: o27('none', { agreement: asks }) }, OFFER);
+      const a1 = await h.page.evaluate(() => { const b = document.querySelector('.gh-agreement'); return { t: b.innerText.replace(/\s+/g, ' ').trim(), n: b.querySelectorAll('input, fieldset, legend').length }; });
+      check(a1.n === 0 && !/May we\?|Yes, and we would be proud|\[\[choice/.test(a1.t) && /Photography of your ceremony is included\./.test(a1.t) && /A made-up last paragraph\./.test(a1.t),
+        'the Hold step\'s agreement is READ-ONLY: its text whole but for the question, which is not asked there (no choices, no marker left behind)');
+      await h.ctx.close();
+      const s2 = await open(on, { offer: o27('authorized', { agreement: asks }) }, OFFER);
+      const a2 = await s2.page.evaluate(() => { const b = document.querySelector('.gh-agreement'); return { n: b.querySelectorAll('input[type=radio]').length, t: b.innerText, lead: (document.getElementById('eo-ag-h') || {}).textContent || '' }; });
+      check(a2.n === 3 && /May we\?/.test(a2.t) && /^Last, the agreement\./.test(a2.lead), 'the SIGN step asks that question once, with its three choices, under its own live line, as today');
+      await s2.ctx.close();
     }
     {
       const { ctx, page, rec } = await open(on, { offers: [o27('none'), o27('authorized')], offerHold: { status: 200, body: { client_secret: null, amount_cents: 75000, hours: 48, status: 'authorized' } } }, OFFER);
@@ -426,6 +458,8 @@ async function main() {
     {
       const { ctx, page, rec } = await open(on, { offer: o27('authorized'), checkout: { status: 200, body: { client_secret: null, confirmed: true, stay: 7, total_cents: 575200, due_now_cents: 73500, later: [], manage_token: 'm' } } }, OFFER);
       check((await T(page, 'label[for="eo-way-deposit"] .eo-way__label')) === C.retainer_label && !(await page.$('#eo-way-full')), 'held: the sign step, one way to pay, "' + C.retainer_label + '"');
+      const lead2 = await T(page, '[data-eo-lead]');
+      check(lead2.slice(-C.opening_was.length) === C.opening_was && lead2.indexOf(C.opening_hold) < 0, 'once the card is held the opening ends with the live sentence again ("' + C.opening_was + '"): signing is at the bottom');
       await sign(page);
       const t = await bodyText(page);
       check(rec.checkouts.length === 1 && rec.mounts === 0 && /The date is yours\./.test(t) && !/Something went wrong/.test(t), 'THE REST WENT ON THE HELD CARD (client_secret null, confirmed true): the live "The date is yours." end; no card form is mounted and no failure is said');

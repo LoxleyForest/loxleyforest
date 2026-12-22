@@ -1,6 +1,6 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `5ebe3d9c20b92575eb27872f62d62aff7d6f3561034d0d2eadbe1525f158c177`.**
+Branch dark/checkout-hold. Nothing here is live. **The hash: `ccf78aa72980b7515d25faa9c3a1c1547a6abfec8167e2fb2078fae19d00128a`.**
 
 Every money sentence is Counsel's or the Writer's, PROPOSED, copied by script from the Forge's staged blocks (Counsel's card sentences of Dec 22), except two labels marked as the seat's. The amounts in bold are whatever the engine sends; the page computes nothing.
 
@@ -52,6 +52,12 @@ A payment page for your date is already open, in another tab or on another devic
 
 No heading (today: "The price, to the dollar"). The engine's rows in its own labels: the package and its price, then "Taxes & fees". Then **Total** (today: "All in") and the engine's total. Under it a closed line, **See each tax**   ← THE CHIEF'S THREE WORDS, his to confirm; tapped, it lists the engine's own tax rows. "Taxes and fees included." and "All in: taxes and fees counted, nothing added later." are cut. Every amount is the engine's to the cent; ".00" is left off only when the cents are zero, here, on the pay button and in the lines beside it; the agreement keeps its cents. The four photographs under "Where it happens" load at once.
 
+## 2e. The page's opening, while the Hold is still ahead (the Writer's sentence, the Chief's pick of three, Dec 22)
+
+On a 2027 offer whose card is not yet held, and on a 2027 Invitation that offers a hold, the opening's last sentence reads: "When it reads right, hold the date at the bottom, and the next step makes it yours."
+
+in place of the live "When it reads right, sign at the bottom, and the date is yours." Every other word of the opening stays. Once the card is held and the page shows the sign step, the live sentence stands again, because signing is then at the bottom. An offer with no hold, and an opening Mick wrote himself for a couple, are never touched.
+
 ## 3. The text box, Version A: one box, empty when the page opens, never required
 
 [ ] Text me about my inquiry and booking.
@@ -102,4 +108,4 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 16. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
 17. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: 5ebe3d9c20b92575eb27872f62d62aff7d6f3561034d0d2eadbe1525f158c177
+The hash, again: ccf78aa72980b7515d25faa9c3a1c1547a6abfec8167e2fb2078fae19d00128a

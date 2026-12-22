@@ -73,7 +73,7 @@ SEAT_WORDS = {
 }
 
 WORDS = {k: C[k] for k in ('hold_screen', 'retainer_screen', 'retainer_screen_inside_30', 'line_payment_unanswered', 'line_card_declined',
-                         'line_rest_page_open', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
+                         'line_rest_page_open', 'opening_hold', 'opening_was', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
 WORDS.update(SEAT_WORDS)
 if SMS_B:
     WORDS.update(sms_b_box=C['sms_b_box'], sms_b_disclosure=C['sms_b_disclosure'])
@@ -199,6 +199,10 @@ def hash_page():
          'tapped, it lists the engine\'s own tax rows. "Taxes and fees included." and "All in: taxes and fees counted, nothing added later." are cut. '
          'Every amount is the engine\'s to the cent; ".00" is left off only when the cents are zero, here, on the pay button and in the lines beside it; the agreement keeps its cents. '
          'The four photographs under "Where it happens" load at once.', '',
+         '## 2e. The page\'s opening, while the Hold is still ahead (the Writer\'s sentence, the Chief\'s pick of three, Dec 22)', '',
+         f'On a 2027 offer whose card is not yet held, and on a 2027 Invitation that offers a hold, the opening\'s last sentence reads: "{w["opening_hold"]}"', '',
+         f'in place of the live "{w["opening_was"]}" Every other word of the opening stays. Once the card is held and the page shows the sign step, the live sentence stands again, '
+         'because signing is then at the bottom. An offer with no hold, and an opening Mick wrote himself for a couple, are never touched.', '',
          '## 3. The text box, Version A: one box, empty when the page opens, never required', '',
          f'[ ] {w["sms_a_box"]}', '', w['sms_a_disclosure'] + '   ("Privacy" and "Terms" are links)', '',
          f'If ticked and the engine has no number for them, a field opens: "{w["sms_phone_label"]}"   ← THE SEAT\'S LABEL, his to confirm', '',
