@@ -1,6 +1,6 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `8e206be59ea518652e2e1b8b8f2e2f149f70845f1ba14a8f54a5775aa9289659`.**
+Branch dark/checkout-hold. Nothing here is live. **The hash: `b7592958de106fa4357d335a49b7cfc0f1ff9e7ff7ef726d1c9192bd44573e91`.**
 
 Every money sentence is Counsel's or the Writer's, PROPOSED, copied by script from the Forge's staged blocks (Counsel's card sentences of Dec 22), except two labels marked as the seat's. The amounts in bold are whatever the engine sends; the page computes nothing.
 
@@ -70,6 +70,22 @@ A $750 hold on your card keeps your dates for 48 hours. When you sign, the $750 
 
 The engine picks which and sends it with the day (its answer's day_page_words); the page prints it only when it is one of these two, letter for letter, and prints no money line at all when it is not. On an Ask Invitation it stands above the ask line and its button; on a Hold Invitation it is the money line, and the hold-screen sentences (section 1) stay at the button. The engine sends it on /your-day now and on the Invitation from its next tip; until then a 2027 Invitation shows its price and its button and no money line.
 
+## 2g. The payment part of the agreement, directly above the Hold button (Counsel, Dec 22; for the second go)
+
+On a Hold Invitation and on a made offer's Hold step, read-only. First Counsel's line:
+
+Here is the payment part of our agreement, as it reads today. Yours will read as of the day you sign.
+
+then the agreement's own payment paragraph, as the engine fills it from that day's money (the engine's text, like the agreement itself; the page prints it as sent). The page shows the paragraph only when the engine sends it WITH this line, and the line is this one letter for letter; otherwise nothing of it shows.
+
+When a couple would not pay the whole today but would if they signed a day or two into the 48-hour hold, the engine sends a second piece and it shows directly under the first, under Counsel's heading with the engine's date in it:
+
+If you sign on or after {{date}}:
+
+then the paragraph as it would read from that day. The heading is printed only when it is this one, letter for letter, with a date where {{date}} stands.
+
+On the made offer's Hold step the whole agreement already stands above (read-only), so the paragraph reads twice there; that is Counsel's instruction, and the Chief asks him before the second go whether the whole agreement and the second piece are enough on that step. An Ask Invitation shows none of this.
+
 ## 3. The text box, Version A: one box, empty when the page opens, never required
 
 [ ] Text me about my inquiry and booking.
@@ -118,8 +134,8 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 14. The live privacy page says "We will never sell, rent, or share your personal information with third parties. Period." Counsel's paragraph sits beside it and does not change it.
 15. The Invitation's and /your-day's money line ("Half, {{retainer}}, holds the date once Mick sends your agreement and you sign...") is replaced, when the staged terms are on, by Counsel's own sentence for a couple who has held nothing (section 2f), as the engine sends it for the day asked. On the made offer the live "Half today" label and its line are replaced by "Retainer deposit (non-refundable)" and the retainer pair.
 16. THE FALLS AND THE QUESTION show their PRICE ONLY on /your-day and on an Invitation (Counsel's ruling of Dec 22, while the engine cannot fill an agreement for them): the price rows and the button, no money line, no retainer figure.
-17. STILL OWED, before the second go: the agreement's payment paragraph, read-only, above the Hold button on a Hold Invitation (the engine's sixth tip brings it). Not built; nothing of it shows.
+17. THE PAYMENT PART OF THE AGREEMENT above the Hold button is built (section 2g), for the second go: on a Hold Invitation and on a made offer's Hold step, with the second piece ("If you sign on or after ...") when the engine sends it. On the made offer's Hold step the paragraph then reads twice (the whole agreement is above it); one value in the script (PAY_PART_ON_OFFER) drops it there without touching the Invitation.
 18. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
 19. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: 8e206be59ea518652e2e1b8b8f2e2f149f70845f1ba14a8f54a5775aa9289659
+The hash, again: b7592958de106fa4357d335a49b7cfc0f1ff9e7ff7ef726d1c9192bd44573e91

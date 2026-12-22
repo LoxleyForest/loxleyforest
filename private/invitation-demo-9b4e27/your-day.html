@@ -410,6 +410,30 @@
     return !!(t && n && t.deposit_pct === n.deposit_pct && t.hold_cents === n.hold_cents && t.hold_hours === n.hold_hours);
   }
   function staleTerms(o) { return !!(o && o.staged_terms && !staged(o)); }
+  // THE PAYMENT PART OF THE AGREEMENT, directly above a Hold button (Counsel, by the Chief, 2026-12-22): the engine's
+  // own paragraph, filled from this day's money, read-only, under Counsel's line; and under it, when the engine sends
+  // one, the paragraph as it would read a day or two into the hold, under Counsel's heading with the engine's date.
+  // Shown only when the engine sends the paragraph WITH its label and the label is, letter for letter, the one
+  // approved here; while the label is absent, or any other, nothing of it shows. The heading likewise must be the
+  // approved one with a date where {{date}} stands, or the second piece is left out. No word is the page's own.
+  var PAY_PART_ON_OFFER = true;     // the made offer's Hold step shows it too (it reads twice there, under the whole agreement); false drops it there alone
+  function paymentPart(o) {
+    if (!H || !H.payment_label || o.payment_paragraph_label !== H.payment_label || typeof o.payment_paragraph !== 'string' || !o.payment_paragraph.trim()) return null;
+    var box = el('div', { 'class': 'gh-agreement eo-payterms__box', tabindex: '0', role: 'region', 'aria-labelledby': 'eo-payterms-h' });
+    box.appendChild(G.markdown(o.payment_paragraph));
+    var kids = [el('p', { 'class': 'eo-sub', id: 'eo-payterms-h', text: H.payment_label }), box];
+    var later = o.payment_paragraph_later, tpl = H.payment_later_heading || '';
+    if (later && typeof later.heading === 'string' && typeof later.paragraph === 'string' && later.paragraph.trim() && tpl.indexOf('{{date}}') >= 0) {
+      var cut = tpl.split('{{date}}'), hd = later.heading;
+      var fits = cut.length === 2 && hd.slice(0, cut[0].length) === cut[0] && hd.slice(hd.length - cut[1].length) === cut[1] && hd.length > cut[0].length + cut[1].length;
+      if (fits) {
+        var box2 = el('div', { 'class': 'gh-agreement eo-payterms__box', tabindex: '0', role: 'region', 'aria-labelledby': 'eo-payterms-later-h' });
+        box2.appendChild(G.markdown(later.paragraph));
+        kids.push(el('p', { 'class': 'eo-sub', id: 'eo-payterms-later-h', text: hd }), box2);
+      }
+    }
+    return el('section', { 'class': 'eo-part eo-payterms' }, kids);
+  }
   // The page's own opening ends "sign at the bottom, and the date is yours." While the Hold is still ahead (a 2027
   // offer whose card is not yet held, or a 2027 Invitation that offers a hold) the bottom is the Hold button, so that
   // one sentence gives way to the Writer's (H.opening_hold, by hash); every other word stays. Once the card is held
@@ -863,7 +887,8 @@
       var err = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
       var btn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-askbtn', text: w(holding ? 'hold_button' : 'ask_button') });
       var act = el('section', { 'class': 'eo-part eo-sign', 'aria-label': btn.textContent }, [err, btn]);
-      show(common.concat([plan, openDatesBlock(o, 'invite', token), foot, act, holdPay, call]));
+      var payPart = paidHold ? paymentPart(o) : null;      // above the Hold button on a Hold Invitation (never the Ask kind)
+      show(common.concat([plan, openDatesBlock(o, 'invite', token), payPart, foot, act, holdPay, call]));
       btn.addEventListener('click', function () {
         err.textContent = '';
         // The demo sends nothing, holds nothing and charges nothing.
@@ -876,7 +901,7 @@
         req.then(function (r) {
           // Staged: the engine answers a hold on a card with Stripe's secret; the card step opens in place.
           if (paidHold && r && r.client_secret) {
-            [foot, act].forEach(function (n) { n.hidden = true; n.style.display = 'none'; });   // as on the offer's own Hold step
+            [payPart, foot, act].forEach(function (n) { if (n) { n.hidden = true; n.style.display = 'none'; } });   // as on the offer's own Hold step
             return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
               holdPay.focus({ preventScroll: true }); holdPay.scrollIntoView({ block: 'start' });
             });
@@ -929,7 +954,8 @@
         if (hTitle) hTitle.id = 'eo-ag-title'; else hBox.removeAttribute('aria-labelledby');
         hAg = el('section', { 'class': 'eo-part' }, [hBox]);
       }
-      show(common.concat([openDatesBlock(o, 'offer', token), hAg, hFoot, hAct, hPay, call]));
+      var hPart = PAY_PART_ON_OFFER ? paymentPart(o) : null;      // directly above this step's Hold button, under the whole agreement
+      show(common.concat([openDatesBlock(o, 'offer', token), hAg, hPart, hFoot, hAct, hPay, call]));
       hBtn.addEventListener('click', function () {
         hErr.textContent = ''; hErr.classList.remove('eo-note');
         hBtn.disabled = true;
@@ -937,7 +963,7 @@
           if (r && r.client_secret) {
             // Taken off the screen in fact: the stylesheet's display on these sections outranks the hidden attribute
             // (found against a running engine, 2026-12-22), and the Hold button must not sit above the card form.
-            [hAg, hFoot, hAct].forEach(function (n) { if (n) { n.hidden = true; n.style.display = 'none'; } });
+            [hAg, hPart, hFoot, hAct].forEach(function (n) { if (n) { n.hidden = true; n.style.display = 'none'; } });
             return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
               hPay.focus({ preventScroll: true }); hPay.scrollIntoView({ block: 'start' });
             });
