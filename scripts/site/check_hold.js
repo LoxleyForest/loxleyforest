@@ -372,6 +372,7 @@ async function main() {
       await page.click('#eo-holdbtn'); await page.waitForTimeout(700);
       check(rec.offerHolds.length === 1 && rec.offerHolds[0].token === TOKEN && Object.keys(rec.offerHolds[0]).join() === 'token', 'Hold our date: POST /v1/offer/hold with the token and nothing else');
       check((await T(page, '#eo-pay')) === 'stripe test mount' && rec.checkouts.length === 0, 'the engine\'s hold page opens in place; nothing is signed or charged');
+      check(await page.evaluate(() => document.getElementById('eo-holdbtn').getClientRects().length === 0 && document.getElementById('eo-hold-h').getClientRects().length === 0), 'and the Hold step is off the screen in fact (no box drawn), not only marked hidden: the button does not sit above the card form');
       await ctx.close();
     }
     {
@@ -502,6 +503,7 @@ async function main() {
     await page.click('#eo-askbtn'); await page.waitForTimeout(700);
     check(rec.holds.length === 1 && rec.holds[0].sms_opt_in === false && rec.holds[0].token === INVITE, 'Hold our date with the box empty: the post says sms_opt_in false');
     check((await T(page, '#eo-pay')) === 'stripe test mount', 'the engine answers with a card step: it opens in place');
+    check(await page.evaluate(() => document.getElementById('eo-askbtn').getClientRects().length === 0), 'and the Hold button is off the screen in fact, not only marked hidden');
     await ctx.close();
   }
   {

@@ -491,7 +491,7 @@
         req.then(function (r) {
           // Staged: the engine answers a hold on a card with Stripe's secret; the card step opens in place.
           if (paidHold && r && r.client_secret) {
-            [foot, act].forEach(function (n) { n.hidden = true; });
+            [foot, act].forEach(function (n) { n.hidden = true; n.style.display = 'none'; });   // as on the offer's own Hold step
             return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
               holdPay.focus({ preventScroll: true }); holdPay.scrollIntoView({ block: 'start' });
             });
@@ -533,7 +533,9 @@
         hBtn.disabled = true;
         G.api(API, '/v1/offer/hold', { token: token }, 30000).then(function (r) {
           if (r && r.client_secret) {
-            [hFoot, hAct].forEach(function (n) { n.hidden = true; });
+            // Taken off the screen in fact: the stylesheet's display on these sections outranks the hidden attribute
+            // (found against a running engine, 2026-12-22), and the Hold button must not sit above the card form.
+            [hFoot, hAct].forEach(function (n) { n.hidden = true; n.style.display = 'none'; });
             return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
               hPay.focus({ preventScroll: true }); hPay.scrollIntoView({ block: 'start' });
             });
