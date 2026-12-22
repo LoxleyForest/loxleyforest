@@ -315,9 +315,9 @@
   // Counsel's sentences: {{retainer_amount}}, {{balance_amount}}, {{balance_due_date}} filled from what the
   // engine sent, **bold** as <strong>. Text nodes only; nothing is parsed as HTML.
   function rich(sentences, o) {
-    var v = { retainer_amount: G.money(o.retainer_cents || 0), balance_amount: G.money(o.balance_cents || 0),
+    var v = { retainer_amount: amt(o.retainer_cents || 0), balance_amount: amt(o.balance_cents || 0),
       balance_due_date: o.balance_due ? G.long(o.balance_due) : '',
-      retainer_rest: o.due_today_cents != null ? G.money(o.due_today_cents) : '' };
+      retainer_rest: o.due_today_cents != null ? amt(o.due_today_cents) : '' };
     var text = [].concat(sentences).join(' ').replace(/\{\{(\w+)\}\}/g, function (m, k) { return v[k] != null ? v[k] : ''; });
     return text.split('**').map(function (part, i) { return i % 2 ? el('strong', { text: part }) : part; });
   }
@@ -567,6 +567,9 @@
   // engine's to the cent; ".00" is left off only when the cents are zero, never rounded. The page adds nothing up:
   // if the last row is not the engine's own total, today's block shows instead.
   function calm(cents) { var m = G.money(cents || 0); return (cents || 0) % 100 === 0 ? m.replace(/\.00$/, '') : m; }
+  // The same printer for the pay button and the staged lines beside it, only while the calm summary is on; the
+  // agreement's own text is the engine's and is never touched.
+  function amt(cents) { return H && H.polish ? calm(cents) : G.money(cents); }
   function calmBlock(o) {
     var P = H && H.polish, rows = (o.summary_lines || []).filter(function (l) { return l && l.label && typeof l.cents === 'number'; });
     if (!P || rows.length < 2 || rows.length !== (o.summary_lines || []).length || rows[rows.length - 1].cents !== o.total_cents) return null;
@@ -668,9 +671,11 @@
     // Staged, and the engine offers no retainer (a booking made inside thirty days of arrival): Counsel's twin of the
     // retainer pair stands where the live whole-amount lines did, and today's figure is again the engine's own.
     var inside30 = terms && modes.indexOf('deposit') < 0 && !!H.retainer_screen_inside_30;
+    // (With the calm summary on, the pay button and the lines beside it drop ".00" as the summary does: amt().)
     function today() {
-      if (mode === 'deposit') return G.money(terms && o.due_today_cents != null ? o.due_today_cents : o.retainer_cents);
-      return G.money(inside30 && o.due_today_cents != null ? o.due_today_cents : o.total_cents);
+      var pr = terms ? amt : G.money;
+      if (mode === 'deposit') return pr(terms && o.due_today_cents != null ? o.due_today_cents : o.retainer_cents);
+      return pr(inside30 && o.due_today_cents != null ? o.due_today_cents : o.total_cents);
     }
     vars.today_amount = today();
 

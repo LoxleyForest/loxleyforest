@@ -99,6 +99,8 @@ async function main() {
   check(C.retainer_screen.length === 2 && C.retainer_screen_inside_30.length === 2 && /^Your \$750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees\.$/.test(C.retainer_screen[0]) && /is your non-refundable retainer\.$/.test(C.retainer_screen_inside_30[1]),
     'each retainer screen is a pair: the $750 applied, 30% of the package price before taxes and fees named as the non-refundable part');
   check(C.retainer_label === 'Retainer deposit (non-refundable)', 'the label is "Retainer deposit (non-refundable)"');
+  check(!/nothing is charged today/i.test(JSON.stringify(C)) && !/nothing is charged today/i.test(fs.readFileSync(path.join(__dirname, 'checkout_hold.py'), 'utf8').split('POLISH_WORDS = {')[1].split('}')[0]),
+    'no staged word says "Nothing is charged today" (Counsel, Dec 22: false for a couple who signs the same day)');
   const all3 = [C.agreement_paragraph, C.hold_screen.join(' '), C.retainer_screen.join(' '), C.retainer_screen_inside_30.join(' ')].join(' ');
   check(!/\$\d/.test(all3.replace(/\$750/g, '')) && all3.indexOf(N.hold_hours + ' hours') > 0 && all3.indexOf(N.deposit_pct + '% of') > 0 && /thirty days before you arrive/.test(all3) && N.hold_cents === 75000 && N.balance_days_before === 30,
     'the only numbers the sentences name are $750, 48 hours, 30% and thirty days: the ones the page checks the engine against');
@@ -542,6 +544,15 @@ async function main() {
       check(await page.evaluate(() => document.querySelector('.eo-each li').checkVisibility()), 'tapped, the three rows are shown');
       check(s.imgs === 4 && s.lazy === 0, 'the four photographs under "Where it happens" load at once, none waits for the scroll');
       check((await T(page, '#eo-holdbtn')) === 'Hold our date', 'the Hold step stands under it as before');
+      const held = await open(pol, { offer: offer(Object.assign({ summary_lines: three }, base, { hold: { state: 'authorized', until: '2027-01-10T17:00:00+00:00', hours: 48 }, due_today_cents: 73500 })) }, OFFER);
+      check((await T(held.page, '#eo-paybtn')) === 'Sign and pay $735', 'the pay button drops ".00" by the same printer: "' + (await T(held.page, '#eo-paybtn')) + '"');
+      await held.ctx.close();
+      const odd2 = await open(pol, { offer: offer(Object.assign({ summary_lines: three }, base, { hold: { state: 'authorized', until: '2027-01-10T17:00:00+00:00', hours: 48 }, due_today_cents: 73550 })) }, OFFER);
+      check((await T(odd2.page, '#eo-paybtn')) === 'Sign and pay $735.50', 'and keeps cents that are not zero: "' + (await T(odd2.page, '#eo-paybtn')) + '"');
+      await odd2.ctx.close();
+      const plain = await open(on, { offer: offer({ staged_terms: TERMS, modes: ['deposit'], hold: { state: 'authorized', until: null, hours: 48 }, due_today_cents: 73500 }) }, OFFER);
+      check((await T(plain.page, '#eo-paybtn')) === 'Sign and pay $735.00', 'without the calm summary\'s switch the button prints cents as today');
+      await plain.ctx.close();
       await shot(page, 'calm-summary');
       await ctx.close();
     }
