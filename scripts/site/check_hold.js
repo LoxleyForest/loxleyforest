@@ -370,11 +370,16 @@ async function main() {
     }
     {
       const { ctx, page, rec } = await open(on, { offers: [o27('none'), o27('authorized')], offerHold: { status: 200, body: { client_secret: 'cs_test_hold', amount_cents: 75000, hours: 48, status: 'paying' } } }, OFFER);
+      const ag = await page.evaluate(() => { const b = document.querySelector('.gh-agreement'), h = document.getElementById('eo-holdbtn'), l = document.getElementById('eo-ag-h');
+        return b && h && l ? { shown: b.checkVisibility(), text: b.innerText.replace(/\s+/g, ' ').trim(), before: !!(b.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING), lead: l.textContent } : null; });
+      check(ag && ag.shown && ag.before && /A made-up paragraph\./.test(ag.text) && ag.lead === 'Last, the agreement. It\'s in plain words, and it says what happens if plans change or the weather turns.',
+        'THE AGREEMENT IS ON THE HOLD STEP, above the Hold button: the engine\'s own text in its box, under the sign step\'s own live line; no word written');
+      check(!(await page.$('#eo-tick')) && !(await page.$('#eo-name')), 'and nothing is signed there: no name field, no tick');
       await shot(page, 'offer-hold-step');
       await page.click('#eo-holdbtn'); await page.waitForTimeout(700);
       check(rec.offerHolds.length === 1 && rec.offerHolds[0].token === TOKEN && Object.keys(rec.offerHolds[0]).join() === 'token', 'Hold our date: POST /v1/offer/hold with the token and nothing else');
       check((await T(page, '#eo-pay')) === 'stripe test mount' && rec.checkouts.length === 0, 'the engine\'s hold page opens in place; nothing is signed or charged');
-      check(await page.evaluate(() => document.getElementById('eo-holdbtn').getClientRects().length === 0 && document.getElementById('eo-hold-h').getClientRects().length === 0), 'and the Hold step is off the screen in fact (no box drawn), not only marked hidden: the button does not sit above the card form');
+      check(await page.evaluate(() => document.getElementById('eo-holdbtn').getClientRects().length === 0 && document.getElementById('eo-hold-h').getClientRects().length === 0 && document.querySelector('.gh-agreement').getClientRects().length === 0), 'and the Hold step, its agreement box with it, is off the screen in fact (no box drawn), not only marked hidden: nothing sits above the card form');
       await ctx.close();
     }
     {

@@ -785,7 +785,12 @@
       var hFoot = part('eo-hold-h', w('hold_h'), [el('p', { 'class': 'eo-hold' }, rich(H.hold_screen, o))]);
       var hAct = el('section', { 'class': 'eo-part eo-sign', 'aria-label': hBtn.textContent }, [hErr, hBtn]);
       var hPay = el('div', { 'class': 'eo-pay', id: 'eo-pay', tabindex: '-1' });
-      show(common.concat([openDatesBlock(o, 'offer', token), hFoot, hAct, hPay, call]));
+      // The agreement, one step earlier (Counsel, by the Chief, 2026-12-22): the engine's own text, in the same box
+      // and under the same line as on the sign step, above the Hold button, so a couple can read what they will sign
+      // before a card is held. No word is written; nothing answered here is kept or sent (the sign step asks again).
+      var hAg = o.agreement && o.agreement.text ? el('section', { 'class': 'eo-part', 'aria-labelledby': 'eo-ag-h' },
+        [el('p', { 'class': 'eo-lead-in', id: 'eo-ag-h', text: w('agreement_lead') }), agreementBox(o.agreement, {}, 'eo-ag-h')]) : null;
+      show(common.concat([openDatesBlock(o, 'offer', token), hAg, hFoot, hAct, hPay, call]));
       hBtn.addEventListener('click', function () {
         hErr.textContent = ''; hErr.classList.remove('eo-note');
         hBtn.disabled = true;
@@ -793,7 +798,7 @@
           if (r && r.client_secret) {
             // Taken off the screen in fact: the stylesheet's display on these sections outranks the hidden attribute
             // (found against a running engine, 2026-12-22), and the Hold button must not sit above the card form.
-            [hFoot, hAct].forEach(function (n) { n.hidden = true; n.style.display = 'none'; });
+            [hAg, hFoot, hAct].forEach(function (n) { if (n) { n.hidden = true; n.style.display = 'none'; } });
             return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
               hPay.focus({ preventScroll: true }); hPay.scrollIntoView({ block: 'start' });
             });
