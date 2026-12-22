@@ -38,7 +38,7 @@ const SHOTS = process.env.SHOTS || '';
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
 const C = JSON.parse(fs.readFileSync(path.join(__dirname, 'counsel_hold.json'), 'utf8'));
 const N = C.numbers;
-const MEMOS = ['2026-12-21-counsel-gift-wording-and-retainer.md', '2026-12-21-counsel-deposit-texts-alcohol.md', '2026-12-21-counsel-thirty-day-sentence.md'].map((n) => path.join(ROOT, '..', 'chief', 'docs', 'briefs', n));
+const MEMOS = ['2026-12-21-counsel-gift-wording-and-retainer.md', '2026-12-21-counsel-deposit-texts-alcohol.md', '2026-12-21-counsel-thirty-day-sentence.md', '2026-12-22-writer-checkout-screen-lines.md'].map((n) => path.join(ROOT, '..', 'chief', 'docs', 'briefs', n));
 
 let passes = 0, failures = 0;
 function check(ok, what) { if (ok) { passes++; console.log('  ok   ' + what); } else { failures++; console.log('  FAIL ' + what); } }
@@ -88,16 +88,16 @@ async function main() {
   console.log('THE WORDS: Counsel\'s, to the letter');
   if (MEMOS.every((m) => fs.existsSync(m))) {
     const second = fs.readFileSync(MEMOS[0], 'utf8'), first = fs.readFileSync(MEMOS[1], 'utf8');
-    const money = [C.agreement_paragraph, C.hold_screen.join(' '), C.retainer_screen.join(' ')];
-    check(money.every((s) => second.indexOf(s) >= 0), 'THE MONEY WORDS are in Counsel\'s second memo (his rulings of Dec 21 morning) letter for letter: the paragraph, the hold screen\'s pair, the retainer screen\'s pair');
+    check(second.indexOf(C.hold_screen.join(' ')) >= 0, 'the hold screen\'s pair is in Counsel\'s second memo (Dec 21) letter for letter; the paragraph and the two retainer pairs are his card sentences of Dec 22, held to the Forge\'s staged blocks below, byte for byte');
     const rest = [C.retainer_label, C.sms_a_box, C.sms_a_disclosure, C.sms_b_box, C.sms_b_disclosure, C.privacy, C.terms];
     const missing = rest.filter((s) => first.indexOf(s) < 0);
     check(missing.length === 0, 'the label, the text box\'s words (A and B) and the privacy and terms paragraphs are in Counsel\'s first memo letter for letter' + (missing.length ? ': NOT ' + missing[0].slice(0, 60) : ''));
-    check(fs.readFileSync(MEMOS[2], 'utf8').indexOf(C.retainer_screen_inside_30.join(' ')) >= 0, 'the inside-thirty-days retainer pair is in Counsel\'s thirty-day memo letter for letter');
+    const wr = fs.readFileSync(MEMOS[3], 'utf8');
+    check([C.line_payment_unanswered, C.line_card_declined, C.line_rest_page_open].every((s) => wr.indexOf(s) >= 0), 'the three screen lines are in the Writer\'s brief (after Counsel\'s read) letter for letter');
   } else note('Counsel\'s memos are not on this machine; the copy in counsel_hold.json stands unchecked against them');
   check(/^We hold \$750 on your card to keep your dates for 48 hours\. If you do not go on, we release it and you owe nothing\.$/.test(C.hold_screen.join(' ')), 'the hold screen\'s pair is Counsel\'s "Hold screen", two sentences');
-  check(/^Your \$750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees\. The balance, with all taxes and fees, is charged to this card thirty days before you arrive\.$/.test(C.retainer_screen.join(' ')), 'the retainer screen\'s pair is Counsel\'s "Retainer screen": the $750 applied, 30% of the package price before taxes and fees');
-  check(/^Your \$750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged to this card today\. 30% of the package price before taxes and fees is your non-refundable retainer\.$/.test(C.retainer_screen_inside_30.join(' ')), 'the inside-thirty-days pair is Counsel\'s twin of the retainer screen: the whole charged today, the 30% named as the non-refundable part');
+  check(C.retainer_screen.length === 2 && C.retainer_screen_inside_30.length === 2 && /^Your \$750 becomes part of your non-refundable retainer, 30% of the package price before taxes and fees\.$/.test(C.retainer_screen[0]) && /is your non-refundable retainer\.$/.test(C.retainer_screen_inside_30[1]),
+    'each retainer screen is a pair: the $750 applied, 30% of the package price before taxes and fees named as the non-refundable part');
   check(C.retainer_label === 'Retainer deposit (non-refundable)', 'the label is "Retainer deposit (non-refundable)"');
   const all3 = [C.agreement_paragraph, C.hold_screen.join(' '), C.retainer_screen.join(' '), C.retainer_screen_inside_30.join(' ')].join(' ');
   check(!/\$\d/.test(all3.replace(/\$750/g, '')) && all3.indexOf(N.hold_hours + ' hours') > 0 && all3.indexOf(N.deposit_pct + '% of') > 0 && /thirty days before you arrive/.test(all3) && N.hold_cents === 75000 && N.balance_days_before === 30,
@@ -116,13 +116,19 @@ async function main() {
     const theirs = m ? m[1].trim() : '';
     const at = sh('git', ['-C', RESCUE, 'rev-parse', '--short', ref]).stdout.trim();
     if (theirs === C.agreement_paragraph) check(true, 'THE FORGE\'S STAGED AGREEMENT (' + ref + ' at ' + at + ', ' + AG + '): its payment paragraph equals Counsel\'s second draft here to the letter');
-    else if (theirs === C.agreement_paragraph_first_draft) note('THE FORGE HAS NOT RESTAGED YET (' + ref + ' at ' + at + '): its payment paragraph is still Counsel\'s FIRST draft, to the letter. The comparison with the second draft is OPEN until it restages.');
-    else check(false, 'the Forge\'s staged payment paragraph (' + ref + ' at ' + at + ') is neither of Counsel\'s drafts: settle it with the Chief before either side moves');
+    else if (theirs === C.agreement_paragraph_previous) check(false, 'THE FORGE\'S RESTAGE IS NOT ON ' + ref + ' YET (at ' + at + '): its payment paragraph is still the one staged on Dec 21. Do not commit or call a hash final until it is pushed.');
+    else check(false, 'the Forge\'s staged payment paragraph (' + ref + ' at ' + at + ') is neither Counsel\'s card-sentence draft nor the one before it: settle it with the Chief before either side moves');
     // The Forge's restage of 2026-12-21 gives the two screens their own marked blocks (hold-screen, retainer-screen).
     for (const [name, mine] of [['hold-screen', C.hold_screen.join(' ')], ['retainer-screen', C.retainer_screen.join(' ')], ['retainer-screen-inside-30', C.retainer_screen_inside_30.join(' ')]]) {
       const b = new RegExp('<!-- ' + name + ':begin -->\\n([\\s\\S]*?)\\n<!-- ' + name + ':end -->').exec(forge);
       if (b) check(b[1].trim() === mine, 'and its ' + name + ' block equals the pair printed here to the letter');
       else note('the Forge\'s staged agreement (' + ref + ' at ' + at + ') has no ' + name + ' block yet; the screen\'s pair is compared with it the day it has');
+    }
+    // The three screen lines, each a marked block named for the engine's code, in the Forge's second staged file.
+    const LINES = 'canon/agreements/PROPOSED-checkout-2027-screen-lines.md', lf = sh('git', ['-C', RESCUE, 'show', ref + ':' + LINES]);
+    for (const [name, mine] of [['payment_unanswered', C.line_payment_unanswered], ['card_declined', C.line_card_declined], ['rest_page_open', C.line_rest_page_open]]) {
+      const b = lf.status === 0 ? new RegExp('<!-- ' + name + ':begin -->\\n([\\s\\S]*?)\\n<!-- ' + name + ':end -->').exec(lf.stdout) : null;
+      check(!!b && b[1] === mine, 'the screen line for ' + name + ' equals the Forge\'s block in ' + LINES + ' to the byte' + (b ? '' : ' (NOT ON ' + ref + ' YET)'));
     }
     const sheet = sh('git', ['-C', RESCUE, 'show', ref + ':gatehouse/ladder_2027.json']);
     if (sheet.status === 0) {
@@ -355,6 +361,12 @@ async function main() {
       await ctx.close();
     }
     {
+      const { ctx, page } = await open(on, { offer: o27('captured') }, OFFER);
+      const t = await bodyText(page);
+      check(QUESTIONS.test(t) && !(await page.$('#eo-paybtn')) && !(await page.$('#eo-holdbtn')), 'hold.state "captured" on an offer still open (it should never be; money is already taken): no pay button, no Hold, only the "Questions?" line');
+      await ctx.close();
+    }
+    {
       const { ctx, page, rec } = await open(on, { offers: [o27('none'), o27('authorized')], offerHold: { status: 200, body: { client_secret: 'cs_test_hold', amount_cents: 75000, hours: 48, status: 'paying' } } }, OFFER);
       await shot(page, 'offer-hold-step');
       await page.click('#eo-holdbtn'); await page.waitForTimeout(700);
@@ -385,7 +397,7 @@ async function main() {
       const { ctx, page } = await open(on, { offer: o27('none'), offerHold: { status: 409, body: { error: 'rest_page_open' } } }, OFFER);
       await page.click('#eo-holdbtn'); await page.waitForTimeout(600);
       const e = await T(page, '#eo-error');
-      check(QUESTIONS.test(e) && !/try again/.test(e) && (await page.evaluate(() => document.getElementById('eo-holdbtn').disabled)), 'rest_page_open: only the "Questions?" line, never "try again", and the button stays off (WORDS OWED for this code)');
+      check(e === C.line_rest_page_open && (await page.evaluate(() => !document.getElementById('eo-holdbtn').disabled)), 'rest_page_open: the Writer\'s line word for word under the Hold button, which works again for a later try');
       await ctx.close();
     }
     {
@@ -428,6 +440,22 @@ async function main() {
       check((await T(page, '#eo-pay')) === 'stripe test mount', 'the bank wants the couple (a client_secret): the card step opens in place, as today');
       await ctx.close();
     }
+    {
+      // a reload after that line: the engine answers status open, clearing true and nothing else of the page
+      const bare = { status: 'open', clearing: true, package: { key: 'the-vow', name: 'The Canopy Vow' }, check_in: '2027-05-14', check_out: '2027-05-16' };
+      let r = await open(on, { offer: Object.assign({ clearing_of: 'card' }, bare) }, OFFER), t = await bodyText(r.page);
+      check(t.indexOf(C.line_payment_unanswered) >= 0 && QUESTIONS.test(t) && !/bank payment/i.test(t) && !(await r.page.$('#eo-paybtn')), 'A RELOAD while the card charge is unanswered (clearing, clearing_of "card"): the Writer\'s line again, never the bank sentence, no pay button');
+      await r.ctx.close();
+      r = await open(on, { offer: bare }, OFFER); t = await bodyText(r.page);
+      check(/bank payment is on its way/i.test(t) && t.indexOf(C.line_payment_unanswered) < 0, 'a bank payment clearing (no clearing_of key): the live bank sentence, exactly as today');
+      await r.ctx.close();
+      r = await open(on, { offer: Object.assign({ clearing_of: 'something-new' }, bare) }, OFFER); t = await bodyText(r.page);
+      check(QUESTIONS.test(t) && !/bank payment/i.test(t) && t.indexOf(C.line_payment_unanswered) < 0 && !(await r.page.$('#eo-paybtn')), 'a clearing_of value the page does not know: no pay button, only the "Questions?" line');
+      await r.ctx.close();
+      r = await open(off, { offer: Object.assign({ clearing_of: 'card' }, bare) }, OFFER); t = await bodyText(r.page);
+      check(QUESTIONS.test(t) && !/bank payment/i.test(t) && !(await r.page.$('#eo-paybtn')), 'the same answer on a page with no approved words: no pay button, only the "Questions?" line');
+      await r.ctx.close();
+    }
     for (const code of ['hold_needed', 'hold_changed']) {
       const { ctx, page, rec } = await open(on, { offers: [o27('authorized'), o27(code === 'hold_needed' ? 'none' : 'released')], checkout: { status: 422, body: { error: code } } }, OFFER);
       await sign(page); await page.waitForTimeout(300);
@@ -438,14 +466,16 @@ async function main() {
       const { ctx, page } = await open(on, { offer: o27('authorized'), checkout: { status: 402, body: { error: 'card_declined' } } }, OFFER);
       await sign(page);
       const e = await T(page, '#eo-error');
-      check(/try again in a moment/.test(e) && (await page.evaluate(() => !document.getElementById('eo-paybtn').disabled)), 'card_declined: the sign step stays with the live try-again line (WORDS OWED for this code)');
+      check(e === C.line_card_declined && !/Something went wrong/.test(await bodyText(page)) && (await page.evaluate(() => !document.getElementById('eo-paybtn').disabled)), 'card_declined: the sign step stays with the Writer\'s line word for word, and the pay button works again');
+      await shot(page, 'card-declined');
       await ctx.close();
     }
     {
       const { ctx, page } = await open(on, { offer: o27('authorized'), checkout: { status: 503, body: { error: 'payment_unanswered' } } }, OFFER);
       await sign(page);
       const t = await bodyText(page);
-      check(QUESTIONS.test(t) && !/try again|The date is yours/.test(t) && !(await page.$('#eo-paybtn')), 'payment_unanswered: THE PAY BUTTON IS GONE, nothing says "try again"; only the "Questions?" line (WORDS OWED for this code)');
+      check(t.indexOf(C.line_payment_unanswered) >= 0 && QUESTIONS.test(t) && !/Something went wrong|The date is yours/.test(t) && !(await page.$('#eo-paybtn')), 'payment_unanswered: THE PAY BUTTON IS GONE; the page says the Writer\'s line word for word and its "Questions?" line');
+      await shot(page, 'payment-unanswered');
       await ctx.close();
     }
     {

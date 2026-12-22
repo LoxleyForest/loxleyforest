@@ -220,6 +220,11 @@
       if (o.check_in && o.check_out) vars.dates = dates(o.check_in, o.check_out);
       if (o.status === 'booked') return done('thanks');
       if (o.status !== 'open') return ended();
+      // Staged (the Forge, 2026-12-22): a clearing answer that carries clearing_of is not a bank payment on its
+      // way. "card": the charge at signing has no answer yet, so the page says the Writer's line for that (when the
+      // approved words carry it) and never the bank sentence. Any other value, or no approved words: no pay button,
+      // only the "Questions?" line. No clearing_of at all is a bank payment, exactly as today.
+      if (o.clearing && o.clearing_of != null) return say([o.clearing_of === 'card' && H && H.line_payment_unanswered, w('questions')]);
       if (o.clearing) return done('clearing');
       render('offer', token, o);
     }).catch(function (e) {
@@ -512,7 +517,11 @@
     // hold pair, then Stripe's page for the hold, mounted in place. Back from Stripe, /v1/booked says "hold" and
     // the offer is read again, held, with the sign step.
     var hs = terms && o.hold && typeof o.hold.state === 'string' ? o.hold.state : null;
-    if (hs && hs !== 'authorized' && hs !== 'captured') {
+    // "captured" on an offer still open should never be (the Forge, 2026-12-22: the $750 is taken only after the
+    // rest is paid, and then the offer is booked). If it ever is, money is already taken: no pay button, no Hold;
+    // the page says only its "Questions?" line.
+    if (hs === 'captured') { say([w('questions')]); return; }
+    if (hs && hs !== 'authorized') {
       var hErr = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
       var hBtn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-holdbtn', text: w('hold_button') });
       var hFoot = part('eo-hold-h', w('hold_h'), [el('p', { 'class': 'eo-hold' }, rich(H.hold_screen, o))]);
@@ -535,9 +544,10 @@
           var code = e && e.body && e.body.error;
           if (code === 'offer_closed' || (e && e.status === 404)) return ended();
           // rest_page_open: a payment page for this stay is still open, so pressing again cannot help yet.
-          // No sentence is written here for it: the button stays off and the page says only its "Questions?" line.
-          if (code === 'rest_page_open') { hErr.textContent = w('questions'); return; }
           hBtn.disabled = false;
+          // The Writer's line for it (after Counsel's read), when the approved words carry it: they may try again here later.
+          if (code === 'rest_page_open' && H.line_rest_page_open) { hErr.textContent = H.line_rest_page_open; return; }
+          if (code === 'rest_page_open') { hBtn.disabled = true; hErr.textContent = w('questions'); return; }
           hErr.textContent = [w('failure'), w('questions')].join(' ');
         });
       });
@@ -615,10 +625,12 @@
         if (code === 'agreement_changed') return load(token);
         // Staged (the engine's F16). The card is not held, or its hold no longer fits today's money: the offer
         // is read again and shows the Hold step. We do not know whether the charge went through: the couple must
-        // not pay again, so the sign step is taken away and the page says only its "Questions?" line (no
-        // sentence is written here; the words for it are Counsel's or the Writer's to come).
+        // not pay again, so the sign step is taken away and the page says the Writer's line for it (after Counsel's
+        // read, from the approved words) with its "Questions?" line.
         if (terms && (code === 'hold_needed' || code === 'hold_changed')) return load(token);
-        if (terms && code === 'payment_unanswered') { say([w('questions')]); return; }
+        if (terms && code === 'payment_unanswered') { say([H.line_payment_unanswered, w('questions')]); return; }
+        // Declined: nothing was taken and the hold stands; the Writer's line says so, and the button works again.
+        if (terms && code === 'card_declined' && H.line_card_declined) { error.textContent = H.line_card_declined; return; }
         error.textContent = [w('failure'), w('questions')].join(' ');
       });
     });
