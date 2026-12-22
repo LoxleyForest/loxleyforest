@@ -109,7 +109,7 @@ async function main() {
   const RESCUE = path.join(ROOT, '..', 'loxley-rescue'), AG = 'canon/agreements/PROPOSED-elopement-hosting-2027-payment.md';
   sh('git', ['-C', RESCUE, 'fetch', '-q', 'origin']);
   let forge = null, ref = null;
-  for (const r of ['dark/ladder-2027', 'origin/dark/ladder-2027']) {
+  for (const r of ['origin/dark/ladder-2027', 'dark/ladder-2027']) {
     const g = sh('git', ['-C', RESCUE, 'show', r + ':' + AG]);
     if (g.status === 0) { forge = g.stdout; ref = r; break; }
   }
