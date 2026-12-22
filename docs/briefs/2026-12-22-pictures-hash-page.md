@@ -15,8 +15,10 @@ Four pictures change, on elopement pages only, and the four photographs under "W
 ## /elopements, "Three ways to say forever", the Rope Bridge card
 
 - today: `images/v2/eq3a0154-800.webp`
-- staged: `images/v2/pk-bridge-dressed-aisle-800.webp`
-- its alt: "The rope bridge dressed as an aisle: white drapes and greenery at its posts, the planks running out through the trees"   ← THE SEAT'S SENTENCE, his to confirm
+- **A** (staged now): `images/v2/pk-bridge-dressed-aisle-800.webp`, its alt: "The rope bridge dressed as an aisle: white drapes and greenery at its posts, the planks running out through the trees"   ← THE SEAT'S SENTENCE, his to confirm
+- **B**: `images/v2/pk-dusk-bridge-tall-800.webp`, its alt: "On the rope bridge at dusk, the lit rails leading to the glowing treehouse"   ← THE SEAT'S SENTENCE, his to confirm
+- HIS PICK, A or B. A: his own frame of Dec 16, the bridge dressed as an aisle, by day in winter: a hard blue sky and bare trees, so the row of three cards turns grey beside the green Sky Deck. B: Romantic Atlanta's fall frame at dusk: the lit rails running to the glowing treehouse, as today's picture shows the treehouse at the far end. The bridge is not dressed in it. A third frame exists if he wants it: the summer shoot's lit bridge at dusk on foot, straight down the planks (already cut as pk-lit-bridge on the held branch).
+- side by side: `tmp/pictures/elopements-rope-bridge-A-and-B.png` in the worktree
 
 ## the elopement offer's page and /your-day, "Where it happens", the first picture for The Vow and Firelight
 
@@ -40,8 +42,8 @@ Four pictures change, on elopement pages only, and the four photographs under "W
 ## For his ruling, in one pass
 
 1. The four alts are the seat's own sentences. Strike or change any; the hash moves.
-2. THE FIRE CIRCLE, A OR B, in both places above. The Chief's read: the wreath lit with small lights reads as the holidays, and he said to skip Christmas-specific frames for evergreen slots. The hash printed here is for the picks staged now (A and A); each other pick has its own hash, which the seat sends the hour he picks.
-3. The Rope Bridge card's new picture is a WINTER frame on an evergreen card: a strong blue sky behind bare trees. It is his own frame and the bridge dressed is its point, so it is staged; he sees the choice here.
+2. THE ROPE BRIDGE CARD, A OR B: his dressed aisle by day, or the lit bridge at dusk. THE ROOM: nothing in either shoot beats the frame staged (the plain room by day, the summer shoot's strongest interior); every interior in the fall shoot is dressed for Christmas, and two show a hand. Its one near equal is the same room at golden hour, which is already the home page's room picture.
+3. THE FIRE CIRCLE, A OR B, in both places above. The Chief's read: the wreath lit with small lights reads as the holidays, and he said to skip Christmas-specific frames for evergreen slots. The hash printed here is for the picks staged now (A everywhere); each other pick has its own hash, which the seat sends the hour he picks.
 4. The old fire pit picture (img_1717) also stands on /experiences (chapter five, Fireside Cooking), /gallery and two landing-page blocks. Those are stay pages, where a dressed frame may not go (his rule), so they are NOT touched here; what they carry instead is his to say.
 5. The narrow room picture (ra-room) also stands on the home page's stay block (build_v2.py line 928). Not touched here: it is not an elopement slot and was not named.
 6. The bridge card's new picture is tall (3 by 4); the card crops it as it crops every picture there.

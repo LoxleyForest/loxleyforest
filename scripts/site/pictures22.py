@@ -53,20 +53,25 @@ EAGER = True   # the "Where it happens" set loads at once (on the same switch)
 # HIS PICK, A or B, for the two Fire Circle slots (the Chief, Dec 22: the lit wreath reads as the holidays, and he
 # said to skip Christmas-specific frames for evergreen slots). A is the frame in SWAPS above; B is below. The pick
 # is inside the hash: a changed pick is a new hash.
-PICK = {'elopements-fire-circle': 'A', 'offer-fire-circle': 'A'}
-if PREVIEW and os.environ.get('LF_PREVIEW_PICK'):   # a private preview of another pick, e.g. LF_PREVIEW_PICK=BB (the card, then the set)
+PICK = {'elopements-fire-circle': 'A', 'offer-fire-circle': 'A', 'elopements-rope-bridge': 'A'}
+if PREVIEW and os.environ.get('LF_PREVIEW_PICK'):   # a private preview of another pick, e.g. LF_PREVIEW_PICK=BBA: the Fire Circle card, the set's Fire Circle, the Rope Bridge card
     _p = os.environ['LF_PREVIEW_PICK']
-    assert len(_p) == 2 and set(_p) <= set('AB'), 'LF_PREVIEW_PICK is two letters, each A or B'
-    PICK = {'elopements-fire-circle': _p[0], 'offer-fire-circle': _p[1]}
+    assert len(_p) == 3 and set(_p) <= set('AB'), 'LF_PREVIEW_PICK is three letters, each A or B'
+    PICK = {'elopements-fire-circle': _p[0], 'offer-fire-circle': _p[1], 'elopements-rope-bridge': _p[2]}
 OPTION_B = {
     'elopements-fire-circle': ('pk-fire-dressed-5', 'Lit lanterns on cut stumps with greenery along the edge of the Fire Circle, bare winter woods behind'),
     'offer-fire-circle': ('pk-fire-dressed-8', 'Three lit lanterns on cut stumps among pine and magnolia leaves'),
+    # Romantic Atlanta's fall shoot (all rights his), the drone frame at dusk, cut tall here from the original so the card holds both the bridge and the treehouse.
+    'elopements-rope-bridge': ('pk-dusk-bridge-tall', 'On the rope bridge at dusk, the lit rails leading to the glowing treehouse'),
 }
 OPTION_NOTES = {
     'elopements-fire-circle': 'A: the whole circle at dusk, lanterns and a wreath lit with small lights; the card\'s tall shape cuts the lanterns at the sides and leaves the unlit pit and gravel two thirds of the picture. '
                               'B: a tall frame by day, so the card holds all of it: three lit lanterns on stumps down the circle\'s edge with magnolia and pine, the ring at the right; a plain green wreath with no lights sits small at the back; the woods are bare.',
     'offer-fire-circle': 'A: the whole circle at dusk from a step back, the lit wreath in the middle. B: a close frame of three lit lanterns on stumps among pine and magnolia; the ring itself is not in it, and a few of the wreath\'s small lights show in the top left corner. '
                          'No wide frame of the whole circle at dusk exists without the lit wreath: every one he took that evening has it.',
+    'elopements-rope-bridge': 'A: his own frame of Dec 16, the bridge dressed as an aisle, by day in winter: a hard blue sky and bare trees, so the row of three cards turns grey beside the green Sky Deck. '
+                              'B: Romantic Atlanta\'s fall frame at dusk: the lit rails running to the glowing treehouse, as today\'s picture shows the treehouse at the far end. The bridge is not dressed in it. '
+                              'A third frame exists if he wants it: the summer shoot\'s lit bridge at dusk on foot, straight down the planks (already cut as pk-lit-bridge on the held branch).',
 }
 
 WAITING = [
@@ -75,8 +80,8 @@ WAITING = [
 ]
 HIS_TO_RULE = [
     'The four alts are the seat\'s own sentences. Strike or change any; the hash moves.',
-    'THE FIRE CIRCLE, A OR B, in both places above. The Chief\'s read: the wreath lit with small lights reads as the holidays, and he said to skip Christmas-specific frames for evergreen slots. The hash printed here is for the picks staged now (A and A); each other pick has its own hash, which the seat sends the hour he picks.',
-    'The Rope Bridge card\'s new picture is a WINTER frame on an evergreen card: a strong blue sky behind bare trees. It is his own frame and the bridge dressed is its point, so it is staged; he sees the choice here.',
+    'THE ROPE BRIDGE CARD, A OR B: his dressed aisle by day, or the lit bridge at dusk. THE ROOM: nothing in either shoot beats the frame staged (the plain room by day, the summer shoot\'s strongest interior); every interior in the fall shoot is dressed for Christmas, and two show a hand. Its one near equal is the same room at golden hour, which is already the home page\'s room picture.',
+    'THE FIRE CIRCLE, A OR B, in both places above. The Chief\'s read: the wreath lit with small lights reads as the holidays, and he said to skip Christmas-specific frames for evergreen slots. The hash printed here is for the picks staged now (A everywhere); each other pick has its own hash, which the seat sends the hour he picks.',
     'The old fire pit picture (img_1717) also stands on /experiences (chapter five, Fireside Cooking), /gallery and two landing-page blocks. Those are stay pages, where a dressed frame may not go (his rule), so they are NOT touched here; what they carry instead is his to say.',
     'The narrow room picture (ra-room) also stands on the home page\'s stay block (build_v2.py line 928). Not touched here: it is not an elopement slot and was not named.',
     'The bridge card\'s new picture is tall (3 by 4); the card crops it as it crops every picture there.',

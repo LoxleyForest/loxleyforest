@@ -29,9 +29,11 @@ check(set(PX.PICK) == set(PX.OPTION_B) and all(v in ('A', 'B') for v in PX.PICK.
 hashes = {}
 for a in 'AB':
     for b in 'AB':
-        r = run('python3', '-c', f"import sys; sys.path.insert(0, {HERE!r}); import pictures22 as P; P.PICK.update({{'elopements-fire-circle': {a!r}, 'offer-fire-circle': {b!r}}}); print(P.sha256())")
-        hashes[a + b] = r.stdout.strip()
-check(len(set(hashes.values())) == 4 and hashes[PX.PICK['elopements-fire-circle'] + PX.PICK['offer-fire-circle']] == PX.sha256(), 'each of the four picks has its own hash: ' + ', '.join(f'{k} {v[:8]}' for k, v in hashes.items()))
+        for c in 'AB':
+            r = run('python3', '-c', f"import sys; sys.path.insert(0, {HERE!r}); import pictures22 as P; P.PICK.update({{'elopements-fire-circle': {a!r}, 'offer-fire-circle': {b!r}, 'elopements-rope-bridge': {c!r}}}); print(P.sha256())")
+            hashes[a + b + c] = r.stdout.strip()
+now = PX.PICK['elopements-fire-circle'] + PX.PICK['offer-fire-circle'] + PX.PICK['elopements-rope-bridge']
+check(len(set(hashes.values())) == 8 and hashes[now] == PX.sha256(), 'each of the eight picks (Fire Circle card, the set\'s Fire Circle, Rope Bridge card) has its own hash: ' + ', '.join(f'{k} {v[:8]}' for k, v in hashes.items()))
 used = run('git', 'grep', '-l', 'pk-fire-dressed\\|pk-bridge-dressed\\|pk-room-day-wide', '--', '*.html', cwd=ROOT).stdout.strip()
 check(used == '', 'no committed page links a new picture')
 
@@ -47,7 +49,8 @@ with tempfile.TemporaryDirectory() as tmp:
         sp = figures(on['elopements.html'], 'lf-space')
         fire_card = PX.OPTION_B['elopements-fire-circle'] if PX.PICK['elopements-fire-circle'] == 'B' else S['elopements-fire-circle'][2:]
         fire_set = PX.OPTION_B['offer-fire-circle'] if PX.PICK['offer-fire-circle'] == 'B' else S['offer-fire-circle'][2:]
-        check(len(sp) == 3 and S['elopements-rope-bridge'][2] in sp[0] and S['elopements-rope-bridge'][3] in sp[0] and 'eq3a0154' not in sp[0], '/elopements, the Rope Bridge card: the dressed bridge and its alt; the old picture is gone from the card')
+        bridge = PX.OPTION_B['elopements-rope-bridge'] if PX.PICK['elopements-rope-bridge'] == 'B' else S['elopements-rope-bridge'][2:]
+        check(len(sp) == 3 and bridge[0] in sp[0] and bridge[1] in sp[0] and 'eq3a0154' not in sp[0], '/elopements, the Rope Bridge card: the picked picture and its alt; the old picture is gone from the card')
         check(fire_card[0] in sp[1] and fire_card[1] in sp[1] and 'img_1717' not in sp[1], '/elopements, the Fire Circle card: the lantern-lit circle and its alt; the old fire pit is gone from the card')
         check('img_2546' in sp[2], 'the Sky Deck card is untouched')
         strip = lambda t: re.sub(r'<figure class="lf-space[^"]*">.*?</figure>', '', t, flags=re.S)
