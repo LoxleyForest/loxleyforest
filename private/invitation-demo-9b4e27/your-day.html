@@ -521,7 +521,9 @@
       if (s.status === 'reserved' || s.status === 'paid') return done('thanks');
       if (s.status === 'held') return done('clearing');
       // Staged: the $750 hold taken on a card; the made offer is theirs to sign for the hold's hours.
-      if (H && s.status === 'hold' && s.offer_token) return load(s.offer_token);
+      // (The Forge, 2026-12-22: status "hold" with offer_token is a card held and an offer to sign; offer_token with no
+      // status is a hold since captured, the stay booked. Either way the offer itself says where it stands.)
+      if (H && s.offer_token && (s.status === 'hold' || (s.hold && s.hold.status === 'captured'))) return load(s.offer_token);
       failed();
     }).catch(failed);
   }
@@ -668,6 +670,10 @@
   // The same printer for the pay button and the staged lines beside it, only while the calm summary is on; the
   // agreement's own text is the engine's and is never touched.
   function amt(cents) { return H && H.polish ? calm(cents) : G.money(cents); }
+  // The Writer's two lines (a declined card, a payment page already open) are not faults of the couple's: they are
+  // drawn as the page's calm note, not in the red of an error (the Chief, 2026-12-22). No word changes. The next
+  // press clears it back to an error line's own look.
+  function calmNote(node, text) { node.classList.add('eo-note'); node.textContent = text; }
   function calmBlock(o) {
     var P = H && H.polish, rows = (o.summary_lines || []).filter(function (l) { return l && l.label && typeof l.cents === 'number'; });
     if (!P || rows.length < 2 || rows.length !== (o.summary_lines || []).length || rows[rows.length - 1].cents !== o.total_cents) return null;
@@ -867,6 +873,10 @@
     // rest is paid, and then the offer is booked). If it ever is, money is already taken: no pay button, no Hold;
     // the page says only its "Questions?" line.
     if (hs === 'captured') { say([w('questions')]); return; }
+    // hold.changed (the Forge's ruling, 2026-12-22): the card is held for an amount that no longer fits this offer's
+    // money, which only an offer priced by hand can reach. Neither signing nor a new Hold can mend it; it is Mick's
+    // to settle by hand. No sign step, no Hold step: only the "Questions?" line.
+    if (terms && o.hold && o.hold.changed === true) { say([w('questions')]); return; }
     if (hs && hs !== 'authorized') {
       var hErr = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
       var hBtn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-holdbtn', text: w('hold_button') });
@@ -875,7 +885,7 @@
       var hPay = el('div', { 'class': 'eo-pay', id: 'eo-pay', tabindex: '-1' });
       show(common.concat([openDatesBlock(o, 'offer', token), hFoot, hAct, hPay, call]));
       hBtn.addEventListener('click', function () {
-        hErr.textContent = '';
+        hErr.textContent = ''; hErr.classList.remove('eo-note');
         hBtn.disabled = true;
         G.api(API, '/v1/offer/hold', { token: token }, 30000).then(function (r) {
           if (r && r.client_secret) {
@@ -894,7 +904,7 @@
           // rest_page_open: a payment page for this stay is still open, so pressing again cannot help yet.
           hBtn.disabled = false;
           // The Writer's line for it (after Counsel's read), when the approved words carry it: they may try again here later.
-          if (code === 'rest_page_open' && H.line_rest_page_open) { hErr.textContent = H.line_rest_page_open; return; }
+          if (code === 'rest_page_open' && H.line_rest_page_open) { calmNote(hErr, H.line_rest_page_open); return; }
           if (code === 'rest_page_open') { hBtn.disabled = true; hErr.textContent = w('questions'); return; }
           hErr.textContent = [w('failure'), w('questions')].join(' ');
         });
@@ -949,7 +959,7 @@
         : !tick.checked ? tick
         : choices.some(function (c) { return !answers[c.id]; }) ? box : null;
       if (missing) { error.textContent = w(choices.length ? 'need_sign' : 'need_sign_plain'); missing.focus(); return; }
-      error.textContent = '';
+      error.textContent = ''; error.classList.remove('eo-note');
       payBtn.disabled = true;
       var sent = { token: token, mode: mode, typed_name: typed, accepted: true,
         agreement_version: o.agreement.version, choices: answers };
@@ -975,10 +985,11 @@
         // is read again and shows the Hold step. We do not know whether the charge went through: the couple must
         // not pay again, so the sign step is taken away and the page says the Writer's line for it (after Counsel's
         // read, from the approved words) with its "Questions?" line.
-        if (terms && (code === 'hold_needed' || code === 'hold_changed')) return load(token);
+        if (terms && code === 'hold_changed') { say([w('questions')]); return; }      // as hold.changed above: no loop
+        if (terms && code === 'hold_needed') return load(token);
         if (terms && code === 'payment_unanswered') { say([H.line_payment_unanswered, w('questions')]); return; }
         // Declined: nothing was taken and the hold stands; the Writer's line says so, and the button works again.
-        if (terms && code === 'card_declined' && H.line_card_declined) { error.textContent = H.line_card_declined; return; }
+        if (terms && code === 'card_declined' && H.line_card_declined) { calmNote(error, H.line_card_declined); return; }
         error.textContent = [w('failure'), w('questions')].join(' ');
       });
     });

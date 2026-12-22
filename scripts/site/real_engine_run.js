@@ -110,17 +110,21 @@ function serve(dir) {
       for (const set of await page.$$('.eo-choice')) { if (!(await set.$('input:checked'))) { const first = await set.$('input[type=radio]'); if (first) await first.check(); } }
       await page.click('#eo-paybtn'); await settle(); return 'signed';
     };
+    const look = () => page.evaluate(() => {
+      const q = (s) => { const n = document.querySelector(s); return n && n.checkVisibility() ? n.textContent.replace(/\s+/g, ' ').trim() : null; };
+      const all = document.getElementById('eo') ? document.getElementById('eo').innerText.replace(/\s+/g, ' ').trim() : '';
+      return { hold: q('#eo-holdbtn'), pay: q('#eo-paybtn'), ask: q('#eo-askbtn'), error: q('#eo-error'), holdLine: q('.eo-hold'), heading: q('#eo-price-h'), total: [q('.eo-total__label'), q('.eo-total__sum')].filter(Boolean).join(' '),
+        rows: Array.prototype.map.call(document.querySelectorAll('.eo-price li'), (n) => n.checkVisibility() ? n.textContent.replace(/\s+/g, ' ').trim() : null).filter(Boolean), each: q('.eo-each summary'),
+        ways: Array.prototype.map.call(document.querySelectorAll('.eo-way'), (n) => n.textContent.replace(/\s+/g, ' ').trim()),
+        payBox: q('#eo-pay'), done: q('.eo-done'), wait: q('[data-eo-wait]'), mounted: window.__mounted || null, tail: all.slice(-260) };
+    });
+    const first = await look();
     let did = 'opened';
     if (st.do === 'hold') { if (await page.$('#eo-holdbtn')) { await page.click('#eo-holdbtn'); await settle(); did = 'pressed Hold our date'; } else did = 'no Hold button to press'; }
     if (st.do === 'sign') did = await sign();
     if (st.do === 'invite-hold') { if (await page.$('#eo-askbtn')) { await page.click('#eo-askbtn'); await settle(); did = 'pressed the Invitation\'s button'; } else did = 'no Invitation button'; }
     if (st.do === 'sign-reload') { did = await sign(); await page.reload(); await settle(); did += ', then reloaded'; }
-    const seen = await page.evaluate(() => {
-      const q = (s) => { const n = document.querySelector(s); return n && !n.hidden && n.offsetParent !== null ? n.textContent.replace(/\s+/g, ' ').trim() : null; };
-      const all = document.getElementById('eo') ? document.getElementById('eo').innerText.replace(/\s+/g, ' ').trim() : '';
-      return { hold: q('#eo-holdbtn'), pay: q('#eo-paybtn'), ask: q('#eo-askbtn'), error: q('#eo-error'), holdLine: q('.eo-hold'), ways: Array.prototype.map.call(document.querySelectorAll('.eo-way'), (n) => n.textContent.replace(/\s+/g, ' ').trim()),
-        payBox: q('#eo-pay'), done: q('.eo-done'), wait: q('[data-eo-wait]'), mounted: window.__mounted || null, tail: all.slice(-260) };
-    });
+    const seen = await look();
     // The page's photographs load as they come into view; a picture of the whole page taken at once shows blank
     // blocks where they would be. So the page is walked top to bottom first and every image waited for.
     const pics = await page.evaluate(async () => {
@@ -133,7 +137,7 @@ function serve(dir) {
     seen.pics = pics;
     fs.mkdirSync(path.join(ROOT, 'tmp', 'real'), { recursive: true });
     await page.screenshot({ path: path.join(ROOT, 'tmp', 'real', String(st.state).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png'), fullPage: true });
-    rows.push({ st, did, calls, seen, errors });
+    rows.push({ st, did, calls, seen, first, errors });
     await ctx.close();
   }
   await browser.close(); srv.close(); fs.rmSync(tmp, { recursive: true, force: true });
@@ -154,7 +158,13 @@ function serve(dir) {
       }
     }
     const s = r.seen;
-    L.push('', 'The page showed: ' + [s.hold && 'Hold button "' + s.hold + '"', s.pay && 'pay button "' + s.pay + '"', s.ask && 'Invitation button "' + s.ask + '"', s.holdLine && 'hold line "' + s.holdLine + '"',
+    const say = (s) => [s.heading && 'heading "' + s.heading + '"', s.rows.length && 'rows ' + s.rows.map((x) => '"' + x + '"').join(' | '), s.total && 'total "' + s.total + '"', s.each && 'closed list "' + s.each + '"',
+      s.hold && 'Hold button "' + s.hold + '"', s.pay && 'pay button "' + s.pay + '"', s.ask && 'Invitation button "' + s.ask + '"', s.holdLine && 'hold line "' + s.holdLine + '"',
+      s.ways.length && 'ways to pay: ' + s.ways.map((x) => '"' + x + '"').join(' | '), s.error && 'error line "' + s.error + '"', s.payBox && 'card box "' + s.payBox + '" (secret ' + s.mounted + ')', s.done && 'end "' + s.done + '"',
+      s.wait && 'only this line: "' + s.wait + '"'].filter(Boolean).join('; ');
+    if (r.did !== 'opened') L.push('', 'On opening, the page showed: ' + say(r.first) + '.');
+    L.push('', 'Then the page showed: ' + say(s) + '.', '');
+    if (0) L.push('', 'The page showed: ' + [s.hold && 'Hold button "' + s.hold + '"', s.pay && 'pay button "' + s.pay + '"', s.ask && 'Invitation button "' + s.ask + '"', s.holdLine && 'hold line "' + s.holdLine + '"',
       s.ways.length && 'ways to pay: ' + s.ways.map((x) => '"' + x + '"').join(' | '), s.error && 'error line "' + s.error + '"', s.payBox && 'card box "' + s.payBox + '" (secret ' + s.mounted + ')', s.done && 'end "' + s.done + '"',
       s.wait && 'only this line: "' + s.wait + '"'].filter(Boolean).join('; ') + '.', '');
     if (s.pics && s.pics.broken.length) L.push('**A photograph did not load: ' + s.pics.broken.join(', ') + '**', '');

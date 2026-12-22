@@ -159,6 +159,7 @@ CSS = '''
 .lf-sms__fine a { color: inherit; text-decoration: underline; }
 .lf-sms__phone { margin: 10px 0 0 36px; }
 .eo-way__line strong, .eo-hold strong, .eo-sub strong { font-weight: 600; }
+.gh-error.eo-note { padding: 14px 16px; border-left: 3px solid var(--gold, #c4a265); background: var(--cream); line-height: 1.5; color: var(--bark); }
 .eo-each { margin: 2px 0 0; }
 .eo-each > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.95rem; color: var(--stone); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .eo-each > summary::-webkit-details-marker { display: none; }

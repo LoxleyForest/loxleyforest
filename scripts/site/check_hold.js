@@ -401,6 +401,7 @@ async function main() {
       await page.click('#eo-holdbtn'); await page.waitForTimeout(600);
       const e = await T(page, '#eo-error');
       check(e === C.line_rest_page_open && (await page.evaluate(() => !document.getElementById('eo-holdbtn').disabled)), 'rest_page_open: the Writer\'s line word for word under the Hold button, which works again for a later try');
+      check(await page.evaluate(() => { const n = document.getElementById('eo-error'), c = getComputedStyle(n); return n.classList.contains('eo-note') && c.color !== 'rgb(140, 58, 42)' && c.borderLeftWidth === '3px'; }), 'and it is drawn as the page\'s calm note (the gold rule, not the red of an error)');
       await ctx.close();
     }
     {
@@ -459,10 +460,31 @@ async function main() {
       check(QUESTIONS.test(t) && !/bank payment/i.test(t) && !(await r.page.$('#eo-paybtn')), 'the same answer on a page with no approved words: no pay button, only the "Questions?" line');
       await r.ctx.close();
     }
-    for (const code of ['hold_needed', 'hold_changed']) {
-      const { ctx, page, rec } = await open(on, { offers: [o27('authorized'), o27(code === 'hold_needed' ? 'none' : 'released')], checkout: { status: 422, body: { error: code } } }, OFFER);
+    {
+      const { ctx, page, rec } = await open(on, { offers: [o27('authorized'), o27('none')], checkout: { status: 422, body: { error: 'hold_needed' } } }, OFFER);
       await sign(page); await page.waitForTimeout(300);
-      check(rec.offerReads === 2 && (await T(page, '#eo-holdbtn')) === 'Hold our date' && !(await page.$('#eo-paybtn')), code + ' at signing: the offer is read again and shows the Hold step');
+      check(rec.offerReads === 2 && (await T(page, '#eo-holdbtn')) === 'Hold our date' && !(await page.$('#eo-paybtn')), 'hold_needed at signing: the offer is read again and shows the Hold step');
+      await ctx.close();
+    }
+    {
+      // hold_changed (the Forge's ruling after the real-engine run, 2026-12-22): the engine keeps answering "authorized", so
+      // reading again would loop. No sign step, no Hold step, only the "Questions?" line; and the same when the offer says so itself.
+      const { ctx, page, rec } = await open(on, { offer: o27('authorized'), checkout: { status: 422, body: { error: 'hold_changed' } } }, OFFER);
+      await sign(page); await page.waitForTimeout(300);
+      const t = await bodyText(page);
+      check(rec.offerReads === 1 && rec.checkouts.length === 1 && QUESTIONS.test(t) && !(await page.$('#eo-paybtn')) && !(await page.$('#eo-holdbtn')), 'hold_changed at signing: NO LOOP: the offer is not read again; no sign step, no Hold step, only the "Questions?" line');
+      await ctx.close();
+      const two = await open(on, { offer: o27('authorized', { hold: { state: 'authorized', until: '2027-01-10T17:00:00+00:00', hours: 48, changed: true } }) }, OFFER);
+      const t2 = await bodyText(two.page);
+      check(QUESTIONS.test(t2) && !(await two.page.$('#eo-paybtn')) && !(await two.page.$('#eo-holdbtn')), 'an offer that reads hold.changed true: the same, from the first read');
+      await two.ctx.close();
+    }
+    {
+      // an old return link reopened after the stay is booked: the hold reads captured, with the offer's token and no status
+      const { ctx, page, rec } = await open(on, { offer: offer({ status: 'booked' }), booked: { kind: 'offer_hold', offer_token: TOKEN, hold: { status: 'captured', amount_cents: 75000, until: null } } }, 'x');
+      await page.goto('http://127.0.0.1:' + on.address().port + '/elopement/offer?session_id=cs_test_old'); await page.waitForTimeout(1500);
+      const t = await bodyText(page);
+      check(rec.booked >= 1 && /The date is yours\./.test(t) && !/Something went wrong/.test(t), 'an old return link after the stay is booked (the hold captured, the offer\'s token sent): "The date is yours.", not the failure line');
       await ctx.close();
     }
     {
@@ -470,6 +492,7 @@ async function main() {
       await sign(page);
       const e = await T(page, '#eo-error');
       check(e === C.line_card_declined && !/Something went wrong/.test(await bodyText(page)) && (await page.evaluate(() => !document.getElementById('eo-paybtn').disabled)), 'card_declined: the sign step stays with the Writer\'s line word for word, and the pay button works again');
+      check(await page.evaluate(() => { const n = document.getElementById('eo-error'), c = getComputedStyle(n); return n.classList.contains('eo-note') && c.color !== 'rgb(140, 58, 42)'; }), 'and it is drawn as the page\'s calm note, not in red');
       await shot(page, 'card-declined');
       await ctx.close();
     }
