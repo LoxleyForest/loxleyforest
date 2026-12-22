@@ -33,11 +33,11 @@ APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
 PLACES = ('index.html', 'elopements.html')
 # What it reads. Today: the open arrival days of the two-night Vow, the read /your-day uses. With the 2027 ladder ON
 # (scripts/site/ladder2027.py, branches dark/ladder-2027-pages; not on this branch, so here it is always today's):
-# the Forge's read for the staged rungs, GET /v1/ladder/dates?package=the-canopy-vow (loxley-rescue
+# the Forge's read for the staged rungs, GET /v1/ladder/dates?package=the-vow (loxley-rescue
 # dark/ladder-2027-days, 2026-12-21), which answers 404 while the engine's own switch is off. The banner follows the
 # ladder's switch by itself the day the two branches meet; a 404 or an empty list shows nothing, either way.
 LIVE_READ = ('/v1/your-day/dates', 'the-vow')
-STAGED_READ = ('/v1/ladder/dates', 'the-canopy-vow')
+STAGED_READ = ('/v1/ladder/dates', 'the-vow')
 
 
 def read():

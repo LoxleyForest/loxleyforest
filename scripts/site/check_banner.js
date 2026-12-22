@@ -18,7 +18,7 @@
      THE ENGINE DOWN (no answer), answering 500, answering 404 (its Invitation switch off), or answering nonsense:
        nothing shows, the box stays empty and hidden, no word of the banner is on the screen, no script error.
      ZERO OPEN DATES in the window (an empty list, or only days in other months): nothing shows; never "0".
-   WITH THE 2027 LADDER ON: the read is the Forge's GET /v1/ladder/dates?package=the-canopy-vow; 404, an empty list or
+   WITH THE 2027 LADDER ON: the read is the Forge's GET /v1/ladder/dates?package=the-vow; 404, an empty list or
      an unstaged key shows nothing; the words hash does not move.
    ONE READ A VISITOR: a second page in the same visit does not ask the engine again. */
 'use strict';
@@ -181,12 +181,12 @@ async function main() {
     fs.writeFileSync(path.join(copy, 'scripts', 'site', 'ladder2027.py'), 'def on():\n    return True\n');
     const rb = sh('python3', ['scripts/site/build_v2.py'], { cwd: copy, env: Object.assign({}, process.env, { LF_PREVIEW_BANNER: '1' }) });
     const h = fs.readFileSync(path.join(copy, 'index.html'), 'utf8');
-    check(rb.status === 0 && /"package": "the-canopy-vow"/.test(h) && /"path": "\/v1\/ladder\/dates"/.test(h), 'the page names the staged read: /v1/ladder/dates for the-canopy-vow');
+    check(rb.status === 0 && /"package": "the-vow"/.test(h) && /"path": "\/v1\/ladder\/dates"/.test(h), 'the page names the staged read: /v1/ladder/dates for the-vow');
     check(sh('python3', ['-c', 'import sys; sys.path.insert(0, "scripts/site"); import holiday_banner as H; print(H.sha256())'], { cwd: copy }).stdout.trim() === HASH, 'and the words hash does not move with the read');
     let r = await open('/', D(MANY), false), s = await look(r.page);
-    check(r.rec.paths.join() === '/v1/ladder/dates' && r.rec.reads.join() === 'the-canopy-vow' && s.days.join('|') === MANY_LABELS.concat(['+ 2']).join('|'), 'the engine\'s ladder on: one read, GET /v1/ladder/dates?package=the-canopy-vow, and its February and March days shown');
+    check(r.rec.paths.join() === '/v1/ladder/dates' && r.rec.reads.join() === 'the-vow' && s.days.join('|') === MANY_LABELS.concat(['+ 2']).join('|'), 'the engine\'s ladder on: one read, GET /v1/ladder/dates?package=the-vow, and its February and March days shown');
     await r.ctx.close();
-    for (const [engine, what] of [[404, 'the engine\'s ladder switch off (404)'], [{ package: 'the-canopy-vow', dates: [] }, 'an empty list'], [{ package: null, available: false, reason: 'not_staged', dates: [] }, 'a key the engine does not stage']]) {
+    for (const [engine, what] of [[404, 'the engine\'s ladder switch off (404)'], [{ package: 'the-vow', dates: [] }, 'an empty list'], [{ package: null, available: false, reason: 'not_staged', dates: [] }, 'a key the engine does not stage']]) {
       r = await open('/', engine, false); s = await look(r.page);
       check(s.hidden && s.html === '' && s.screenText.indexOf(WORDS.headline) < 0, what + ': nothing shows');
       await r.ctx.close();
