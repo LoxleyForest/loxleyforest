@@ -60,7 +60,7 @@ WORDS = {
 HIS_TO_RULE = [
     'The label before the dates, "Open in February and March:", is the seat\'s. His to confirm or replace.',
     'Where it stands: under the hero on the home page and on /elopements. His to say where else, or less.',
-    'It reads the open arrival days of The Vow (two nights), the read /your-day uses today. A Firelight night or The Falls is not in it. With the 2027 ladder on it reads The Canopy Vow\'s open days from the engine\'s staged read instead, by itself, and shows nothing until the engine\'s own ladder switch is on.',
+    'It reads the open arrival days of The Vow (two nights), the read /your-day uses today. A Firelight night or The Falls is not in it. With the 2027 ladder on it reads The Vow\'s open days from the engine\'s staged read instead, by itself, and shows nothing until the engine\'s own ladder switch is on.',
     'It shows the first six open dates and then "+ N" for the rest, N counted live. If he would rather see every date, or weekends only, say.',
     'It takes itself down: with no open February or March date left, or after March 31, nothing shows. The engine not answering: nothing shows, and no page ever says why.',
     'The button goes to the elopement form (/elopements#inquiry). It does not fill in a date.',

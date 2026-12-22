@@ -175,7 +175,7 @@ async function main() {
     await ctx.close();
   }
   // ---- with the 2027 ladder on (a stand-in for scripts/site/ladder2027.py set into a second copy, as the two branches
-  // will meet): the banner reads the Forge's staged read for The Canopy Vow, and shows nothing while that read is 404.
+  // will meet): the banner reads the Forge's staged read for The Vow, and shows nothing while that read is 404.
   console.log('WITH THE 2027 LADDER ON (a stand-in for its switch)');
   {
     fs.writeFileSync(path.join(copy, 'scripts', 'site', 'ladder2027.py'), 'def on():\n    return True\n');
