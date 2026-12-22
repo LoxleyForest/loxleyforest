@@ -50,6 +50,11 @@ def read():
 
 FROM, TO = '2027-02-01', '2027-03-31'
 SHOW = 6                       # how many dates are written out; a layout number, never shown
+# WHICH OPEN DAYS ARE LISTED, his look (the Chief, 2026-12-22): 'all' (as built: every open arrival day) or 'weekends'
+# (Fridays and Saturdays only; the count after them counts only those). A display rule, no word: not in the hash and
+# not on the hash page. One value; LF_PREVIEW_BANNER_DAYS=weekends previews the other in a private copy.
+DAYS = os.environ.get('LF_PREVIEW_BANNER_DAYS', 'all') if os.environ.get('LF_PREVIEW_BANNER') == '1' else 'all'
+assert DAYS in ('all', 'weekends')
 
 WORDS = {
     'headline': 'Engaged over the holidays?',            # the ticket's own words (the Chief's route, W2)
@@ -101,7 +106,7 @@ def insert(name, body):
     # With the ladder on the site but the engine's own ladder switch still off (a website-first go, the Chief's word of
     # 2026-12-22), the staged read answers 404: the banner then reads today's open days, dates only, by the live read.
     extra = {'fallback_path': LIVE_READ[0], 'fallback_package': LIVE_READ[1]} if (path, package) == STAGED_READ else {}
-    data = json.dumps(dict(WORDS, path=path, package=package, start=FROM, end=TO, show=SHOW, href=href, **extra), ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
+    data = json.dumps(dict(WORDS, path=path, package=package, start=FROM, end=TO, show=SHOW, href=href, **dict(extra, **({'only': 'fri-sat'} if DAYS == 'weekends' else {}))), ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
     box = ('\n\n    <!-- ========== The holiday banner, STAGED (scripts/site/holiday_banner.py). Empty and hidden until the engine\n'
            '         answers with an open date; js/holiday-banner.js writes every word of it then, and nothing otherwise. ========== -->\n'
            f'    {STYLE}\n    <aside class="lf-hb" id="lf-hb" hidden></aside>\n'

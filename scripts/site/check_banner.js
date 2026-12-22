@@ -213,6 +213,24 @@ async function main() {
       await r.ctx.close();
     }
   }
+  // ---- WHICH DAYS ARE LISTED, his look: every open day (as built) or Fridays and Saturdays only (one value, DAYS).
+  console.log('THE DISPLAY RULE: every open day, or weekends only (scripts/site/holiday_banner.py DAYS)');
+  {
+    const MIX = ['2027-02-01', '2027-02-02', '2027-02-05', '2027-02-06', '2027-02-10', '2027-02-12', '2027-02-13', '2027-02-19', '2027-02-20', '2027-02-26', '2027-03-01'];   // Mon, Tue, Fri, Sat, Wed, Fri, Sat, Fri, Sat, Fri, Mon
+    let r = await open('/', { staged: 404, live: D(MIX) }, false), s = await look(r.page);
+    check(s.days.join('|') === ['Mon, Feb 1', 'Tue, Feb 2', 'Fri, Feb 5', 'Sat, Feb 6', 'Wed, Feb 10', 'Fri, Feb 12', '+ 5'].join('|'), 'AS BUILT ("all"): every open day in order, the first six and "+ 5"');
+    await r.ctx.close();
+    const rb = sh('python3', ['scripts/site/build_v2.py'], { cwd: copy, env: Object.assign({}, process.env, { LF_PREVIEW_BANNER: '1', LF_PREVIEW_BANNER_DAYS: 'weekends' }) });
+    const h = fs.readFileSync(path.join(copy, 'index.html'), 'utf8');
+    check(rb.status === 0 && /"only": "fri-sat"/.test(h), 'with DAYS "weekends" the page carries the rule');
+    check(sh('python3', ['-c', 'import os, sys; os.environ["LF_PREVIEW_BANNER"]="1"; os.environ["LF_PREVIEW_BANNER_DAYS"]="weekends"; sys.path.insert(0, "scripts/site"); import holiday_banner as H; print(H.sha256() + "|" + str(H.hash_page() == open(H.HASH_PAGE, encoding="utf-8").read()))'], { cwd: copy }).stdout.trim() === HASH + '|True',
+      'setting it moves NEITHER the words hash NOR the hash page: a display rule, no word');
+    r = await open('/', { staged: 404, live: D(MIX) }, false); s = await look(r.page);
+    check(s.days.join('|') === ['Fri, Feb 5', 'Sat, Feb 6', 'Fri, Feb 12', 'Sat, Feb 13', 'Fri, Feb 19', 'Sat, Feb 20', '+ 1'].join('|'), 'WEEKENDS ONLY: Fridays and Saturdays, the first six, and the count counts only those ("+ 1" for Fri, Feb 26): ' + s.days.join(', '));
+    await r.ctx.close();
+    r = await open('/', { staged: 404, live: D(['2027-02-01', '2027-02-02', '2027-02-03']) }, false); s = await look(r.page);
+    check(s.hidden && s.html === '', 'weekends only, and no Friday or Saturday open: nothing shows'); await r.ctx.close();
+  }
   check(errors.length === 0, 'no script error in any run' + (errors.length ? ': ' + errors[0] : ''));
 
   await browser.close(); on.close();

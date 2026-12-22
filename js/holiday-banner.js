@@ -72,6 +72,8 @@
       var days = (Array.isArray(r) ? r : (r && r.dates) || [])
         .map(function (d) { return d && typeof d === 'object' ? d.check_in : d; })
         .filter(function (d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= W.start && d <= W.end && d > today && !seen[d] && (seen[d] = 1); })
+        // His look, one value on the page (scripts/site/holiday_banner.py DAYS): Fridays and Saturdays only.
+        .filter(function (d) { if (W.only !== 'fri-sat') return true; var p = d.split('-'), wd = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); return wd === 5 || wd === 6; })
         .sort();
       if (!days.length) return;
       var show = Math.max(1, +W.show || 6);
