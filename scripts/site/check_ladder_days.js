@@ -90,17 +90,10 @@ function serve(root) {
   const day27 = { available: true, package: { key: 'the-vow', name: 'The Vow', includes: ['A made-up line'] }, check_in: '2027-02-12', check_out: '2027-02-14', nights: 2, extras: [], days: [], open_dates: [],
     lines: [{ label: 'The Vow', cents: 495000 }, { label: 'Georgia sales tax (8%)', cents: 39600 }, { label: 'Lumpkin County hotel-motel tax (8%)', cents: 39600 }, { label: 'Georgia hotel-motel fee ($5 a night)', cents: 1000 }],
     total_cents: 575200, modes: ['deposit'], retainer_cents: 148500, balance_cents: 426700, balance_due: '2027-01-13', ladder: '2027', staged_terms: { deposit_pct: 30, hold_cents: 75000, hold_hours: 48 }, due_today_cents: 73500 };
-  r = await open(on, days, day27);
-  check(r.after.indexOf(W.questions) >= 0 && !/Half|\$1,485|holds the date|All in|\$5,752/.test(r.after), 'ON, THE ENGINE ANSWERS A 2027 DAY and this page has no approved words for the 2027 terms: it says only "' + W.questions + '"; never "Half" beside the 30% figure, no price at all');
   const live = Object.assign({}, day27); delete live.staged_terms; live.retainer_cents = 287600; live.balance_cents = 287600;
-  r = await open(on, days, live);
-  check(/Half, \$2,876\.00, holds the date/.test(r.after), 'an answer WITHOUT staged terms (today\'s ladder) still shows today\'s line, half and half');
-  // THE SECOND FORM OF THAT GUARD, his pick (ladder2027.GUARD_27 'day'; LF_PREVIEW_GUARD=day in its own preview copy).
+  // THE GUARD'S STAGED FORM, "day" (ladder2027.GUARD_27; the Chief's word of 2026-12-22): the ladder's own preview copy carries it.
   {
-    const copy2 = path.join(tmp, 'site-guard-day');
-    const pc2 = spawnSync('sh', [path.join(__dirname, 'preview_copy.sh'), copy2, 'LF_PREVIEW_LADDER=1', 'LF_PREVIEW_GUARD=day'], { encoding: 'utf8' });
-    check(pc2.status === 0, 'the second preview copy builds (the guard\'s second form)');
-    const on2 = await serve(copy2);
+    const on2 = on;
     r = await open(on2, days, day27);
     check(/The Vow/.test(r.after) && /\$4,950\.00/.test(r.after) && /\$5,752\.00/.test(r.after) && r.after.indexOf(W.yd_ask_button) >= 0, 'GUARD FORM "day", a 2027 day with no checkout words: the day, the engine\'s own price rows and "' + W.yd_ask_button + '" stand');
     check(!/Half|\$1,485|holds the date once|comes off the same card|retainer/i.test(r.after), 'and the payment-terms line is ABSENT: no "Half", no retainer figure, no word about how it is paid');
@@ -108,8 +101,17 @@ function serve(root) {
     check(r.ask && r.ask.package === 'the-vow' && r.ask.check_in === '2027-02-12' && r.ask.engineCalls.length === 0, 'THE ASK BUTTON fills the inquiry form (the package and the day) and calls the engine for nothing: no hold, no pay step' + (r.ask ? ' (calls after the press: ' + (r.ask.engineCalls.join(', ') || 'none') + ')' : ''));
     r = await open(on2, days, live);
     check(/Half, \$2,876\.00, holds the date/.test(r.after), 'on that same copy an answer without staged terms still shows today\'s line');
-    check(fs.readFileSync(path.join(copy, 'your-day.html'), 'utf8').indexOf('data-guard27') < 0 && fs.readFileSync(path.join(ROOT, 'your-day.html'), 'utf8').indexOf('data-guard27') < 0, 'the mark for the second form is in neither the committed page nor the first preview copy');
-    on2.close();
+    check(fs.readFileSync(path.join(ROOT, 'your-day.html'), 'utf8').indexOf('data-guard27') < 0, 'the form\'s mark is not in the committed page (the ladder is off there)');
+  }
+  // THE FALLBACK FORM, "questions" (LF_PREVIEW_GUARD=questions in its own preview copy): only the "Questions?" line.
+  {
+    const copy2 = path.join(tmp, 'site-guard-questions');
+    const pc2 = spawnSync('sh', [path.join(__dirname, 'preview_copy.sh'), copy2, 'LF_PREVIEW_LADDER=1', 'LF_PREVIEW_GUARD=questions'], { encoding: 'utf8' });
+    check(pc2.status === 0, 'the second preview copy builds (the guard\'s fallback form)');
+    const on3 = await serve(copy2);
+    r = await open(on3, days, day27);
+    check(r.after.indexOf(W.questions) >= 0 && !/Half|\$1,485|holds the date|All in|\$5,752/.test(r.after), 'GUARD FORM "questions", a 2027 day with no checkout words: only "' + W.questions + '"; never "Half" beside the 30% figure, no price at all');
+    on3.close();
   }
   r = await open(on, 404);
   check(r.seen.text.indexOf(W.yd_no_dates) >= 0 && r.seen.text.indexOf(W.failure) < 0, 'the engine\'s ladder switch off (404): the approved line, "' + W.yd_no_dates.slice(0, 44) + '...", and no word of a fault');
