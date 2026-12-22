@@ -585,7 +585,10 @@
       drawPick();
       say(w('loading'));
       var got = DEMO_PUBLIC ? Promise.resolve(shifted((DEMO_PUBLIC.days || {})[pkg] || {}, day, (DEMO_PUBLIC.open || {})[pkg] || []))
-        : G.api(API, '/v1/your-day', { package: pkg, check_in: day }, 20000);
+        // A staged row (the 2027 ladder) says so to the engine, which answers the 2027 ladder's money only to a page
+        // that sends ladder "2027" (the Forge's F16, 2026-12-22); a live row sends what it always has.
+        : G.api(API, '/v1/your-day', (PK.filter(function (p) { return p.key === pkg; })[0] || {}).dates === '/v1/ladder/dates'
+          ? { package: pkg, check_in: day, ladder: '2027' } : { package: pkg, check_in: day }, 20000);
       got.then(function (o) {
         if (!o || o.available === false) {
           var why = o && o.reason === 'too_soon' ? w('yd_too_soon') : w('yd_not_open');

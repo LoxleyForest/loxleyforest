@@ -37,7 +37,7 @@ function serve(root) {
   async function open(srv, engine) {
     const base = 'http://127.0.0.1:' + srv.address().port;
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-    const rec = [];
+    const rec = [], posts = [];
     await ctx.route('**/*', (route) => {
       const u = new URL(route.request().url());
       if (u.origin === base) return route.continue();
@@ -48,7 +48,8 @@ function serve(root) {
           if (typeof engine === 'number') return route.fulfill({ status: engine, contentType: 'application/json', headers: cors, body: '{"error":"not found"}' });
           return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(engine) });
         }
-        return route.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: '{}' });
+        if (u.pathname === '/v1/your-day' && route.request().method() === 'POST') { try { posts.push(JSON.parse(route.request().postData() || '{}')); } catch (e) {} }
+        return route.fulfill({ status: route.request().method() === 'OPTIONS' ? 200 : 404, contentType: 'application/json', headers: cors, body: '{}' });
       }
       return route.fulfill({ status: 200, contentType: /\.js|gtm/.test(u.pathname) ? 'text/javascript' : 'text/plain', body: '' });
     });
@@ -57,12 +58,17 @@ function serve(root) {
     const seen = await page.evaluate(() => ({ text: document.getElementById('eo').innerText.replace(/\s+/g, ' '),
       names: Array.prototype.map.call(document.querySelectorAll('.yd-pkg__name'), (n) => n.textContent),
       openDays: document.querySelectorAll('.yd-cal button:not([disabled])').length }));
-    await ctx.close(); return { rec, seen };
+    // One open day tapped: what the page asks the engine for that day.
+    const day = await page.$('.yd-cal button:not([disabled])');
+    if (day) { await day.click(); await page.waitForTimeout(700); }
+    await ctx.close(); return { rec, seen, posts };
   }
   const days = { package: 'x', dates: [{ check_in: '2027-02-12', check_out: '2027-02-14' }, { check_in: '2027-02-19', check_out: '2027-02-21' }] };
   let r = await open(off, days);
   check(r.rec.length >= 1 && r.rec.every((x) => /^\/v1\/your-day\/dates\?package=the-(crossing|vow)$/.test(x)), 'OFF, as committed: the page asks the live read for a live package (' + r.rec[0] + ')');
+  check(r.posts.length === 1 && !('ladder' in r.posts[0]) && Object.keys(r.posts[0]).sort().join() === 'check_in,package', 'OFF: a day tapped asks POST /v1/your-day with the package and the day and nothing else, as main does');
   r = await open(on, days);
+  check(r.posts.length === 1 && r.posts[0].ladder === '2027' && /^the-(crossing|vow)$/.test(r.posts[0].package) && /^2027-02-1[29]$/.test(r.posts[0].check_in), 'ON: a day tapped asks POST /v1/your-day with ladder "2027" (' + JSON.stringify(r.posts[0] || null) + '), so the engine answers the 2027 ladder\'s money');
   check(r.seen.names.join('|') === 'The Crossing|The Vow', 'ON: the picker lists ' + r.seen.names.join(' and '));
   check(r.rec.length >= 1 && r.rec.every((x) => /^\/v1\/ladder\/dates\?package=the-(crossing|vow)$/.test(x)), 'and asks the engine\'s staged read (' + r.rec[0] + '), never the live one');
   check(r.seen.openDays >= 2 && r.seen.text.indexOf(W.yd_no_dates) < 0, 'the engine\'s days are open days on the calendar (' + r.seen.openDays + ' buttons)');
