@@ -140,6 +140,15 @@ async function main() {
       const b = lf.status === 0 ? new RegExp('<!-- ' + name + ':begin -->\\n([\\s\\S]*?)\\n<!-- ' + name + ':end -->').exec(lf.stdout) : null;
       check(!!b && b[1] === mine, 'the screen line for ' + name + ' equals the Forge\'s block in ' + LINES + ' to the byte' + (b ? '' : ' (NOT ON ' + ref + ' YET)'));
     }
+    // Counsel's line over the payment paragraph: the Forge's block payment-as-of-today, where its branch carries it.
+    let lab = null, labRef = null;
+    for (const r of ['origin/dark/ladder-2027', 'origin/dark/checkout-2027', 'dark/checkout-2027-inv']) {
+      const g = sh('git', ['-C', RESCUE, 'show', r + ':' + AG]);
+      const b = g.status === 0 ? /<!-- payment-as-of-today:begin -->\n([\s\S]*?)\n<!-- payment-as-of-today:end -->/.exec(g.stdout) : null;
+      if (b) { lab = b[1]; labRef = r; break; }
+    }
+    if (lab === null) note('the Forge\'s block payment-as-of-today is on none of its branches this machine can read; the label here stands unchecked against it');
+    else check(lab === C.payment_label, 'the payment paragraph\'s label equals the Forge\'s block payment-as-of-today to the byte (' + labRef + ')' + (/^origin\//.test(labRef) ? '' : ' :: READ FROM A LOCAL BRANCH, NOT YET ON ORIGIN: do not call this hash final'));
     const sheet = sh('git', ['-C', RESCUE, 'show', ref + ':gatehouse/ladder_2027.json']);
     if (sheet.status === 0) {
       const co = JSON.parse(sheet.stdout).checkout || {};
@@ -558,6 +567,31 @@ async function main() {
     check(foot === C.hold_screen.join(' '), 'under it, Counsel\'s hold pair word for word: "' + (foot || '').slice(0, 60) + '..."');
     const subs = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()));
     check(subs.indexOf(C.day_page) >= 0 && subs.indexOf(merged(C.retainer_screen)) < 0 && !/Half, /.test(await bodyText(page)), 'the money line above is Counsel\'s day-page sentence as the engine sent it (the retainer screen\'s pair is for the sign step alone); "Half" is gone');
+    {
+      // THE PAYMENT PART OF THE AGREEMENT above the Hold button (the engine's payment_paragraph with Counsel's label).
+      const PP = 'A $750 hold on your card keeps your dates for 48 hours. Your non-refundable retainer is **$1,485.00**, 30% of your package price before taxes and fees.';
+      const withPP = (over) => invitation(Object.assign({ staged_terms: TERMS, day_page_words: C.day_page, payment_paragraph: PP, payment_paragraph_label: C.payment_label }, over || {}));
+      const see = async (inviteAnswer) => { const o = await open(on, { invite: inviteAnswer, holdAnswer: { token: TOKEN, client_secret: 'cs_test_hold' } }, INV);
+        const r = await o.page.evaluate(() => { const s = document.querySelector('.eo-payterms'), b = document.getElementById('eo-askbtn'); return { there: !!s, label: s ? s.querySelector('#eo-payterms-h').textContent : null, text: s ? s.querySelector('.eo-payterms__box').innerText.replace(/\s+/g, ' ').trim() : null,
+          strong: s ? s.querySelectorAll('.eo-payterms__box strong').length : 0, inputs: s ? s.querySelectorAll('input, button, a').length : 0, before: !!(s && b && (s.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)), all: document.getElementById('eo').innerText }; });
+        return Object.assign(r, o); };
+      let v = await see(withPP());
+      check(v.there && v.label === C.payment_label && v.text === PP.replace(/\*\*/g, '') && v.strong === 1 && v.inputs === 0 && v.before, 'A HOLD INVITATION: Counsel\'s line, then the engine\'s payment paragraph as sent (its bold kept), read-only, above the Hold button');
+      await shot(v.page, 'hold-invitation-payment-part');
+      await v.page.click('#eo-askbtn'); await v.page.waitForTimeout(700);
+      check(await v.page.evaluate(() => document.querySelector('.eo-payterms').getClientRects().length === 0), 'it leaves the screen with the Hold step when the card form opens');
+      await v.ctx.close();
+      v = await see(withPP({ payment_paragraph_label: undefined }));
+      check(!v.there && v.all.indexOf('$1,485.00') < 0, 'the engine sends the paragraph with NO label: nothing of it shows'); await v.ctx.close();
+      v = await see(withPP({ payment_paragraph_label: 'Some other line nobody approved.' }));
+      check(!v.there && v.all.indexOf('nobody approved') < 0, 'a label that is not the approved one: nothing of it shows'); await v.ctx.close();
+      v = await see(withPP({ payment_paragraph: undefined }));
+      check(!v.there && v.all.indexOf(C.payment_label) < 0, 'the label with no paragraph: nothing shows, not even the line'); await v.ctx.close();
+      v = await see(withPP({ hold: { mode: 'ask', hours: 48, until: null } }));
+      check(!v.there, 'an ASK Invitation: not shown (ruled for the Hold kind only)'); await v.ctx.close();
+      const made = await open(on, { offer: offer({ staged_terms: TERMS, modes: ['deposit'], hold: { state: 'none', until: null, hours: 48 }, payment_paragraph: PP, payment_paragraph_label: C.payment_label }) }, OFFER);
+      check(!(await made.page.$('.eo-payterms')), 'the made offer\'s Hold step: not shown (not ruled; that step shows the whole agreement)'); await made.ctx.close();
+    }
     {
       // An Invitation whose answer carries no day_page_words (The Falls, The Question; or an engine that does not send it yet): price only.
       const bare = await open(on, { invite: invitation({ staged_terms: TERMS, hold: { mode: 'ask', hours: 48, until: null } }) }, INV);

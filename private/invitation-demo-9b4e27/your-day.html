@@ -863,7 +863,17 @@
       var err = el('p', { 'class': 'gh-error', id: 'eo-error', role: 'alert' });
       var btn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-askbtn', text: w(holding ? 'hold_button' : 'ask_button') });
       var act = el('section', { 'class': 'eo-part eo-sign', 'aria-label': btn.textContent }, [err, btn]);
-      show(common.concat([plan, openDatesBlock(o, 'invite', token), foot, act, holdPay, call]));
+      // THE PAYMENT PART OF THE AGREEMENT, above the Hold button on a Hold Invitation (Counsel, by the Chief, 2026-12-22):
+      // the engine's own paragraph, filled from this day's money, read-only, under Counsel's line. Shown only when the
+      // engine sends the paragraph WITH its label and the label is, letter for letter, the one approved here; while
+      // the label is absent, or any other, nothing of it shows.
+      var payPart = null;
+      if (paidHold && H.payment_label && o.payment_paragraph_label === H.payment_label && typeof o.payment_paragraph === 'string' && o.payment_paragraph.trim()) {
+        var ppBox = el('div', { 'class': 'gh-agreement eo-payterms__box', tabindex: '0', role: 'region', 'aria-labelledby': 'eo-payterms-h' });
+        ppBox.appendChild(G.markdown(o.payment_paragraph));
+        payPart = el('section', { 'class': 'eo-part eo-payterms' }, [el('p', { 'class': 'eo-sub', id: 'eo-payterms-h', text: H.payment_label }), ppBox]);
+      }
+      show(common.concat([plan, openDatesBlock(o, 'invite', token), payPart, foot, act, holdPay, call]));
       btn.addEventListener('click', function () {
         err.textContent = '';
         // The demo sends nothing, holds nothing and charges nothing.
@@ -876,7 +886,7 @@
         req.then(function (r) {
           // Staged: the engine answers a hold on a card with Stripe's secret; the card step opens in place.
           if (paidHold && r && r.client_secret) {
-            [foot, act].forEach(function (n) { n.hidden = true; n.style.display = 'none'; });   // as on the offer's own Hold step
+            [payPart, foot, act].forEach(function (n) { if (n) { n.hidden = true; n.style.display = 'none'; } });   // as on the offer's own Hold step
             return G.mountStripe(KEY, r.client_secret, '#eo-pay').then(function () {
               holdPay.focus({ preventScroll: true }); holdPay.scrollIntoView({ block: 'start' });
             });
