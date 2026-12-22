@@ -49,7 +49,15 @@
   var ctl = window.AbortController ? new AbortController() : null;
   var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
   var had = kept();
-  (had ? Promise.resolve({ dates: had }) : fetch(api + PATH + '?package=' + encodeURIComponent(W.package), ctl ? { signal: ctl.signal } : {})
+  // The staged ladder's read answers 404 while the engine's own ladder switch is off (a website-first go). Then, and
+  // only then, the banner asks today's read for the open days (W.fallback_path, the read it uses when the ladder is
+  // not on the site): dates only, no price, no word. Any other failure: nothing shows, as before.
+  function ask(path, pkg) { return fetch(api + path + '?package=' + encodeURIComponent(pkg), ctl ? { signal: ctl.signal } : {}); }
+  (had ? Promise.resolve({ dates: had }) : ask(PATH, W.package)
+    .then(function (r) {
+      if (r.status === 404 && PATH === '/v1/ladder/dates' && W.fallback_path === '/v1/your-day/dates' && W.fallback_package) return ask(W.fallback_path, W.fallback_package);
+      return r;
+    })
     .then(function (r) { if (!r.ok) throw new Error('no'); return r.json(); })
     .then(function (r) {
       var all = (Array.isArray(r) ? r : (r && r.dates) || []).map(function (d) { return d && typeof d === 'object' ? d.check_in : d; })

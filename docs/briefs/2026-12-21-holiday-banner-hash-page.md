@@ -16,7 +16,7 @@ With the engine not answering, or no open February or March date: nothing at all
 
 1. The label before the dates, "Open in February and March:", is the seat's. His to confirm or replace.
 2. Where it stands: under the hero on the home page and on /elopements. His to say where else, or less.
-3. It reads the open arrival days of The Vow (two nights), the read /your-day uses today. A Firelight night or The Falls is not in it. With the 2027 ladder on it reads The Vow's open days from the engine's staged read instead, by itself, and shows nothing until the engine's own ladder switch is on.
+3. It reads the open arrival days of The Vow (two nights), the read /your-day uses today. A Firelight night or The Falls is not in it. With the 2027 ladder on it reads The Vow's open days from the engine's staged read instead, by itself; while the engine's own ladder switch is still off (that read answers nothing), it reads today's open days for The Vow, the dates only, so it shows in the week between the two.
 4. It shows the first six open dates and then "+ N" for the rest, N counted live. If he would rather see every date, or weekends only, say.
 5. It takes itself down: with no open February or March date left, or after March 31, nothing shows. The engine not answering: nothing shows, and no page ever says why.
 6. The button goes to the elopement form (/elopements#inquiry). It does not fill in a date.

@@ -60,7 +60,7 @@ WORDS = {
 HIS_TO_RULE = [
     'The label before the dates, "Open in February and March:", is the seat\'s. His to confirm or replace.',
     'Where it stands: under the hero on the home page and on /elopements. His to say where else, or less.',
-    'It reads the open arrival days of The Vow (two nights), the read /your-day uses today. A Firelight night or The Falls is not in it. With the 2027 ladder on it reads The Vow\'s open days from the engine\'s staged read instead, by itself, and shows nothing until the engine\'s own ladder switch is on.',
+    'It reads the open arrival days of The Vow (two nights), the read /your-day uses today. A Firelight night or The Falls is not in it. With the 2027 ladder on it reads The Vow\'s open days from the engine\'s staged read instead, by itself; while the engine\'s own ladder switch is still off (that read answers nothing), it reads today\'s open days for The Vow, the dates only, so it shows in the week between the two.',
     'It shows the first six open dates and then "+ N" for the rest, N counted live. If he would rather see every date, or weekends only, say.',
     'It takes itself down: with no open February or March date left, or after March 31, nothing shows. The engine not answering: nothing shows, and no page ever says why.',
     'The button goes to the elopement form (/elopements#inquiry). It does not fill in a date.',
@@ -98,7 +98,10 @@ def insert(name, body):
     end += len('</section>')
     href = '#inquiry' if name == 'elopements.html' else '/elopements#inquiry'
     path, package = read()
-    data = json.dumps(dict(WORDS, path=path, package=package, start=FROM, end=TO, show=SHOW, href=href), ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
+    # With the ladder on the site but the engine's own ladder switch still off (a website-first go, the Chief's word of
+    # 2026-12-22), the staged read answers 404: the banner then reads today's open days, dates only, by the live read.
+    extra = {'fallback_path': LIVE_READ[0], 'fallback_package': LIVE_READ[1]} if (path, package) == STAGED_READ else {}
+    data = json.dumps(dict(WORDS, path=path, package=package, start=FROM, end=TO, show=SHOW, href=href, **extra), ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
     box = ('\n\n    <!-- ========== The holiday banner, STAGED (scripts/site/holiday_banner.py). Empty and hidden until the engine\n'
            '         answers with an open date; js/holiday-banner.js writes every word of it then, and nothing otherwise. ========== -->\n'
            f'    {STYLE}\n    <aside class="lf-hb" id="lf-hb" hidden></aside>\n'

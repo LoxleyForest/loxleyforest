@@ -112,6 +112,12 @@ async function main() {
       if (u.hostname === 'book.loxleyforest.com' && (u.pathname === '/v1/your-day/dates' || u.pathname === '/v1/ladder/dates')) {
         rec.reads.push(u.searchParams.get('package')); rec.paths.push(u.pathname);
         const cors = { 'Access-Control-Allow-Origin': '*' };
+        // {staged, live}: a different answer for each of the two reads (the staged ladder's, and today's).
+        if (engine && typeof engine === 'object' && 'staged' in engine) {
+          const a = u.pathname === '/v1/ladder/dates' ? engine.staged : engine.live;
+          if (typeof a === 'number') return route.fulfill({ status: a, contentType: 'application/json', headers: cors, body: '{"error":"not found"}' });
+          return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(a) });
+        }
         if (engine === 'down') return route.abort('connectionrefused');
         if (engine === 500 || engine === 404) return route.fulfill({ status: engine, contentType: 'application/json', headers: cors, body: '{"error":"not found"}' });
         if (engine === 'nonsense') return route.fulfill({ status: 200, contentType: 'text/html', headers: cors, body: '<html>hello</html>' });
@@ -186,7 +192,22 @@ async function main() {
     let r = await open('/', D(MANY), false), s = await look(r.page);
     check(r.rec.paths.join() === '/v1/ladder/dates' && r.rec.reads.join() === 'the-vow' && s.days.join('|') === MANY_LABELS.concat(['+ 2']).join('|'), 'the engine\'s ladder on: one read, GET /v1/ladder/dates?package=the-vow, and its February and March days shown');
     await r.ctx.close();
-    for (const [engine, what] of [[404, 'the engine\'s ladder switch off (404)'], [{ package: 'the-vow', dates: [] }, 'an empty list'], [{ package: null, available: false, reason: 'not_staged', dates: [] }, 'a key the engine does not stage']]) {
+    // A WEBSITE-FIRST GO (the Chief, 2026-12-22): the ladder is on the site and the engine's own ladder switch is still
+    // off, so the staged read answers 404. Then the banner reads today's open days, dates only.
+    check(/"fallback_path": "\/v1\/your-day\/dates"/.test(h) && /"fallback_package": "the-vow"/.test(h), 'the page also names today\'s read, to fall back to: /v1/your-day/dates for the-vow');
+    r = await open('/', { staged: 404, live: D(MANY) }, false); s = await look(r.page);
+    check(r.rec.paths.join() === '/v1/ladder/dates,/v1/your-day/dates' && r.rec.reads.join() === 'the-vow,the-vow' && s.days.join('|') === MANY_LABELS.concat(['+ 2']).join('|') && s.screenText.indexOf(WORDS.headline) >= 0,
+      'THE ENGINE\'S LADDER SWITCH OFF (the staged read 404): the banner asks today\'s read once and shows ITS February and March days: ' + s.days.slice(0, 3).join(', ') + '...');
+    await r.ctx.close();
+    r = await open('/', { staged: D(MANY), live: 500 }, false); s = await look(r.page);
+    check(r.rec.paths.join() === '/v1/ladder/dates' && s.days.length > 0, 'the staged read answering: today\'s read is never asked'); await r.ctx.close();
+    r = await open('/', { staged: 500, live: D(MANY) }, false); s = await look(r.page);
+    check(r.rec.paths.join() === '/v1/ladder/dates' && s.hidden && s.html === '', 'the staged read failing any other way (500): no fallback, nothing shows'); await r.ctx.close();
+    r = await open('/', { staged: 404, live: 404 }, false); s = await look(r.page);
+    check(s.hidden && s.html === '' && s.screenText.indexOf(WORDS.headline) < 0, 'both reads 404: nothing shows'); await r.ctx.close();
+    r = await open('/', { staged: 404, live: { package: 'the-vow', dates: [] } }, false); s = await look(r.page);
+    check(s.hidden && s.html === '', 'the staged read 404 and today\'s read with no February or March day: nothing shows'); await r.ctx.close();
+    for (const [engine, what] of [[{ package: 'the-vow', dates: [] }, 'an empty list'], [{ package: null, available: false, reason: 'not_staged', dates: [] }, 'a key the engine does not stage']]) {
       r = await open('/', engine, false); s = await look(r.page);
       check(s.hidden && s.html === '' && s.screenText.indexOf(WORDS.headline) < 0, what + ': nothing shows');
       await r.ctx.close();
