@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-23-cut-c-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_CUT_C') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '9472734ac42bf7b67c56418920b9543fddacc05a398f405086bc9f4fff2c5e12'   # Mick's own yes names the hash the build prints
 
 SENTENCE = 'Because Loxley Forest is our home and yours during your stay, all ceremony guests are welcomed as part of your booking party.'
 NOTE_PAGES = ['elopements.html', 'your-day.html', 'christmas-new-years-elopement.html', 'elope-in-dahlonega.html', 'eloping-from-atlanta.html']
