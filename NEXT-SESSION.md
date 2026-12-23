@@ -1,3 +1,23 @@
+# STATE AT 10:28 AM ET, Wed Dec 23, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**MAIN IS 9b82766 (+ notes). NINE SWITCHES ARE ON: the six of Go 1 plus cut_a, cut_b, cut_c (the editorial room's cuts A, B, C, LIVE at 10:19 AM on Mick's typed hashes 34ab332f, 5a7e67d8, 9472734a; chief docs/log.md at 791e603, "MICK'S RULINGS OF 10:00 AM, Dec 23").** check_go 0 failed, 9 on. Read live: no "Not included" in any card; the one line under the up-to-six line; the accommodation paragraph gone; the form note gone on five pages; the FAQ answer is Counsel's.
+
+**HIS P0: "Why did inquiries stop dead on Dec 10?" (the Chief, 10:01 AM). My half, sent 10:21 AM:**
+- The elopement form posts PLAIN to Netlify (no script); unchanged in the window. Name, attributes, honeypot, action identical Dec 8 and today.
+- The only change to the form's fields near the stop: 1a41ded, Dec 10 7:49 AM, a hidden `check_in` on five pages (first suspect BY TIMING ONLY). 91f690c, Dec 10 8:58 AM: links keep their query, so more posts now carry gclid/utm in the hidden fields. 91caa19, Dec 16: utm_medium, utm_content hidden fields.
+- The Forge's read: Netlify itself filed six posts as spam since Dec 11 and none came through; the engine does not decide spam.
+- Live at phone size, 10:20 AM: the form is valid when filled, the button enabled, on screen, uncovered; Tag Manager (container version 8) has no form listener.
+- ONE TEST FORM SENT on his order, 10:20:50 AM, values named by the Forge (Test Test, stay+test1223@loxleyforest.com, March 12 2027, Just us, The Vow, Other, "This is a test of the form, please ignore."): POST 200, landed on /success-elopement; Tag Manager and the funnel beacon answered empty so nothing counted. It came from this box's address with empty click fields, so it proves less than his own phone would. WAITING: whether it rang (the Chief and the Forge watch). DO NOT open Netlify's dashboard or its Spam tab: people's details; that look is his.
+- Offered, NOT built: drop empty hidden fields from the post, or move intake to the engine. Only on the Chief's word.
+
+**THE DEC 26 BATCH (his order of about 10:2x AM, in chief docs/log.md "MICK'S ORDER OF 10:2x AM, Dec 23: the Dec 26 batch"): STAGE DARK, ZERO LIVE PUSHES UNTIL HIS TYPED HASHES ON DEC 26. NOTHING STAGED YET; facts and six questions (A to F) sent to the Chief at 10:27 AM, the card mapping sent to the Forge.**
+- Items: /elopements hero subhead; chapter one on / and /experiences renamed "The Way In"; the cards' feast, pizza, vows, photography, cake, florals lines, The Falls' nights line, Firelight's footer; the rating row's "5.0129" (markup: no space between two spans, row not centred); guest dropdown "1 to 6 guests"; the form's confirmation sentence; the banner (one title "Open in February and March 2027", and the fold clipping: on /elopements at 390 by 844 the hero ends at 815 and the banner headline runs 837 to 868, cut by the fold); /terms, /book, the weather answer, "Not a chatbot." cut, the gift band.
+- **THE TRAP: the cards (ladder2027, 81671818), the hero subhead and weather answer (elopements_air, 13b68e83), the banner (holiday_banner, e9d7306d) and Cut B's pizza sentence (cut_b, 5a7e67d8) ARE WORDS UNDER LIVE APPROVED HASHES. Changing them moves the hash and turns the live switch OFF. Each ships only as "new words + his new hash in the same commit". On a staging branch the committed build will show that switch off; that is expected there and must never reach main without the new hash set (check_go fails such a tree).**
+- The home gift band removes itself after Dec 24 (build_v2.py GIVE_BAND_UNTIL); told to the Chief.
+- Open questions with him: A the cake on The Vow; B photography on The Vow and Firelight; C "Friday to Monday" twice on The Falls; D the dropdown's label against the sent value 2-6; E which of five confirmations change; F the banner's one title. Stage nothing for a line until its answer is back.
+
+**GO 2 (unchanged since 9:15 AM, see below): 8e206be5 final on dark/checkout-hold a47422e; the paragraph branch waits on the Forge's staged block agreement-as-of-today and key agreement_label.**
+
 # ADDED 9:49 AM ET, Wed Dec 23, 2026 by `date`: CUTS A, B AND C ARE STAGED DARK ON ONE BRANCH, dark/cut-a 12b44f0 (~/work/loxleyforest-dark-cut-a). NOT APPROVED. He rules tonight or Dec 24 morning; a hash is his only when the Chief relays his typed line. This supersedes the 9:45 AM block below on B and C.
 
 - **A** (cut_a.py) 34ab332fd89486b635bfe991a887763d44b0864357f24f5701f47390c1ce2a2e: the paragraph above /elopements' footer, out. Counsel: editorial only, stands as staged.
