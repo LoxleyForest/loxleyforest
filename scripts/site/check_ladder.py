@@ -65,9 +65,15 @@ b = run('python3', 'scripts/site/build_v2.py', cwd=ROOT)
 check(b.returncode == 0, 'the build runs')
 d = run('git', 'status', '--porcelain', '--', '*.html', 'css', 'js', 'sitemap.xml', 'llms.txt', 'robots.txt', cwd=ROOT).stdout.strip()
 check(d == '', 'a rebuild leaves every built file as committed' + (': ' + d if d else ''))
-d = run('git', 'diff', '--stat', 'main', '--', ':/*.html', ':!private', 'css', 'sitemap.xml', 'llms.txt', 'robots.txt', 'netlify.toml', 'images', cwd=ROOT).stdout.strip()
-check(d == '', 'every page, stylesheet and picture is main\'s byte for byte' + (': ' + d if d else ''))
+d = run('git', 'diff', '--stat', 'main', '--', ':/*.html', ':!private', 'css', 'sitemap.xml', 'llms.txt', 'robots.txt', 'netlify.toml', cwd=ROOT).stdout.strip()
+# Pictures: none of main's is changed or gone. New files are allowed only in a tree that also holds the pictures switch
+# (scripts/site/pictures22.py; check_pictures.py proves which files those are and that no page names one while it is off).
+pics = os.path.exists(os.path.join(HERE, 'pictures22.py'))
+d += run('git', 'diff', '--stat', '--diff-filter=' + ('a' if pics else 'ACDMRT'), 'main', '--', 'images', cwd=ROOT).stdout.strip()
+check(d == '', 'every page, stylesheet and picture is main\'s byte for byte' + (' (new picture files of the pictures switch aside: none of main\'s is changed or gone)' if pics else '') + (': ' + d if d else ''))
 d = run('git', 'diff', '--name-only', 'main', '--', 'js', cwd=ROOT).stdout.split()
+if os.path.exists(os.path.join(HERE, 'holiday_banner.py')):      # beside the banner's switch, its one new script (check_banner.js proves it)
+    d = [x for x in d if x != 'js/holiday-banner.js' or run('git', 'cat-file', '-e', 'main:js/holiday-banner.js', cwd=ROOT).returncode == 0]
 check(d == ['js/offer.js'], 'one script differs from main, js/offer.js: /your-day asks the staged read only for a package row that names it, and no live row does (check_ladder_days.js; check_offer.js as on main)')
 demo = [l[1:].strip() for l in run('git', 'diff', 'main', '--', 'private', cwd=ROOT).stdout.split('\n') if re.match(r'^[+-](?![+-])', l)]
 script = [l[1:].strip() for l in run('git', 'diff', 'main', '--', 'js/offer.js', cwd=ROOT).stdout.split('\n') if re.match(r'^[+-](?![+-])', l)]

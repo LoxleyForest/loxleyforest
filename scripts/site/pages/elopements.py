@@ -36,6 +36,7 @@ import re
 
 import build_v2 as B
 import checkout_hold as H   # the hold, the 30% and the text box, STAGED; off, nothing below runs (dark/checkout-hold)
+import pictures22 as PX   # the quick picture swaps of Dec 22, staged and off (branch dark/pictures)
 
 ACORN = B.ACORN
 
@@ -330,6 +331,38 @@ def schema_elopements():
     }
 
 
+_SPACE_SLOT = {'The Fire Circle': 'elopements-fire-circle', 'The Rope Bridge': 'elopements-rope-bridge'}
+
+
+def _space_pic(title, img, alt):
+    """A space card's picture and alt: the staged swap when the pictures switch is on (pictures22), else its own."""
+    return PX.pick(_SPACE_SLOT[title], img, alt) if title in _SPACE_SLOT else (img, alt)
+
+
+def _space_credit(title):
+    c = PX.credit(_SPACE_SLOT[title]) if title in _SPACE_SLOT else ''
+    return f'<p class="lf-space__credit">{c}</p>' if c else ''
+
+
+def _couple_figure():
+    """Slot 4 (pictures22): one credited picture of a couple at the foot of "The aisle", only when the switch is on and a frame is picked."""
+    c = PX.couple()
+    if not c:
+        return ''
+    name, alt, credit = c
+    return (f'\n        <figure class="lf-el-couple lf-rise">{B.pic(name, alt, "(min-width: 700px) 600px, 100vw")}'
+            f'<figcaption class="lf-el-couple__credit">{credit}</figcaption></figure>')
+
+
+_PX_CSS = '''
+/* The pictures of Dec 22, staged (scripts/site/pictures22.py): a photographer's credit under a card, and slot 4 */
+.lf-space .lf-space__credit, .lf-el-couple__credit { margin-top: 10px; font-family: 'Montserrat', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+.lf-el-couple { margin: 44px auto 0; max-width: 600px; }
+.lf-el-couple img { width: 100%; height: auto; display: block; }
+.lf-el-couple__credit { text-align: right; color: var(--stone); }
+'''
+
+
 # ------------------------------------------------------------ the 2027 ladder, STAGED (scripts/site/ladder2027.py)
 # Branch dark/elopements-2027. Off (every committed build) none of this runs and the page is main's byte for byte.
 # On (LF_PREVIEW_LADDER=1, or Mick's hash): the four staged cards in place of today's, the line under them, the
@@ -416,8 +449,8 @@ def page_elopements():
     if L.PREVIEW:
         head = head.replace('</head>', '  <meta name="robots" content="noindex, nofollow, noarchive">\n</head>', 1)
     spaces = ''.join(
-        f'<figure class="lf-space lf-rise">{B.pic(img, alt, "(min-width: 900px) 33vw, 100vw")}<figcaption>'
-        f'<span class="lf-chapter__n">{kicker}</span><h3 class="lf-h3">{title}</h3><p>{words}</p><p class="lf-space__note">{note}</p></figcaption></figure>'
+        f'<figure class="lf-space lf-rise">{B.pic(*_space_pic(title, img, alt), "(min-width: 900px) 33vw, 100vw")}<figcaption>'
+        f'<span class="lf-chapter__n">{kicker}</span><h3 class="lf-h3">{title}</h3><p>{words}</p><p class="lf-space__note">{note}</p>{_space_credit(title)}</figcaption></figure>'
         for img, alt, title, kicker, words, note in SPACES)
     packages = ''.join(package(*p) for p in ordered_packages()) + waterfall()
     faq_rows, under, options = FAQ, UNDER_CARDS, (
@@ -451,7 +484,7 @@ def page_elopements():
           <p>Your ceremony begins on solid ground. You walk together toward the rope bridge: a hundred feet of suspended pathway over the forest floor, swaying gently between two ancient white oaks. Every step is a choice. Every step is toward each other. By the time you reach the other side, the ordinary world is behind you, and you're standing in the canopy, sixty feet above the earth, in a place that was built for exactly this moment.</p>
           <p>Say your vows on the deck of a treehouse a family built with their own hands. Exchange rings beside a fire pit set at the four compass points. Let the forest witness it. Let the silence hold it.</p>
         </div>
-        <p class="lf-el-coda lf-rise">Then stay the night. <em>Wake up married in the sky.</em></p>
+        <p class="lf-el-coda lf-rise">Then stay the night. <em>Wake up married in the sky.</em></p>{_couple_figure()}
       </div>
     </section>
 
@@ -659,6 +692,13 @@ def ladder_llms():
 AFTER = [ladder_llms]
 
 CSS = '''
+/* TEARDOWN FIX 1 (branch dark/teardown, 2026-12-21): on a phone the hero's one button, "Inquire about your date",
+   began 882 px down an 844 px screen, so the first screen of the page the elopement ads land on offered nothing
+   to tap. The picture takes less of a phone's first screen on this page (it was 62%), and the button is on it.
+   No word and no picture changes. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .v2[data-lf-path="/elopements"] .lf-hero .hero__media { height: 42svh; min-height: 300px; }
+}
 .lf-el-coda { margin: 34px auto 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.3; color: var(--forest-deep); }
 
 .lf-spaces { display: grid; gap: 48px; margin-top: 44px; }
@@ -749,4 +789,4 @@ CSS = '''
 
 .lf-el-legal { background: var(--parchment); padding: 0 var(--pad-x) 64px; }
 .lf-el-legal p { max-width: 46rem; margin: 0 auto; padding-top: 28px; border-top: 1px solid rgba(61, 50, 40, 0.16); text-align: center; font-size: 0.95rem; line-height: 1.6; color: var(--stone); }
-''' + (A.CSS if A.on() else '')
+''' + (A.CSS if A.on() else '') + (_PX_CSS if PX.on() else '')
