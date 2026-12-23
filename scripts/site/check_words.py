@@ -24,6 +24,13 @@ for k in ('LF_PREVIEW_AIR', 'LF_PREVIEW_LADDER', 'LF_PREVIEW_WORDS'):
     os.environ.pop(k, None)
 import writer_words as W
 
+# AFTER ITS GO this check has nothing true to say: it proves the branch BEFORE (off, every page is main's; on, in a
+# private preview copy, it does what the ticket says). Once Mick's hash is set the switch is on in the committed tree.
+# Then it says so and stops; scripts/site/check_go.py is the proof for an approved tree. (2026-12-22)
+if W.approved():
+    print('check_words: APPROVED on this tree at ' + W.sha256() + '. This check proves the switch before its go; it is on now. Run: python3 scripts/site/check_go.py')
+    sys.exit(0)
+
 fails = 0
 
 

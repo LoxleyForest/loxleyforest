@@ -77,9 +77,13 @@ function serve(root) {
     await ctx.close(); return { rec, seen, posts, after, ask };
   }
   const days = { package: 'x', dates: [{ check_in: '2027-02-12', check_out: '2027-02-14' }, { check_in: '2027-02-19', check_out: '2027-02-21' }] };
+  // On a tree where the ladder is APPROVED by hash, the committed page IS the ladder's: the three "off" rows below
+  // have nothing true to say and are skipped with a line; scripts/site/check_go.py is the proof for that tree.
+  const APPROVED = spawnSync('python3', ['-c', 'import sys; sys.path.insert(0, "scripts/site"); import ladder2027 as L; print(L.approved())'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim() === 'True';
+  if (APPROVED) console.log('  note the 2027 ladder is APPROVED on this tree: the three rows about the page with the ladder off are skipped (run check_go.py for the approved tree)');
   let r = await open(off, days);
-  check(r.rec.length >= 1 && r.rec.every((x) => /^\/v1\/your-day\/dates\?package=the-(crossing|vow)$/.test(x)), 'OFF, as committed: the page asks the live read for a live package (' + r.rec[0] + ')');
-  check(r.posts.length === 1 && !('ladder' in r.posts[0]) && Object.keys(r.posts[0]).sort().join() === 'check_in,package', 'OFF: a day tapped asks POST /v1/your-day with the package and the day and nothing else, as main does');
+  if (!APPROVED) check(r.rec.length >= 1 && r.rec.every((x) => /^\/v1\/your-day\/dates\?package=the-(crossing|vow)$/.test(x)), 'OFF, as committed: the page asks the live read for a live package (' + r.rec[0] + ')');
+  if (!APPROVED) check(r.posts.length === 1 && !('ladder' in r.posts[0]) && Object.keys(r.posts[0]).sort().join() === 'check_in,package', 'OFF: a day tapped asks POST /v1/your-day with the package and the day and nothing else, as main does');
   r = await open(on, days);
   check(r.posts.length === 1 && r.posts[0].ladder === '2027' && /^the-(crossing|vow)$/.test(r.posts[0].package) && /^2027-02-1[29]$/.test(r.posts[0].check_in), 'ON: a day tapped asks POST /v1/your-day with ladder "2027" (' + JSON.stringify(r.posts[0] || null) + '), so the engine answers the 2027 ladder\'s money');
   check(r.seen.names.join('|') === 'The Crossing|The Vow', 'ON: the picker lists ' + r.seen.names.join(' and '));
@@ -101,7 +105,7 @@ function serve(root) {
     check(r.ask && r.ask.package === 'the-vow' && r.ask.check_in === '2027-02-12' && r.ask.engineCalls.length === 0, 'THE ASK BUTTON fills the inquiry form (the package and the day) and calls the engine for nothing: no hold, no pay step' + (r.ask ? ' (calls after the press: ' + (r.ask.engineCalls.join(', ') || 'none') + ')' : ''));
     r = await open(on2, days, live);
     check(/Half, \$2,876\.00, holds the date/.test(r.after), 'on that same copy an answer without staged terms still shows today\'s line');
-    check(fs.readFileSync(path.join(ROOT, 'your-day.html'), 'utf8').indexOf('data-guard27') < 0, 'the form\'s mark is not in the committed page (the ladder is off there)');
+    if (!APPROVED) check(fs.readFileSync(path.join(ROOT, 'your-day.html'), 'utf8').indexOf('data-guard27') < 0, 'the form\'s mark is not in the committed page (the ladder is off there)');
     // PRICE ONLY (the Forge's planned shape for The Falls and The Question): no terms in the answer at all.
     const po = { available: true, price_only: true, package: { key: 'the-vow', name: 'The Vow', includes: ['A made-up line'] }, check_in: '2027-02-12', check_out: '2027-02-14', nights: 2, extras: [], days: [], open_dates: [],
       lines: day27.lines, total_cents: 575200, ladder: '2027' };

@@ -5,8 +5,10 @@ kept and never merged; the layout is that page's, less its story, whose portrait
 contradicts.
 
 The one step is /book's own request form (the Netlify form "booking-inquiry", lifted as the landing pages lift it,
-pages/pseo.py), its hidden page field naming this page and "What brings you to Loxley?" set to Proposal. Noindex in
-preview; in no nav, no sitemap, linked from nowhere until he says where.
+pages/pseo.py), its hidden page field naming this page and "What brings you to Loxley?" set to Proposal. NOINDEX, in
+preview AND once approved ("Noindex until he says otherwise." is what the hash page he reads says; until 2026-12-22 the
+approved build dropped the tag, found by check_go.py on the first rehearsal of a go). In no nav, no sitemap, linked from
+nowhere until he says where. INDEX_IT below is the one value for the day he says otherwise.
 """
 import sys
 from html import escape
@@ -41,9 +43,12 @@ def form_html():
     return form.replace(pick, '<option value="proposal" selected>Proposal</option>')
 
 
+INDEX_IT = False     # /proposals stays noindex until Mick says otherwise; not a word, not in the hash
+
+
 def page_proposals():
     w = L.WORDS
-    head, gtm = sys.modules['lfpage_gift'].head_for(w['p_title'][0], w['p_meta'][0], URL, noindex=not L.approved())
+    head, gtm = sys.modules['lfpage_gift'].head_for(w['p_title'][0], w['p_meta'][0], URL, noindex=not INDEX_IT)
     head = head.replace('</head>', '  ' + B.hero_preload('ra-bridge-dusk') + '\n</head>', 1)
     items = ''.join(marked('li', '', [L.fill(t, 'proposal'), s]) for t, s in w['p_items'])
     prices = ''.join(
