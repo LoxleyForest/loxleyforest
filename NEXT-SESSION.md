@@ -1,3 +1,18 @@
+# STATE AT 12:17 PM ET, Wed Dec 23, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**THE DEC 26 BATCH IS CLOSED FOR SATURDAY unless he changes a word. dark/dec26 4869218 (~/work/loxleyforest-dark-dec26). THE FOUR FINAL HASHES, sent to the Chief at 12:17 PM with the hash pages' checksums:**
+1. The plain lines, batch26.py (new switch): `2a3dfb13da69af2b3b92c800379aa686c3c4af32e5a7c53265eae031e238e188` (retired: 1cdf8ed9, ebd0096a, 2f53081e).
+2. The cards, ladder2027.py: `8fd79bbbf251b5ce116e8b0945c7d339730ddd5d9f7b4cfa1df0bc0ebbc5dbb7` in place of the live 81671818... (retired: 9b14e528).
+3. The line under the cards, cut_b.py: `364a7eeb17cdb432533059ee2c6c1cd8037d778c7bceb69d5fdf1330ea2ad29e` in place of the live 5a7e67d8.... Goes WITH the cards.
+4. The banner, holiday_banner.py: `d05ab214a155d68ab7b65540d77e7d4a69dfa3b18c6cc7f69aecec4ce8b50d5f` in place of the live e9d7306d....
+- His answers of 12:10 PM (chief docs/log.md at 4011632, "MICK'S RULINGS OF 12:10 PM, Dec 23") are in: the weather answer is Counsel's replacement; the supper line is "Your wedding supper for two: several hot courses from Dahlonega, brought to your door". This supersedes the 11:58 AM block below.
+- check_batch26 0, check_next26 0, check_go 0 (nine live on). The day rehearsed again at 12:16 PM with these four set: every served file equals the all-on preview; fast set green. check_talk (169) and check_gift (307) were last run alone at 11:50 AM, before the two sentences changed (neither reads them); RUN BOTH on Saturday before the push.
+- THE FORGE: the supper words agree by its script; its two blocks (the-crossing/lines, the-falls/lines) take the line after its suite, about 1 PM; it sends two new block hashes (0f5fe8dd and 64fa4942 are retired; firelight c8d0410f and the-vow be845eae stand). OWED when its branch is on origin: the check row described in the 11:56 AM block.
+- Pictures: ~/work/loxleyforest-dark-checkout/tmp/review-dec23/dec26/ (14 pairs).
+- HOW TO SHIP: the 11:10 AM block below ("TO SHIP ON DEC 26"), with these hashes.
+
+**LIVE: main 9b82766 (+ notes), nine switches on, unchanged since 10:19 AM. His P0 is closed. Go 2: 8e206be5 (checkout-hold 80fc8af) and c5e2b08c (checkout-paragraph ba73869, holding against the Forge's published 9cdcfbc); one run owed when the Forge's seed carries a made offer 31 days out.**
+
 # ADDED 11:58 AM ET, Wed Dec 23, 2026 by `date`: COUNSEL HAS READ THE DEC 26 BATCH (chief docs/briefs/2026-12-23-counsel-dec26-batch.md). TWO HASHES ARE LIKELY TO MOVE ONCE MORE. DO NOT RESTAGE until the Chief relays Mick's own words on each.
 
 1. THE WEATHER ANSWER (batch26.py; plain-lines hash 2f53081e... would move): Counsel says "If the weather calls for it, your date moves." promises more than the agreement. His replacement, IF Mick says yes: "Every couple has a weather plan. If the weather turns, we make the call: another spot in the forest, a few hours later, or another day of your stay. If it keeps you from coming at all, we find you a new date within twelve months." Copy it by script from the memo or the Chief's log, never retype.
