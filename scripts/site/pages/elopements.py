@@ -31,7 +31,6 @@ this same form, and Netlify reads forms sharing a name as one definition, from t
 both fields are here for theirs to be kept. The waterfall's option value is its name's slug. The
 crossing walk (js/crossing.js) is not on this page by ruling; it is a later decision.
 """
-import os
 import re
 
 import build_v2 as B
@@ -329,101 +328,18 @@ def schema_elopements():
     }
 
 
-# ------------------------------------------------------------ the 2027 ladder, STAGED (scripts/site/ladder2027.py)
-# Branch dark/elopements-2027. Off (every committed build) none of this runs and the page is main's byte for byte.
-# On (LF_PREVIEW_LADDER=1, or Mick's hash): the four staged cards in place of today's, the line under them, the
-# guest answer without the bridge count, and the form's options. Every number comes from the sheet through L.
-import ladder2027 as L
-import writer_words as WW      # the Writer's launch words for two places on this page: their own switch and hash
-import elopements_air as A   # the Amangiri pass: cuts only, its own switch and hash; off, nothing of it runs
-
-# In the private preview only, a line that is his to confirm carries a small mark; an approved build prints none.
-_MARK = {'confirm': 'HIS TO CONFIRM', 'counsel-confirm': "COUNSEL'S LINE, HIS TO CONFIRM"}
-
-
-def _l_line(tag, cls, words, mark):
-    if L.PREVIEW and mark in _MARK:
-        return f'<{tag} class="{(cls + " ") if cls else ""}lf-wait"><span class="lf-wait__tag">{_MARK[mark]}</span> {words}</{tag}>'
-    return f'<{tag} class="{cls}">{words}</{tag}>' if cls else f'<{tag}>{words}</{tag}>'
-
-
-def ladder_card(c):
-    sl = c['slug']
-    lis = ''.join(_l_line('li', '', L.fill(t, sl), m) for t, m in c['items'])
-    note = _l_line('p', 'lf-pkg__note', L.fill(c['note'][0], sl), c['note'][1]) if c.get('note') else ''
-    go = f'<a href="#inquiry" class="lf-link lf-pkg__go" data-package="{sl}">{L.WORDS["go"]}</a>'
-    inner = f'''<h3 class="lf-h3 lf-pkg__name"{' id="pk-water"' if c.get('falls') else ''}>{c['name']}</h3>
-            <p class="lf-pkg__price">{L.price(sl)} <span>{L.WORDS['plus_tax']}</span></p>
-            <ul class="lf-acorns lf-pkg__list">{lis}</ul>
-            {_l_line('p', 'lf-pkg__not', L.WORDS['not_included'][0], L.WORDS['not_included'][1])}{note}'''
-    if c.get('falls'):
-        # The Falls keeps its photograph and its dimmed ground (how it looks is Mick's, with the pictures); it takes an
-        # inquiry now, so it ends in the cards' own link and no longer in the list banner.
-        photo = B.pic(c['img'], c['alt'], '(min-width: 900px) 33vw, 100vw', cls='lf-pkg__img')
-        return f'''          <article class="lf-pkg lf-pkg--soon lf-rise" aria-labelledby="pk-water">
-            <div class="lf-pkg__photo">{photo}<span class="lf-pkg__tag">{L.fill(c['tag'][0], sl)}</span></div>
-            <div class="lf-pkg__shade">
-            {inner}{go}
-            </div>
-          </article>
-'''
-    return f'''          <article class="lf-pkg{' lf-pkg--featured' if c.get('featured') else ''} lf-rise">
-            {inner}{go}
-          </article>
-'''
-
-
-def ladder_schema_offers():
-    """The cards as Offers, each saying only what its card prints."""
-    out = []
-    for c in L.CARDS:
-        sl = c['slug']
-        more = {'availabilityStarts': L.P[sl]['season'][0], 'availabilityEnds': L.P[sl]['season'][1]} if c.get('falls') else {}
-        out.append(_offer(c['name'], L.price(sl), [t for t, _ in L.card_lines(c)], **more))
-    return out
-
-
-def ladder_panel():
-    """The review panel at the top of the preview: every line that is his to confirm and every question, in one pass."""
-    if not L.PREVIEW:
-        return ''
-    op = ''.join(f'<li><b>{w}:</b> {t} <i>({_MARK[m]})</i></li>' for w, t, m in L.lines() if m in _MARK)
-    qs = ''.join(f'<li>{q}</li>' for q in L.QUESTIONS)
-    return f'''    <aside class="lf-review" aria-label="For review, not live">
-      <p><b>PREVIEW, NOT LIVE.</b> Branch dark/ladder-2027-pages. Every number is STAGED, read from the sheet of his Dec 21 rulings. Words hash <code>{L.sha256()}</code>. <a href="proposals">The Question</a> · <a href="elopements">/elopements</a></p>
-      <details><summary>{sum(1 for l in L.lines() if l[2] in _MARK)} lines his to confirm, {len(L.QUESTIONS)} for his ruling</summary><ul>{op}</ul><ol>{qs}</ol></details>
-    </aside>
-'''
-
-
 def page_elopements():
     # The hero's preloads and picture share one source (build_v2.hero_preload, hero_picture): one file per screen.
     head, gtm = B.head_from('elopements.html', B.hero_preload('aerial-bridge'))
-    data = schema_elopements()
-    if L.on():
-        data['offers'] = ladder_schema_offers()
-        data['description'] = PACKAGES_LEAD + ' ' + L.fill(L.WORDS['under_cards'][0])
-    if A.on():
-        data['description'] = A.apply_plain(data['description'])
-    head = B.set_schema(head, data)
-    if L.PREVIEW:
-        head = head.replace('</head>', '  <meta name="robots" content="noindex, nofollow, noarchive">\n</head>', 1)
+    head = B.set_schema(head, schema_elopements())
     spaces = ''.join(
         f'<figure class="lf-space lf-rise">{B.pic(img, alt, "(min-width: 900px) 33vw, 100vw")}<figcaption>'
         f'<span class="lf-chapter__n">{kicker}</span><h3 class="lf-h3">{title}</h3><p>{words}</p><p class="lf-space__note">{note}</p></figcaption></figure>'
         for img, alt, title, kicker, words, note in SPACES)
     packages = ''.join(package(*p) for p in ordered_packages()) + waterfall()
-    faq_rows, under, options = FAQ, UNDER_CARDS, (
-        ''.join(f'<option value="{slug(p[0])}">{p[0]}</option>' for p in ordered_packages())
-        + f'''
-                <option value="{slug(WATERFALL_NAME)}" data-list="{WATERFALL_LIST}">{WATERFALL_NAME}</option>''')
-    if L.on():
-        packages = ''.join(ladder_card(c) for c in L.CARDS)
-        under = L.fill(L.WORDS['under_cards'][0])
-        options = ''.join(f'<option value="{c["slug"]}">{c["name"]}</option>' for c in L.CARDS)
-    faq = ''.join(f'<details class="lf-faq__item"><summary>{q}</summary><p>{a}</p></details>' for q, a in faq_rows)
+    faq = ''.join(f'<details class="lf-faq__item"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
     body = f'''
-{ladder_panel() if L.on() else ''}    <!-- ========== HERO: the aisle ========== -->
+    <!-- ========== HERO: the aisle ========== -->
     <section class="lf-hero lf-hero--page" aria-label="Elopements">
       <div class="hero__media">{B.hero_picture('aerial-bridge', 'From above: the hundred-foot rope bridge through the canopy at golden hour')}</div>
       <div class="lf-hero__shade"></div>
@@ -467,7 +383,7 @@ def page_elopements():
         </div>
         <div class="lf-pkgs">
 {packages}        </div>
-        <p class="lf-pkgs__small lf-rise">{under}</p>
+        <p class="lf-pkgs__small lf-rise">{UNDER_CARDS}</p>
       </div>
     </section>
 
@@ -533,7 +449,8 @@ def page_elopements():
               <label for="el-package">Which package interests you?</label>
               <select id="el-package" name="package">
                 <option value="">Select...</option>
-                {options}
+                {''.join(f'<option value="{slug(p[0])}">{p[0]}</option>' for p in ordered_packages())}
+                <option value="{slug(WATERFALL_NAME)}" data-list="{WATERFALL_LIST}">{WATERFALL_NAME}</option>
                 <option value="not-sure">Not sure yet, help me decide</option>
               </select>
             </div>
@@ -616,10 +533,6 @@ def page_elopements():
       <p>Loxley Forest is a luxury treehouse accommodation where couples celebrate life's most meaningful moments: elopements, anniversaries, proposals, and intimate family gatherings, surrounded by 42 acres of mountain forest, 60 feet in the air. Our elopement experience add-ons transform your treehouse stay into something sacred. Simple. Beautiful. Intentional.</p>
     </section>
 '''
-    if A.on():
-        body = A.apply(body)
-    if WW.on():
-        body = WW.apply_elopements(body)
     return 'elopements.html', head, gtm, body, '/book', False
 
 
@@ -632,24 +545,7 @@ def firelight_sha256():
 print(f'firelight card sha256 {firelight_sha256()} (the weekend price ruling of 2026-12-04; dark until his yes)')
 print(f"not-included line sha256 {_hashlib.sha256(NOT_INCLUDED.encode('utf-8')).hexdigest()} ({'shown' if SHOW_NOT_INCLUDED else 'off'}; dark until his yes)")
 
-print(L.state())
-L.guard()
-print(A.state())
-print(WW.state())
 PAGES = [page_elopements]
-
-
-def ladder_llms():
-    """llms.txt's elopements section, rebuilt from the staged cards, only with the switch (W5). Off, untouched."""
-    if not L.on():
-        return
-    path = os.path.join(B.ROOT, 'llms.txt')
-    text = open(path, encoding='utf-8').read()
-    open(path, 'w', encoding='utf-8').write(L.llms_section(text))
-    print('wrote llms.txt, its elopements section from the staged ladder')
-
-
-AFTER = [ladder_llms]
 
 CSS = '''
 .lf-el-coda { margin: 34px auto 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.3; color: var(--forest-deep); }
@@ -742,4 +638,4 @@ CSS = '''
 
 .lf-el-legal { background: var(--parchment); padding: 0 var(--pad-x) 64px; }
 .lf-el-legal p { max-width: 46rem; margin: 0 auto; padding-top: 28px; border-top: 1px solid rgba(61, 50, 40, 0.16); text-align: center; font-size: 0.95rem; line-height: 1.6; color: var(--stone); }
-''' + (A.CSS if A.on() else '')
+'''
