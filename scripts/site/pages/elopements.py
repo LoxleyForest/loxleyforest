@@ -441,6 +441,9 @@ def schema_as_built():
     return data
 
 
+import cut_a as CA      # the room's Cut A (branch dark/cut-a): its own switch and hash
+
+
 def page_elopements():
     # The hero's preloads and picture share one source (build_v2.hero_preload, hero_picture): one file per screen.
     head, gtm = B.head_from('elopements.html', B.hero_preload('aerial-bridge'))
@@ -659,6 +662,7 @@ def page_elopements():
         body = A.apply(body)
     if WW.on():
         body = WW.apply_elopements(body)
+    body = CA.apply(body)      # Cut A, STAGED (scripts/site/cut_a.py): off, the body comes back as it went in
     return 'elopements.html', head, gtm, body, '/book', False
 
 

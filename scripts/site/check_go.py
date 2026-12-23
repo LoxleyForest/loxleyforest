@@ -39,7 +39,8 @@ sys.path.insert(0, HERE)
 SWITCHES = [('ladder2027', 'LF_PREVIEW_LADDER', 'the ladder'), ('elopements_air', 'LF_PREVIEW_AIR', 'the /elopements cuts'),
             ('writer_words', 'LF_PREVIEW_WORDS', 'the Writer\'s words'), ('pictures22', 'LF_PREVIEW_PICTURES', 'the pictures'),
             ('holiday_banner', 'LF_PREVIEW_BANNER', 'the holiday banner'), ('checkout_hold', 'LF_PREVIEW_HOLD', 'the checkout screens'),
-            ('giveaway_note', 'LF_PREVIEW_GIVEAWAY_NOTE', 'the giveaway\'s dated line'), ('gift_lines', 'LF_PREVIEW_GIFT', 'the /gift lines')]
+            ('giveaway_note', 'LF_PREVIEW_GIVEAWAY_NOTE', 'the giveaway\'s dated line'), ('gift_lines', 'LF_PREVIEW_GIFT', 'the /gift lines'),
+            ('cut_a', 'LF_PREVIEW_CUT_A', 'Cut A, the paragraph above /elopements\' footer')]
 
 fails = 0
 
