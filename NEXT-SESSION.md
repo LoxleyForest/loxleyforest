@@ -1,4 +1,4 @@
-# ADDED 3:39 PM ET, Wed Dec 23, 2026 by `date`: THE FORGE'S SEED NOW HAS THE MADE OFFER 31/32 DAYS OUT (for Go 2's last limit). A reminder is set for 4:55 PM to run it.
+# ADDED 3:40 PM ET, Wed Dec 23, 2026 by `date`: THE FORGE'S SEED NOW HAS THE MADE OFFER 31/32 DAYS OUT (for Go 2's last limit). A reminder is set for 4:55 PM to run it.
 
 - loxley-rescue dark/reply-link, local 933a858; on origin when its suite is green, about 4:45 PM (the Forge will say). It sits on c996659.
 - The run: `python3 -u tools/seed_checkout27.py --port 8378 --twin offer` seeds `made_offer_twin` (a made 2027 offer, open, no hold, 32 days out; /v1/offer carries agreement_label and payment_paragraph_later, no payment_paragraph) IN PLACE of invitation_twin. The default run (no flag) is as before. Two runs prove both screens.
