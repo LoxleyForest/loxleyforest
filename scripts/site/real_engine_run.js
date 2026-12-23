@@ -26,7 +26,7 @@ const PORT = 8377;
 
 // What js/offer.js reads from each answer (kept here by hand; the table says which of them the engine sent).
 const READS = {
-  '/v1/offer': ['payment_paragraph', 'payment_paragraph_label', 'status', 'clearing', 'clearing_of', 'package.name', 'check_in', 'check_out', 'modes', 'total_cents', 'retainer_cents', 'balance_cents', 'balance_due',
+  '/v1/offer': ['agreement_label', 'status', 'clearing', 'clearing_of', 'package.name', 'check_in', 'check_out', 'modes', 'total_cents', 'retainer_cents', 'balance_cents', 'balance_due',
     'due_today_cents', 'staged_terms.deposit_pct', 'staged_terms.hold_cents', 'staged_terms.hold_hours', 'hold.state', 'hold.hours', 'agreement.text', 'agreement.version', 'agreement.choices', 'lines'],
   '/v1/offer/hold': ['client_secret'],
   '/v1/offer/checkout': ['client_secret', 'confirmed'],
@@ -116,7 +116,7 @@ function serve(dir) {
       return { hold: q('#eo-holdbtn'), pay: q('#eo-paybtn'), ask: q('#eo-askbtn'), error: q('#eo-error'), holdLine: q('.eo-hold'), heading: q('#eo-price-h'), total: [q('.eo-total__label'), q('.eo-total__sum')].filter(Boolean).join(' '),
         rows: Array.prototype.map.call(document.querySelectorAll('.eo-price li'), (n) => n.checkVisibility() ? n.textContent.replace(/\s+/g, ' ').trim() : null).filter(Boolean), each: q('.eo-each summary'),
         ways: Array.prototype.map.call(document.querySelectorAll('.eo-way'), (n) => n.textContent.replace(/\s+/g, ' ').trim()),
-        payterms: Array.prototype.map.call(document.querySelectorAll('#eo-payterms-h, #eo-payterms-later-h, .eo-payterms__box'), (n) => n.checkVisibility() ? (n.className.indexOf('eo-payterms__box') >= 0 ? '[box] ' : '[line] ') + n.textContent.replace(/\s+/g, ' ').trim() : null).filter(Boolean),
+        payterms: Array.prototype.map.call(document.querySelectorAll('#eo-ag-label, #eo-payterms-h, #eo-payterms-later-h, .eo-payterms__box'), (n) => n.checkVisibility() ? (n.className.indexOf('eo-payterms__box') >= 0 ? '[box] ' : '[line] ') + n.textContent.replace(/\s+/g, ' ').trim() : null).filter(Boolean),
         daywords: Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.checkVisibility() && /hold on your card keeps your dates/.test(n.textContent) ? n.textContent.replace(/\s+/g, ' ').trim() : null).filter(Boolean),
         payBox: q('#eo-pay'), done: q('.eo-done'), wait: q('[data-eo-wait]'), mounted: window.__mounted || null, tail: all.slice(-260) };
     });
@@ -150,7 +150,7 @@ function serve(dir) {
   for (const r of rows) {
     L.push('## ' + r.st.state, '', 'Did: ' + r.did + '.', '');
     if (r.first && (r.first.payterms.length || r.first.daywords.length)) {   // as the page opened, before anything was pressed
-      if (r.first.payterms.length) L.push('As it opened, the payment part above the button: ' + r.first.payterms.map((x) => '"' + (x.length > 150 ? x.slice(0, 150) + '...' : x) + '"').join(' | '), '');
+      if (r.first.payterms.length) L.push('As it opened, the line over the agreement and the payment part above the button: ' + r.first.payterms.map((x) => '"' + (x.length > 150 ? x.slice(0, 150) + '...' : x) + '"').join(' | '), '');
       if (r.first.daywords.length) L.push('As it opened, the day-page sentence: "' + r.first.daywords.join('" | "') + '"', '');
     }
     for (const c of r.calls) {
