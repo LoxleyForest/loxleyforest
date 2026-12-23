@@ -63,7 +63,7 @@ FORM_PAGES = ['elopements.html', 'your-day.html', 'christmas-new-years-elopement
 # "5.0" and the acorns hang at the row's left edge. Fix: a space between the pieces; the row centred under its heading.
 RATING_OLD = ('</span><span class="lf-rating__acorns" aria-hidden="true">', '</span><span class="lf-rating__count">')
 RATING_NEW = ('</span> <span class="lf-rating__acorns" aria-hidden="true">', '</span> <span class="lf-rating__count">')
-RATING_FIX = 'a space between "5.0", the acorns and the count; the row centred under its heading'
+RATING_FIX = 'a space between "5.0", the acorns and the count, in every rating row and in the booking box\'s small rating card on /book; the row centred under its heading'
 CSS = '''/* The rating row under "What they remember most", centred with its heading (the Dec 26 batch, batch26.py). */
 .lf-reviews__head .lf-rating { justify-content: center; }
 .lf-reviews__head .lf-rating__count { text-align: center; }
@@ -108,18 +108,21 @@ def apply(name, body):
         if not found:
             raise SystemExit('batch26: %s: the line on %s is no longer the one he changed; this switch is stale' % (what, name))
         body = body.replace(found, shell.format(_esc(new) if entity else new), 1)
-    # Only the row under the heading "What they remember most" (the reviews section's head). The quote card in /book's
-    # booking box is another piece, with its own check (check_reviews.py), and is left as it is.
-    i = body.find('class="lf-reviews__head"')
-    if i >= 0:
-        j = body.find('<p class="lf-rating"', i)
-        k = body.find('</p>', j) if j >= 0 else -1
-        if j < 0 or k < 0 or any(body[j:k].count(o) != 1 for o in RATING_OLD):
-            raise SystemExit('batch26: the rating row on %s is not as it was; this switch is stale' % name)
+    # Every rating row on the page: the one under "What they remember most" and, on /book, the small card in the booking
+    # box, which must carry the very markup the reviews show (check_talk.js holds them to each other).
+    at = 0
+    while True:
+        j = body.find('<p class="lf-rating"', at)
+        if j < 0:
+            break
+        k = body.find('</p>', j)
+        if k < 0 or any(body[j:k].count(o) != 1 for o in RATING_OLD):
+            raise SystemExit('batch26: a rating row on %s is not as it was; this switch is stale' % name)
         row = body[j:k]
         for o, n in zip(RATING_OLD, RATING_NEW):
             row = row.replace(o, n, 1)
         body = body[:j] + row + body[k:]
+        at = j + len(row)
     return body
 
 
@@ -140,7 +143,8 @@ Branch `dark/dec26`. Staged dark: nothing here is live. Your order of Dec 23, ea
 
 No word changes. Two faults mended on the five pages that show it under "What they remember most" (/, /elopements,
 /treehouses, /experiences, /book): a space now stands between "5.0" and "129 reviews", so
-nothing reads it as "5.0129"; and under the heading the "5.0" and the acorns sit centred, not at the left edge.
+nothing reads it as "5.0129"; and under the heading the "5.0" and the acorns sit centred, not at the left edge. The same space goes into
+the small rating card inside /book's booking box, which is built from the same markup.
 
 ## Three notes on the lines above
 
