@@ -1073,6 +1073,11 @@ def render(page):
     name, head, gtm, body, book, gatehouse = page()
     # The holiday banner, STAGED (scripts/site/holiday_banner.py, branch dark/holiday-banner): off, as committed,
     # the body comes back untouched and no script is added.
+    # The editorial room's cuts B and C, STAGED (scripts/site/cut_b.py, cut_c.py, branch dark/cut-a): off, as committed,
+    # the body comes back untouched. They work on the built body so no approved words table or hash is touched.
+    import cut_b
+    import cut_c
+    body = cut_c.apply(name, cut_b.apply(name, body))
     import holiday_banner
     body, banner_script = holiday_banner.insert(name, body)
     if name in KEYS_PAGES:

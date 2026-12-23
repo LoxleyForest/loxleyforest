@@ -1,0 +1,92 @@
+"""CUT B of the editorial room's first pass (2026-12-23), STAGED, under its own hash (branch dark/cut-a).
+On /elopements the "Not included..." line leaves all four package cards and is stated ONCE below the cards, right
+under "Each is for the two of you and up to six guests." The words are Counsel's, letter for letter: chief
+docs/briefs/2026-12-23-counsel-two-kills.md ("Line 2", points (b) and (c)), relayed by the Chief. The seat wrote none.
+
+Counsel's two conditions, kept: "paid at the winery" stays inside The Crossing's and The Falls' cards (this switch
+touches no card line but the one it removes), and the new line sits next to the up-to-six line with no other text
+between it and the cards. The pizza sentence is kept because the toppings are ours (Mick, 2026-12-21).
+
+THE LADDER'S WORDS AND HASH ARE NOT TOUCHED. The card's line lives in scripts/site/ladder2027.py WORDS, under the hash
+Mick approved (81671818...); changing it there would move that hash and switch the live ladder off. So this works on the
+page AFTER it is built: it takes the four lines out and adds the one. apply() refuses to run if the page is not as
+expected (four card lines, one up-to-six line): then the page moved and this is stale.
+
+DARK. Off (every committed build) nothing of this runs and the page is main's. On only by LF_PREVIEW_CUT_B=1 or his hash.
+"""
+import hashlib
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-23-cut-b-hash-page.md')
+
+PREVIEW = os.environ.get('LF_PREVIEW_CUT_B') == '1'
+APPROVED_SHA256 = '5a7e67d8b36b02c846bd31ba863cc2c9baff111783b2063105e83ff139817595'   # Mick's own yes names the hash the build prints
+
+PAGE = 'elopements.html'
+OLD = "Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too."
+NEW = ['Yours to bring: the marriage license. Yours to arrange: hair and makeup, and any food and drink beyond what your package lists.',
+       'The pizza on the Sky Deck is ours, toppings and all.']
+CARDS = 4
+OLD_HTML = '<p class="lf-pkg__not">' + OLD.replace("'", '&#x27;') + '</p>'
+OLD_HTML_PLAIN = '<p class="lf-pkg__not">' + OLD + '</p>'
+ANCHOR = '<p class="lf-pkgs__small lf-rise">Each is for the two of you and up to six guests.</p>'
+NEW_HTML = '\n        <p class="lf-pkgs__small lf-rise">' + ' '.join(NEW) + '</p>'
+
+
+def sha256():
+    return hashlib.sha256(json.dumps({'page': '/elopements', 'out_of_each_card': OLD, 'cards': CARDS, 'once_below_the_cards': NEW}, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+
+
+def approved():
+    return APPROVED_SHA256 is not None and APPROVED_SHA256 == sha256()
+
+
+def on():
+    return PREVIEW or approved()
+
+
+def apply(name, body):
+    if not on() or name != PAGE:
+        return body
+    old = OLD_HTML if OLD_HTML in body else OLD_HTML_PLAIN
+    if body.count(old) != CARDS or body.count(ANCHOR) != 1:
+        raise SystemExit('cut_b: /elopements no longer has the four card lines and the one up-to-six line this cut was written for; this switch is stale')
+    return body.replace(old, '').replace(ANCHOR, ANCHOR + NEW_HTML, 1)
+
+
+def hash_page():
+    return '''# Cut B · the "Not included" line, out of the four cards and stated once · hash page
+
+Branch `dark/cut-a`. Staged dark: nothing here is live. From the editorial room's first pass, with Counsel's wording
+(chief `docs/briefs/2026-12-23-counsel-two-kills.md`, "Line 2"). Every new word is Counsel's, letter for letter.
+
+**The hash: `%s`**
+
+## What leaves each of the four package cards on /elopements
+
+> %s
+
+## What is stated once, directly under "Each is for the two of you and up to six guests."
+
+> %s
+
+## What does not change
+
+- "paid at the winery" stays inside The Crossing's and The Falls' cards, next to its item (Counsel's condition).
+- Every other line of every card, every price, every other page.
+- The page's data for search engines and llms.txt never carried the old line, so neither changes.
+- The pizza sentence is kept because the toppings are ours (your ruling of Dec 21). If the house gives only the dough, say so and it comes out.
+
+To turn it on, Mick names this hash. It waits on nothing else.
+''' % (sha256(), OLD, ' '.join(NEW))
+
+
+if __name__ == '__main__':
+    import sys
+    if '--write' in sys.argv:
+        os.makedirs(os.path.dirname(HASH_PAGE), exist_ok=True)
+        open(HASH_PAGE, 'w', encoding='utf-8').write(hash_page())
+    print('cut_b: %s at %s' % ('ON' if on() else 'off', sha256()))
