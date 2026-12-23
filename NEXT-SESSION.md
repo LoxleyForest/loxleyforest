@@ -1,3 +1,9 @@
+# ADDED 10:57 PM ET, Tue Dec 22, 2026 by `date`: MICK'S YES BY HASH FOR GO 1 IS IN (relayed by the Chief; his typed lines are in chief docs/log.md at chief f516454, entry "MICK'S HASHES FOR GO 1"; copy the hashes from there BY SCRIPT, never by hand).
+
+- His lines: "Yes by hash 81671818, the ladder pages." "Yes by hash 13b68e83, the cuts." "Yes by hash 700c1b86, the Writer's words." "Yes by hash e9d7306d, the banner." "Yes by hash b42239ee, the pictures: Fire Circle card A, the set B, Rope Bridge card B, the couple frame 2." "Yes by hash f0a7cc78, the giveaway note." Banked, STAYS OFF AND UNMERGED until the Forge's printed card and gift letters move the same day: "Yes by hash d3615be0, the gift lines." Not given: 8e206be5, the checkout screens (Go 2).
+- Checked at 10:57 PM: all seven branches print exactly the full hashes in his log; no hash is set in any tree yet.
+- **NOTHING WAS MERGED TONIGHT. GO 1 STILL STARTS ONLY ON THE CHIEF'S WORD THAT HIS THREE BOOKING-SERVER LINES ARE DONE (about 8:00 AM if the 5:45 AM suite is green).** Then six hashes in five merges, in the rehearsed order below: the ladder (three hashes), the pictures, the banner, the teardown, the giveaway note (giveaway_note.py only; gift_lines.py stays None). Before setting each hash, print the module's own hash; if it differs from his log by one character, STOP and tell the Chief.
+
 # STATE AT 9:47 PM ET, Tue Dec 22, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **NOTHING MERGES UNTIL THE CHIEF RELAYS MICK'S WORD AND HIS TYPED HASHES IN THE MORNING.** A hash is his only when the Chief relays his typed line; never from his page's preset. His sitting at the booking server is THREE lines (the register on, the wrote-back ring on, first replies off), from about 8:00 AM if the 5:45 AM suite is green. This seat starts only on the Chief's word that all three are done and the five hashes are in.
