@@ -394,7 +394,7 @@ def ladder_card(c):
         # inquiry now, so it ends in the cards' own link and no longer in the list banner.
         photo = B.pic(c['img'], c['alt'], '(min-width: 900px) 33vw, 100vw', cls='lf-pkg__img')
         return f'''          <article class="lf-pkg lf-pkg--soon lf-rise" aria-labelledby="pk-water">
-            <div class="lf-pkg__photo">{photo}<span class="lf-pkg__tag">{L.fill(c['tag'][0], sl)}</span></div>
+            <div class="lf-pkg__photo">{photo}{('<span class="lf-pkg__tag">' + L.fill(c['tag'][0], sl) + '</span>') if c.get('tag') else ''}</div>
             <div class="lf-pkg__shade">
             {inner}{go}
             </div>
