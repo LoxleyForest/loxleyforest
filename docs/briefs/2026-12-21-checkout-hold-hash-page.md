@@ -1,6 +1,6 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `b7592958de106fa4357d335a49b7cfc0f1ff9e7ff7ef726d1c9192bd44573e91`.**
+Branch dark/checkout-hold. Nothing here is live. **The hash: `c5e2b08c0381e49cf295a956075158fd1d8176c9996b70959d27a088ddbd3b9a`.**
 
 Every money sentence is Counsel's or the Writer's, PROPOSED, copied by script from the Forge's staged blocks (Counsel's card sentences of Dec 22), except two labels marked as the seat's. The amounts in bold are whatever the engine sends; the page computes nothing.
 
@@ -84,7 +84,11 @@ If you sign on or after {{date}}:
 
 then the paragraph as it would read from that day. The heading is printed only when it is this one, letter for letter, with a date where {{date}} stands.
 
-On the made offer's Hold step the whole agreement already stands above (read-only), so the paragraph reads twice there; that is Counsel's instruction, and the Chief asks him before the second go whether the whole agreement and the second piece are enough on that step. An Ask Invitation shows none of this.
+ON A MADE OFFER'S HOLD STEP it is different (Counsel, Dec 23: the whole agreement already stands there, so the payment paragraph is not shown a second time). Above the whole agreement, one line:
+
+Here is our agreement, as it reads today. Yours will read as of the day you sign.
+
+and below the agreement, directly above the Hold button, only when the engine sends it, the same heading with the engine's date and the paragraph as it would read from that day. No label-and-paragraph piece on that step. The line is printed only when the engine sends it and it is this one, letter for letter; otherwise nothing stands above the agreement.
 
 ## 3. The text box, Version A: one box, empty when the page opens, never required
 
@@ -138,4 +142,4 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 18. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
 19. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: b7592958de106fa4357d335a49b7cfc0f1ff9e7ff7ef726d1c9192bd44573e91
+The hash, again: c5e2b08c0381e49cf295a956075158fd1d8176c9996b70959d27a088ddbd3b9a

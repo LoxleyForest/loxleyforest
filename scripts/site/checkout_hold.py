@@ -73,7 +73,7 @@ SEAT_WORDS = {
 }
 
 WORDS = {k: C[k] for k in ('hold_screen', 'retainer_screen', 'retainer_screen_inside_30', 'line_payment_unanswered', 'line_card_declined',
-                         'line_rest_page_open', 'opening_hold', 'opening_was', 'day_page', 'day_page_inside_30', 'payment_label', 'payment_later_heading', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
+                         'line_rest_page_open', 'opening_hold', 'opening_was', 'day_page', 'day_page_inside_30', 'payment_label', 'payment_later_heading', 'agreement_label', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
 WORDS.update(SEAT_WORDS)
 if SMS_B:
     WORDS.update(sms_b_box=C['sms_b_box'], sms_b_disclosure=C['sms_b_disclosure'])
@@ -218,7 +218,10 @@ def hash_page():
          'When a couple would not pay the whole today but would if they signed a day or two into the 48-hour hold, the engine sends a second piece and it shows directly under the first, under Counsel\'s heading with the engine\'s date in it:', '',
          w['payment_later_heading'], '',
          'then the paragraph as it would read from that day. The heading is printed only when it is this one, letter for letter, with a date where {{date}} stands.', '',
-         'On the made offer\'s Hold step the whole agreement already stands above (read-only), so the paragraph reads twice there; that is Counsel\'s instruction, and the Chief asks him before the second go whether the whole agreement and the second piece are enough on that step. An Ask Invitation shows none of this.', '',
+         'ON A MADE OFFER\'S HOLD STEP it is different (Counsel, Dec 23: the whole agreement already stands there, so the payment paragraph is not shown a second time). Above the whole agreement, one line:', '',
+         w['agreement_label'], '',
+         'and below the agreement, directly above the Hold button, only when the engine sends it, the same heading with the engine\'s date and the paragraph as it would read from that day. '
+         'No label-and-paragraph piece on that step. The line is printed only when the engine sends it and it is this one, letter for letter; otherwise nothing stands above the agreement.', '',
          '## 3. The text box, Version A: one box, empty when the page opens, never required', '',
          f'[ ] {w["sms_a_box"]}', '', w['sms_a_disclosure'] + '   ("Privacy" and "Terms" are links)', '',
          f'If ticked and the engine has no number for them, a field opens: "{w["sms_phone_label"]}"   ← THE SEAT\'S LABEL, his to confirm', '',
@@ -276,6 +279,8 @@ def sync(ref):
         c['payment_label'] = a['payment-as-of-today']
     if 'payment-if-signed-after' in a:
         c['payment_later_heading'] = a['payment-if-signed-after']
+    if 'agreement-as-of-today' in a:    # Counsel's line over the WHOLE agreement on a made offer's Hold step (2026-12-23)
+        c['agreement_label'] = a['agreement-as-of-today']
     for code in ('payment_unanswered', 'card_declined', 'rest_page_open'):
         c['line_' + code] = l[code]
     open(COUNSEL_PATH, 'w', encoding='utf-8').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')

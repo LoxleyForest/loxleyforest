@@ -319,23 +319,35 @@
   // Shown only when the engine sends the paragraph WITH its label and the label is, letter for letter, the one
   // approved here; while the label is absent, or any other, nothing of it shows. The heading likewise must be the
   // approved one with a date where {{date}} stands, or the second piece is left out. No word is the page's own.
-  var PAY_PART_ON_OFFER = true;     // the made offer's Hold step shows it too (it reads twice there, under the whole agreement); false drops it there alone
   function paymentPart(o) {
     if (!H || !H.payment_label || o.payment_paragraph_label !== H.payment_label || typeof o.payment_paragraph !== 'string' || !o.payment_paragraph.trim()) return null;
     var box = el('div', { 'class': 'gh-agreement eo-payterms__box', tabindex: '0', role: 'region', 'aria-labelledby': 'eo-payterms-h' });
     box.appendChild(G.markdown(o.payment_paragraph));
     var kids = [el('p', { 'class': 'eo-sub', id: 'eo-payterms-h', text: H.payment_label }), box];
-    var later = o.payment_paragraph_later, tpl = H.payment_later_heading || '';
-    if (later && typeof later.heading === 'string' && typeof later.paragraph === 'string' && later.paragraph.trim() && tpl.indexOf('{{date}}') >= 0) {
-      var cut = tpl.split('{{date}}'), hd = later.heading;
-      var fits = cut.length === 2 && hd.slice(0, cut[0].length) === cut[0] && hd.slice(hd.length - cut[1].length) === cut[1] && hd.length > cut[0].length + cut[1].length;
-      if (fits) {
-        var box2 = el('div', { 'class': 'gh-agreement eo-payterms__box', tabindex: '0', role: 'region', 'aria-labelledby': 'eo-payterms-later-h' });
-        box2.appendChild(G.markdown(later.paragraph));
-        kids.push(el('p', { 'class': 'eo-sub', id: 'eo-payterms-later-h', text: hd }), box2);
-      }
-    }
-    return el('section', { 'class': 'eo-part eo-payterms' }, kids);
+    return el('section', { 'class': 'eo-part eo-payterms' }, kids.concat(laterPieces(o)));
+  }
+  // The paragraph as it would read a day or two into the hold: Counsel's heading with the engine's date, then the
+  // engine's paragraph. [] unless the engine sends both and the heading is the approved one with a date in it.
+  function laterPieces(o) {
+    var later = o.payment_paragraph_later, tpl = (H && H.payment_later_heading) || '';
+    if (!(later && typeof later.heading === 'string' && typeof later.paragraph === 'string' && later.paragraph.trim() && tpl.indexOf('{{date}}') >= 0)) return [];
+    var cut = tpl.split('{{date}}'), hd = later.heading;
+    var fits = cut.length === 2 && hd.slice(0, cut[0].length) === cut[0] && hd.slice(hd.length - cut[1].length) === cut[1] && hd.length > cut[0].length + cut[1].length;
+    if (!fits) return [];
+    var box2 = el('div', { 'class': 'gh-agreement eo-payterms__box', tabindex: '0', role: 'region', 'aria-labelledby': 'eo-payterms-later-h' });
+    box2.appendChild(G.markdown(later.paragraph));
+    return [el('p', { 'class': 'eo-sub', id: 'eo-payterms-later-h', text: hd }), box2];
+  }
+  // A MADE OFFER'S HOLD STEP (Counsel, by the Chief, 2026-12-23): the whole agreement already stands there, so no
+  // separate payment paragraph. One line above the whole agreement, printed only when the engine sends it
+  // (agreement_label) and it is the approved line letter for letter; and below the agreement, above the Hold button,
+  // the later paragraph under its heading whenever the engine sends it. No word is the page's own.
+  function agreementLabel(o) {
+    return H && H.agreement_label && o.agreement_label === H.agreement_label ? el('p', { 'class': 'eo-sub', id: 'eo-ag-label', text: H.agreement_label }) : null;
+  }
+  function offerLaterPart(o) {
+    var kids = laterPieces(o);
+    return kids.length ? el('section', { 'class': 'eo-part eo-payterms eo-payterms--later' }, kids) : null;
   }
   // The page's own opening ends "sign at the bottom, and the date is yours." While the Hold is still ahead (a 2027
   // offer whose card is not yet held, or a 2027 Invitation that offers a hold) the bottom is the Hold button, so that
@@ -855,9 +867,10 @@
         var hBox = agreementBox({ text: plainText, choices: [] }, {}, 'eo-ag-title');
         var hTitle = hBox.querySelector('h1, h2, h3');
         if (hTitle) hTitle.id = 'eo-ag-title'; else hBox.removeAttribute('aria-labelledby');
-        hAg = el('section', { 'class': 'eo-part' }, [hBox]);
+        var hLabel = agreementLabel(o);                 // Counsel's one line over the whole agreement, or nothing
+        hAg = el('section', { 'class': 'eo-part' }, hLabel ? [hLabel, hBox] : [hBox]);
       }
-      var hPart = PAY_PART_ON_OFFER ? paymentPart(o) : null;      // directly above this step's Hold button, under the whole agreement
+      var hPart = offerLaterPart(o);                    // below the whole agreement, directly above this step's Hold button
       show(common.concat([openDatesBlock(o, 'offer', token), hAg, hPart, hFoot, hAct, hPay, call]));
       hBtn.addEventListener('click', function () {
         hErr.textContent = ''; hErr.classList.remove('eo-note');
