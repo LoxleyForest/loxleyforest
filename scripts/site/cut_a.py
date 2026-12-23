@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-23-cut-a-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_CUT_A') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '34ab332fd89486b635bfe991a887763d44b0864357f24f5701f47390c1ce2a2e'   # Mick's own yes names the hash the build prints
 
 PAGE = '/elopements'
 PARAGRAPH = ("Loxley Forest is a luxury treehouse accommodation where couples celebrate life's most meaningful moments: "

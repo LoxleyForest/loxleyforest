@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-23-cut-b-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_CUT_B') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '5a7e67d8b36b02c846bd31ba863cc2c9baff111783b2063105e83ff139817595'   # Mick's own yes names the hash the build prints
 
 PAGE = 'elopements.html'
 OLD = "Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too."
