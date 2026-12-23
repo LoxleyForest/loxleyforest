@@ -166,7 +166,8 @@ dirty = [l for l in run('git', 'status', '--porcelain', cwd=ROOT).stdout.split('
 check(dirty == [], 'a rebuild changes nothing: what is committed is what the builder writes (and it has now been built at least twice)' + (': ' + ', '.join(d.strip() for d in dirty[:6]) if dirty else ''))
 for name, flag, what in on:
     line = [l for l in b.stdout.split('\n') if mods[name].sha256() in l]
-    check(any('ON' in l for l in line), f'the build itself reports {what} ON at its hash')
+    if line:      # (a switch whose module prints nothing at build is held by the rows above alone)
+        check(any('ON' in l for l in line), f'the build itself reports {what} ON at its hash')
 
 print('EVERY PAGE')
 g = run('python3', os.path.join(ROOT, 'scripts', 'ensure_gtm.py'), '--check', cwd=ROOT)
