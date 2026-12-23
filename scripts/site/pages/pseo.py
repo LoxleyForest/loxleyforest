@@ -95,7 +95,10 @@ MIN_UNIQUE = 350
 MAX_SHARED_SENTENCES = 0.40
 MAX_SHARED_BLOCKS = 2
 TITLE_MAX, META_MAX = 70, 160
-HELD = ('slot', 'heard', 'recheck')
+HELD = ('slot', 'heard', 'recheck', 'taken')
+# 'taken' (2026-12-22): a held page whose address another page has by a switch that is on. With the 2027 ladder on,
+# /proposals is the ladder's page (scripts/site/ladder2027.py PROPOSALS_FILE); the held landing page of that address
+# stays held and is no fault. Off, nothing is 'taken' and the rules below read as they always have.
 
 # ------------------------------------------------------------------ the rules for words
 
@@ -232,7 +235,11 @@ def words(s):
 def load(folder=DATA_DIR):
     def read(name):
         return json.load(open(os.path.join(folder, name), encoding='utf-8'))
-    return {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
+    data = {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
+    # The 2027 ladder, STAGED (scripts/site/ladder2027.py, W5): with its switch, the old-ladder and bridge-count
+    # sentences are cut whole from what the landing pages are built from. Off, the data is as read.
+    import ladder2027
+    return ladder2027.pseo_apply(data) if ladder2027.on() else data
 
 
 def slug_of(p):
@@ -446,7 +453,11 @@ def check_schema(data, p, slugs):
     if name in module_pages():
         out.append(('schema', f'{name} is written by another page module'))
     elif ours(name) is False:
-        out.append(('schema', f'{name} is a page this generator did not make; it will not be overwritten'))
+        el = sys.modules.get('lfpage_elopements')
+        if el is not None and getattr(el, 'L', None) is not None and el.L.on() and name == el.L.PROPOSALS_FILE:
+            out.append(('taken', f'{name} is the 2027 ladder\'s page while its switch is on; this one stays held'))
+        else:
+            out.append(('schema', f'{name} is a page this generator did not make; it will not be overwritten'))
     if '/' + slug in redirects() or '/' + name in redirects():
         out.append(('schema', f'/{slug} is a redirect in netlify.toml'))
     if len(p['title']) > TITLE_MAX:
