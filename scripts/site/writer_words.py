@@ -26,7 +26,7 @@ HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-writer-words-hash-p
 MEMO = os.path.join(os.path.dirname(ROOT), 'chief', 'docs', 'briefs', '2026-12-21-writer-launch-words.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_WORDS') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '700c1b8624ce0356e59396633bb227afc00d05337806c0fe67317396319237e2'   # Mick's own yes names the hash the build prints
 
 PICK_FIRE_CIRCLE = 1     # 1 or 2; his to pick
 PICK_HEADLINE = 1        # 1, 2 or 3; the Writer's pick is 1
