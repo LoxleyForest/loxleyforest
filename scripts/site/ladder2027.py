@@ -359,7 +359,7 @@ def approved():
 
 
 def on():
-    return approved() or PREVIEW
+    return approved() or PREVIEW or globals().get('NEXT_PREVIEW', False)
 
 
 def _own_words():
@@ -475,6 +475,105 @@ def guard():
         raise SystemExit(f'LADDER 2027: approved by hash with {len(open_lines())} lines still WAITING; nothing WAITING goes live')
 
 
+# ============================================================ THE DEC 26 CARD LINES, STAGED (branch dark/dec26)
+# Mick's order of 2026-12-23 and his answers of 10:41 AM (chief docs/log.md: "MICK'S ORDER OF 10:2x AM, Dec 23: the
+# Dec 26 batch", "MICK'S RULINGS OF 10:41 AM, Dec 23"). Each new line is his, letter for letter, agreed with the Forge
+# string for string (its staged package lines print the same words; no full stop at a new line's end).
+#
+# THESE ARE WORDS UNDER THE LADDER'S LIVE HASH, so they are staged as the NEXT cards, beside the live ones:
+#   - while APPROVED_SHA256 is the live hash, the live cards are built and every page is main's, byte for byte;
+#   - the day he names NEXT_SHA256, that one value replaces APPROVED_SHA256 and the next cards are built.
+# The ladder is never off in between. LF_PREVIEW_CARDS26=1 builds the next cards in a private copy.
+# Each row: the card, the line as it stands (as written above, before the sheet's numbers), the line or lines after.
+import copy as _copy
+
+NEXT_PREVIEW = os.environ.get('LF_PREVIEW_CARDS26') == '1'
+PIZZA_OTHER = 'On your other evening, pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven'
+PIZZA_EVENING = 'An evening of pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven'
+SUPPER = 'Your wedding supper: several hot courses from Dahlonega, brought to your door'
+NEXT_LINES = [
+    ('the-crossing', 'Golden-hour rope-bridge vows', ['Your vows on the rope bridge at golden hour']),
+    ('the-crossing', '3 hours of editorial photography', ['Three hours of editorial photography']),
+    ('the-crossing', 'A hot multi-course Dahlonega drop-off celebration feast', [SUPPER]),
+    ('the-crossing', 'Custom cake', ['A cake made for your wedding']),
+    ('the-crossing', 'The pizza dough on the other evening', [PIZZA_OTHER]),
+    ('the-vow', '2 hours of photography', ['Two hours of photography']),
+    ('the-vow', 'A small custom local cake', ['A small local cake']),
+    ('the-vow', 'The pizza dough', [PIZZA_EVENING]),
+    ('firelight', '1.5 hours of photography', ['An hour and a half of photography']),
+    ('firelight', 'The pizza dough', [PIZZA_EVENING]),
+    ('the-falls', '{N} nights.', ['{N} nights in the treehouse, {stay_days}']),      # "Three nights in the treehouse, Friday to Monday": the count and the days from the sheet
+    ('the-falls', '5 hours of editorial photography and a highlight film', ['Five hours of editorial photography', 'A highlight film of your day']),
+    ('the-falls', 'Full floral styling', ['Full floral styling for your wedding']),
+    ('the-falls', 'The drop-off feast', [SUPPER]),
+    ('the-falls', 'Custom cake', ['A cake made for your wedding']),
+    ('the-falls', 'The pizza dough', [PIZZA_EVENING]),
+]
+NEXT_NOTES = [('firelight', '{days} nights, {price} plus tax.', '{days} nights.')]      # "Monday to Thursday nights."
+NEXT_TAG_OFF = ['the-falls']      # "Friday to Monday" comes off its picture: the first line now says it
+
+
+def _next_cards():
+    cards = _copy.deepcopy(CARDS)
+    by = {c['slug']: c for c in cards}
+    for slug, old, new in NEXT_LINES:
+        items = by[slug]['items']
+        at = [i for i, (t, _m) in enumerate(items) if t == old]
+        if len(at) != 1:
+            raise SystemExit('LADDER 2027, the Dec 26 cards: %s no longer has the line %r exactly once; the staged lines are stale' % (slug, old))
+        items[at[0]:at[0] + 1] = [[n, None] for n in new]
+    for slug, old, new in NEXT_NOTES:
+        if by[slug]['note'][0] != old:
+            raise SystemExit("LADDER 2027, the Dec 26 cards: %s's note is no longer %r" % (slug, old))
+        by[slug]['note'] = [new, by[slug]['note'][1]]
+    for slug in NEXT_TAG_OFF:
+        if not by[slug].get('tag'):
+            raise SystemExit('LADDER 2027, the Dec 26 cards: %s has no picture label to take off' % slug)
+        by[slug]['tag'] = None
+    return cards
+
+
+def next_changes():
+    """Card by card: (where, the line as built today, the line or lines as staged), for the hash page and the check."""
+    out = []
+    for slug, old, new in NEXT_LINES:
+        out.append((P[slug]['name'], fill(old, slug), [fill(n, slug) for n in new]))
+    for slug, old, new in NEXT_NOTES:
+        out.append((P[slug]['name'] + ", the line at the card's foot", fill(old, slug), [fill(new, slug)]))
+    for slug in NEXT_TAG_OFF:
+        c = [c for c in CARDS_LIVE if c['slug'] == slug][0]
+        out.append((P[slug]['name'] + ', the label on its picture', fill(c['tag'][0], slug), []))
+    return out
+
+
+CARDS_LIVE = _copy.deepcopy(CARDS)
+LIVE_SHA256 = sha256()
+_NEXT = _next_cards()
+NEXT_SHA256 = hashlib.sha256(json.dumps({'words': dict(WORDS, cards=_NEXT), 'sheet': SHEET}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+NEXT_ON = NEXT_PREVIEW or APPROVED_SHA256 == NEXT_SHA256
+if NEXT_ON:
+    CARDS[:] = _NEXT          # WORDS['cards'] is this same list: sha256() is now NEXT_SHA256
+NEXT_HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-23-dec26-cards-hash-page.md')
+
+
+def next_hash_page():
+    rows = []
+    for where, old, new in next_changes():
+        rows.append('### %s\n\nNow: %s\n\nStaged: %s\n' % (where, old, ' / '.join(new) if new else "(taken off; the card's first line now says it)"))
+    head = ['# The Dec 26 batch · the package cards · hash page', '',
+            'Branch `dark/dec26`. Staged dark: nothing here is live. Your order of Dec 23 and your answers of 10:41 AM, each line',
+            "as you typed it, and the same string the booking server's package lines will print (agreed with the Forge).", '',
+            '**The hash: `%s`**' % NEXT_SHA256, '',
+            "This is the 2027 ladder's own hash, moving once: the live one is `%s`. Naming the new one replaces the old in" % LIVE_SHA256,
+            'one step; the ladder is never off in between. Every price, every other card line and /proposals are unchanged.', '']
+    foot = ['## Unchanged on every card', '',
+            'The nights lines but The Falls\', "Officiant", the florals lines but The Falls\', the vows lines but The Crossing\'s,',
+            'the winery line ("paid at the winery" stays in its two cards), the Dawn Table line, every price. The Question\'s',
+            'lines on /proposals: nothing changes. One text for card and agreement everywhere comes later, before the second go,',
+            'under its own hash.', '']
+    return '\n'.join(head + rows + foot)
+
+
 if __name__ == '__main__':
     if '--sync' in sys.argv:
         b = forge_bytes()
@@ -483,6 +582,11 @@ if __name__ == '__main__':
         else:
             open(SHEET_PATH, 'wb').write(b)
             print('copied the Forge\'s sheet (%s at %s) over %s; rebuild, re-hash (--page), run check_ladder.py' % (forge_ref() + (os.path.relpath(SHEET_PATH, ROOT),)))
+        sys.exit(0)
+    if '--next-page' in sys.argv:
+        os.makedirs(os.path.dirname(NEXT_HASH_PAGE), exist_ok=True)
+        open(NEXT_HASH_PAGE, 'w', encoding='utf-8').write(next_hash_page())
+        print('wrote', os.path.relpath(NEXT_HASH_PAGE, ROOT), '| live', LIVE_SHA256[:8], '| next', NEXT_SHA256, '| next on:', NEXT_ON)
         sys.exit(0)
     if '--page' in sys.argv:
         os.makedirs(os.path.dirname(HASH_PAGE), exist_ok=True)

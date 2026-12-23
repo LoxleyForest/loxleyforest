@@ -10,7 +10,6 @@ exception: on /terms, "pets" became "dogs" to match the stay agreement (Mick, 20
 import re
 
 import build_v2 as B
-import checkout_hold as H   # the hold, the 30% and the text box, STAGED; off, nothing below runs (dark/checkout-hold)
 
 
 def tidy(head):
@@ -95,18 +94,12 @@ def legal(page, text):
     return page, head, gtm, body, '/book', False
 
 
-def _with(text, before, add):
-    assert text[3].count(before) == 1, 'the legal page changed shape: ' + before
-    return text[:3] + (text[3].replace(before, add + before),)
-
-
 def page_terms():
-    # The hold, the 30% and the text box, staged (checkout_hold.py): Counsel's paragraph on texts, only with the switch.
-    return legal('terms.html', _with(TERMS, '      <h2>Changes to These Terms</h2>', H.terms_html()) if H.on() else TERMS)
+    return legal('terms.html', TERMS)
 
 
 def page_privacy():
-    return legal('privacy.html', _with(PRIVACY, '      <p>If you have questions about your privacy', H.privacy_html()) if H.on() else PRIVACY)
+    return legal('privacy.html', PRIVACY)
 
 
 
