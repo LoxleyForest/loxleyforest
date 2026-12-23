@@ -1,3 +1,10 @@
+# ADDED 11:57 AM ET, Wed Dec 23, 2026 by `date`: COUNSEL HAS READ THE DEC 26 BATCH (chief docs/briefs/2026-12-23-counsel-dec26-batch.md). TWO HASHES ARE LIKELY TO MOVE ONCE MORE. DO NOT RESTAGE until the Chief relays Mick's own words on each.
+
+1. THE WEATHER ANSWER (batch26.py; plain-lines hash 2f53081e... would move): Counsel says "If the weather calls for it, your date moves." promises more than the agreement. His replacement, IF Mick says yes: "Every couple has a weather plan. If the weather turns, we make the call: another spot in the forest, a few hours later, or another day of your stay. If it keeps you from coming at all, we find you a new date within twelve months." Copy it by script from the memo or the Chief's log, never retype.
+2. THE SUPPER LINE on The Crossing and The Falls (ladder2027.py NEXT_LINES, SUPPER; cards hash 9b14e528... would move, with the Forge's two blocks): beside "up to six guests" it can read as a meal for eight. If the supper feeds the two of them, Counsel's line is "Your wedding supper for two: several hot courses from Dahlonega, brought to your door". Mick must say who it feeds. Agree the string with the Forge again before committing.
+- Everything else in the four stands as staged, per Counsel: the dropdown, the line under the cards (with the cards), the banner, the hero, the confirmation.
+- After Dec 26 the by-hand reply kit on his page needs the card lines too: the Chief's, not this seat's.
+
 # ADDED 11:56 AM ET, Wed Dec 23, 2026 by `date`: THE FORGE'S FOUR "lines" BLOCKS FOR DEC 26 (its dark/batch-dec26, local efdb8a5; on origin about 1 PM when its suite is green; it will say).
 
 Each is the sha256 of the words between that package's lines marks; my 17 new card strings are inside them letter for letter (inside the code form's quotes, e.g. Photographs("Two hours of photography")), by the Forge's script:
