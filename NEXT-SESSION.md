@@ -1,3 +1,12 @@
+# ADDED 1:07 PM ET, Wed Dec 23, 2026 by `date`: THE FORGE'S TWO BLOCKS NOW CARRY "for two" (committed on its local dark/batch-dec26 ab71f98; ON ORIGIN ABOUT 2:10 PM when its suite is green; origin still has efdb8a5 without it).
+
+The four block hashes to hold the owed check row to (see the 11:56 AM block for what the row does):
+- the-crossing/lines 6bdf6c58a84d952c8efcea9178bfb9a0b043d44155c1b8c8bbf2b728becfdf62
+- the-falls/lines 8a6e770d81f8e3102ffdd3b3102e0552ae353e289d3554d81c8144fe028a913f
+- firelight/lines c8d0410fa801c47577bf64fa9a90aac8b5530386f54e40bd94670e785c92a20b
+- the-vow/lines be845eaeedb29637863630415768954abae17561b0075e3db37449268ddb99d7
+The Forge: SAME, in the committed files. Build the row only once ab71f98 (or its successor) is on origin.
+
 # STATE AT 12:17 PM ET, Wed Dec 23, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **THE DEC 26 BATCH IS CLOSED FOR SATURDAY unless he changes a word. dark/dec26 4869218 (~/work/loxleyforest-dark-dec26). THE FOUR FINAL HASHES, sent to the Chief at 12:17 PM with the hash pages' checksums:**
