@@ -1,3 +1,10 @@
+# ADDED 11:53 AM ET, Wed Dec 23, 2026 by `date`: CORRECTIONS TO THE 11:10 AM BLOCK BELOW, AND WHAT CLOSED SINCE.
+
+- **dark/dec26 IS AT b8e0857, and the plain-lines hash is `2f53081e2d06480e573c024725ac2feead3367237f2594b142f09a5a588d9854`** (ebd0096a and 1cdf8ed9 are RETIRED). The other three stand: cards 9b14e528..., the line under the cards 364a7eeb..., the banner d05ab214.... All four sent to the Chief as final at 11:53 AM with the hash pages' checksums and 14 pairs of pictures (~/work/loxleyforest-dark-checkout/tmp/review-dec23/dec26/).
+- Why it moved: the rehearsal's check_talk failed because /book's small rating card must carry the reviews' own markup. batch26.py now mends EVERY rating row on a page (the card too); check_reviews.py and check_talk.js accept the card's text with or without the two spaces. With all four hashes set in a private copy: check_talk 169 (alone), check_gift 307, and the fast set green; with the batch off on the branch: check_talk 169.
+- **HIS P0 IS CLOSED (his words, relayed about 11:25 AM): "The tagged cellular test link worked and rang Bell 1 cleanly — P0 form diagnostic is closed."** The hidden form fields are cleared as the cause; neither offered cure is needed. Only if the real Final URL suffix he pastes shows something unexpected does the Chief come back for an address with the real tag names.
+- **GO 2: the Forge's tip 9cdcfbc IS ON ORIGIN since 11:46 AM (green). Sync re-run against the published tip: no word moved, c5e2b08c... HOLDS; told the Chief at 11:47 AM, its hash page (fddab485...) may be embedded.** Still owed: the made offer 31 days out against a real answer, when the Forge's seed carries that state (after tonight's train).
+
 # STATE AT 11:10 AM ET, Wed Dec 23, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **MAIN IS 9b82766 (+ notes), nine switches on, unchanged since 10:19 AM. THE TEST FORM RANG HIS BELL (his words, 10:41 AM: "Bell rang and the email landed"): the clean-visitor form path works end to end. He tests the ad-visitor payload himself this afternoon with the tagged address I gave the Chief (dummy values, same shape; a fake gclid).**
