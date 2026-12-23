@@ -1,3 +1,7 @@
+# ADDED 3:07 PM ET, Wed Dec 23, 2026 by `date`: THE OWED CHECK ROW IS BUILT. dark/dec26 is at 90360aa (a check file only; the four Saturday hashes are UNMOVED: 2a3dfb13..., 8fd79bbb..., 364a7eeb..., d05ab214...).
+
+check_next26.py now reads the Forge's four package-lines blocks from its PUBLISHED branch dark/batch-dec26 (c996659, green, on origin 3:05 PM), holds each to the hash the Forge named, and finds each of the 17 new card lines inside, letter for letter. All ok; told the Chief. If the Forge's blocks ever change, those rows go red: then agree the string with the Forge before anything ships. Nothing else is owed for Saturday but his typed hashes; the two slow checks run on the day before the push.
+
 # ADDED 1:07 PM ET, Wed Dec 23, 2026 by `date`: THE FORGE'S TWO BLOCKS NOW CARRY "for two" (committed on its local dark/batch-dec26 ab71f98; ON ORIGIN ABOUT 2:10 PM when its suite is green; origin still has efdb8a5 without it).
 
 The four block hashes to hold the owed check row to (see the 11:56 AM block for what the row does):
