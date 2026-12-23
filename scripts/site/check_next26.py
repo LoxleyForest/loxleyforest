@@ -79,6 +79,39 @@ else:
     print('  --   the Chief\'s log is not on this machine: the words are held by the hashes alone')
 
 
+# THE BOOKING SERVER'S OWN PACKAGE LINES (the Forge's staged blocks, loxley-rescue canon/packages-2027/<rung>.md, on
+# its published branch dark/batch-dec26). Each block is held to the hash the Forge named (2026-12-23, tip c996659), and
+# each of the cards' new lines must stand inside it, letter for letter, so the card and the engine print the same
+# words. Read with `git show` of the Forge's origin ref: nothing is fetched or written in its checkout.
+FORGE_REPO = os.path.join(os.path.dirname(ROOT), 'loxley-rescue')
+FORGE_REF = 'refs/remotes/origin/dark/batch-dec26'
+FORGE_BLOCKS = {'firelight': 'c8d0410fa801c47577bf64fa9a90aac8b5530386f54e40bd94670e785c92a20b',
+                'the-vow': 'be845eaeedb29637863630415768954abae17561b0075e3db37449268ddb99d7',
+                'the-crossing': '6bdf6c58a84d952c8efcea9178bfb9a0b043d44155c1b8c8bbf2b728becfdf62',
+                'the-falls': '8a6e770d81f8e3102ffdd3b3102e0552ae353e289d3554d81c8144fe028a913f'}
+print('THE BOOKING SERVER\'S PACKAGE LINES (the Forge\'s published blocks)')
+tip = run('git', '-C', FORGE_REPO, 'rev-parse', '--short', FORGE_REF)
+if tip.returncode != 0:
+    print('  --   the Forge\'s branch dark/batch-dec26 is not on this machine: the match rests on the Forge\'s own compare')
+else:
+    import hashlib
+    for slug, want in FORGE_BLOCKS.items():
+        src = run('git', '-C', FORGE_REPO, 'show', '%s:canon/packages-2027/%s.md' % (FORGE_REF, slug)).stdout
+        m = re.search(r'<!-- lines:begin -->\n([\s\S]*?)\n<!-- lines:end -->', src)
+        got = hashlib.sha256(m.group(1).encode('utf-8')).hexdigest() if m else None
+        check(got == want, '%s: the Forge\'s lines block at its tip %s is the one it named (%s...)' % (slug, tip.stdout.strip(), want[:8]) + ('' if got == want else ' BUT IT HASHES ' + str(got)))
+        quoted = re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1)) if m else []
+        mine = [(old, new) for s, old, new in L.NEXT_LINES if s == slug]
+        missing = []
+        for old, new in mine:
+            for n in new:
+                # The nights line is built on both sides from a count: mine "{N} nights...", the engine's "{Nights}...".
+                eng = n.replace('{N} nights', '{Nights}').replace('{stay_days}', L.fill('{stay_days}', slug) if '{stay_days}' in n else '')
+                if eng not in quoted:
+                    missing.append(L.fill(n, slug))
+        check(missing == [], '%s: each of its %d new card lines stands in that block, letter for letter' % (slug, sum(len(n) for _o, n in mine)) + ('' if not missing else ': NOT FOUND: ' + ' | '.join(missing)))
+
+
 def preview(flags, what):
     out = os.path.join(tempfile.mkdtemp(), 'site')
     p = run('sh', os.path.join(HERE, 'preview_copy.sh'), out, *flags)
