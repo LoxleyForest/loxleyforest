@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-22-giveaway-note-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_GIVEAWAY_NOTE') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = 'f0a7cc78279dc075275e9770c54e3b33f9579786f21c0560446672bec991ae10'   # Mick's own yes names the hash the build prints
 
 LINE = 'This giveaway closed on December 13, 2026, and was drawn on December 14. The rules below are kept as they were published.'
 
