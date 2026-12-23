@@ -1,3 +1,12 @@
+# ADDED 11:54 AM ET, Wed Dec 23, 2026 by `date`: THE FORGE'S FOUR "lines" BLOCKS FOR DEC 26 (its dark/batch-dec26, local efdb8a5; on origin about 1 PM when its suite is green; it will say).
+
+Each is the sha256 of the words between that package's lines marks; my 17 new card strings are inside them letter for letter (inside the code form's quotes, e.g. Photographs("Two hours of photography")), by the Forge's script:
+- firelight/lines c8d0410fa801c47577bf64fa9a90aac8b5530386f54e40bd94670e785c92a20b
+- the-vow/lines be845eaeedb29637863630415768954abae17561b0075e3db37449268ddb99d7
+- the-crossing/lines 0f5fe8dd247bd06b16ba2b82c1747c5af01e11bfb4c1b42bd988b5e244cbe0c9
+- the-falls/lines 64fa4942d0ee97b1e32f22269c50d45d6031d353ee6877f643ba0b28533c2bbf
+OWED, small, once that branch is on origin: a row in check_next26.py that reads those four blocks from the Forge's published branch (from a SCRATCH clone or by `git show` of its origin ref, never a fetch in its checkout), holds each to its hash above, and finds each of my new card lines inside the quotes. Until then the match rests on the Forge's own compare ("same").
+
 # ADDED 11:53 AM ET, Wed Dec 23, 2026 by `date`: CORRECTIONS TO THE 11:10 AM BLOCK BELOW, AND WHAT CLOSED SINCE.
 
 - **dark/dec26 IS AT b8e0857, and the plain-lines hash is `2f53081e2d06480e573c024725ac2feead3367237f2594b142f09a5a588d9854`** (ebd0096a and 1cdf8ed9 are RETIRED). The other three stand: cards 9b14e528..., the line under the cards 364a7eeb..., the banner d05ab214.... All four sent to the Chief as final at 11:53 AM with the hash pages' checksums and 14 pairs of pictures (~/work/loxleyforest-dark-checkout/tmp/review-dec23/dec26/).
