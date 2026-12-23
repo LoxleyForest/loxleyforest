@@ -207,6 +207,12 @@
 .v2[data-lf-path="/elopements"] .lf-space figcaption { padding-top: 22px; }
 @media (min-width: 900px) { .v2[data-lf-path="/elopements"] .lf-spaces { gap: 48px; margin-top: 72px; } .v2[data-lf-path="/elopements"] .lf-pkgs { gap: 40px; margin-top: 64px; } }
 
+/* The pictures of Dec 22, staged (scripts/site/pictures22.py): a photographer's credit under a card, and slot 4 */
+.lf-space .lf-space__credit, .lf-el-couple__credit { margin-top: 10px; font-family: 'Montserrat', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+.lf-el-couple { margin: 44px auto 0; max-width: 600px; }
+.lf-el-couple img { width: 100%; height: auto; display: block; }
+.lf-el-couple__credit { text-align: right; color: var(--stone); }
+
 /* ---- experiences ---- */
 .lf-xps { display: grid; gap: 64px; margin-top: 48px; }
 .lf-xp .lf-photo img { aspect-ratio: 4 / 3; object-fit: cover; }

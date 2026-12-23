@@ -35,7 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-22-pictures-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_PICTURES') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = 'b42239eeab6b8e05cc26f63e21976c4c8de5a73d48ef85e9402b0e7855451d3d'   # Mick's own yes names the hash the build prints
 
 # slot: (where a visitor meets it, the picture today, the new picture, its alt)
 SWAPS = {
