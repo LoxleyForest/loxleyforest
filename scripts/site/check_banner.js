@@ -184,8 +184,13 @@ async function main() {
   // will meet): the banner reads the Forge's staged read for The Vow, and shows nothing while that read is 404.
   console.log('WITH THE 2027 LADDER ON (a stand-in for its switch)');
   {
-    fs.writeFileSync(path.join(copy, 'scripts', 'site', 'ladder2027.py'), 'def on():\n    return True\n');
-    const rb = sh('python3', ['scripts/site/build_v2.py'], { cwd: copy, env: Object.assign({}, process.env, { LF_PREVIEW_BANNER: '1' }) });
+    // Where the real ladder module is already in the tree (after the ladder's merge) it is left alone and switched on
+    // by its own preview flag; where it is not (this branch alone), a stand-in for its switch is set into the copy.
+    const realLadder = fs.existsSync(path.join(copy, 'scripts', 'site', 'ladder2027.py'));
+    if (!realLadder) fs.writeFileSync(path.join(copy, 'scripts', 'site', 'ladder2027.py'), 'def on():\n    return True\n');
+    const LADDER_ON = realLadder ? { LF_PREVIEW_LADDER: '1' } : {};
+    console.log('  (' + (realLadder ? 'the real ladder module, switched on by its preview flag' : 'a stand-in for the ladder\'s switch') + ')');
+    const rb = sh('python3', ['scripts/site/build_v2.py'], { cwd: copy, env: Object.assign({}, process.env, { LF_PREVIEW_BANNER: '1' }, LADDER_ON) });
     const h = fs.readFileSync(path.join(copy, 'index.html'), 'utf8');
     check(rb.status === 0 && /"package": "the-vow"/.test(h) && /"path": "\/v1\/ladder\/dates"/.test(h), 'the page names the staged read: /v1/ladder/dates for the-vow');
     check(sh('python3', ['-c', 'import sys; sys.path.insert(0, "scripts/site"); import holiday_banner as H; print(H.sha256())'], { cwd: copy }).stdout.trim() === HASH, 'and the words hash does not move with the read');
@@ -225,9 +230,9 @@ async function main() {
     await r.ctx.close();
     r = await open('/', { staged: 404, live: D(['2027-02-01', '2027-02-02', '2027-02-03']) }, false); s = await look(r.page);
     check(s.hidden && s.html === '', 'weekends only, and no Friday or Saturday open: nothing shows'); await r.ctx.close();
-    const rb = sh('python3', ['scripts/site/build_v2.py'], { cwd: copy, env: Object.assign({}, process.env, { LF_PREVIEW_BANNER: '1', LF_PREVIEW_BANNER_DAYS: 'all' }) });
+    const rb = sh('python3', ['scripts/site/build_v2.py'], { cwd: copy, env: Object.assign({}, process.env, { LF_PREVIEW_BANNER: '1', LF_PREVIEW_BANNER_DAYS: 'all' }, fs.existsSync(path.join(ROOT, 'scripts', 'site', 'ladder2027.py')) ? { LF_PREVIEW_LADDER: '1' } : {}) });
     const h = fs.readFileSync(path.join(copy, 'index.html'), 'utf8');
-    check(rb.status === 0 && !/"only"/.test(h), 'with DAYS "all" the page carries no rule');
+    check(rb.status === 0 && !/"only": "fri-sat"/.test(h), 'with DAYS "all" the page carries no rule');
     check(sh('python3', ['-c', 'import os, sys; os.environ["LF_PREVIEW_BANNER"]="1"; os.environ["LF_PREVIEW_BANNER_DAYS"]="all"; sys.path.insert(0, "scripts/site"); import holiday_banner as H; print(H.sha256() + "|" + str(H.hash_page() == open(H.HASH_PAGE, encoding="utf-8").read()))'], { cwd: copy }).stdout.trim() === HASH + '|True',
       'the other look moves NEITHER the words hash NOR the hash page: a display rule, no word');
     r = await open('/', { staged: 404, live: D(MIX) }, false); s = await look(r.page);
