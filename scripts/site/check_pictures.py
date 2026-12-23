@@ -5,6 +5,13 @@ import os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import pictures22 as PX
+
+# AFTER ITS GO this check has nothing true to say: it proves the branch BEFORE (off, every page is main's; on, in a
+# private preview copy, the swaps and nothing else). Once Mick's hash is set the switch is on in the committed tree.
+# Then it says so and stops; scripts/site/check_go.py (it comes with the ladder's branch) is the proof for that tree.
+if PX.approved():
+    print('check_pictures: APPROVED on this tree at ' + PX.sha256() + '. This check proves the switch before its go; it is on now. Run: python3 scripts/site/check_go.py')
+    sys.exit(0)
 fails = 0
 def check(ok, what):
     global fails; fails += 0 if ok else 1; print(('  ok   ' if ok else '  FAIL ') + what)
