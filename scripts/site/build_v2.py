@@ -1071,10 +1071,6 @@ def render(page):
     """The page's whole file, (name, html). build() writes it; scripts/site/check_pseo.py
     compares it with the file on disk."""
     name, head, gtm, body, book, gatehouse = page()
-    # The holiday banner, STAGED (scripts/site/holiday_banner.py, branch dark/holiday-banner): off, as committed,
-    # the body comes back untouched and no script is added.
-    import holiday_banner
-    body, banner_script = holiday_banner.insert(name, body)
     if name in KEYS_PAGES:
         head = set_keys(head)
     if gatehouse and PRECONNECT not in head:
@@ -1093,7 +1089,6 @@ def render(page):
             + ('  <script src="js/gift.js" defer></script>\n' if name in GIFT_PAGES else '')
             + ('  <script src="js/offer.js" defer></script>\n' if name in OFFER_PAGES else '')
             + popup_block(name)
-            + banner_script
             + '</body>\n</html>\n')
     if name in ROOTED_PAGES:
         html = rooted(html)
@@ -1136,8 +1131,6 @@ def page_modules():
 
 if __name__ == '__main__':
     mods = page_modules()
-    import holiday_banner
-    print(holiday_banner.state())
     css = '/* Built by scripts/site/build_v2.py from scripts/site/pages/*.py. Do not edit by hand. */\n'
     for m in mods:
         if getattr(m, 'CSS', '').strip():
