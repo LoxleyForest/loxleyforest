@@ -22,7 +22,17 @@ def figures(html, cls):
 print('OFF, as committed')
 check(PX.APPROVED_SHA256 is None and not PX.on(), 'the switch is off and no hash is approved')
 changed = [l for l in run('git', 'diff', '--name-only', 'main', '--', '*.html', 'css', 'js', 'llms.txt', 'sitemap.xml', cwd=ROOT).stdout.split('\n') if l]
-check(changed == [], 'no built page, stylesheet or script differs from main' + (': ' + ', '.join(changed) if changed else ''))
+# This branch holds the ladder's branch (merged 2026-12-22 so the morning's merge needs no hand). Until the ladder is on
+# main, the ladder's own dark files differ from main; they must be exactly the ladder branch's, and nothing else may differ.
+LREF = 'origin/dark/ladder-2027-pages'
+held = run('git', 'merge-base', '--is-ancestor', LREF, 'HEAD', cwd=ROOT).returncode == 0
+theirs = [l for l in run('git', 'diff', '--name-only', 'main', LREF, '--', '*.html', 'css', 'js', 'llms.txt', 'sitemap.xml', cwd=ROOT).stdout.split('\n') if l] if held else []
+if changed and held:
+    extra = [c for c in changed if c not in theirs]
+    same = run('git', 'diff', '--name-only', LREF, '--', '*.html', 'css', 'js', 'llms.txt', 'sitemap.xml', cwd=ROOT).stdout.strip() == ''
+    check(extra == [] and same, 'no built page, stylesheet or script differs from main but the %d the ladder branch itself differs in (its own dark files, proved by check_ladder.py), and each of those is the ladder branch\'s byte for byte' % len(theirs) + (': ' + ', '.join(extra) if extra else ''))
+else:
+    check(changed == [], 'no built page, stylesheet or script differs from main' + (': ' + ', '.join(changed) if changed else ''))
 b = run('python3', os.path.join(HERE, 'build_v2.py'), cwd=ROOT)
 dirty = [l for l in run('git', 'status', '--short', cwd=ROOT).stdout.split('\n') if l.strip()]
 check(b.returncode == 0 and dirty == [], 'a rebuild leaves every file as committed' + (': ' + dirty[0] if dirty else ''))
