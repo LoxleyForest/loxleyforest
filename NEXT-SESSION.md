@@ -1,3 +1,10 @@
+# ADDED 3:39 PM ET, Wed Dec 23, 2026 by `date`: THE FORGE'S SEED NOW HAS THE MADE OFFER 31/32 DAYS OUT (for Go 2's last limit). A reminder is set for 4:55 PM to run it.
+
+- loxley-rescue dark/reply-link, local 933a858; on origin when its suite is green, about 4:45 PM (the Forge will say). It sits on c996659.
+- The run: `python3 -u tools/seed_checkout27.py --port 8378 --twin offer` seeds `made_offer_twin` (a made 2027 offer, open, no hold, 32 days out; /v1/offer carries agreement_label and payment_paragraph_later, no payment_paragraph) IN PLACE of invitation_twin. The default run (no flag) is as before. Two runs prove both screens.
+- From a SCRATCH clone only. NOT before about 4:50 PM and NOT between 5:45 and 7 PM (the Forge's suites are on the box).
+- What to see, from dark/checkout-paragraph (ba73869, hash c5e2b08c...): Counsel's line above the whole agreement, and BELOW it, above the Hold button, "If you sign on or after <date>:" and the paragraph. Then tell the Chief and the Forge; that lifts the last limit on c5e2b08c.
+
 # ADDED 3:07 PM ET, Wed Dec 23, 2026 by `date`: THE OWED CHECK ROW IS BUILT. dark/dec26 is at 90360aa (a check file only; the four Saturday hashes are UNMOVED: 2a3dfb13..., 8fd79bbb..., 364a7eeb..., d05ab214...).
 
 check_next26.py now reads the Forge's four package-lines blocks from its PUBLISHED branch dark/batch-dec26 (c996659, green, on origin 3:05 PM), holds each to the hash the Forge named, and finds each of the 17 new card lines inside, letter for letter. All ok; told the Chief. If the Forge's blocks ever change, those rows go red: then agree the string with the Forge before anything ships. Nothing else is owed for Saturday but his typed hashes; the two slow checks run on the day before the push.
