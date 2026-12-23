@@ -397,16 +397,22 @@ def ladder_panel():
 '''
 
 
-def page_elopements():
-    # The hero's preloads and picture share one source (build_v2.hero_preload, hero_picture): one file per screen.
-    head, gtm = B.head_from('elopements.html', B.hero_preload('aerial-bridge'))
+def schema_as_built():
+    """The page's structured data exactly as page_elopements() writes it: today's, or with a staged switch on, the
+    ladder's offers and the cuts. scripts/site/check_elopements_schema.py holds the built page to this."""
     data = schema_elopements()
     if L.on():
         data['offers'] = ladder_schema_offers()
         data['description'] = PACKAGES_LEAD + ' ' + L.fill(L.WORDS['under_cards'][0])
     if A.on():
         data['description'] = A.apply_plain(data['description'])
-    head = B.set_schema(head, data)
+    return data
+
+
+def page_elopements():
+    # The hero's preloads and picture share one source (build_v2.hero_preload, hero_picture): one file per screen.
+    head, gtm = B.head_from('elopements.html', B.hero_preload('aerial-bridge'))
+    head = B.set_schema(head, schema_as_built())
     if L.PREVIEW:
         head = head.replace('</head>', '  <meta name="robots" content="noindex, nofollow, noarchive">\n</head>', 1)
     spaces = ''.join(

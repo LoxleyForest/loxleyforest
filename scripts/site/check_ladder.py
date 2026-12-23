@@ -31,6 +31,13 @@ sys.path.insert(0, HERE)
 os.environ.pop('LF_PREVIEW_LADDER', None)
 import ladder2027 as L
 
+# AFTER ITS GO this check has nothing true to say: it proves the branch BEFORE (off, every page is main's; on, in a
+# private preview copy, it does what the ticket says). Once Mick's hash is set the switch is on in the committed tree.
+# Then it says so and stops; scripts/site/check_go.py is the proof for an approved tree. (2026-12-22)
+if L.approved():
+    print('check_ladder: APPROVED on this tree at ' + L.sha256() + '. This check proves the switch before its go; it is on now. Run: python3 scripts/site/check_go.py')
+    sys.exit(0)
+
 fails = 0
 
 
