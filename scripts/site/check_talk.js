@@ -158,9 +158,6 @@ async function main() {
         }
         if (u.pathname === '/v1/agreement') return json(AGREEMENT);
         if (u.pathname === '/v1/lead') return json({ ok: true });
-        // The holiday banner's read (js/holiday-banner.js, only once its switch is on): no dates here, so no banner on
-        // these pages and the card is measured as before. check_banner.js is the banner's own proof.
-        if (u.pathname === '/v1/your-day/dates' || u.pathname === '/v1/ladder/dates') return json({ dates: [] });
         return json({ error: 'not found' }, 404);
       }
       // Tag Manager, analytics, Stripe and the rest: an empty answer, never the real thing.
