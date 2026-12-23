@@ -36,6 +36,7 @@ from html import escape
 
 import build_v2 as B
 import checkout_hold as H   # the hold, the 30% and the text box, STAGED; off, nothing below runs (dark/checkout-hold)
+import pictures22 as PX   # the quick picture swaps of Dec 22, staged and off (branch dark/pictures)
 
 PHONE = '706-502-4823'
 URL = 'https://loxleyforest.com/elopement/offer'
@@ -204,6 +205,17 @@ PHOTOS = {
 PHOTOS['firelight'] = PHOTOS['the-vow']
 
 
+_PHOTO_SLOT = {'img_1717': 'offer-fire-circle', 'ra-room': 'offer-room'}
+
+
+def _photo(name, alt):
+    """One photograph of a set: the staged swap when the pictures switch is on (pictures22), and then loaded at once."""
+    if name in _PHOTO_SLOT:
+        name, alt = PX.pick(_PHOTO_SLOT[name], name, alt)
+    html = B.pic(name, alt, "(min-width: 900px) 640px, 100vw", cls="eo-photo__img")
+    return html.replace(' loading="lazy" decoding="async"', '') if PX.eager() else html
+
+
 def _guard27():
     """The public page's mark for the second form of the 2027 guard (ladder2027.GUARD_27 'day'), only with the ladder on."""
     el = sys.modules.get('lfpage_elopements')
@@ -217,7 +229,7 @@ def photo_templates():
             PHOTOS.setdefault(new, PHOTOS[like])
     return '\n    '.join(
         f'<template data-eo-photos="{key}">' + ''.join(
-            f'<figure class="eo-photo">{B.pic(name, alt, "(min-width: 900px) 640px, 100vw", cls="eo-photo__img")}</figure>'
+            f'<figure class="eo-photo">{_photo(name, alt)}</figure>'
             for name, alt in frames) + '</template>'
         for key, frames in PHOTOS.items())
 

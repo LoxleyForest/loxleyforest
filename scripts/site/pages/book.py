@@ -294,6 +294,14 @@ CSS = '''
 .lf-bk-top .lf-eyebrow, .lf-bk-top .lf-h1, .lf-bk-top .lf-lead { text-shadow: 0 1px 18px rgba(20, 36, 24, 0.6); }
 .lf-bk-top .lf-h1 { font-size: clamp(2.6rem, 9vw, 4.8rem); }
 .lf-bk-top .lf-lead { margin-left: auto; margin-right: auto; color: var(--on-dark); opacity: 0.92; }
+/* TEARDOWN FIX 2 (branch dark/teardown, 2026-12-21): on a phone the calendar began 858 px down an 844 px screen, a
+   full screen below the top, while Bolt Farm and Aman put the way to book on the first screen. The band is
+   shorter on a phone (it was 76% of the screen), so the calendar begins on the first screen (639 px). The first
+   open night is still below it while a month is mostly gone (985 px on Dec 21); that is the calendar's own doing and is listed.
+   No word and no picture changes; the photograph is the same one, anchored at its foot as before. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .lf-bk-top { min-height: clamp(340px, 50vh, 460px); min-height: clamp(340px, 50svh, 460px); padding-bottom: 28px; }
+}
 @media (min-width: 768px) and (orientation: portrait) {
   .lf-bk-top { min-height: 0; padding-top: calc(66.667vw - 88px); padding-bottom: 64px; }
   .lf-bk-top__photo, .lf-bk-top::before { top: 0; bottom: auto; height: 66.667vw; }

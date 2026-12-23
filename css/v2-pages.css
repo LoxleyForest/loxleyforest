@@ -28,6 +28,14 @@
 .lf-bk-top .lf-eyebrow, .lf-bk-top .lf-h1, .lf-bk-top .lf-lead { text-shadow: 0 1px 18px rgba(20, 36, 24, 0.6); }
 .lf-bk-top .lf-h1 { font-size: clamp(2.6rem, 9vw, 4.8rem); }
 .lf-bk-top .lf-lead { margin-left: auto; margin-right: auto; color: var(--on-dark); opacity: 0.92; }
+/* TEARDOWN FIX 2 (branch dark/teardown, 2026-12-21): on a phone the calendar began 858 px down an 844 px screen, a
+   full screen below the top, while Bolt Farm and Aman put the way to book on the first screen. The band is
+   shorter on a phone (it was 76% of the screen), so the calendar begins on the first screen (639 px). The first
+   open night is still below it while a month is mostly gone (985 px on Dec 21); that is the calendar's own doing and is listed.
+   No word and no picture changes; the photograph is the same one, anchored at its foot as before. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .lf-bk-top { min-height: clamp(340px, 50vh, 460px); min-height: clamp(340px, 50svh, 460px); padding-bottom: 28px; }
+}
 @media (min-width: 768px) and (orientation: portrait) {
   .lf-bk-top { min-height: 0; padding-top: calc(66.667vw - 88px); padding-bottom: 64px; }
   .lf-bk-top__photo, .lf-bk-top::before { top: 0; bottom: auto; height: 66.667vw; }
@@ -107,6 +115,13 @@
 .lf-note .lf-photo img { aspect-ratio: 3 / 2; object-fit: cover; }
 
 /* ---- elopements ---- */
+/* TEARDOWN FIX 1 (branch dark/teardown, 2026-12-21): on a phone the hero's one button, "Inquire about your date",
+   began 882 px down an 844 px screen, so the first screen of the page the elopement ads land on offered nothing
+   to tap. The picture takes less of a phone's first screen on this page (it was 62%), and the button is on it.
+   No word and no picture changes. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .v2[data-lf-path="/elopements"] .lf-hero .hero__media { height: 42svh; min-height: 300px; }
+}
 .lf-el-coda { margin: 34px auto 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.3; color: var(--forest-deep); }
 
 .lf-spaces { display: grid; gap: 48px; margin-top: 44px; }
@@ -197,6 +212,21 @@
 
 .lf-el-legal { background: var(--parchment); padding: 0 var(--pad-x) 64px; }
 .lf-el-legal p { max-width: 46rem; margin: 0 auto; padding-top: 28px; border-top: 1px solid rgba(61, 50, 40, 0.16); text-align: center; font-size: 0.95rem; line-height: 1.6; color: var(--stone); }
+
+/* /elopements, the Amangiri pass (scripts/site/elopements_air.py): more air, no word. With its switch only. */
+.v2[data-lf-path="/elopements"] .lf-sec { padding-top: clamp(88px, 13vw, 168px); padding-bottom: clamp(88px, 13vw, 168px); }
+.v2[data-lf-path="/elopements"] .lf-body { max-width: 34rem; margin-left: auto; margin-right: auto; }
+.v2[data-lf-path="/elopements"] .lf-body p { margin-bottom: 1.5em; }
+.v2[data-lf-path="/elopements"] h2.lf-eyebrow { margin: 0; font-weight: 500; }
+.v2[data-lf-path="/elopements"] .lf-spaces { gap: 56px; }
+.v2[data-lf-path="/elopements"] .lf-space figcaption { padding-top: 22px; }
+@media (min-width: 900px) { .v2[data-lf-path="/elopements"] .lf-spaces { gap: 48px; margin-top: 72px; } .v2[data-lf-path="/elopements"] .lf-pkgs { gap: 40px; margin-top: 64px; } }
+
+/* The pictures of Dec 22, staged (scripts/site/pictures22.py): a photographer's credit under a card, and slot 4 */
+.lf-space .lf-space__credit, .lf-el-couple__credit { margin-top: 10px; font-family: 'Montserrat', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+.lf-el-couple { margin: 44px auto 0; max-width: 600px; }
+.lf-el-couple img { width: 100%; height: auto; display: block; }
+.lf-el-couple__credit { text-align: right; color: var(--stone); }
 
 /* ---- experiences ---- */
 .lf-xps { display: grid; gap: 64px; margin-top: 48px; }
@@ -787,6 +817,19 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 .st-values li::before { content: counter(v, upper-roman); display: block; margin-bottom: 12px; font-family: 'Montserrat', sans-serif; font-size: 0.6875rem; letter-spacing: 0.28em; color: var(--on-dark-muted); }
 .st-values p { margin: 12px 0 0; color: var(--on-dark-muted); font-size: 1.15rem; line-height: 1.65; }
 @media (min-width: 900px) { .st-values { grid-template-columns: repeat(3, 1fr); gap: 48px; } }
+
+/* ---- proposals ---- */
+/* The 2027 ladder, staged (scripts/site/ladder2027.py): /proposals, and the preview's marks */
+.pr-one { grid-template-columns: 1fr; max-width: 560px; margin-left: auto; margin-right: auto; }
+.pr-price { font-size: 1.9rem; }
+.pr-price b { font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.2em; text-transform: uppercase; margin-right: 10px; }
+.pr-price span { display: inline; margin-left: 8px; }
+.lf-wait { outline: 2px dashed #b4541a; outline-offset: 3px; }
+.lf-wait__tag { display: inline-block; margin-right: 6px; padding: 2px 6px; background: #b4541a; color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 0.625rem; letter-spacing: 0.08em; text-transform: uppercase; vertical-align: middle; }
+.lf-review { position: relative; z-index: 60; background: #fff4e5; color: #3d3228; border-bottom: 3px solid #b4541a; padding: 84px 20px 14px; font-family: 'Montserrat', sans-serif; font-size: 0.85rem; line-height: 1.5; }
+.lf-review code { word-break: break-all; }
+.lf-review summary { cursor: pointer; font-weight: 600; margin-top: 6px; }
+.lf-review li { margin: 4px 0; }
 
 /* ---- pseo ---- */
 .ps-crumbs { background: var(--linen); border-bottom: 1px solid rgba(61, 50, 40, 0.12); padding: 0 var(--pad-x); }

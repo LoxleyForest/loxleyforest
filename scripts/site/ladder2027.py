@@ -49,7 +49,7 @@ HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-ladder-2027-hash-pa
 PROPOSALS_FILE = 'proposals' + '.html'
 
 PREVIEW = os.environ.get('LF_PREVIEW_LADDER') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '81671818b46933d0746edf5ee0d1637d84a7ef81d19a2101baa594ac36c25c5a'   # Mick's own yes names the hash the build prints
 
 # /your-day, when the engine answers a 2027 day and the checkout's approved words (branch dark/checkout-hold) are not
 # on the site yet. Two forms, his pick by the Chief; neither writes a word, so neither is in the hash.
@@ -263,7 +263,14 @@ def llms_section(text):
     start = text.index('## Elopements\n')
     end = text.index('\n## ', start + 5)
     para = text[start:end].split('\n\n')[1]
-    for old, new in (('For Firelight, The Vow and The Crossing, a couple inquires', 'A couple inquires'), (LLMS_EVERY, ''), (LLMS_HALF, '')):
+    # SAFE TO RUN TWICE (2026-12-22): once the switch is approved on main the built llms.txt is committed, and the next
+    # build meets its own work. A sentence already taken out is simply not there; the rows below are rebuilt from the
+    # cards either way. A paragraph that is neither the live one nor this function's own still stops the build.
+    pairs = (('For Firelight, The Vow and The Crossing, a couple inquires', 'A couple inquires'), (LLMS_EVERY, ''), (LLMS_HALF, ''))
+    done = para.count('A couple inquires') == 1 and all(old not in para for old, _ in pairs)
+    for old, new in pairs:
+        if done:
+            break
         assert para.count(old) == 1, 'llms.txt changed shape: ' + old
         para = para.replace(old, new)
     rows = []

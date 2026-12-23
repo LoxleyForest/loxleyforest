@@ -209,6 +209,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
     </section>
 
+    <!-- ========== The holiday banner, STAGED (scripts/site/holiday_banner.py). Empty and hidden until the engine
+         answers with an open date; js/holiday-banner.js writes every word of it then, and nothing otherwise. ========== -->
+    <style>.lf-hb{background:var(--forest-deep,#1c2a1c);color:var(--linen,#f5f1e8);padding:22px var(--pad-x,20px);text-align:center}.lf-hb[hidden]{display:none}.lf-hb__h{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:clamp(1.6rem,5vw,2.1rem);line-height:1.2}.lf-hb__label{margin:10px 0 0;font-family:'Montserrat',sans-serif;font-weight:500;font-size:.6875rem;letter-spacing:.2em;text-transform:uppercase;opacity:.8}.lf-hb__dates{list-style:none;margin:10px auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;max-width:46rem}.lf-hb__dates li{padding:6px 12px;border:1px solid rgba(245,241,232,.35);font-size:1.05rem;line-height:1.2;white-space:nowrap}.lf-hb__more{border-style:dashed!important;opacity:.85}.lf-hb__go{display:inline-flex;align-items:center;justify-content:center;margin-top:16px}</style>
+    <aside class="lf-hb" id="lf-hb" hidden></aside>
+    <script type="application/json" id="lf-hb-words">{"button": "Inquire about your date", "dates_label": "Open in February and March:", "end": "2027-03-31", "fallback_package": "the-vow", "fallback_path": "/v1/your-day/dates", "headline": "Engaged over the holidays?", "href": "/elopements#inquiry", "only": "fri-sat", "package": "the-vow", "path": "/v1/ladder/dates", "show": 6, "start": "2027-02-01"}</script>
+
     <!-- ========== THE CROSSING ========== -->
     <section class="lf-sec lf-light lf-center">
       <div class="lf-wrap">
@@ -457,5 +463,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <script src="js/gatehouse.js" defer></script>
   <script type="application/json" id="lf-gw-words">{"button": "See the giveaway", "close": "Close", "closes": [2026, 11, 14, 4, 59, 59], "fold": "A January weekend, on us. Free to enter.", "foldLink": "See the giveaway", "h": "Two nights in the trees. Free to enter.", "open": true, "p": "A January weekend at the treehouse, with the Dawn Table, on us. Worth about $1,565. Odds depend on the number of entries.", "photo": "images/v2/eq3a0907-800.webp", "photoAlt": "The treehouse at dusk, its canvas glowing, the rope bridge strung with lights"}</script>
   <script src="js/giveaway-popup.js" defer></script>
+  <script src="js/holiday-banner.js" defer></script>
 </body>
 </html>
