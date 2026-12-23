@@ -250,7 +250,8 @@ async function main() {
           if (engine.hold && engine.hold.status) return json({ error: engine.hold.error, open_dates: engine.hold.open_dates || [] }, engine.hold.status);
           return json({ token: TOKEN });
         }
-        if (u.pathname === '/v1/your-day/dates' && req.method() === 'GET') {
+        // (With the 2027 ladder on, /your-day's picker asks the engine's 2027 dates read, the same shape; off, nothing asks it.)
+        if ((u.pathname === '/v1/your-day/dates' || u.pathname === '/v1/ladder/dates') && req.method() === 'GET') {
           rec.dateReads.push(u.searchParams.get('package'));
           // The engine's own shape (gatehouse/your_day.py, live 2026-12-05): {package, from, to, dates: [{check_in, check_out}]}.
           const pk = u.searchParams.get('package'), days = (engine.openDays || {})[pk] || [];
@@ -554,8 +555,11 @@ async function main() {
     check(!(await visible(page, '[data-eo-body]')) && rec.reads.length === 0 && rec.invites.length === 0, 'nothing of a day before a tap; no offer, no Invitation read');
     await page.click('.yd-cal [data-day="2027-04-16"]');
     await until(() => visible(page, '#eo-askbtn'));
-    check(rec.dayReads.length === 1 && rec.dayReads[0].package === 'the-crossing' && rec.dayReads[0].check_in === '2027-04-16' && Object.keys(rec.dayReads[0]).sort().join() === 'check_in,package',
-      'a tap posts the package and the day, nothing else');
+    // With the 2027 ladder on, the built picker names the 2027 dates read and a tap also says ladder "2027"; off, never.
+    const ladderOn = /"dates": "\/v1\/ladder\/dates"/.test(fs.readFileSync(path.join(ROOT, 'your-day.html'), 'utf8'));
+    check(rec.dayReads.length === 1 && rec.dayReads[0].package === 'the-crossing' && rec.dayReads[0].check_in === '2027-04-16'
+      && Object.keys(rec.dayReads[0]).sort().join() === (ladderOn ? 'check_in,ladder,package' : 'check_in,package') && (!ladderOn || rec.dayReads[0].ladder === '2027'),
+      ladderOn ? 'a tap posts the package, the day and ladder "2027" (the 2027 ladder is on), nothing else' : 'a tap posts the package and the day, nothing else');
     check((await page.$$eval('.eo-stop', (l) => l.length)) === 6 && !(await visible(page, '#eo-note-h')) && (await page.$$eval('.eo-photos img', (l) => l.length)) === 4
       && has(await text(page, '.eo-total'), '$7,550.00'), 'the day hour by hour, no note, the photographs, the price');
     check(!(await visible(page, '.gh-agreement')) && !(await visible(page, '#eo-paybtn')) && !(await visible(page, '.eo-way')), 'no agreement, no payment, no ways to pay');
