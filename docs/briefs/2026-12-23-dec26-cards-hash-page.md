@@ -3,7 +3,7 @@
 Branch `dark/dec26`. Staged dark: nothing here is live. Your order of Dec 23 and your answers of 10:41 AM, each line
 as you typed it, and the same string the booking server's package lines will print (agreed with the Forge).
 
-**The hash: `9b14e528d6699a7c9c4ccdd17bb5aa0db15f3f00ac65d5a4af6afb8658a4a5b0`**
+**The hash: `8fd79bbbf251b5ce116e8b0945c7d339730ddd5d9f7b4cfa1df0bc0ebbc5dbb7`**
 
 This is the 2027 ladder's own hash, moving once: the live one is `81671818b46933d0746edf5ee0d1637d84a7ef81d19a2101baa594ac36c25c5a`. Naming the new one replaces the old in
 one step; the ladder is never off in between. Every price, every other card line and /proposals are unchanged.
@@ -24,7 +24,7 @@ Staged: Three hours of editorial photography
 
 Now: A hot multi-course Dahlonega drop-off celebration feast
 
-Staged: Your wedding supper: several hot courses from Dahlonega, brought to your door
+Staged: Your wedding supper for two: several hot courses from Dahlonega, brought to your door
 
 ### The Crossing
 
@@ -90,7 +90,7 @@ Staged: Full floral styling for your wedding
 
 Now: The drop-off feast
 
-Staged: Your wedding supper: several hot courses from Dahlonega, brought to your door
+Staged: Your wedding supper for two: several hot courses from Dahlonega, brought to your door
 
 ### The Falls
 

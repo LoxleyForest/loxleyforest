@@ -66,7 +66,7 @@ print('THE WORDS ARE HIS')
 if os.path.exists(LOG):
     log = read(LOG)
     his = ''
-    for head in ("MICK'S ORDER OF 10:2", "MICK'S RULINGS OF 10:41 AM, Dec 23"):
+    for head in ("MICK'S ORDER OF 10:2", "MICK'S RULINGS OF 10:41 AM, Dec 23", "MICK'S RULINGS OF 12:10 PM, Dec 23"):
         i = log.index(head)
         his += log[i:log.index('\n## ', i)]
     for where, old, new in L.next_changes():

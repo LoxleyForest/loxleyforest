@@ -56,6 +56,8 @@ if os.path.exists(LOG):
     entry = log[i:log.index('\n## ', i)]
     k = log.find("MICK'S RULINGS OF 10:41 AM, Dec 23")
     rulings = log[k:log.index('\n## ', k)] if k >= 0 else ''
+    k2 = log.find("MICK'S RULINGS OF 12:10 PM, Dec 23")
+    rulings += log[k2:log.index('\n## ', k2)] if k2 >= 0 else ''
     for what, _f, old, new, _s in B.LINES:
         if old.startswith('Not a chatbot. ') and new == old[len('Not a chatbot. '):]:
             check('cut "Not a chatbot." on FAQ' in entry, what + ': his order is a cut, and the line is today\'s with only "Not a chatbot." gone')

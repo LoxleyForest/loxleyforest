@@ -490,7 +490,7 @@ import copy as _copy
 NEXT_PREVIEW = os.environ.get('LF_PREVIEW_CARDS26') == '1'
 PIZZA_OTHER = 'On your other evening, pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven'
 PIZZA_EVENING = 'An evening of pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven'
-SUPPER = 'Your wedding supper: several hot courses from Dahlonega, brought to your door'
+SUPPER = 'Your wedding supper for two: several hot courses from Dahlonega, brought to your door'      # "for two": his answer of 12:10 PM Dec 23, on Counsel's read (beside "up to six guests" the first form could read as a meal for eight)
 NEXT_LINES = [
     ('the-crossing', 'Golden-hour rope-bridge vows', ['Your vows on the rope bridge at golden hour']),
     ('the-crossing', '3 hours of editorial photography', ['Three hours of editorial photography']),

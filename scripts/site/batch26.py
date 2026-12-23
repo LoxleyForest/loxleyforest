@@ -10,7 +10,8 @@ label, the form's confirmation, the gift band. NOT here, each under its own hash
 
 It works on each page AFTER it is built, as cuts B and C do, so no approved words table is touched and no live hash
 moves (the hero subhead and the weather answer stand today as results of the /elopements cuts, hash 13b68e83...; this
-replaces what the page prints and leaves that module and its hash as they are). apply() refuses to run if a line on
+replaces what the page prints and leaves that module and its hash as they are). The weather answer is Counsel's replacement, to
+Mick's yes of 12:10 PM Dec 23 ("MICK'S RULINGS OF 12:10 PM, Dec 23"): his first sentence promised more than the agreement. apply() refuses to run if a line on
 a page is no longer letter for letter the "old" here.
 
 DARK. Off (every committed build) nothing of this runs and every page is main's. On only by LF_PREVIEW_BATCH26=1 or his hash.
@@ -32,7 +33,8 @@ LINES = [
      'No ballrooms. No banquet chairs. No receiving line.', 'Your vows, the forest, and the night that follows.',
      '<p class="lf-lead">{}</p>'),
     ('The weather answer, /elopements ("What about weather?")', 'elopements.html',
-     'Every couple receives a weather contingency plan.', 'Every couple has a weather plan. If the weather calls for it, your date moves.',
+     'Every couple receives a weather contingency plan.',
+     'Every couple has a weather plan. If the weather turns, we make the call: another spot in the forest, a few hours later, or another day of your stay. If it keeps you from coming at all, we find you a new date within twelve months.',
      '<summary>What about weather?</summary><p>{}</p>'),
     ('Chapter one\'s name, the home page', 'index.html', 'The Crossing', 'The Way In', '<h3 class="lf-h3">{}</h3>'),
     ('Chapter one\'s name, /experiences', 'experiences.html', 'The Crossing', 'The Way In', '<h3 class="lf-h3 lf-xp__h">{}</h3>'),

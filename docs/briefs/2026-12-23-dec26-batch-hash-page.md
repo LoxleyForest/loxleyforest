@@ -2,7 +2,7 @@
 
 Branch `dark/dec26`. Staged dark: nothing here is live. Your order of Dec 23, each new sentence as you typed it.
 
-**The hash: `2f53081e2d06480e573c024725ac2feead3367237f2594b142f09a5a588d9854`**
+**The hash: `2a3dfb13da69af2b3b92c800379aa686c3c4af32e5a7c53265eae031e238e188`**
 
 ### Hero subhead, /elopements
 
@@ -14,7 +14,7 @@ Staged: Your vows, the forest, and the night that follows.
 
 Now: Every couple receives a weather contingency plan.
 
-Staged: Every couple has a weather plan. If the weather calls for it, your date moves.
+Staged: Every couple has a weather plan. If the weather turns, we make the call: another spot in the forest, a few hours later, or another day of your stay. If it keeps you from coming at all, we find you a new date within twelve months.
 
 ### Chapter one's name, the home page
 
