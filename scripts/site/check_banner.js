@@ -58,6 +58,11 @@ const FEW_LABELS = ['Sat, Feb 27', 'Fri, Mar 19'];
 const WORDS = JSON.parse(py('import json; print(json.dumps(H.WORDS))'));
 
 async function main() {
+  // AFTER ITS GO this check has nothing true to say: it proves the branch BEFORE (off, no page carries the banner; on,
+  // in a private preview copy, what it shows). Once Mick's hash is set the banner is on in the committed tree. Then it
+  // says so and stops; scripts/site/check_go.py (it comes with the ladder's branch) is the proof for that tree.
+  const ap = spawnSync('python3', ['-c', 'import sys; sys.path.insert(0, "scripts/site"); import holiday_banner as H; print(str(H.approved()) + " " + H.sha256())'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim().split(' ');
+  if (ap[0] === 'True') { console.log('check_banner: APPROVED on this tree at ' + ap[1] + '. This check proves the banner before its go; it is on now. Run: python3 scripts/site/check_go.py'); process.exit(0); }
   console.log('OFF, as committed');
   check(py('print(H.APPROVED_SHA256 is None and not H.on())') === 'True', 'the switch is off: no approved hash, no preview flag');
   const b = sh('python3', ['scripts/site/build_v2.py'], { cwd: ROOT, env: Object.assign({}, process.env, { LF_PREVIEW_BANNER: '' }) });
