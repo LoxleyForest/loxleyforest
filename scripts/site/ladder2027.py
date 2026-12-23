@@ -263,7 +263,14 @@ def llms_section(text):
     start = text.index('## Elopements\n')
     end = text.index('\n## ', start + 5)
     para = text[start:end].split('\n\n')[1]
-    for old, new in (('For Firelight, The Vow and The Crossing, a couple inquires', 'A couple inquires'), (LLMS_EVERY, ''), (LLMS_HALF, '')):
+    # SAFE TO RUN TWICE (2026-12-22): once the switch is approved on main the built llms.txt is committed, and the next
+    # build meets its own work. A sentence already taken out is simply not there; the rows below are rebuilt from the
+    # cards either way. A paragraph that is neither the live one nor this function's own still stops the build.
+    pairs = (('For Firelight, The Vow and The Crossing, a couple inquires', 'A couple inquires'), (LLMS_EVERY, ''), (LLMS_HALF, ''))
+    done = para.count('A couple inquires') == 1 and all(old not in para for old, _ in pairs)
+    for old, new in pairs:
+        if done:
+            break
         assert para.count(old) == 1, 'llms.txt changed shape: ' + old
         para = para.replace(old, new)
     rows = []
