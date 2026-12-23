@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-elopements-cuts-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_AIR') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '13b68e8369ba8cfcf4d80f7d4b591efd28382c68a826ef3cc97cd9d0af97b55d'   # Mick's own yes names the hash the build prints
 
 EM = lambda a, b: f'{a} <em>{b}</em>'
 

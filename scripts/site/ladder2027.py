@@ -49,7 +49,7 @@ HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-ladder-2027-hash-pa
 PROPOSALS_FILE = 'proposals' + '.html'
 
 PREVIEW = os.environ.get('LF_PREVIEW_LADDER') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '81671818b46933d0746edf5ee0d1637d84a7ef81d19a2101baa594ac36c25c5a'   # Mick's own yes names the hash the build prints
 
 # /your-day, when the engine answers a 2027 day and the checkout's approved words (branch dark/checkout-hold) are not
 # on the site yet. Two forms, his pick by the Chief; neither writes a word, so neither is in the hash.
