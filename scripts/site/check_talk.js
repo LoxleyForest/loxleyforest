@@ -406,7 +406,10 @@ async function main() {
         tag + ': ' + n + ' beside five acorns shaded to it (' + pf.fills + '), the very markup the reviews show');
       check(!count || /^\d+ reviews\. \d+ of them five stars\.$/.test(count), tag + ': ' + (count ? 'the count line as the list gives it: "' + count + '"' : 'no count line (REVIEW_COUNT off)'));
       check(pf.quote === '“' + QC.line + '”' && pf.by === QC.by, tag + ': the guest line and credit as build_v2.QUOTE_CARD has them: ' + pf.quote + ' ' + pf.by);
-      check(pf.text === n + count + '“' + QC.line + '”' + QC.by && !/airbnb|google|vrbo|tripadvisor/i.test(pf.text), tag + ': nothing else in it: no platform, no other words');
+      // The card's pieces stand with no space between them, or (the Dec 26 batch, scripts/site/batch26.py) with one space
+      // after the rating and one before the count, as the reviews' row then has: the words are the same either way.
+      const rest = '“' + QC.line + '”' + QC.by;
+      check((pf.text === n + count + rest || pf.text === n + '  ' + count + rest) && !/airbnb|google|vrbo|tripadvisor/i.test(pf.text), tag + ': nothing else in it: no platform, no other words');
       check(pf.gap >= 8 && pf.gap <= 24 && pf.h <= (count ? 140 : 110) && pf.size <= 19, tag + ': small and quiet: ' + pf.gap + ' px under the button, ' + pf.h + ' px tall, ' + pf.size + ' px type');
       // Mick, 2026-10-26 ("yes on both!"): his terms line comes first on the card; on a phone a deposit
       // stay's guest line may sit just under the first view. The Book button never may.

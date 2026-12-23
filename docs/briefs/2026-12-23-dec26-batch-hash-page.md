@@ -2,7 +2,7 @@
 
 Branch `dark/dec26`. Staged dark: nothing here is live. Your order of Dec 23, each new sentence as you typed it.
 
-**The hash: `ebd0096a21cd5c3d800616c383fdb8fd9606940f72dc8578cf4d8f6fc221fffe`**
+**The hash: `2f53081e2d06480e573c024725ac2feead3367237f2594b142f09a5a588d9854`**
 
 ### Hero subhead, /elopements
 
@@ -86,7 +86,8 @@ Staged: Give them a night in the trees.
 
 No word changes. Two faults mended on the five pages that show it under "What they remember most" (/, /elopements,
 /treehouses, /experiences, /book): a space now stands between "5.0" and "129 reviews", so
-nothing reads it as "5.0129"; and under the heading the "5.0" and the acorns sit centred, not at the left edge.
+nothing reads it as "5.0129"; and under the heading the "5.0" and the acorns sit centred, not at the left edge. The same space goes into
+the small rating card inside /book's booking box, which is built from the same markup.
 
 ## Three notes on the lines above
 

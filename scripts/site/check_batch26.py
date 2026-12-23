@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as tmp:
         pages = sorted(f for f in os.listdir(ROOT) if f.endswith('.html'))
         files = pages + ['llms.txt', 'sitemap.xml'] + [d + '/' + f for d in ('css', 'js') for f in sorted(os.listdir(os.path.join(ROOT, d))) if os.path.isfile(os.path.join(ROOT, d, f))]
         differ = [f for f in files if read(os.path.join(ROOT, f)) != read(os.path.join(out, f))]
-        rated = sorted(f for f in pages if 'class="lf-rating"' in read(os.path.join(ROOT, f)) and 'class="lf-reviews__head"' in read(os.path.join(ROOT, f)))
+        rated = sorted(f for f in pages if 'class="lf-rating"' in read(os.path.join(ROOT, f)))
         want = sorted(set([l[1] for l in B.LINES if l[1] != '*'] + B.FORM_PAGES + rated)) + ['css/v2-pages.css']
         check(differ == want, 'exactly these served files differ: ' + ', '.join(want) + ('' if differ == want else ' | BUT: ' + ', '.join(differ)))
         for f in want[:-1]:
