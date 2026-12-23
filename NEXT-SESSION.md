@@ -1,4 +1,4 @@
-# ADDED 11:54 AM ET, Wed Dec 23, 2026 by `date`: THE FORGE'S FOUR "lines" BLOCKS FOR DEC 26 (its dark/batch-dec26, local efdb8a5; on origin about 1 PM when its suite is green; it will say).
+# ADDED 11:56 AM ET, Wed Dec 23, 2026 by `date`: THE FORGE'S FOUR "lines" BLOCKS FOR DEC 26 (its dark/batch-dec26, local efdb8a5; on origin about 1 PM when its suite is green; it will say).
 
 Each is the sha256 of the words between that package's lines marks; my 17 new card strings are inside them letter for letter (inside the code form's quotes, e.g. Photographs("Two hours of photography")), by the Forge's script:
 - firelight/lines c8d0410fa801c47577bf64fa9a90aac8b5530386f54e40bd94670e785c92a20b
