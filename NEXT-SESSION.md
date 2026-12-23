@@ -1,3 +1,10 @@
+# ADDED 9:45 AM ET, Wed Dec 23, 2026 by `date`: THE EDITORIAL ROOM'S FIRST PASS (chief docs/v2/2026-12-23-tank3-pass1-cut-sheet.md, chief 100b470). Nothing merged, nothing approved.
+
+- **CUT A is STAGED DARK: dark/cut-a c21a564 (~/work/loxleyforest-dark-cut-a), scripts/site/cut_a.py, hash 34ab332fd89486b635bfe991a887763d44b0864357f24f5701f47390c1ce2a2e**, hash page docs/briefs/2026-12-23-cut-a-hash-page.md. On /elopements the paragraph above the footer ("Loxley Forest is a luxury treehouse accommodation where couples celebrate...") and its section go; nothing written. It stands on that page only. check_cut_a 0 failed. Pictures: ~/work/loxleyforest-dark-checkout/tmp/review-dec23/cut-a-elopements-foot-phone-BEFORE/AFTER.png. TO SHIP on his yes by that hash: merge main in, check_cut_a, set the hash by script from the Chief's log, rebuild, commit, check_go, fast set, push, read live. FLAGGED to the Chief for Counsel: it is the page's one "accommodation" sentence; if that was a lodging-not-venue statement, the cut is a legal question too.
+- CUT B (the "Not included..." line out of the four cards, stated once below): HELD for Counsel. Stage nothing, write no wording.
+- NOT THIS SEAT'S: the guest-count sentence (Counsel), the letter's opening (the Forge).
+- Facts sent for his Dec 26 list: the home gift band's line is one constant, scripts/site/build_v2.py line 48 (GIVE_BAND_LINE); /faq's "Not a chatbot..." is one line, scripts/site/pages/faq.py line 148. No building for those.
+
 # ADDED 9:15 AM ET, Wed Dec 23, 2026 by `date`: COUNSEL HAS SETTLED THE MADE OFFER'S HOLD STEP, SO b7592958 IS NOT FINAL. 8e206be5 (dark/checkout-hold a47422e) IS UNTOUCHED AND FINAL.
 
 Source: chief docs/briefs/2026-12-22-counsel-invitation-pair.md, section "The made offer's Hold step, settled" (relayed by the Chief). To build on dark/checkout-paragraph, ONLY AFTER the Forge names the keys and stages the block (wait for its tip and block hash; copy the words by script from its marked block, never from the memo):
