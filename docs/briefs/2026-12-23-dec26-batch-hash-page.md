@@ -2,7 +2,7 @@
 
 Branch `dark/dec26`. Staged dark: nothing here is live. Your order of Dec 23, each new sentence as you typed it.
 
-**The hash: `1cdf8ed9e6feee02d757d6000fb188a32a9ba3ee9257bf46b59e2c1f3fb5c2e9`**
+**The hash: `ebd0096a21cd5c3d800616c383fdb8fd9606940f72dc8578cf4d8f6fc221fffe`**
 
 ### Hero subhead, /elopements
 
@@ -46,17 +46,62 @@ Now: Not a chatbot. We'll get back to you within a few hours.
 
 Staged: We'll get back to you within a few hours.
 
+### The guest dropdown's second choice, on every page with the elopement form (the value sent stays 2-6)
+
+Now: 2 to 6 guests
+
+Staged: 1 to 6 guests
+
+### The elopement form's confirmation page (/success-elopement), its heading
+
+Now: The forest knows you're coming.
+
+Staged: Your note has reached us.
+
+### The general inquiry's confirmation page (/success), its heading
+
+Now: The forest knows you're coming.
+
+Staged: Your note has reached us.
+
+### /elopements, the note that takes the form's place once it is sent
+
+Now: The forest knows you're coming. We'll be in touch soon.
+
+Staged: Your note has reached us. We'll be in touch soon.
+
+### /faq, the note that takes the question form's place once it is sent
+
+Now: The forest knows you're coming. We'll be in touch soon.
+
+Staged: Your note has reached us. We'll be in touch soon.
+
+### The home page's gift band (it shows through Dec 24 only; its date is not moved)
+
+Now: They don’t need another thing. Give them a night in the trees.
+
+Staged: Give them a night in the trees.
+
 ### The rating row ("5.0", the acorns, "129 reviews. 126 of them five stars.")
 
 No word changes. Two faults mended on the five pages that show it under "What they remember most" (/, /elopements,
 /treehouses, /experiences, /book): a space now stands between "5.0" and "129 reviews", so
 nothing reads it as "5.0129"; and under the heading the "5.0" and the acorns sit centred, not at the left edge.
 
-## Not in this hash, each waiting on your answer
+## Three notes on the lines above
 
-- The four package cards (feast, pizza, vows, photography, cake, florals, The Falls' nights, Firelight's footer).
-- The banner's new title and its fit on a phone's first screen.
-- The guest dropdown's "1 to 6 guests"; the form's confirmation; the gift band's line.
+- The guest dropdown: "Just us" stays the first choice. Only the second choice's label changes. What the form sends
+  for it is unchanged (the Forge: nothing it reads depends on the label, and a couple bringing one guest is handled
+  rightly). The five pages: /elopements, /your-day, /christmas-new-years-elopement, /elope-in-dahlonega, /eloping-from-atlanta.
+- The confirmation: on the two confirmation pages your first sentence is the heading and "We'll be in touch soon."
+  stays as the line under it. /book's note after a booking keeps "The forest knows you're coming."
+- The gift band takes itself off the home page after Dec 24, so on Dec 26 no visitor sees this line; it is staged
+  so the band is right the next time its date is set.
+
+## Not in this hash, each under its own
+
+- The four package cards and the line under them (the ladder's hash and Cut B's hash, each moving once).
+- The banner's new title and its fit on a phone's first screen (the banner's hash, moving once).
 
 ## What does not change
 

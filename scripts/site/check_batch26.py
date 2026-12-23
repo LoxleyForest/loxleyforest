@@ -54,11 +54,13 @@ if os.path.exists(LOG):
     log = read(LOG)
     i = log.index("MICK'S ORDER OF 10:2")
     entry = log[i:log.index('\n## ', i)]
+    k = log.find("MICK'S RULINGS OF 10:41 AM, Dec 23")
+    rulings = log[k:log.index('\n## ', k)] if k >= 0 else ''
     for what, _f, old, new, _s in B.LINES:
         if old.startswith('Not a chatbot. ') and new == old[len('Not a chatbot. '):]:
             check('cut "Not a chatbot." on FAQ' in entry, what + ': his order is a cut, and the line is today\'s with only "Not a chatbot." gone')
         else:
-            check(('"%s"' % new) in entry, what + ': "%s" is in his order, letter for letter' % new)
+            check(('"' + new) in (entry + rulings), what + ': "%s" is his, letter for letter from its opening quote mark (his order, or his answers of 10:41 AM)' % new)
 else:
     print('  --   the Chief\'s log is not on this machine: the words are held by the hash alone')
 
@@ -72,14 +74,14 @@ with tempfile.TemporaryDirectory() as tmp:
         files = pages + ['llms.txt', 'sitemap.xml'] + [d + '/' + f for d in ('css', 'js') for f in sorted(os.listdir(os.path.join(ROOT, d))) if os.path.isfile(os.path.join(ROOT, d, f))]
         differ = [f for f in files if read(os.path.join(ROOT, f)) != read(os.path.join(out, f))]
         rated = sorted(f for f in pages if 'class="lf-rating"' in read(os.path.join(ROOT, f)) and 'class="lf-reviews__head"' in read(os.path.join(ROOT, f)))
-        want = sorted(set([l[1] for l in B.LINES] + rated)) + ['css/v2-pages.css']
+        want = sorted(set([l[1] for l in B.LINES if l[1] != '*'] + B.FORM_PAGES + rated)) + ['css/v2-pages.css']
         check(differ == want, 'exactly these served files differ: ' + ', '.join(want) + ('' if differ == want else ' | BUT: ' + ', '.join(differ)))
         for f in want[:-1]:
             a, c = read(os.path.join(ROOT, f)), read(os.path.join(out, f))
             back = c
             for o, n in zip(B.RATING_OLD, B.RATING_NEW):
                 back = back.replace(n, o)
-            mine = [l for l in B.LINES if l[1] == f]
+            mine = [l for l in B.LINES if l[1] == f or (l[1] == '*' and f in B.FORM_PAGES)]
             for what, _f, old, new, shell in mine:
                 for esc in (False, True):
                     o2, n2 = (B._esc(old), B._esc(new)) if esc else (old, new)
@@ -93,7 +95,12 @@ with tempfile.TemporaryDirectory() as tmp:
         check(css_c.startswith(css_a) and css_c[len(css_a):].strip().endswith(B.CSS.strip()), 'the stylesheet is main\'s with the rating row\'s two rules added at its end and nothing else')
         e = read(os.path.join(out, 'elopements.html'))
         check('The Crossing' in e and '$6,950' in e, '/elopements still names The Crossing, the $6,950 package: only the stay chapter on / and /experiences is renamed')
-        for cmd in (['python3', 'scripts/site/check_forms.py'], ['python3', 'scripts/site/check_elopements_schema.py'], ['python3', 'scripts/site/check_pseo.py'], ['python3', 'scripts/site/check_reviews.py']):
+        for f in B.FORM_PAGES:
+            c = read(os.path.join(out, f))
+            check(c.count('<option value="just-us">Just us</option>') == 1 and c.count('<option value="2-6">1 to 6 guests</option>') == 1 and '2 to 6 guests' not in c, f + ': the guest field reads "Just us", then "1 to 6 guests", and still sends just-us and 2-6')
+        bk = read(os.path.join(out, 'book.html'))
+        check("The forest knows you're coming. We'll be in touch soon." in bk.replace('&#x27;', "'"), '/book\'s note after a booking keeps its words')
+        for cmd in (['python3', 'scripts/site/check_give_a_stay.py'], ['python3', 'scripts/site/check_forms.py'], ['python3', 'scripts/site/check_elopements_schema.py'], ['python3', 'scripts/site/check_pseo.py'], ['python3', 'scripts/site/check_reviews.py']):
             r = run(*cmd, cwd=out, env=dict(os.environ, LF_PREVIEW_BATCH26='1'))
             check(r.returncode == 0, 'in the preview copy, %s: %s' % (os.path.basename(cmd[1]), (r.stdout.strip().split('\n') or [''])[-1][:80]))
 
