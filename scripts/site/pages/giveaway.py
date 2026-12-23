@@ -418,6 +418,10 @@ def form_html(open_now):
         </div>'''
 
 
+# The one dated line above the rules, STAGED (scripts/site/giveaway_note.py): outside WORDS, its own switch and hash.
+import giveaway_note as GN
+
+
 def page_giveaway():
     head, gtm = sys.modules['lfpage_gift'].head_for(WORDS['title'], drawn('desc') or WORDS['desc'], URL, noindex=True)
     open_now = ready()
@@ -445,7 +449,7 @@ def page_giveaway():
     </section>
 
     <section class="lf-sec lf-light lf-legal gw">
-      <div class="lf-legal__text">
+      <div class="lf-legal__text">{GN.html()}
       <h2>{e('prize_h')}</h2>
       <p>{e('prize_1')}</p>
       <p>{e('prize_2')}</p>
