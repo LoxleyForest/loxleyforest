@@ -94,11 +94,7 @@ def main():
     spec = importlib.util.spec_from_file_location('lfpage_elopements', os.path.join(HERE, 'pages', 'elopements.py'))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    # With the 2027 ladder on (scripts/site/ladder2027.py, approved by hash or in a preview) the page's offers are the
-    # ladder's cards; off, everything below reads exactly as it did before the ladder existed.
-    LAD = getattr(mod, 'L', None) if getattr(mod, 'L', None) is not None and mod.L.on() else None
-    built = mod.schema_as_built() if hasattr(mod, 'schema_as_built') else mod.schema_elopements()
-    check(data == built, 'the block equals what a build writes today (the page is not stale)' + (' [the 2027 ladder is ON]' if LAD else ''))
+    check(data == mod.schema_elopements(), 'the block equals schema_elopements() today (the page is not stale)')
 
     # The type and the words.
     check(data.get('@type') == 'Service' and kind == 'Service', 'the type is Service')
@@ -114,16 +110,12 @@ def main():
     visible = norm(re.sub(r'<[^>]+>', ' ', visible))
     cards = re.findall(r'<h3 class="lf-h3 lf-pkg__name"[^>]*>([^<]+)</h3>\s*<p class="lf-pkg__price">(\$[\d,]+) <span>([^<]*)</span>', page)
     offers = data.get('offers') or []
-    if LAD:
-        check(len(cards) == len(LAD.CARDS) == len(offers) and [c[0] for c in cards] == [c['name'] for c in LAD.CARDS] and [c[1] for c in cards] == [LAD.price(c['slug']) for c in LAD.CARDS],
-              f'the 2027 ladder: {len(cards)} cards and {len(offers)} offers, one each, the sheet\'s names and prices in the sheet\'s order')
-    else:
-        check(len(cards) == 4 and len(offers) == 5, f'four cards and five offers, Firelight twice ({len(cards)}, {len(offers)})')
+    check(len(cards) == 4 and len(offers) == 5, f'four cards and five offers, Firelight twice ({len(cards)}, {len(offers)})')
     # Each card's offers in the card's place: one each, but Firelight two (2026-12-04), the weekday price and the
     # Friday-or-Saturday price, named by the days.
     expected = []
     for name, price, tax in cards:
-        if name == mod.FIRELIGHT_NAME and not LAD:
+        if name == mod.FIRELIGHT_NAME:
             expected.append((name + ', ' + mod.FIRELIGHT_WEEKDAYS, mod.FIRELIGHT_PRICE, tax, name))
             expected.append((name + ', ' + getattr(mod, 'FIRELIGHT_WEEKEND_NAME', mod.FIRELIGHT_WEEKEND), mod.FIRELIGHT_WEEKEND_PRICE, tax, name))
         else:
@@ -152,16 +144,6 @@ def main():
     check(data.get('url') == B.SITE + '/elopements' and all(o.get('url') == B.SITE + '/elopements#packages' for o in offers), 'the urls are this page and its packages')
 
     by_name = {o['name']: o for o in offers}
-    if LAD:
-        fc = [c for c in LAD.CARDS if c.get('falls')][0]
-        fo = by_name.get(fc['name'], {})
-        check(fo.get('availabilityStarts') == LAD.P[fc['slug']]['season'][0] and fo.get('availabilityEnds') == LAD.P[fc['slug']]['season'][1] and LAD.FALLS_SEASON in visible,
-              f'{fc["name"]}: its season is the sheet\'s ({fo.get("availabilityStarts")} to {fo.get("availabilityEnds")}), and the card says "{LAD.FALLS_SEASON}"')
-        for n, o in by_name.items():
-            if n != fc['name']:
-                check(not any(k.startswith('availability') for k in o), f'{n}: no availability claim')
-        check(not any(k in text for k in ('"availability"', 'PreOrder', 'InStock', 'aggregateRating', 'review')), 'no stock, pre-order, rating or review claim')
-        return finish()
     falls = by_name.get(mod.WATERFALL_NAME, {})
     check(str(falls.get('availabilityStarts', '')).startswith('2027-10') and 'From October 2027' in visible,
           f'{mod.WATERFALL_NAME}: availabilityStarts {falls.get("availabilityStarts")} is the card\'s "From October 2027"')

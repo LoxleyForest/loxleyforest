@@ -165,15 +165,6 @@ def words_block():
     approved. '</' is escaped so nothing in it can close the tag."""
     data = dict(WORDS, ready=APPROVED_SHA256 is not None and words_sha256() == APPROVED_SHA256,
                 not_ready=NOT_READY)
-    el = sys.modules.get('lfpage_elopements')
-    if el is not None and el.L.on():
-        # The 2027 ladder, STAGED (W5): the note that The Falls opens in October 2027 is cut whole. The approved words
-        # and their hash above are untouched; this page only stops saying the one sentence.
-        data['yd_falls_note'] = ''
-    if el is not None and el.WW.on():
-        # The Writer's headline for /your-day (writer_words.py, its own switch and hash). The approved words and their
-        # hash above are untouched; the page is only given the new headline to print. It is /your-day's alone.
-        data['yd_h1'] = el.WW.headline()
     body = json.dumps(data, ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
     return f'<script type="application/json" id="lf-offer-words">{body}</script>'
 
@@ -203,17 +194,7 @@ PHOTOS = {
 PHOTOS['firelight'] = PHOTOS['the-vow']
 
 
-def _guard27():
-    """The public page's mark for the second form of the 2027 guard (ladder2027.GUARD_27 'day'), only with the ladder on."""
-    el = sys.modules.get('lfpage_elopements')
-    return ' data-guard27="day"' if el is not None and el.L.on() and el.L.GUARD_27 == 'day' else ''
-
-
 def photo_templates():
-    el = sys.modules.get('lfpage_elopements')
-    if el is not None and el.L.on():   # the 2027 ladder, STAGED (W5): each new rung borrows a live set of frames
-        for new, like in el.L.PHOTOS_LIKE.items():
-            PHOTOS.setdefault(new, PHOTOS[like])
     return '\n    '.join(
         f'<template data-eo-photos="{key}">' + ''.join(
             f'<figure class="eo-photo">{B.pic(name, alt, "(min-width: 900px) 640px, 100vw", cls="eo-photo__img")}</figure>'
@@ -356,8 +337,6 @@ def packages_block():
     # Firelight stays off the public page for now (the Writer, 2026-12-04): its opening is not this page's, and the page
     # must never show $2,500 for a Friday or Saturday (spec 23.1).
     rows = [{'key': el.slug(p[0]), 'name': p[0], 'price': p[1] + ' plus tax'} for p in el.ordered_packages() if p[0] != el.FIRELIGHT_NAME]
-    if el.L.on():   # the 2027 ladder, STAGED (W5): the rungs a couple can pick an arrival day for, from the sheet
-        rows = el.L.your_day_rows()
     body = json.dumps(rows, ensure_ascii=False).replace('</', '<\\/')
     return f'<script type="application/json" id="lf-yd-packages">{body}</script>'
 
@@ -439,7 +418,7 @@ def page_your_day():
 
     <!-- ========== THE PICKER AND THE DAY (js/offer.js, public mode): GET /v1/your-day/dates, then
          POST /v1/your-day. A read; nothing is held and nothing is charged. ========== -->
-    <section class="lf-sec lf-parch eo" id="eo" data-api="{B.API}" data-phone="{PHONE}" data-mode="public"{_guard27()} aria-live="polite">
+    <section class="lf-sec lf-parch eo" id="eo" data-api="{B.API}" data-phone="{PHONE}" data-mode="public" aria-live="polite">
       <div class="eo__in">
         <div class="yd-pick" data-yd-pick></div>
         <p class="eo-wait" role="status" data-eo-wait></p>
