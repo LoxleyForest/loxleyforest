@@ -23,7 +23,10 @@ const sh = (a) => spawnSync('git', a, { cwd: ROOT, encoding: 'utf8' }).stdout.tr
   const b = spawnSync('python3', ['scripts/site/build_v2.py'], { cwd: ROOT, encoding: 'utf8' });
   check(b.status === 0 && sh(['status', '--porcelain', '--', '*.html', 'css', 'js', 'llms.txt', 'private']) === '', 'the build runs and leaves every built file as committed');
   const diff = sh(['diff', '--name-only', 'main', '--', '*.html', 'css', 'js', 'llms.txt', 'sitemap.xml', 'images', 'private', 'netlify.toml']);
-  check(diff === 'css/v2-pages.css', 'against main, one built file differs: css/v2-pages.css (' + diff.replace(/\n/g, ', ') + '); no page, so no word');
+  // Once this branch is merged, the tree is main's own and nothing differs from it: that row has nothing to say and
+  // is skipped with a line; the layout rows below still hold the two fixes on the screen. (2026-12-22)
+  if (diff === '') console.log('  note this tree does not differ from main (the teardown is merged): the row "one built file differs" is skipped');
+  else check(diff === 'css/v2-pages.css', 'against main, one built file differs: css/v2-pages.css (' + diff.replace(/\n/g, ', ') + '); no page, so no word');
   const added = sh(['diff', 'main', '--', 'css/v2-pages.css']).split('\n').filter((l) => /^[+-](?![+-])/.test(l));
   check(added.every((l) => l[0] === '+') && added.filter((l) => /^\+\s*@media/.test(l)).every((l) => /max-width: 767px/.test(l)), 'the stylesheet only gains lines, each rule inside a phone-only block (max-width 767px): ' + added.filter((l) => /\{/.test(l) && !/@media/.test(l)).length + ' rules');
   const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split(/[?#]/)[0]); if (p === '/') p = '/index.html'; let f = path.join(ROOT, p); if (!path.extname(f) && fs.existsSync(f + '.html')) f += '.html';
