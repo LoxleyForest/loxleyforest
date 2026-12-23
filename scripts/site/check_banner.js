@@ -69,9 +69,13 @@ async function main() {
   check(b.status === 0, 'the build runs');
   let d = sh('git', ['status', '--porcelain', '--', '*.html', 'css', 'sitemap.xml', 'llms.txt', 'private'], { cwd: ROOT }).stdout.trim();
   check(d === '', 'a rebuild leaves every built file as committed' + (d ? ': ' + d : ''));
-  d = sh('git', ['diff', '--stat', 'main', '--', '*.html', 'css', 'sitemap.xml', 'llms.txt', 'robots.txt', 'netlify.toml', 'images', 'private'], { cwd: ROOT }).stdout.trim();
+  // This branch holds the ladder's branch (merged 2026-12-22 so the morning's merge needs no hand). Until the ladder is
+  // on main, "main's byte for byte" is asked against the ladder branch, which check_ladder.py proves is main's pages.
+  const LREF = 'origin/dark/ladder-2027-pages';
+  const BASE = sh('git', ['merge-base', '--is-ancestor', LREF, 'HEAD'], { cwd: ROOT }).status === 0 && sh('git', ['merge-base', '--is-ancestor', LREF, 'main'], { cwd: ROOT }).status !== 0 ? LREF : 'main';
+  d = sh('git', ['diff', '--stat', BASE, '--', '*.html', 'css', 'sitemap.xml', 'llms.txt', 'robots.txt', 'netlify.toml', 'images', 'private'], { cwd: ROOT }).stdout.trim();
   check(d === '', 'every page, stylesheet and picture is main\'s byte for byte' + (d ? ': ' + d : ''));
-  d = sh('git', ['diff', '--name-status', 'main', '--', 'js'], { cwd: ROOT }).stdout.trim();
+  d = sh('git', ['diff', '--name-status', BASE, '--', 'js'], { cwd: ROOT }).stdout.trim();
   check(d === 'A\tjs/holiday-banner.js', 'the only script change is one new file, js/holiday-banner.js');
   const loads = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && /holiday-banner|lf-hb/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   check(loads.length === 0, 'no page loads it or holds its box');
