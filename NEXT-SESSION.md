@@ -1,3 +1,10 @@
+# ADDED 4:39 PM ET, Wed Dec 23, 2026 by `date`: GO 2'S LAST LIMIT IS LIFTED. Both checkout hashes stand with nothing owed on this side: 8e206be5... (dark/checkout-hold 80fc8af) and c5e2b08c0381e49cf295a956075158fd1d8176c9996b70959d27a088ddbd3b9a (dark/checkout-paragraph ba73869). Which goes on Go 2 is Mick's.
+
+- Ran the Forge's seed at its published tip 933a858 (dark/reply-link) with `--twin offer`: made_offer_twin (a made 2027 offer, open, no hold, 32 days out). /v1/offer sent agreement_label and payment_paragraph_later, no payment paragraph. The page showed, top to bottom: Counsel's line; the whole agreement; "If you sign on or after December 25, 2026:" and its paragraph; then the step's heading "Hold your date", the hold line, the button. 24 states, 0 page errors. Picture: ~/work/loxleyforest-dark-checkout/tmp/review-dec23/go2-made-offer-twin-hold-step-phone.png. Told the Chief and the Forge; engine stopped by pid; the 4:55 PM reminder is deleted.
+- Flagged to the Chief for Counsel's eye: the later paragraph is below the agreement and above the button, with the step's own heading and hold line between it and the button.
+- The seed's engine rate-limits /v1/offer after about 24 reads from one address ("Too many tries at once"): restart the seed for more.
+- The 3:40 PM block below is done; ignore its "to run".
+
 # ADDED 3:40 PM ET, Wed Dec 23, 2026 by `date`: THE FORGE'S SEED NOW HAS THE MADE OFFER 31/32 DAYS OUT (for Go 2's last limit). A reminder is set for 4:55 PM to run it.
 
 - loxley-rescue dark/reply-link, local 933a858; on origin when its suite is green, about 4:45 PM (the Forge will say). It sits on c996659.
