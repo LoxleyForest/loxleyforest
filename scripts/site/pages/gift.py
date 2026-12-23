@@ -319,10 +319,6 @@ MANAGE_KEYS = ('manage_opening', 'manage_goes', 'manage_went', 'manage_note_h', 
                'need_their_email', 'need_day', 'need_future', 'questions', 'when_christmas', 'when_valentine', 'when_at')
 THANKS_KEYS = ('thanks_lead', 'thanks_me', 'thanks_me_inbox', 'thanks_them', 'thanks_you_at', 'thanks_printed',
                'when_christmas', 'when_valentine', 'when_at')
-# The six lines without the champagne words, STAGED (scripts/site/gift_lines.py, branch dark/gift-lines): off, nothing
-# runs; on (LF_PREVIEW_GIFT=1 or Mick's hash), Counsel's six lines stand in the two tables above.
-import gift_lines as GL
-GL.apply({'CARD': CARD, 'WORDS': WORDS})
 BOOK_KEYS = tuple(k for k in WORDS if k.startswith('book_'))
 STAY_KEYS = ('book_name', 'stay_gift_includes', 'stay_gift_move', 'stay_booked_now')
 
