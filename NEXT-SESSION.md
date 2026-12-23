@@ -1,3 +1,11 @@
+# ADDED 9:15 AM ET, Wed Dec 23, 2026 by `date`: COUNSEL HAS SETTLED THE MADE OFFER'S HOLD STEP, SO b7592958 IS NOT FINAL. 8e206be5 (dark/checkout-hold a47422e) IS UNTOUCHED AND FINAL.
+
+Source: chief docs/briefs/2026-12-22-counsel-invitation-pair.md, section "The made offer's Hold step, settled" (relayed by the Chief). To build on dark/checkout-paragraph, ONLY AFTER the Forge names the keys and stages the block (wait for its tip and block hash; copy the words by script from its marked block, never from the memo):
+- MADE OFFER, Hold step: the whole agreement as now. ABOVE it one new line, in its own block: "Here is our agreement, as it reads today. Yours will read as of the day you sign." BELOW it and above the Hold button, when the engine sends it: "If you sign on or after {{date}}:" and the inside-thirty paragraph. NO label-plus-paragraph piece on that step (so PAY_PART_ON_OFFER's present behaviour goes).
+- INVITATION: unchanged: the label, the paragraph and the twin exactly as built.
+- Print the new line only when it equals the Forge's staged block letter for letter; show nothing while its key is absent. The twin's heading rule stays (the staged heading with a date where {{date}} stands).
+- Then: new hash, hash page whole to the Chief, and the made-offer states run against that tip. This supersedes the Forge's 9:14 AM answer below (it was going to send payment_paragraph on /v1/offer). No hurry against tonight; the editorial room's list comes first if it lands.
+
 # ADDED 9:14 AM ET, Wed Dec 23, 2026 by `date`: THE GO 2 WORK, DARK (the Chief's word, about 9:02 AM). Nothing merged; no site file on main changed.
 
 - dark/checkout-hold a47422e: this morning's main merged in. Hash FINAL and unmoved, 8e206be59ea518652e2e1b8b8f2e2f149f70845f1ba14a8f54a5775aa9289659 (sent to the Chief). check_hold 143, check_offer 189, check_go 0 failed.
