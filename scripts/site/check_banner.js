@@ -156,7 +156,9 @@ async function main() {
         check(!s.hidden && s.shown && s.h === WORDS.headline && s.label === WORDS.dates_label, 'the engine up: the banner shows, "' + WORDS.headline + '"');
         check(s.days.join('|') === MANY_LABELS.concat(['+ 2']).join('|'), 'the engine\'s own February and March days, in order, six written out and "+ 2" counted from its answer; January, April, a past day and a repeat left out (' + s.days.join(', ') + ')');
         check(s.go && s.go[0] === WORDS.button && s.go[1] === href, 'the live button, "' + WORDS.button + '", to the elopement form (' + (s.go || [])[1] + ')');
-        check(!s.sideways && rec.reads.join() === 'the-vow' && rec.paths.join() === '/v1/your-day/dates', 'nothing runs off the side of the screen; one read of the engine, GET /v1/your-day/dates for the-vow');
+        // The one read is the read the built page names: today's, or, on a tree where the 2027 ladder is already on, the ladder's.
+        const named = JSON.parse(/<script type="application\/json" id="lf-hb-words">([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(copy, 'index.html'), 'utf8'))[1]).path;
+        check(!s.sideways && rec.reads.join() === 'the-vow' && rec.paths.join() === named && (named === '/v1/your-day/dates' || named === '/v1/ladder/dates'), 'nothing runs off the side of the screen; one read of the engine, GET ' + named + ' for the-vow');
         if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.evaluate(() => { document.getElementById('lf-hb').scrollIntoView({ block: 'center' }); document.querySelectorAll('.lf-rise').forEach((n) => { n.style.opacity = 1; n.style.transform = 'none'; }); }); await page.waitForTimeout(500); await page.screenshot({ path: path.join(SHOTS, 'banner' + (url === '/' ? '-home' : '-elopements') + (desk ? '-desk' : '-phone') + '.png') }); }
         await ctx.close();
       }
