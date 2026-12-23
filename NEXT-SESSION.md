@@ -1,3 +1,27 @@
+# GO 1 IS LIVE. STATE AT 8:53 AM ET, Wed Dec 23, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is bcf2177. Five pushes this morning, each on Mick's own yes, each read on the live site after its push; a line went to the Chief after each.** Started on the Chief's word that his three booking-server lines were done (7:54 AM by his phone).
+1. 58bc385, 8:00 AM: the 2027 ladder pages, the /elopements cuts, the Writer's words ("Yes by hash 81671818 / 13b68e83 / 700c1b86").
+2. a989640, 8:05 AM: the pictures, A B B 2 ("Yes by hash b42239ee").
+3. 9c087fb, 8:26 AM: the holiday banner, weekends only ("Yes by hash e9d7306d").
+4. 908566a, 8:45 AM: the giveaway page's dated line ("Yes by hash f0a7cc78").
+5. bcf2177, 8:50 AM: the two phone layout fixes (the teardown). NO HASH: it has no words. I HELD it until his own line came: "Step 4 (two phone layout fixes): Yes. Push both phone layout fixes right after the giveaway note." (8:37 AM, chief docs/log.md at chief 3bcda78). The lesson stands: a change a visitor meets needs his own line even when it has no words.
+His typed hash lines: chief docs/log.md at chief f516454, "MICK'S HASHES FOR GO 1". Each hash was compared BY SCRIPT to the module's own before it was set; all six the same character for character.
+
+**SIX SWITCHES ARE ON IN MAIN (APPROVED_SHA256 set): ladder2027, elopements_air, writer_words, pictures22, holiday_banner, giveaway_note. THE PROOF OF THIS TREE IS `python3 scripts/site/check_go.py` (0 failed, 6 on).** The dark checks of those switches print one line and step aside. Counts on the final tree: check_offer 189, check_fallback 97, check_checkout 124, check_ladder_days 17, check_pseo 0 problems, data check 0 failed, forms 13, check_gift 307, check_talk 169 (run it ALONE), check_teardown 10 or 11.
+
+**OFF AND NOT TO BE TURNED ON WITHOUT THE NAMED CONDITION:**
+- gift_lines.py (the six /gift lines without the champagne words): his yes by d3615be0 is BANKED. It stays None until the Forge's printed card and gift letters move THE SAME DAY. Live /gift still says champagne in 4 places; that is expected.
+- The checkout (dark/checkout-hold f20fb25, hash 8e206be5...): Go 2. He skipped it on purpose; it waits on his own test-mode look. That branch has NOT had this morning's main merged in.
+- dark/checkout-paragraph 3f0511c: Go 2, hash not final. The Forge's sixth piece is on origin since 7:56 AM (loxley-rescue dark/checkout-2027 8db6e99): payment_paragraph, payment_paragraph_label, payment_paragraph_later; price_only for The Falls; day_page_words on the Invitation; words.hold_line only when hold.mode is "hold"; a seed state invitation_twin. NEXT WORK FOR GO 2: merge main into both checkout branches, sync Counsel's blocks from 8db6e99, run the states against the seed engine, send the hashes.
+
+**WHAT IS TRUE LIVE THAT A NEW SESSION SHOULD KNOW:**
+- The engine is still on TODAY'S ladder until Go 2. So no page links to /your-day (checked before and after; the Forge's one condition), and /your-day is a closed door.
+- The banner asks the 2027 dates read first, gets 404 (one line in the browser's log, unseen), and falls back to today's read. At 8:27 AM it drew: Fri Feb 5, Sat Feb 6, Fri Feb 12, Sat Feb 13, Fri Feb 19, Sat Feb 20, + 8.
+- Phone fold, measured live at 390 by 844: /elopements' Inquire button at 653 to 705 px (was 882); /book's booking section at 639 px (was 858), the month grid at 708.
+- /proposals is live, noindex, linked from nowhere, until he says otherwise (pages/proposals.py INDEX_IT).
+- The editorial room's material from the live site: ~/work/loxleyforest-dark-checkout/tmp/review-dec23/live-go1-* (six full-page pictures, two first-screen pictures, and the /elopements text). In the home page's phone picture two chapter-strip frames are not drawn (lazy until swiped); told to the Chief.
+
 # ADDED 10:57 PM ET, Tue Dec 22, 2026 by `date`: MICK'S YES BY HASH FOR GO 1 IS IN (relayed by the Chief; his typed lines are in chief docs/log.md at chief f516454, entry "MICK'S HASHES FOR GO 1"; copy the hashes from there BY SCRIPT, never by hand).
 
 - His lines: "Yes by hash 81671818, the ladder pages." "Yes by hash 13b68e83, the cuts." "Yes by hash 700c1b86, the Writer's words." "Yes by hash e9d7306d, the banner." "Yes by hash b42239ee, the pictures: Fire Circle card A, the set B, Rope Bridge card B, the couple frame 2." "Yes by hash f0a7cc78, the giveaway note." Banked, STAYS OFF AND UNMERGED until the Forge's printed card and gift letters move the same day: "Yes by hash d3615be0, the gift lines." Not given: 8e206be5, the checkout screens (Go 2).
