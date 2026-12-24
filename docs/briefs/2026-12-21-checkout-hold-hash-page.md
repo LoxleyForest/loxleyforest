@@ -1,8 +1,8 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `c5e2b08c0381e49cf295a956075158fd1d8176c9996b70959d27a088ddbd3b9a`.**
+Branch dark/checkout-hold. Nothing here is live. **The hash: `6f338c6fab699cdc0f0bd6eb153436429a5e19d171bf81be1ebef111b6dcaddf`.**
 
-**THE HOLD LINE IS YOUR PICK, AND THE HASH YOU TYPE MAKES IT.** This page is the checkout with the STANDING hold line (section 1). The same checkout with Counsel's alternative is hash `9c3d34feb0d3ea3dfd6ba2f534903d5bf05343ac40a027ae6dd951cec3f8226a`, on its own page (2026-12-24-checkout-hold-alt-line-hash-page.md). The two differ in one sentence and nothing else:
+**THE HOLD LINE IS YOUR PICK, AND THE HASH YOU TYPE MAKES IT.** This page is the checkout with the STANDING hold line (section 1). The same checkout with Counsel's alternative is hash `3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1`, on its own page (2026-12-24-checkout-hold-alt-line-hash-page.md). The two differ in one sentence and nothing else:
 
 Standing: We hold $750 on your card to keep your dates for 48 hours. Nothing is charged until you sign and pay your retainer, and the $750 goes toward it. Otherwise, at 48 hours, we release the hold and the dates.
 
@@ -96,6 +96,28 @@ Here is our agreement, as it reads today. Yours will read as of the day you sign
 
 and below the agreement, directly above the Hold button, only when the engine sends it, the same heading with the engine's date and the paragraph as it would read from that day. No label-and-paragraph piece on that step. The line is printed only when the engine sends it and it is this one, letter for letter; otherwise nothing stands above the agreement.
 
+## 2r. The refund words inside thirty days: two sets, and they FOLLOW THE BOOKING SERVER, they are not a pick here
+
+Counsel has written new words for a couple who arrive within thirty days (the Forge's four blocks, Dec 24). Until all four are approved on the booking server, it serves the standing words; the moment they are approved it serves the new ones, in the agreement, the payment paragraph, the day line and the pay screen's line alike. This page prints whichever the booking server sends, and only when it is one of the lines below, letter for letter. So both sets are under this one hash and are shown here for your reading; approving this hash does not choose between them, and nothing has to be done on the website the day the four are approved.
+
+The pay screen's line, a couple inside thirty days. Standing:
+
+Your $750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged today. 30% of the package price before taxes and fees is your non-refundable retainer.
+
+New (after the four are approved):
+
+Your $750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged today. Because you arrive within thirty days, nothing you pay is refundable if you cancel.
+
+The money line on /your-day and the Invitation, a day inside thirty days. Standing:
+
+A $750 hold on your card keeps your dates for 48 hours. When you sign, the $750 goes toward your total and the rest, with all taxes and fees, is paid then; 30% of the package price before taxes and fees is your non-refundable retainer.
+
+New (after the four are approved):
+
+A $750 hold on your card keeps your dates for 48 hours. When you sign, the $750 goes toward your total and the rest, with all taxes and fees, is paid then. Because you arrive within thirty days, nothing you pay is refundable if you cancel.
+
+The booking server sends the pay screen's line itself (its retainer_screen_words) once that line's block is approved; while it sends none, the page prints the standing line as it does today. If it ever sends a line that is none of these, the page prints no line there: the amounts and the button stand, and nothing unapproved shows.
+
 ## 3. The text box, Version A: one box, empty when the page opens, never required
 
 [ ] Text me about my inquiry and booking.
@@ -148,4 +170,4 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 18. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
 19. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: c5e2b08c0381e49cf295a956075158fd1d8176c9996b70959d27a088ddbd3b9a
+The hash, again: 6f338c6fab699cdc0f0bd6eb153436429a5e19d171bf81be1ebef111b6dcaddf

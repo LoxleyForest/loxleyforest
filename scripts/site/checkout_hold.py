@@ -73,7 +73,7 @@ SEAT_WORDS = {
 }
 
 WORDS = {k: C[k] for k in ('hold_screen', 'retainer_screen', 'retainer_screen_inside_30', 'line_payment_unanswered', 'line_card_declined',
-                         'line_rest_page_open', 'opening_hold', 'opening_was', 'day_page', 'day_page_inside_30', 'payment_label', 'payment_later_heading', 'agreement_label', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
+                         'line_rest_page_open', 'opening_hold', 'opening_was', 'day_page', 'day_page_inside_30', 'retainer_screen_inside_30_parity', 'day_page_inside_30_parity', 'payment_label', 'payment_later_heading', 'agreement_label', 'retainer_label', 'sms_a_box', 'sms_a_disclosure', 'privacy', 'terms')}
 WORDS.update(SEAT_WORDS)
 if SMS_B:
     WORDS.update(sms_b_box=C['sms_b_box'], sms_b_disclosure=C['sms_b_disclosure'])
@@ -252,6 +252,17 @@ def hash_page(pick=None):
          w['agreement_label'], '',
          'and below the agreement, directly above the Hold button, only when the engine sends it, the same heading with the engine\'s date and the paragraph as it would read from that day. '
          'No label-and-paragraph piece on that step. The line is printed only when the engine sends it and it is this one, letter for letter; otherwise nothing stands above the agreement.', '',
+         '## 2r. The refund words inside thirty days: two sets, and they FOLLOW THE BOOKING SERVER, they are not a pick here', '',
+         'Counsel has written new words for a couple who arrive within thirty days (the Forge\'s four blocks, Dec 24). Until all four are approved on the booking server, it serves the standing words; '
+         'the moment they are approved it serves the new ones, in the agreement, the payment paragraph, the day line and the pay screen\'s line alike. '
+         'This page prints whichever the booking server sends, and only when it is one of the lines below, letter for letter. So both sets are under this one hash and are shown here for your reading; '
+         'approving this hash does not choose between them, and nothing has to be done on the website the day the four are approved.', '',
+         'The pay screen\'s line, a couple inside thirty days. Standing:', '', ' '.join(w['retainer_screen_inside_30']), '',
+         'New (after the four are approved):', '', ' '.join(w['retainer_screen_inside_30_parity']), '',
+         'The money line on /your-day and the Invitation, a day inside thirty days. Standing:', '', w['day_page_inside_30'], '',
+         'New (after the four are approved):', '', w['day_page_inside_30_parity'], '',
+         'The booking server sends the pay screen\'s line itself (its retainer_screen_words) once that line\'s block is approved; while it sends none, the page prints the standing line as it does today. '
+         'If it ever sends a line that is none of these, the page prints no line there: the amounts and the button stand, and nothing unapproved shows.', '',
          '## 3. The text box, Version A: one box, empty when the page opens, never required', '',
          f'[ ] {w["sms_a_box"]}', '', w['sms_a_disclosure'] + '   ("Privacy" and "Terms" are links)', '',
          f'If ticked and the engine has no number for them, a field opens: "{w["sms_phone_label"]}"   ← THE SEAT\'S LABEL, his to confirm', '',
@@ -313,6 +324,13 @@ def sync(ref):
         c['payment_later_heading'] = a['payment-if-signed-after']
     if 'agreement-as-of-today' in a:    # Counsel's line over the WHOLE agreement on a made offer's Hold step (2026-12-23)
         c['agreement_label'] = a['agreement-as-of-today']
+    # Counsel's inside-thirty REFUND words (the Forge's dark/refund-words, 2026-12-24), staged BESIDE the standing ones.
+    # Both sets are under the one hash; the page prints whichever the engine's own answer carries, on a letter-for-letter
+    # match, so it follows the engine's approval of its four blocks with no step here.
+    if 'retainer-screen-inside-30-parity' in a:
+        c['retainer_screen_inside_30_parity'] = sentences(a['retainer-screen-inside-30-parity'])
+    if 'day-page-inside-30-parity' in a:
+        c['day_page_inside_30_parity'] = a['day-page-inside-30-parity']
     for code in ('payment_unanswered', 'card_declined', 'rest_page_open'):
         c['line_' + code] = l[code]
     open(COUNSEL_PATH, 'w', encoding='utf-8').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')

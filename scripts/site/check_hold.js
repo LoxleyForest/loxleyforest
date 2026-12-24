@@ -121,7 +121,7 @@ async function main() {
   const RESCUE = path.join(ROOT, '..', 'loxley-rescue'), AG = 'canon/agreements/PROPOSED-elopement-hosting-2027-payment.md';
   // (No fetch here: nothing is run in the Forge's checkout but `git show` of the refs as they stand; its ask of 2026-12-23.)
   let forge = null, ref = null;
-  for (const r of ['origin/dark/hold-alt', 'origin/dark/checkout-2027', 'origin/dark/ladder-2027', 'dark/ladder-2027']) {
+  for (const r of ['origin/dark/refund-words', 'origin/dark/hold-alt', 'origin/dark/checkout-2027', 'origin/dark/ladder-2027', 'dark/ladder-2027']) {
     const g = sh('git', ['-C', RESCUE, 'show', r + ':' + AG]);
     if (g.status === 0) { forge = g.stdout; ref = r; break; }
   }
@@ -133,7 +133,7 @@ async function main() {
     else if (theirs === C.agreement_paragraph_previous) check(false, 'THE FORGE\'S RESTAGE IS NOT ON ' + ref + ' YET (at ' + at + '): its payment paragraph is still the one staged on Dec 21. Do not commit or call a hash final until it is pushed.');
     else check(false, 'the Forge\'s staged payment paragraph (' + ref + ' at ' + at + ') is neither Counsel\'s card-sentence draft nor the one before it: settle it with the Chief before either side moves');
     // The Forge's restage of 2026-12-21 gives the two screens their own marked blocks (hold-screen, retainer-screen).
-    for (const [name, mine] of [['hold-screen', C.hold_screen.join(' ')]].concat(C.hold_screen_alt ? [['hold-screen-alt', C.hold_screen_alt.join(' ')]] : []).concat([ ['retainer-screen', C.retainer_screen.join(' ')], ['retainer-screen-inside-30', C.retainer_screen_inside_30.join(' ')], ['day-page', C.day_page], ['day-page-inside-30', C.day_page_inside_30]])) {
+    for (const [name, mine] of [['hold-screen', C.hold_screen.join(' ')]].concat(C.hold_screen_alt ? [['hold-screen-alt', C.hold_screen_alt.join(' ')]] : []).concat([ ['retainer-screen', C.retainer_screen.join(' ')], ['retainer-screen-inside-30', C.retainer_screen_inside_30.join(' ')], ['day-page', C.day_page], ['day-page-inside-30', C.day_page_inside_30], ['retainer-screen-inside-30-parity', C.retainer_screen_inside_30_parity.join(' ')], ['day-page-inside-30-parity', C.day_page_inside_30_parity]])) {
       const b = new RegExp('<!-- ' + name + ':begin -->\\n([\\s\\S]*?)\\n<!-- ' + name + ':end -->').exec(forge);
       if (b) check(b[1].trim() === mine, 'and its ' + name + ' block equals the pair printed here to the letter');
       else note('the Forge\'s staged agreement (' + ref + ' at ' + at + ') has no ' + name + ' block yet; the screen\'s pair is compared with it the day it has');
@@ -351,6 +351,24 @@ async function main() {
     await ctx.close();
   }
 
+  console.log('ON: THE REFUND WORDS FOLLOW THE ENGINE (its retainer_screen_words and day_page_words; both sets staged under the one hash)');
+  {
+    const whole = { modes: ['full'], retainer_cents: 148500, balance_cents: 0, balance_due: null };
+    const line = async (over) => { const s = await open(on, { offer: offer(Object.assign({ staged_terms: TERMS, due_today_cents: 500200 }, whole, over)) }, OFFER);
+      const r = { line: await T(s.page, 'label[for="eo-way-full"] .eo-way__line'), pay: !!(await s.page.$('#eo-paybtn')), label: await T(s.page, 'label[for="eo-way-full"] .eo-way__label'), all: await bodyText(s.page) }; await s.ctx.close(); return r; };
+    const STD = merged(C.retainer_screen_inside_30), PAR = merged(C.retainer_screen_inside_30_parity);
+    check(C.retainer_screen_inside_30_parity.length === 2 && C.retainer_screen_inside_30_parity[0] === C.retainer_screen_inside_30[0] && C.retainer_screen_inside_30_parity[1] !== C.retainer_screen_inside_30[1], 'the two inside-thirty pay lines share their first sentence and differ in the second: "' + C.retainer_screen_inside_30_parity[1] + '"');
+    let r = await line({});
+    check(r.line === STD && r.pay, 'the engine sends no retainer_screen_words (as shipped): the standing inside-thirty line, exactly as before');
+    r = await line({ retainer_screen_words: C.retainer_screen_inside_30.join(' ') });
+    check(r.line === STD && r.pay, 'the engine sends the standing inside-thirty block: that line, word for word');
+    r = await line({ retainer_screen_words: C.retainer_screen_inside_30_parity.join(' ') });
+    check(r.line === PAR && r.all.indexOf(C.retainer_screen_inside_30[1]) < 0 && r.pay && r.label === 'All of it today', 'the engine sends Counsel\'s inside-thirty refund block (its four approved): THE PAGE FOLLOWS WITH NO STEP HERE: "' + (r.line || '').slice(-84) + '"');
+    r = await line({ retainer_screen_words: 'A line nobody approved: all of it back if you cancel.' });
+    check((r.line || '') === '' && r.all.indexOf('nobody approved') < 0 && r.all.indexOf(C.retainer_screen_inside_30[1]) < 0 && r.pay, 'the engine sends a line that is none of the staged three: no line is printed there; the way to pay and the pay button stand');
+    r = await line({ retainer_screen_words: C.retainer_screen.join(' ') });
+    check(r.line === merged(C.retainer_screen) && r.pay, 'never a mix: whichever staged block the engine names is the one printed, here the retainer screen\'s own');
+  }
   console.log('ON: inside thirty days (staged terms on, the engine offers no retainer)');
   {
     // The engine's shape for such a day: the whole due at signing, no balance; its own figure for today when a hold was paid.
@@ -692,6 +710,8 @@ async function main() {
     check(r.subs.indexOf(C.day_page) >= 0 && r.all.indexOf(C.retainer_screen[0]) < 0 && !/Half, /.test(r.all) && r.ask, 'a day more than thirty days out: the money line is Counsel\'s day-page sentence, word for word: "' + C.day_page.slice(0, 62) + '..."; the retainer screen\'s pair is not on /your-day');
     r = await yd(day({ day_page_words: C.day_page_inside_30, modes: ['full'], balance_cents: 0, balance_due: null, due_today_cents: 500200 }));
     check(r.subs.indexOf(C.day_page_inside_30) >= 0 && r.all.indexOf(C.retainer_screen_inside_30[0]) < 0, 'a day inside thirty days: Counsel\'s inside-thirty sentence, word for word: "' + C.day_page_inside_30.slice(0, 62) + '..."');
+    r = await yd(day({ day_page_words: C.day_page_inside_30_parity, modes: ['full'], balance_cents: 0, balance_due: null, due_today_cents: 500200 }));
+    check(r.subs.indexOf(C.day_page_inside_30_parity) >= 0 && r.subs.indexOf(C.day_page_inside_30) < 0, 'a day inside thirty days once the engine sends Counsel\'s refund words: that sentence, word for word: "...' + C.day_page_inside_30_parity.slice(-86) + '"');
     r = await yd(day({ day_page_words: 'A sentence nobody approved: half now, half later.' }));
     check(!/nobody approved|Half|retainer/i.test(r.subs.join(' ')) && r.all.indexOf('nobody approved') < 0 && r.ask && /\$5,752/.test(r.all), 'the engine sends a sentence that is NOT one of the two approved here: it is not printed; the page shows the day, the price and the Ask button with no money line');
     r = await yd(day());
