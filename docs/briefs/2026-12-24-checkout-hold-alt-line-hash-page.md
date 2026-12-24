@@ -1,8 +1,8 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `2806f8886981b7111c2a17d14acc095c0636d8cda59b687893fad1c1228c3ba2`.**
+Branch dark/checkout-hold. Nothing here is live. **The hash: `3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1`.**
 
-**THE HOLD LINE IS YOUR PICK, AND THE HASH YOU TYPE MAKES IT.** This page is the checkout with COUNSEL'S ALTERNATIVE hold line (section 1). The same checkout with the standing line is hash `0db0247ced971595e00d3b7ad979a9086079b353060b69cc252fb0748173e8aa`, on its own page (2026-12-21-checkout-hold-hash-page.md). The two differ in one sentence and nothing else:
+**THE HOLD LINE IS YOUR PICK, AND THE HASH YOU TYPE MAKES IT.** This page is the checkout with COUNSEL'S ALTERNATIVE hold line (section 1). The same checkout with the standing line is hash `6f338c6fab699cdc0f0bd6eb153436429a5e19d171bf81be1ebef111b6dcaddf`, on its own page (2026-12-21-checkout-hold-hash-page.md). The two differ in one sentence and nothing else:
 
 Standing: We hold $750 on your card to keep your dates for 48 hours. Nothing is charged until you sign and pay your retainer, and the $750 goes toward it. Otherwise, at 48 hours, we release the hold and the dates.
 
@@ -76,6 +76,26 @@ A $750 hold on your card keeps your dates for 48 hours. When you sign, the $750 
 
 The engine picks which and sends it with the day (its answer's day_page_words); the page prints it only when it is one of these two, letter for letter, and prints no money line at all when it is not. On an Ask Invitation it stands above the ask line and its button; on a Hold Invitation it is the money line, and the hold-screen sentences (section 1) stay at the button. The engine sends it on /your-day now and on the Invitation from its next tip; until then a 2027 Invitation shows its price and its button and no money line.
 
+## 2g. The payment part of the agreement, directly above the Hold button (Counsel, Dec 22; for the second go)
+
+On a Hold Invitation and on a made offer's Hold step, read-only. First Counsel's line:
+
+Here is the payment part of our agreement, as it reads today. Yours will read as of the day you sign.
+
+then the agreement's own payment paragraph, as the engine fills it from that day's money (the engine's text, like the agreement itself; the page prints it as sent). The page shows the paragraph only when the engine sends it WITH this line, and the line is this one letter for letter; otherwise nothing of it shows.
+
+When a couple would not pay the whole today but would if they signed a day or two into the 48-hour hold, the engine sends a second piece and it shows directly under the first, under Counsel's heading with the engine's date in it:
+
+If you sign on or after {{date}}:
+
+then the paragraph as it would read from that day. The heading is printed only when it is this one, letter for letter, with a date where {{date}} stands.
+
+ON A MADE OFFER'S HOLD STEP it is different (Counsel, Dec 23: the whole agreement already stands there, so the payment paragraph is not shown a second time). Above the whole agreement, one line:
+
+Here is our agreement, as it reads today. Yours will read as of the day you sign.
+
+and below the agreement, directly above the Hold button, only when the engine sends it, the same heading with the engine's date and the paragraph as it would read from that day. No label-and-paragraph piece on that step. The line is printed only when the engine sends it and it is this one, letter for letter; otherwise nothing stands above the agreement.
+
 ## 2r. The refund words inside thirty days: two sets, and they FOLLOW THE BOOKING SERVER, they are not a pick here
 
 Counsel has written new words for a couple who arrive within thirty days (the Forge's four blocks, Dec 24). Until all four are approved on the booking server, it serves the standing words; the moment they are approved it serves the new ones, in the agreement, the payment paragraph, the day line and the pay screen's line alike. This page prints whichever the booking server sends, and only when it is one of the lines below, letter for letter. So both sets are under this one hash and are shown here for your reading; approving this hash does not choose between them, and nothing has to be done on the website the day the four are approved.
@@ -146,8 +166,8 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 14. The live privacy page says "We will never sell, rent, or share your personal information with third parties. Period." Counsel's paragraph sits beside it and does not change it.
 15. The Invitation's and /your-day's money line ("Half, {{retainer}}, holds the date once Mick sends your agreement and you sign...") is replaced, when the staged terms are on, by Counsel's own sentence for a couple who has held nothing (section 2f), as the engine sends it for the day asked. On the made offer the live "Half today" label and its line are replaced by "Retainer deposit (non-refundable)" and the retainer pair.
 16. THE FALLS AND THE QUESTION show their PRICE ONLY on /your-day and on an Invitation (Counsel's ruling of Dec 22, while the engine cannot fill an agreement for them): the price rows and the button, no money line, no retainer figure.
-17. STILL OWED, before the second go: the agreement's payment paragraph, read-only, above the Hold button on a Hold Invitation (the engine's sixth tip brings it). Not built; nothing of it shows.
+17. THE PAYMENT PART OF THE AGREEMENT above the Hold button is built (section 2g), for the second go: on a Hold Invitation and on a made offer's Hold step, with the second piece ("If you sign on or after ...") when the engine sends it. On the made offer's Hold step the paragraph then reads twice (the whole agreement is above it); one value in the script (PAY_PART_ON_OFFER) drops it there without touching the Invitation.
 18. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
 19. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: 0db0247ced971595e00d3b7ad979a9086079b353060b69cc252fb0748173e8aa
+The hash, again: 6f338c6fab699cdc0f0bd6eb153436429a5e19d171bf81be1ebef111b6dcaddf
