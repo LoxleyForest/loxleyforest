@@ -35,6 +35,7 @@ import os
 import re
 
 import build_v2 as B
+import checkout_hold as H   # the hold, the 30% and the text box, STAGED; off, nothing below runs (dark/checkout-hold)
 import pictures22 as PX   # the quick picture swaps of Dec 22, staged and off (branch dark/pictures)
 
 ACORN = B.ACORN
@@ -394,7 +395,7 @@ def ladder_card(c):
         # inquiry now, so it ends in the cards' own link and no longer in the list banner.
         photo = B.pic(c['img'], c['alt'], '(min-width: 900px) 33vw, 100vw', cls='lf-pkg__img')
         return f'''          <article class="lf-pkg lf-pkg--soon lf-rise" aria-labelledby="pk-water">
-            <div class="lf-pkg__photo">{photo}{('<span class="lf-pkg__tag">' + L.fill(c['tag'][0], sl) + '</span>') if c.get('tag') else ''}</div>
+            <div class="lf-pkg__photo">{photo}<span class="lf-pkg__tag">{L.fill(c['tag'][0], sl)}</span></div>
             <div class="lf-pkg__shade">
             {inner}{go}
             </div>
@@ -555,7 +556,7 @@ def page_elopements():
               <label for="el-phone">Phone</label>
               <input type="tel" id="el-phone" name="phone" autocomplete="tel">
             </div>
-
+{(chr(10) + '            ' + H.form_row('el') + chr(10)) if H.on() else ''}
             <div class="lf-form__row">
               <label for="el-date">Preferred date or month</label>
               <input type="text" id="el-date" name="preferred_date" placeholder="e.g. May 2027 or 5/12/2027">

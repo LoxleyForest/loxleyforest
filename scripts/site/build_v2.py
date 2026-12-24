@@ -1078,8 +1078,6 @@ def render(page):
     import cut_b
     import cut_c
     body = cut_c.apply(name, cut_b.apply(name, body))
-    import batch26      # the Dec 26 batch's plain lines, STAGED (scripts/site/batch26.py): off, the body comes back untouched
-    body = batch26.apply(name, body)
     import holiday_banner
     body, banner_script = holiday_banner.insert(name, body)
     if name in KEYS_PAGES:
@@ -1149,8 +1147,6 @@ if __name__ == '__main__':
     for m in mods:
         if getattr(m, 'CSS', '').strip():
             css += f'\n/* ---- {m.__name__[7:]} ---- */\n' + m.CSS.strip() + '\n'
-    import batch26
-    css += batch26.css() and ('\n/* ---- batch26 ---- */\n' + batch26.css())
     open(os.path.join(ROOT, 'css', 'v2-pages.css'), 'w').write(css)
     for p in [page_index, page_treehouses] + [fn for m in mods for fn in m.PAGES]:
         build(p)

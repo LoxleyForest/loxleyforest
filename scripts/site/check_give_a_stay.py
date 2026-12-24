@@ -34,13 +34,6 @@ def check(ok, what):
 
 import build_v2 as B  # noqa: E402
 
-# The band's line: the constant, or the Dec 26 batch's line when that switch is on (scripts/site/batch26.py).
-try:
-    import batch26 as _B26
-    BAND_LINE = next(new for w, f, old, new, s in _B26.LINES if old == B.GIVE_BAND_LINE) if _B26.on() else B.GIVE_BAND_LINE
-except ImportError:
-    BAND_LINE = B.GIVE_BAND_LINE
-
 src = open(os.path.join(HERE, 'build_v2.py'), encoding='utf-8').read()
 shipped = re.findall(r'^GIVE_A_STAY = (True|False)$', src, re.M)
 check(len(shipped) == 1, 'the switch is one line; shipped GIVE_A_STAY = ' + (shipped[0] if shipped else '?'))
@@ -59,7 +52,7 @@ for on in (False, True):
         check(menu[1] == ('/gift', 'Give a Stay') and gift_in_menu == ['Give a Stay'] and menu[-1] == ('/faq', 'Questions'),
               'on: the menu has "Give a Stay" second, /gift once, and ends with Questions (' + ', '.join(t for _, t in menu) + ')')
         band = B.give_band()
-        check('id="give-a-stay"' in band and BAND_LINE in band and 'href="/gift"' in band and 'data-until="2026-12-24"' in band and 's.remove()' in band,
+        check('id="give-a-stay"' in band and B.GIVE_BAND_LINE in band and 'href="/gift"' in band and 'data-until="2026-12-24"' in band and 's.remove()' in band,
               'on: the home band carries the Marketer\'s line, a link to /gift, its end date and the script that drops it after')
         saved = B.TODAY
         B.TODAY = '2026-12-25'
@@ -77,7 +70,7 @@ pages = [n for n in os.listdir(ROOT) if n.endswith('.html')]
 navved = [n for n in pages if 'aria-label="Menu"' in open(os.path.join(ROOT, n), encoding='utf-8').read()]
 carrying = [n for n in navved if 'Give a Stay' in open(os.path.join(ROOT, n), encoding='utf-8').read()]
 if SHIPPED_ON:
-    check(len(carrying) == len(navved) and 'id="give-a-stay"' in index and BAND_LINE in index,
+    check(len(carrying) == len(navved) and 'id="give-a-stay"' in index and B.GIVE_BAND_LINE in index,
           'as built (shipped on): every page with a menu carries "Give a Stay" (%d of %d), the home page its band with the Marketer\'s line' % (len(carrying), len(navved)))
     check('ga-what__gift' in gift and 'gift card' in gift, 'as built (shipped on): /gift says "gift card" where it explains the gift')
 else:

@@ -84,7 +84,7 @@ def approved():
 
 
 def on():
-    return approved() or PREVIEW or globals().get('NEXT_PREVIEW', False)
+    return approved() or PREVIEW
 
 
 STYLE = ('<style>.lf-hb{background:var(--forest-deep,#1c2a1c);color:var(--linen,#f5f1e8);padding:22px var(--pad-x,20px);text-align:center}'
@@ -93,43 +93,6 @@ STYLE = ('<style>.lf-hb{background:var(--forest-deep,#1c2a1c);color:var(--linen,
          '.lf-hb__dates{list-style:none;margin:10px auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;max-width:46rem}'
          '.lf-hb__dates li{padding:6px 12px;border:1px solid rgba(245,241,232,.35);font-size:1.05rem;line-height:1.2;white-space:nowrap}'
          '.lf-hb__more{border-style:dashed!important;opacity:.85}.lf-hb__go{display:inline-flex;align-items:center;justify-content:center;margin-top:16px}</style>')
-
-
-# ---- THE DEC 26 BATCH (branch dark/dec26): his order of 2026-12-23 and his answer 11 of 10:41 AM: drop "Engaged over
-# the holidays?"; one title, "Open in February and March 2027", in place of both the headline and the label; then the
-# dates and the button. And the fold: on /elopements on a phone the hero ended 29 px above the foot of the first screen,
-# so the screen's edge cut through the banner's first line. Staged as the NEXT words beside the live ones: while
-# APPROVED_SHA256 is the live hash the live banner is built; the day he names NEXT_SHA256 that value replaces it. The
-# banner is never off in between. LF_PREVIEW_BANNER26=1 previews it.
-NEXT_PREVIEW = os.environ.get('LF_PREVIEW_BANNER26') == '1'
-WORDS_LIVE = dict(WORDS)
-WORDS_NEXT = {'headline': 'Open in February and March 2027', 'button': WORDS['button']}
-LIVE_SHA256 = sha256()
-WORDS.clear(); WORDS.update(WORDS_NEXT)
-NEXT_SHA256 = sha256()
-WORDS.clear(); WORDS.update(WORDS_LIVE)
-NEXT_ON = NEXT_PREVIEW or APPROVED_SHA256 == NEXT_SHA256
-# The fold (layout, no word): on a phone held upright, /elopements' hero fills the first screen exactly, so the banner
-# begins where the second screen begins and nothing of it is cut. The home page's hero already runs past the first screen.
-FOLD_STYLE = ('<style>@media (max-width:767px) and (orientation:portrait){.v2[data-lf-path="/elopements"] .lf-hero{min-height:100vh;min-height:100svh}}</style>')
-if NEXT_ON:
-    WORDS.clear(); WORDS.update(WORDS_NEXT)
-    STYLE = STYLE + FOLD_STYLE
-NEXT_HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-23-dec26-banner-hash-page.md')
-
-
-def next_hash_page():
-    return '\n'.join([
-        '# The Dec 26 batch · the banner · hash page', '',
-        'Branch `dark/dec26`. Staged dark: nothing here is live. Your order of Dec 23 and your answer 11 of 10:41 AM.', '',
-        '**The hash: `%s`**' % NEXT_SHA256, '',
-        "This is the banner's own hash, moving once: the live one is `%s`. Naming the new one replaces the old in one step; the banner is never off in between." % LIVE_SHA256, '',
-        '## The words', '',
-        'Now: **%s** / %s / the dates / [%s]' % (WORDS_LIVE['headline'], WORDS_LIVE['dates_label'], WORDS_LIVE['button']), '',
-        'Staged: **%s** / the dates / [%s]' % (WORDS_NEXT['headline'], WORDS_NEXT['button']), '',
-        'One title in place of the headline and the label. The dates, which days it lists (Fridays and Saturdays), where it stands (the home page and /elopements) and the button are unchanged.', '',
-        '## The fold on a phone (layout, no word)', '',
-        "On /elopements on a phone the hero ended just above the foot of the first screen, so the screen's edge cut through the banner's first line. Staged: the hero fills the first screen exactly and the banner begins with the second. The Inquire button stays on the first screen, where the morning's fix put it. The home page is unchanged; its banner was already wholly below the first screen.", ''])
 
 
 def insert(name, body):

@@ -126,11 +126,7 @@ def main():
         tpl = re.findall(r'<template id="gh-proof">(.*?)</template>', page_html, re.S)
         said = html.unescape(re.sub(r"<[^>]+>", "", tpl[0])) if len(tpl) == 1 else None
         count_line = re.search(r'<span class="lf-rating__count">([^<]*)</span>', tpl[0]) if len(tpl) == 1 else None
-        _count = html.unescape(count_line.group(1)) if count_line else ""
-        _rest = "“" + line + "”" + credit
-        # The card's pieces stand with no space between them, or (the Dec 26 batch, batch26.py) with one space after
-        # the rating and one before the count; the words are the same either way.
-        if said not in (rating_want + _count + _rest, rating_want + "  " + _count + _rest):
+        if said != rating_want + (html.unescape(count_line.group(1)) if count_line else "") + "“" + line + "”" + credit:
             card_bad.append("book.html's quote card says %r" % said)
     for pr in card_bad:
         print("QUOTE CARD: " + pr)
