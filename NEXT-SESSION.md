@@ -1,3 +1,7 @@
+# ADDED 2:42 PM ET, Thu Dec 24, 2026 by `date`: THE PROOF IS DONE; THE FOUR GO 2 HASHES DID NOT MOVE. Nothing is owed on this side for Go 2 or for Saturday's batch. This closes the "OWED" in the 1:37 PM block below.
+
+The Forge's last restage (loxley-rescue dark/refund-words 70e7d67, on origin): only payment-inside-30-parity changed (2b52cec1...; the payment file whole 77cf704b...). The sync re-run against it on dark/checkout-hold d6e36bc and dark/checkout-paragraph 03dc2b0 changed no file and printed the same four: 0db0247c..., 2806f888..., 6f338c6f..., 3dbfbaf4.... check_hold on the paragraph branch 177 passed. The four hash pages' checksums of 7:40 AM stand. Told the Chief. The Forge: the last move it knows of on these words.
+
 # ADDED 1:37 PM ET, Thu Dec 24, 2026 by `date`: COUNSEL SETTLED THE REFUND WORDS' OPEN READINGS (chief main 3d385c9, docs/briefs/2026-12-24-counsel-refund-words-three-confirmations.md). THE FOUR GO 2 HASHES STAND. One small proof is owed when the Forge names its tip.
 
 - One block changes on the Forge's side only: payment-inside-30-parity (the added sentence now ends "Nothing you pay is refundable if you cancel."). That block is NOT in the hashed words, not in counsel_hold.json, not on any hash page: the page prints the engine's paragraph as sent. The pay line and the day line are confirmed as staged. Told the Chief at 1:37 PM.
