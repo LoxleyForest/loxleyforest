@@ -1,3 +1,21 @@
+# STATE AT 7:40 AM ET, Thu Dec 24, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**LIVE: main 9b82766 (+ notes), nine switches on, unchanged since 10:19 AM Dec 23. Nothing merged today. Reports go to the Chief; Mick is not to be pinged.**
+
+**GO 2, THE NEW FOUR HASHES (Counsel's inside-thirty refund words are in; the old four 8e206be5, b70821b2, c5e2b08c, 9c3d34fe are RETIRED). He types one; it decides the branch and the hold line. The refund words FOLLOW THE ENGINE and are not a pick.**
+- A dark/checkout-hold d6e36bc, standing hold line: `0db0247ced971595e00d3b7ad979a9086079b353060b69cc252fb0748173e8aa`
+- B same branch, Counsel's alternative hold line: `2806f8886981b7111c2a17d14acc095c0636d8cda59b687893fad1c1228c3ba2`
+- C dark/checkout-paragraph 03dc2b0 (with Counsel's payment part), standing: `6f338c6fab699cdc0f0bd6eb153436429a5e19d171bf81be1ebef111b6dcaddf`
+- D same branch, alternative: `3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1`
+- Sent to the Chief at 7:40 AM with the four pages' checksums. check_hold 156/156 (checkout-hold) and 177/177 (checkout-paragraph), each for both hold lines (`LF_PREVIEW_HOLD_LINE=alt` for the second); check_offer 189.
+- HOW IT WORKS: both sets of inside-thirty words are in the hashed words (retainer_screen_inside_30 and ..._parity; day_page_inside_30 and ..._parity), synced by script from the Forge's dark/refund-words c81ad51. js/offer.js `payLine()` prints the engine's `retainer_screen_words` only when it equals one of the three staged pay lines; no key means the page's own choice as before; an unknown line prints nothing. The day line may also equal the parity block. When the engine's four blocks are approved the pages follow with NO step here.
+- **OWED: ONE REAL-ENGINE RUN when the Forge's tip carrying `retainer_screen_words` is on the remote (it said mid-morning; it sits on top of c81ad51 and touches no block).** From a SCRATCH clone: the made offer inside thirty days at its sign step, once with the four parity blocks recorded as approved on the scratch ledger and once without (ask the Forge how its seed records them). Expect: without, no key and the standing line; with, the key and Counsel's refund line. Run from dark/checkout-paragraph with scripts/site/real_engine_run.js (add retainer_screen_words to what it records). Tell the Chief what the screen showed; if the engine's line differs from the staged block by a character the page prints no line: say so at once.
+- A further restage is one step per branch: `python3 scripts/site/checkout_hold.py --sync refs/remotes/origin/<the Forge's branch>` on dark/checkout-hold, rebuild, check_hold.js twice, commit; merge into dark/checkout-paragraph (expect clashes in checkout_hold.py: keep both sides; the hash pages: take either and re-run --sync), the checks twice, commit.
+
+**/proposals cleanup: dark/proposals-clean 06f6c82, hash 0fa235b3..., no hash asked yet; must not go live before the Forge's sheet says one night and twelve months. DEC 26 BATCH: closed, dark/dec26 90360aa, hashes 2a3dfb13..., 8fd79bbb..., 364a7eeb..., d05ab214.... The gift lines: banked (d3615be0), held.**
+
+**OWED TODAY: the noon one-line state of every dark ticket to the Chief (reminder 11:30 AM).**
+
 # ADDED 7:17 AM ET, Thu Dec 24, 2026 by `date`: THE FORGE'S REFUND WORDS ARE ON ORIGIN (loxley-rescue dark/refund-words c81ad51, on top of dark/hold-alt; payment file whole 64a4dc1a...). NOTHING BUILT YET: one answer from the Forge decides the last detail. This replaces the "one step per branch" plan in the 6:49 AM block for THIS restage.
 
 - Four new blocks staged BESIDE the standing ones (every standing block unchanged): cancel-inside-30-parity fed6086a..., payment-inside-30-parity 965622a4..., retainer-screen-inside-30-parity b9302b9c..., day-page-inside-30-parity 4866c58a.... The Forge's rule: the four are approved TOGETHER or not at all; until then the engine serves the standing words.
