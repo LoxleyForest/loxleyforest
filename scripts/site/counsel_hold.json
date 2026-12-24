@@ -39,5 +39,10 @@
     "We hold $750 on your card to keep your dates for 48 hours.",
     "Nothing is charged until you sign and pay, and the $750 becomes part of that payment.",
     "Otherwise, at 48 hours, we release the hold and the dates."
-  ]
+  ],
+  "retainer_screen_inside_30_parity": [
+    "Your $750 becomes part of your payment, and the rest of your total, with all taxes and fees, is charged today.",
+    "Because you arrive within thirty days, nothing you pay is refundable if you cancel."
+  ],
+  "day_page_inside_30_parity": "A $750 hold on your card keeps your dates for 48 hours. When you sign, the $750 goes toward your total and the rest, with all taxes and fees, is paid then. Because you arrive within thirty days, nothing you pay is refundable if you cancel."
 }

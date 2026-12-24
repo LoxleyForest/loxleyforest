@@ -109,6 +109,18 @@
   }
   // Counsel's sentences: {{retainer_amount}}, {{balance_amount}}, {{balance_due_date}} filled from what the
   // engine sent, **bold** as <strong>. Text nodes only; nothing is parsed as HTML.
+  // THE PAY SCREEN'S LINE, AS THE ENGINE SENDS IT (the Forge's retainer_screen_words, 2026-12-24, on the Chief's
+  // ruling). The engine sends the whole text of the block in force for that offer on that day: the retainer screen,
+  // its inside-thirty twin, or Counsel's inside-thirty refund words once all four of his blocks are approved there.
+  // The page prints it only when it is one of the three staged here, letter for letter. No key (as shipped): the
+  // page's own choice, `mine`, exactly as before. A line that is none of the three: no line at all.
+  function payLine(o, mine) {
+    var sent = o ? o.retainer_screen_words : undefined;
+    if (sent === undefined || sent === null) return mine;
+    var known = H ? [H.retainer_screen, H.retainer_screen_inside_30, H.retainer_screen_inside_30_parity] : [];
+    for (var i = 0; i < known.length; i++) if (known[i] && typeof sent === 'string' && sent && [].concat(known[i]).join(' ') === sent) return known[i];
+    return null;
+  }
   function rich(sentences, o) {
     var v = { retainer_amount: amt(o.retainer_cents || 0), balance_amount: amt(o.balance_cents || 0),
       balance_due_date: o.balance_due ? G.long(o.balance_due) : '',
@@ -512,15 +524,15 @@
     // it is, letter for letter, one of the two approved here; anything else, or none (The Falls and The Question,
     // whose agreement the engine cannot fill yet: price only), and the page shows no money line at all. The retainer
     // screen's own pair belongs to the made offer's sign step alone.
-    var dayWords = (pub || invite) && terms ? ((o.day_page_words === H.day_page || o.day_page_words === H.day_page_inside_30) && o.day_page_words ? el('p', { 'class': 'eo-sub' }, rich(o.day_page_words, o)) : null) : undefined;
+    var dayWords = (pub || invite) && terms ? ((o.day_page_words === H.day_page || o.day_page_words === H.day_page_inside_30 || o.day_page_words === H.day_page_inside_30_parity) && o.day_page_words ? el('p', { 'class': 'eo-sub' }, rich(o.day_page_words, o)) : null) : undefined;
     // PRICE ONLY (the Forge, 2026-12-22, on Counsel's ruling): for The Falls and The Question the engine's answer says
     // price_only true and carries no terms at all (no retainer, no balance, no ways to pay). Then no payment line is
     // printed either: never "Half, $0.00" or "Inside thirty days the whole of it..." from an answer with no terms.
     var priceOnly = !!(o && o.price_only === true);
     var plan = bare27 || priceOnly ? null
       : dayWords !== undefined ? dayWords
-      : terms && modes.indexOf('deposit') >= 0 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen, o))
-      : inside30 ? el('p', { 'class': 'eo-sub' }, rich(H.retainer_screen_inside_30, o))
+      : terms && modes.indexOf('deposit') >= 0 ? (payLine(o, H.retainer_screen) ? el('p', { 'class': 'eo-sub' }, rich(payLine(o, H.retainer_screen), o)) : null)
+      : inside30 ? (payLine(o, H.retainer_screen_inside_30) ? el('p', { 'class': 'eo-sub' }, rich(payLine(o, H.retainer_screen_inside_30), o)) : null)
       : el('p', { 'class': 'eo-sub', text: w(modes.indexOf('deposit') >= 0 ? 'invite_plan' : 'invite_plan_whole') });
 
     if (pub) {
@@ -660,8 +672,8 @@
     // Each way's own line names its own amount today.
     wayLines.forEach(function (pair) {
       var keep = mode; mode = pair[0]; vars.today_amount = today();
-      if (pair[0] === 'deposit' && terms) pair[1].replaceChildren.apply(pair[1], rich(H.retainer_screen, o));
-      else if (pair[0] === 'full' && inside30) pair[1].replaceChildren.apply(pair[1], rich(H.retainer_screen_inside_30, o));
+      if (pair[0] === 'deposit' && terms) pair[1].replaceChildren.apply(pair[1], payLine(o, H.retainer_screen) ? rich(payLine(o, H.retainer_screen), o) : []);
+      else if (pair[0] === 'full' && inside30) pair[1].replaceChildren.apply(pair[1], payLine(o, H.retainer_screen_inside_30) ? rich(payLine(o, H.retainer_screen_inside_30), o) : []);
       else pair[1].textContent = w(pair[0] === 'deposit' ? 'half_line' : 'whole_line');
       mode = keep;
     });
