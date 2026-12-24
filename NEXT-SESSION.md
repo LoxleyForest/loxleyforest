@@ -1,3 +1,13 @@
+# ADDED 7:17 AM ET, Thu Dec 24, 2026 by `date`: THE FORGE'S REFUND WORDS ARE ON ORIGIN (loxley-rescue dark/refund-words c81ad51, on top of dark/hold-alt; payment file whole 64a4dc1a...). NOTHING BUILT YET: one answer from the Forge decides the last detail. This replaces the "one step per branch" plan in the 6:49 AM block for THIS restage.
+
+- Four new blocks staged BESIDE the standing ones (every standing block unchanged): cancel-inside-30-parity fed6086a..., payment-inside-30-parity 965622a4..., retainer-screen-inside-30-parity b9302b9c..., day-page-inside-30-parity 4866c58a.... The Forge's rule: the four are approved TOGETHER or not at all; until then the engine serves the standing words.
+- THE PLAN, told to the Chief and the Forge at 7:16 AM: put BOTH sets under the Go 2 hashes now (sync by script; all four hashes move ONCE), and let the page print whichever the engine's answer calls for, only on a letter-for-letter match with a staged block. Then the switch on the day is NO step on this side, and Go 2 stays FOUR hashes (two branches by two hold lines), not eight.
+  - Day line: add day-page-inside-30-parity to the set day_page_words may equal (js/offer.js, the dayWords line, about line 551).
+  - Payment paragraph and twin: the engine's text, printed as sent. Nothing to do.
+  - The pay screen's inside-thirty line (js/offer.js about lines 519, 559, 703: H.retainer_screen_inside_30): TODAY THE PAGE CHOOSES IT ITSELF. ASKED OF THE FORGE: send it like the day line (a key, say `retainer_screen_words`, holding the block in force; print only on a match; absent means do as today), OR promise that cancel-inside-30-parity stands whole on one line in agreement.text once the four are approved, so the page reads the state off the agreement. BUILD WHEN IT ANSWERS, with its key name.
+- Then: checkout_hold.py sync() takes the new blocks under new keys INSIDE the hashed words; check_hold.js rows for both states (engine says standing; engine says parity) and both hold lines; rebuild; commit checkout-hold, merge into checkout-paragraph (words file: --ours, re-run --sync); send the Chief the NEW FOUR hashes and the four pages' checksums.
+- Open and not this seat's: Counsel's clause "the nights cannot be filled" on a one-night Firelight (the Chief's list).
+
 # STATE AT 6:49 AM ET, Thu Dec 24, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **LIVE: main 9b82766 (+ notes), nine switches on, unchanged since 10:19 AM Dec 23. Nothing merged today. Both of this morning's dark jobs are DONE and reported to the Chief (Mick is not to be pinged; reports go to the Chief). The 8:00 AM reminder is deleted.**
