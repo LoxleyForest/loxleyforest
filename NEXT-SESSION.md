@@ -1,3 +1,22 @@
+# STATE AT 6:01 AM ET, Thu Dec 24, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**LIVE: main 9b82766 (+ notes), nine switches on, unchanged since 10:19 AM Dec 23. Nothing merged today. Both of this morning's dark jobs are DONE and reported to the Chief (Mick is not to be pinged; reports go to the Chief). The 8:00 AM reminder is deleted.**
+
+**GO 2, FOUR HASHES, he types one; the hash alone decides the branch AND the hold line (checkout_hold.py HOLD_LINES):**
+- A dark/checkout-hold a7ff994, standing hold line: `8e206be59ea518652e2e1b8b8f2e2f149f70845f1ba14a8f54a5775aa9289659`
+- B the same branch, Counsel's alternative: `b70821b2d555481b8b091707a51b5589894bede9c5c8ba00b6a4f7194048892c`
+- C dark/checkout-paragraph b82e41e (with Counsel's payment part), standing: `c5e2b08c0381e49cf295a956075158fd1d8176c9996b70959d27a088ddbd3b9a`
+- D the same branch, alternative: `9c3d34feb0d3ea3dfd6ba2f534903d5bf05343ac40a027ae6dd951cec3f8226a`
+- Pages: docs/briefs/2026-12-21-checkout-hold-hash-page.md (standing) and 2026-12-24-checkout-hold-alt-line-hash-page.md (alternative), in each worktree. The two computed hashes of last night were CONFIRMED by the build.
+- check_hold.js runs for the standing line by default and for the alternative with `LF_PREVIEW_HOLD_LINE=alt`: 147 and 147 on checkout-hold, 168 and 168 on checkout-paragraph, check_offer 189.
+- **THE FORGE RESTAGES COUNSEL'S INSIDE-THIRTY REFUND WORDS THIS AFTERNOON (the pay screen's second sentence and the day line): ALL FOUR HASHES MOVE ONCE MORE.** One step per branch when it says its tip is on origin: on dark/checkout-hold `python3 scripts/site/checkout_hold.py --sync refs/remotes/origin/<its branch>` (it re-reads every block, rewrites both pages, prints both hashes), rebuild, check_hold.js twice (standing, then alt), check_offer, commit, push; then merge dark/checkout-hold into dark/checkout-paragraph (the words file will clash: `git checkout --ours scripts/site/counsel_hold.json`, re-run the same --sync there), rebuild, the checks twice, commit, push. Send the Chief the new four with the four pages' checksums. Never fetch in the Forge's checkout; `git show` of its refs is what the sync does.
+
+**/proposals CLEANUP: STAGED DARK, dark/proposals-clean 06f6c82 (~/work/loxleyforest-dark-proposals-clean), proposals_clean.py, hash `0fa235b36e50f47160a1f7b54d15cadde34ddecb21cb97316a9bb060e9e466d1`. NO MERGE, NO HASH ASKED OF HIM YET (his post-Christmas review).** The Writer's card, lifted by script from chief c36e4f5; after-build, no live hash moved; the form untouched. check_proposals_clean 0 failed. Pictures: ~/work/loxleyforest-dark-checkout/tmp/review-dec23/proposals/. OPEN on its hash page: the foot line's "first" or "only"; the credit's C1 to C9; the "Which treehouse?" field (KEPT; cutting it is untested and waits on the Forge saying the engine does not need it); the sheet (two nights, credit in days, the second price); two canon lines. **IT MUST NOT GO LIVE BEFORE THE FORGE'S SHEET SAYS ONE NIGHT AND TWELVE MONTHS.**
+
+**DEC 26 BATCH: unchanged and closed. dark/dec26 90360aa. Hashes 2a3dfb13..., 8fd79bbb..., 364a7eeb..., d05ab214.... How to ship: the 11:10 AM Dec 23 block.**
+
+**OWED TODAY: the noon one-line state of every dark ticket to the Chief (a reminder is set for 11:30 AM).** The tickets now: dark/dec26, dark/checkout-hold, dark/checkout-paragraph, dark/proposals-clean, dark/gift-lines (the gift lines banked, d3615be0, held for the Forge's card and letters).
+
 # ADDED 10:01 PM ET, Wed Dec 23, 2026 by `date`: THU DEC 24 MORNING, TWO JOBS IN THIS ORDER, once the box is free for checks (the Forge's timing pass runs until morning; ask it or look for its processes before a browser check). A reminder is set for 8:00 AM.
 
 **JOB 1: the hold-line pick on the two checkout branches** (the 9:21 PM block below).
