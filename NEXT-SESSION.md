@@ -1,3 +1,9 @@
+# ADDED 9:31 AM ET, Thu Dec 24, 2026 by `date`: THE REAL-ENGINE RUNS FOR GO 2 ARE DONE; nothing is owed on the four hashes (0db0247c..., 2806f888..., 6f338c6f..., 3dbfbaf4...). This closes the "OWED" in the 7:40 AM block below.
+
+- The Forge's key `retainer_screen_words` is on origin (loxley-rescue dark/refund-words f74626e). From a scratch clone, a made offer inside thirty days at its sign step: as shipped the engine sends no key and the page prints its standing line; with the standing pay-screen blocks approved it sends that block; with Counsel's four recorded it sends his refund line and the page prints it, no step here. /your-day printed Counsel's refund day line from the engine's day_page_words. The alternative hold line printed on a made offer and on a Hold Invitation. All reported to the Chief with pictures: ~/work/loxleyforest-dark-checkout/tmp/review-dec23/go2-*.png.
+- HOW THE STATES WERE MADE: the seed approves neither the pay-screen blocks nor Counsel's four. A scratch wrapper (lost with the scratchpad; four lines: import tools/seed_checkout27 as S, extend S.DAY_PAGE with the block names, call S.main()) reads them as approved in that one process. The Forge agrees and will add `--refund-words standing|parity` to its seed on the Chief's word; when its tip lands, use the flag and drop the wrapper.
+- Not shown on a real answer: the page on the 503 when only some of the four are recorded (the engine then makes no offer at all).
+
 # STATE AT 7:40 AM ET, Thu Dec 24, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **LIVE: main 9b82766 (+ notes), nine switches on, unchanged since 10:19 AM Dec 23. Nothing merged today. Reports go to the Chief; Mick is not to be pinged.**
