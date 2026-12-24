@@ -37,6 +37,10 @@ const EXE = process.env.CHROME || path.join(os.homedir(), '.cache/ms-playwright/
 const SHOTS = process.env.SHOTS || '';
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
 const C = JSON.parse(fs.readFileSync(path.join(__dirname, 'counsel_hold.json'), 'utf8'));
+// THE HOLD LINE IS HIS PICK (checkout_hold.py HOLD_LINES): the standing one, or Counsel's alternative. This check runs
+// for the standing line by default and for the alternative with LF_PREVIEW_HOLD_LINE=alt; the page must print the one picked.
+const HOLD_PICK = process.env.LF_PREVIEW_HOLD_LINE === 'alt' ? 'alt' : 'standing';
+const HOLD_SCREEN = HOLD_PICK === 'alt' ? C.hold_screen_alt : C.hold_screen;
 const N = C.numbers;
 const MEMOS = ['2026-12-21-counsel-gift-wording-and-retainer.md', '2026-12-21-counsel-deposit-texts-alcohol.md', '2026-12-21-counsel-thirty-day-sentence.md', '2026-12-22-writer-checkout-screen-lines.md'].map((n) => path.join(ROOT, '..', 'chief', 'docs', 'briefs', n));
 
@@ -115,9 +119,9 @@ async function main() {
   // The Forge's staged agreement (loxley-rescue dark/ladder-2027, pushed or still only on this machine): Counsel's
   // paragraph between its payment markers, compared to the letter.
   const RESCUE = path.join(ROOT, '..', 'loxley-rescue'), AG = 'canon/agreements/PROPOSED-elopement-hosting-2027-payment.md';
-  sh('git', ['-C', RESCUE, 'fetch', '-q', 'origin']);
+  // (No fetch here: nothing is run in the Forge's checkout but `git show` of the refs as they stand; its ask of 2026-12-23.)
   let forge = null, ref = null;
-  for (const r of ['origin/dark/ladder-2027', 'dark/ladder-2027']) {
+  for (const r of ['origin/dark/hold-alt', 'origin/dark/checkout-2027', 'origin/dark/ladder-2027', 'dark/ladder-2027']) {
     const g = sh('git', ['-C', RESCUE, 'show', r + ':' + AG]);
     if (g.status === 0) { forge = g.stdout; ref = r; break; }
   }
@@ -129,7 +133,7 @@ async function main() {
     else if (theirs === C.agreement_paragraph_previous) check(false, 'THE FORGE\'S RESTAGE IS NOT ON ' + ref + ' YET (at ' + at + '): its payment paragraph is still the one staged on Dec 21. Do not commit or call a hash final until it is pushed.');
     else check(false, 'the Forge\'s staged payment paragraph (' + ref + ' at ' + at + ') is neither Counsel\'s card-sentence draft nor the one before it: settle it with the Chief before either side moves');
     // The Forge's restage of 2026-12-21 gives the two screens their own marked blocks (hold-screen, retainer-screen).
-    for (const [name, mine] of [['hold-screen', C.hold_screen.join(' ')], ['retainer-screen', C.retainer_screen.join(' ')], ['retainer-screen-inside-30', C.retainer_screen_inside_30.join(' ')], ['day-page', C.day_page], ['day-page-inside-30', C.day_page_inside_30]]) {
+    for (const [name, mine] of [['hold-screen', C.hold_screen.join(' ')]].concat(C.hold_screen_alt ? [['hold-screen-alt', C.hold_screen_alt.join(' ')]] : []).concat([ ['retainer-screen', C.retainer_screen.join(' ')], ['retainer-screen-inside-30', C.retainer_screen_inside_30.join(' ')], ['day-page', C.day_page], ['day-page-inside-30', C.day_page_inside_30]])) {
       const b = new RegExp('<!-- ' + name + ':begin -->\\n([\\s\\S]*?)\\n<!-- ' + name + ':end -->').exec(forge);
       if (b) check(b[1].trim() === mine, 'and its ' + name + ' block equals the pair printed here to the letter');
       else note('the Forge\'s staged agreement (' + ref + ' at ' + at + ') has no ' + name + ' block yet; the screen\'s pair is compared with it the day it has');
@@ -152,6 +156,14 @@ async function main() {
   check(py('print(H.APPROVED_SHA256 is None and not H.on() and H.SMS_B is False)') === 'True', 'the switch is off as committed: no approved hash, no preview flag, Version B off');
   const pageFile = path.join(ROOT, 'docs', 'briefs', '2026-12-21-checkout-hold-hash-page.md');
   check(fs.existsSync(pageFile) && fs.readFileSync(pageFile, 'utf8').trim() === py('sys.stdout.write(H.hash_page())'), 'the hash page on disk is the one the words make (hash ' + HASH.slice(0, 12) + '...)');
+  // Each choice of hold line has its page: the standing one above, and Counsel's alternative here, with its own hash.
+  const altFile = path.join(ROOT, 'docs', 'briefs', '2026-12-24-checkout-hold-alt-line-hash-page.md');
+  if (C.hold_screen_alt) {
+    const ALT = py('print(H.sha256_for("alt"))');
+    check(fs.existsSync(altFile) && fs.readFileSync(altFile, 'utf8').trim() === py('sys.stdout.write(H.hash_page("alt"))') && fs.readFileSync(altFile, 'utf8').indexOf(ALT) >= 0, 'the alternative hold line\'s hash page on disk is the one its words make (hash ' + ALT.slice(0, 12) + '...)');
+    check(ALT !== HASH && py('print(H.sha256_for("standing") == H.sha256() and H.HOLD_LINE == "standing")') === 'True', 'as committed the standing line is the one built, and the two choices have two hashes');
+    check(C.hold_screen.length === 3 && C.hold_screen_alt.length === 3 && C.hold_screen[0] === C.hold_screen_alt[0] && C.hold_screen[2] === C.hold_screen_alt[2] && C.hold_screen[1] !== C.hold_screen_alt[1], 'the two lines differ in their second sentence and in nothing else: "' + C.hold_screen_alt[1] + '"');
+  }
 
   // ------------------------------------------------------------------ off
   console.log('OFF, as committed');
@@ -173,7 +185,7 @@ async function main() {
   // ------------------------------------------------------------------ the preview copy
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lf-hold-'));
   const copy = path.join(tmp, 'site');
-  const pc = sh('sh', [path.join(__dirname, 'preview_copy.sh'), copy, 'LF_PREVIEW_HOLD=1']);
+  const pc = sh('sh', [path.join(__dirname, 'preview_copy.sh'), copy, 'LF_PREVIEW_HOLD=1'].concat(HOLD_PICK === 'alt' ? ['LF_PREVIEW_HOLD_LINE=alt'] : []));
   check(pc.status === 0, 'the preview copy builds (LF_PREVIEW_HOLD=1)' + (pc.status ? ': ' + (pc.stdout + pc.stderr).slice(-300) : ''));
   if (pc.status !== 0) { console.log('\n' + passes + ' passed, ' + (failures) + ' failed'); process.exit(1); }
   const readOn = (n) => fs.readFileSync(path.join(copy, n), 'utf8');
@@ -183,7 +195,9 @@ async function main() {
   const landing = changed.filter((f) => !['book.html', 'elopements.html', 'elopement-offer.html', 'your-day.html', 'privacy.html', 'terms.html'].includes(f));
   check(['book.html', 'elopements.html', 'elopement-offer.html', 'your-day.html', 'privacy.html', 'terms.html'].every((f) => changed.includes(f))
     && landing.every((f) => /class="lf-sms"/.test(readOn(f))), 'the switch changes the two forms\' pages, the offer page, /your-day, /privacy, /terms, and the ' + landing.length + ' landing pages that lift a form; no other page');
-  check(fs.readFileSync(path.join(copy, 'build.log'), 'utf8').indexOf('words sha256 ' + HASH + ' (ON, preview') >= 0, 'the build prints the one hash, ' + HASH);
+  // The preview builds the picked hold line, so it prints that pick's hash: the standing one, or the alternative's.
+  const PICKED = HOLD_PICK === 'alt' ? py('print(H.sha256_for("alt"))') : HASH;
+  check(fs.readFileSync(path.join(copy, 'build.log'), 'utf8').indexOf('words sha256 ' + PICKED + ' (ON, preview') >= 0, 'the build prints the one hash, ' + PICKED + (HOLD_PICK === 'alt' ? ' (the alternative hold line\'s)' : ''));
   const pv = visibleText(readOn('privacy.html')), tv = visibleText(readOn('terms.html'));
   check(pv.indexOf(C.privacy) >= 0 && /do not share mobile numbers or text message consent with third parties or affiliates for marketing or promotional purposes/.test(pv),
     '/privacy carries Counsel\'s paragraph, with the sentence Twilio requires on mobile numbers and consent');
@@ -265,7 +279,7 @@ async function main() {
   {
     const { ctx, page } = await open(on, { offer: offer({ due_today_cents: undefined, sms: undefined }) }, OFFER);
     const t = await bodyText(page);
-    check(/Half today/.test(t) && !(await page.$('.lf-sms')) && t.indexOf('Retainer deposit') < 0 && t.indexOf(C.hold_screen[0]) < 0, 'today\'s screens exactly: "Half today", no box, none of Counsel\'s sentences');
+    check(/Half today/.test(t) && !(await page.$('.lf-sms')) && t.indexOf('Retainer deposit') < 0 && t.indexOf(HOLD_SCREEN[0]) < 0, 'today\'s screens exactly: "Half today", no box, none of Counsel\'s sentences');
     await ctx.close();
   }
 
@@ -368,7 +382,7 @@ async function main() {
     const QUESTIONS = /Questions\? Call or text Mick/;
     for (const state of ['none', 'paying', 'failed', 'released']) {
       const { ctx, page } = await open(on, { offer: o27(state) }, OFFER);
-      check((await T(page, '#eo-hold-h')) === 'Hold your date' && (await T(page, '.eo-hold')) === merged(C.hold_screen) && (await T(page, '#eo-holdbtn')) === 'Hold our date' && !(await page.$('#eo-paybtn')) && !(await page.$('#eo-tick')),
+      check((await T(page, '#eo-hold-h')) === 'Hold your date' && (await T(page, '.eo-hold')) === merged(HOLD_SCREEN) && (await T(page, '#eo-holdbtn')) === 'Hold our date' && !(await page.$('#eo-paybtn')) && !(await page.$('#eo-tick')),
         'a made offer, hold.state "' + state + '": the Hold step (the live heading and button, Counsel\'s hold pair) and no sign step');
       await ctx.close();
     }
@@ -555,7 +569,7 @@ async function main() {
     const { ctx, page, rec } = await open(on, { invite: inv, holdAnswer: { token: TOKEN, client_secret: 'cs_test_hold' } }, INV);
     check((await T(page, '#eo-hold-h')) === 'Hold your date', 'the live heading, "Hold your date"');
     const foot = await page.evaluate(() => { const p = document.querySelector('.eo-hold'); return p ? p.textContent : null; });
-    check(foot === C.hold_screen.join(' '), 'under it, Counsel\'s hold pair word for word: "' + (foot || '').slice(0, 60) + '..."');
+    check(foot === HOLD_SCREEN.join(' '), 'under it, Counsel\'s hold pair word for word: "' + (foot || '').slice(0, 60) + '..."');
     const subs = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sub'), (n) => n.textContent.replace(/\s+/g, ' ').trim()));
     check(subs.indexOf(C.day_page) >= 0 && subs.indexOf(merged(C.retainer_screen)) < 0 && !/Half, /.test(await bodyText(page)), 'the money line above is Counsel\'s day-page sentence as the engine sent it (the retainer screen\'s pair is for the sign step alone); "Half" is gone');
     {
@@ -582,7 +596,7 @@ async function main() {
   {
     const { ctx, page } = await open(on, { invite: invitation() }, INV);
     const foot = await T(page, '.eo-hold'), t = await bodyText(page);
-    check(foot.indexOf(C.hold_screen[0]) < 0 && /Half, /.test(t) && !(await page.$('.lf-sms')), 'the engine not yet switched: the live hold line and "Half, ..." as today, no box');
+    check(foot.indexOf(HOLD_SCREEN[0]) < 0 && /Half, /.test(t) && !(await page.$('.lf-sms')), 'the engine not yet switched: the live hold line and "Half, ..." as today, no box');
     await ctx.close();
   }
 

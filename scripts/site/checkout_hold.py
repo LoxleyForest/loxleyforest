@@ -78,6 +78,32 @@ WORDS.update(SEAT_WORDS)
 if SMS_B:
     WORDS.update(sms_b_box=C['sms_b_box'], sms_b_disclosure=C['sms_b_disclosure'])
 
+# THE HOLD LINE IS HIS PICK BY HASH (2026-12-24). Two are staged, each the Forge's own block copied by script: the
+# STANDING one (hold-screen) and Counsel's ALTERNATIVE (hold-screen-alt: the same three sentences with the second one
+# replaced). The page prints one of them at the Hold button. Each choice has its own hash and its own hash page; the
+# hash he types decides which is built (no second value to set). LF_PREVIEW_HOLD_LINE=alt, with LF_PREVIEW_HOLD=1,
+# builds the alternative in a private copy. The standing words and their hash are exactly as before this was added.
+HOLD_LINES = {'standing': C['hold_screen'], 'alt': C.get('hold_screen_alt')}
+HASH_PAGE_ALT = os.path.join(ROOT, 'docs', 'briefs', '2026-12-24-checkout-hold-alt-line-hash-page.md')
+
+
+def _hash_of(words):
+    held = {'words': words, 'numbers': N}
+    if POLISH:
+        held['polish'] = POLISH_WORDS
+    return hashlib.sha256(json.dumps(held, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+
+
+def sha256_for(pick):
+    """The hash of the words with that hold line: 'standing' or 'alt' (None while no alternative is staged)."""
+    return _hash_of(dict(WORDS, hold_screen=HOLD_LINES[pick])) if HOLD_LINES.get(pick) else None
+
+
+HOLD_LINE = 'standing'
+if HOLD_LINES['alt'] and ((PREVIEW and os.environ.get('LF_PREVIEW_HOLD_LINE') == 'alt') or (APPROVED_SHA256 is not None and APPROVED_SHA256 == sha256_for('alt'))):
+    HOLD_LINE = 'alt'
+    WORDS['hold_screen'] = HOLD_LINES['alt']
+
 HIS_TO_RULE = [
     'RULED Dec 21 and built in: the $750 hold is applied to the retainer (not released and billed again); the retainer is 30% of the package price before taxes and fees ($3,150 on The Falls); the balance carries all taxes and fees.',
     'RULED Dec 21, 11:44 AM, his words: "seven days, and whole amount inside 30." Seven days on a failed balance charge stands in the agreement paragraph. A booking made inside thirty days of arrival pays the whole amount at once: when the engine offers no retainer, the page shows only "All of it today" (the live label) with Counsel\'s inside-thirty-days pair under it (section 2b).',
@@ -102,10 +128,7 @@ HIS_TO_RULE = [
 
 
 def sha256():
-    held = {'words': WORDS, 'numbers': N}
-    if POLISH:
-        held['polish'] = POLISH_WORDS
-    return hashlib.sha256(json.dumps(held, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+    return _hash_of(WORDS)
 
 
 def approved():
@@ -169,10 +192,17 @@ CSS = '''
 '''
 
 
-def hash_page():
-    w = WORDS
+def hash_page(pick=None):
+    pick = pick or HOLD_LINE
+    w = dict(WORDS, hold_screen=HOLD_LINES[pick])
+    mine, other = sha256_for(pick), sha256_for('alt' if pick == 'standing' else 'standing')
     L = ['# The $750 hold, the 30% retainer and the text box · the one hash page · for Mick\'s own yes', '',
-         f'Branch dark/checkout-hold. Nothing here is live. **The hash: `{sha256()}`.**', '',
+         f'Branch dark/checkout-hold. Nothing here is live. **The hash: `{mine}`.**', '',
+         *(['**THE HOLD LINE IS YOUR PICK, AND THE HASH YOU TYPE MAKES IT.** This page is the checkout with ' + ('the STANDING hold line' if pick == 'standing' else 'COUNSEL\'S ALTERNATIVE hold line') + ' (section 1). '
+            'The same checkout with ' + ('Counsel\'s alternative' if pick == 'standing' else 'the standing line') + f' is hash `{other}`, on its own page (' + os.path.basename(HASH_PAGE_ALT if pick == 'standing' else HASH_PAGE) + '). '
+            'The two differ in one sentence and nothing else:', '',
+            'Standing: ' + ' '.join(HOLD_LINES['standing']), '',
+            'Alternative: ' + ' '.join(HOLD_LINES['alt']), ''] if other else []),
          'Every money sentence is Counsel\'s or the Writer\'s, PROPOSED, copied by script from the Forge\'s staged blocks (Counsel\'s card sentences of Dec 22), except two labels marked as the seat\'s. '
          'The amounts in bold are whatever the engine sends; the page computes nothing.', '',
          '**With the switch off, what is different on the live site if this branch merged? Nothing a visitor meets.** One script, '
@@ -259,6 +289,8 @@ def sync(ref):
         c['agreement_paragraph_previous'] = c['agreement_paragraph']
     c['agreement_paragraph'] = a['payment']
     c['hold_screen'] = sentences(a['hold-screen'])
+    if 'hold-screen-alt' in a:      # Counsel's alternative hold line (the Forge's dark/hold-alt, 2026-12-23): kept beside the standing one, his pick by hash
+        c['hold_screen_alt'] = sentences(a['hold-screen-alt'])
     c['retainer_screen'] = sentences(a['retainer-screen'])
     c['retainer_screen_inside_30'] = sentences(a['retainer-screen-inside-30'])
     # Counsel's own pair for /your-day (a public page, before any card is held), each one paragraph, kept whole.
@@ -274,10 +306,21 @@ if __name__ == '__main__':
     if '--sync' in sys.argv:        # python3 scripts/site/checkout_hold.py --sync [ref]   (default: the Forge's pushed branch)
         ref = ([x for x in sys.argv[2:] if not x.startswith('--')] or ['origin/dark/ladder-2027'])[0]
         print('copied from', ref, sync(ref))
-        print('now: --page, rebuild, check_hold.js; the hash has moved if a word did')
+        # ONE STEP (the Chief, 2026-12-24: the Forge restages Counsel's words again): the words are re-read in a fresh
+        # process, both choices' hash pages rewritten, both hashes printed. Then rebuild and run check_hold.js.
+        import subprocess as _sp
+        print(_sp.run([sys.executable, os.path.abspath(__file__), '--page', '--hashes'], capture_output=True, text=True).stdout.rstrip())
+        print('now: rebuild, check_hold.js (and with LF_PREVIEW_HOLD_LINE=alt); a hash has moved if a word did')
         sys.exit(0)
-    if '--page' in sys.argv:
+    if '--page' in sys.argv:        # both choices' pages, each from the words as they stand
         os.makedirs(os.path.dirname(HASH_PAGE), exist_ok=True)
-        open(HASH_PAGE, 'w', encoding='utf-8').write(hash_page())
-        print('wrote', os.path.relpath(HASH_PAGE, ROOT))
+        open(HASH_PAGE, 'w', encoding='utf-8').write(hash_page('standing'))
+        print('wrote', os.path.relpath(HASH_PAGE, ROOT), sha256_for('standing'))
+        if HOLD_LINES['alt']:
+            open(HASH_PAGE_ALT, 'w', encoding='utf-8').write(hash_page('alt'))
+            print('wrote', os.path.relpath(HASH_PAGE_ALT, ROOT), sha256_for('alt'))
+    if '--hashes' in sys.argv:
+        print('the hold line, standing:   ', sha256_for('standing'))
+        print('the hold line, alternative:', sha256_for('alt'))
+        sys.exit(0)
     print(state())
