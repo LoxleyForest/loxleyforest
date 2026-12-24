@@ -1078,6 +1078,8 @@ def render(page):
     import cut_b
     import cut_c
     body = cut_c.apply(name, cut_b.apply(name, body))
+    import proposals_clean      # the /proposals cleanup, STAGED (scripts/site/proposals_clean.py): off, the body comes back untouched
+    body = proposals_clean.apply(name, body)
     import holiday_banner
     body, banner_script = holiday_banner.insert(name, body)
     if name in KEYS_PAGES:

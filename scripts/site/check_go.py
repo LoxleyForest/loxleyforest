@@ -41,7 +41,8 @@ SWITCHES = [('ladder2027', 'LF_PREVIEW_LADDER', 'the ladder'), ('elopements_air'
             ('holiday_banner', 'LF_PREVIEW_BANNER', 'the holiday banner'), ('checkout_hold', 'LF_PREVIEW_HOLD', 'the checkout screens'),
             ('giveaway_note', 'LF_PREVIEW_GIVEAWAY_NOTE', 'the giveaway\'s dated line'), ('gift_lines', 'LF_PREVIEW_GIFT', 'the /gift lines'),
             ('cut_a', 'LF_PREVIEW_CUT_A', 'Cut A, the paragraph above /elopements\' footer'),
-            ('cut_b', 'LF_PREVIEW_CUT_B', 'Cut B, the Not included line once below the cards'), ('cut_c', 'LF_PREVIEW_CUT_C', 'Cut C, the guest sentence')]
+            ('cut_b', 'LF_PREVIEW_CUT_B', 'Cut B, the Not included line once below the cards'), ('cut_c', 'LF_PREVIEW_CUT_C', 'Cut C, the guest sentence'),
+            ('proposals_clean', 'LF_PREVIEW_PROPOSALS', 'the /proposals cleanup')]
 
 fails = 0
 
