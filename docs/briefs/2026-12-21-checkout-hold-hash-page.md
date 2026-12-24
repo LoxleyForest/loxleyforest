@@ -2,6 +2,12 @@
 
 Branch dark/checkout-hold. Nothing here is live. **The hash: `c5e2b08c0381e49cf295a956075158fd1d8176c9996b70959d27a088ddbd3b9a`.**
 
+**THE HOLD LINE IS YOUR PICK, AND THE HASH YOU TYPE MAKES IT.** This page is the checkout with the STANDING hold line (section 1). The same checkout with Counsel's alternative is hash `9c3d34feb0d3ea3dfd6ba2f534903d5bf05343ac40a027ae6dd951cec3f8226a`, on its own page (2026-12-24-checkout-hold-alt-line-hash-page.md). The two differ in one sentence and nothing else:
+
+Standing: We hold $750 on your card to keep your dates for 48 hours. Nothing is charged until you sign and pay your retainer, and the $750 goes toward it. Otherwise, at 48 hours, we release the hold and the dates.
+
+Alternative: We hold $750 on your card to keep your dates for 48 hours. Nothing is charged until you sign and pay, and the $750 becomes part of that payment. Otherwise, at 48 hours, we release the hold and the dates.
+
 Every money sentence is Counsel's or the Writer's, PROPOSED, copied by script from the Forge's staged blocks (Counsel's card sentences of Dec 22), except two labels marked as the seat's. The amounts in bold are whatever the engine sends; the page computes nothing.
 
 **With the switch off, what is different on the live site if this branch merged? Nothing a visitor meets.** One script, js/offer.js (the private offer page's), carries the new screens inside it. Until these words are approved AND the engine sends the staged terms, it does exactly what the live script does; the old check of that page passes unchanged.

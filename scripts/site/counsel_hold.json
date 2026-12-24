@@ -37,5 +37,10 @@
   "day_page_inside_30": "A $750 hold on your card keeps your dates for 48 hours. When you sign, the $750 goes toward your total and the rest, with all taxes and fees, is paid then; 30% of the package price before taxes and fees is your non-refundable retainer.",
   "payment_label": "Here is the payment part of our agreement, as it reads today. Yours will read as of the day you sign.",
   "payment_later_heading": "If you sign on or after {{date}}:",
-  "agreement_label": "Here is our agreement, as it reads today. Yours will read as of the day you sign."
+  "agreement_label": "Here is our agreement, as it reads today. Yours will read as of the day you sign.",
+  "hold_screen_alt": [
+    "We hold $750 on your card to keep your dates for 48 hours.",
+    "Nothing is charged until you sign and pay, and the $750 becomes part of that payment.",
+    "Otherwise, at 48 hours, we release the hold and the dates."
+  ]
 }
