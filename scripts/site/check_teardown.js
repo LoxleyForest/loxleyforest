@@ -22,13 +22,16 @@ const sh = (a) => spawnSync('git', a, { cwd: ROOT, encoding: 'utf8' }).stdout.tr
 (async () => {
   const b = spawnSync('python3', ['scripts/site/build_v2.py'], { cwd: ROOT, encoding: 'utf8' });
   check(b.status === 0 && sh(['status', '--porcelain', '--', '*.html', 'css', 'js', 'llms.txt', 'private']) === '', 'the build runs and leaves every built file as committed');
-  const diff = sh(['diff', '--name-only', 'main', '--', '*.html', 'css', 'js', 'llms.txt', 'sitemap.xml', 'images', 'private', 'netlify.toml']);
-  // Once this branch is merged, the tree is main's own and nothing differs from it: that row has nothing to say and
-  // is skipped with a line; the layout rows below still hold the two fixes on the screen. (2026-12-22)
-  if (diff === '') console.log('  note this tree does not differ from main (the teardown is merged): the row "one built file differs" is skipped');
-  else check(diff === 'css/v2-pages.css', 'against main, one built file differs: css/v2-pages.css (' + diff.replace(/\n/g, ', ') + '); no page, so no word');
-  const added = sh(['diff', 'main', '--', 'css/v2-pages.css']).split('\n').filter((l) => /^[+-](?![+-])/.test(l));
-  check(added.every((l) => l[0] === '+') && added.filter((l) => /^\+\s*@media/.test(l)).every((l) => /max-width: 767px/.test(l)), 'the stylesheet only gains lines, each rule inside a phone-only block (max-width 767px): ' + added.filter((l) => /\{/.test(l) && !/@media/.test(l)).length + ' rules');
+  // RETIRED 2026-12-26 (the Chief's term after that day's go): two rows here compared the tree with main ("one built
+  // file differs: css/v2-pages.css"; "the stylesheet only gains lines"). They were written for the day these two fixes
+  // sat on their own branch. The fixes have been on main since 2026-12-23, so on any later branch that is ahead of main
+  // by pages the first row could only fail, and it did, falsely, minutes before the Dec 26 push. In their place, what
+  // stays true on every tree: the two fixes' rules are in the stylesheet, each inside a phone-only block. The rows
+  // below still measure both fixes on the screen.
+  const css = fs.readFileSync(path.join(ROOT, 'css', 'v2-pages.css'), 'utf8');
+  const phoneBlock = (rule) => new RegExp('@media \\(max-width: 767px\\) and \\(orientation: portrait\\) \\{\\s*' + rule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\}').test(css);
+  check(phoneBlock('.v2[data-lf-path="/elopements"] .lf-hero .hero__media { height: 42svh; min-height: 300px; }') && phoneBlock('.lf-bk-top { min-height: clamp(340px, 50vh, 460px); min-height: clamp(340px, 50svh, 460px); padding-bottom: 28px; }'),
+    'the two phone layout fixes are in the stylesheet, each rule inside a phone-only block (max-width 767px, held upright)');
   const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split(/[?#]/)[0]); if (p === '/') p = '/index.html'; let f = path.join(ROOT, p); if (!path.extname(f) && fs.existsSync(f + '.html')) f += '.html';
     fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));

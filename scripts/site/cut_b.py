@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-23-cut-b-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_CUT_B') == '1'
-APPROVED_SHA256 = '5a7e67d8b36b02c846bd31ba863cc2c9baff111783b2063105e83ff139817595'   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '364a7eeb17cdb432533059ee2c6c1cd8037d778c7bceb69d5fdf1330ea2ad29e'   # Mick's own yes names the hash the build prints
 
 PAGE = 'elopements.html'
 OLD = "Not included: your marriage license, which you bring; hair and makeup; and food and drink beyond what's listed here. Pizza on the Sky Deck is ours too."
@@ -45,7 +45,7 @@ def approved():
 
 
 def on():
-    return PREVIEW or approved()
+    return PREVIEW or approved() or globals().get('NEXT_PREVIEW', False)
 
 
 def apply(name, body):
@@ -55,6 +55,37 @@ def apply(name, body):
     if body.count(old) != CARDS or body.count(ANCHOR) != 1:
         raise SystemExit('cut_b: /elopements no longer has the four card lines and the one up-to-six line this cut was written for; this switch is stale')
     return body.replace(old, '').replace(ANCHOR, ANCHOR + NEW_HTML, 1)
+
+
+# ---- THE DEC 26 BATCH (branch dark/dec26): his answer 8 of 10:41 AM Dec 23: "The pizza on the Sky Deck is ours,
+# toppings and all." comes out from under the cards, because his new pizza lines put the dough and the toppings inside
+# each card. Staged as the NEXT words beside the live ones: while APPROVED_SHA256 is the live hash the live line is
+# built; the day he names NEXT_SHA256 that one value replaces it. Cut B is never off in between. Previewed with the
+# cards (LF_PREVIEW_CARDS26=1), since the sentence only goes when the cards carry the toppings.
+NEXT_PREVIEW = os.environ.get('LF_PREVIEW_CARDS26') == '1'
+NEW_LIVE = list(NEW)
+NEW_NEXT = [NEW[0]]
+LIVE_SHA256 = sha256()
+NEW[:] = NEW_NEXT
+NEXT_SHA256 = sha256()
+NEW[:] = NEW_LIVE
+NEXT_ON = NEXT_PREVIEW or APPROVED_SHA256 == NEXT_SHA256
+if NEXT_ON:
+    NEW[:] = NEW_NEXT
+    NEW_HTML = '\n        <p class="lf-pkgs__small lf-rise">' + ' '.join(NEW) + '</p>'
+NEXT_HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-23-dec26-under-cards-hash-page.md')
+
+
+def next_hash_page():
+    return '\n'.join([
+        '# The Dec 26 batch · the line under the package cards · hash page', '',
+        'Branch `dark/dec26`. Staged dark: nothing here is live. Your answer 8 of Dec 23, 10:41 AM.', '',
+        '**The hash: `%s`**' % NEXT_SHA256, '',
+        "This is Cut B's own hash, moving once: the live one is `%s`. Naming the new one replaces the old in one step." % LIVE_SHA256, '',
+        '## Under "Each is for the two of you and up to six guests."', '',
+        'Now: ' + ' '.join(NEW_LIVE), '',
+        'Staged: ' + ' '.join(NEW_NEXT), '',
+        'The sentence "%s" comes out because each card then names the dough and the toppings itself. Name this hash together with the cards\' hash: taken alone, no line on the page would say the toppings are ours.' % NEW_LIVE[1], ''])
 
 
 def hash_page():
@@ -86,6 +117,10 @@ To turn it on, Mick names this hash. It waits on nothing else.
 
 if __name__ == '__main__':
     import sys
+    if '--next-page' in sys.argv:
+        open(NEXT_HASH_PAGE, 'w', encoding='utf-8').write(next_hash_page())
+        print('cut_b next:', NEXT_SHA256, '| live', LIVE_SHA256[:8], '| next on:', NEXT_ON)
+        sys.exit(0)
     if '--write' in sys.argv:
         os.makedirs(os.path.dirname(HASH_PAGE), exist_ok=True)
         open(HASH_PAGE, 'w', encoding='utf-8').write(hash_page())
