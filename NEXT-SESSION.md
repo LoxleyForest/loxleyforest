@@ -1,3 +1,16 @@
+# THE DEC 26 BATCH IS LIVE. STATE AT 1:07 PM ET, Sat Dec 26, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is a8fc705. TEN switches on: ladder2027 (now at 8fd79bbb...), elopements_air, writer_words, pictures22, holiday_banner (now d05ab214...), giveaway_note, cut_a, cut_b (now 364a7eeb...), cut_c, batch26 (2a3dfb13...). `python3 scripts/site/check_go.py` is the proof of this tree: 0 failed, 10 on.**
+- 3147656, pushed and up at 12:53 PM: the batch, on Mick's four typed hashes (chief docs/log.md at 5e78a8e, "HIS SIXTEEN YESES BY HASH"), each compared by script before it was set; the same commit carried the gift band's ten dead lines out of the home page file (the Chief's ruling). Read live at phone size: the cards with every one of his lines; the line under the cards with no pizza sentence; the banner "Open in February and March 2027" beginning exactly at the second screen; the hero line; /terms; /book; /faq; "The Way In"; the weather answer; "1 to 6 guests"; "Your note has reached us."; the rating row. Fourteen live pages equal main. The one difference from the rehearsal: the banner says "+ 6" (the booking server lists twelve open weekend days now, not fourteen).
+- a8fc705, 12:55 PM: check_teardown.js only. Two spent rows RETIRED (they compared the tree with main and could only fail on a branch ahead of main; one did, falsely, minutes before the push, and the go stopped on it until the Chief had read the row and said push). One durable row in their place. 10 ok.
+- **THE NEXT LADDER/CUT B/BANNER words are now the live ones; each module still carries its old "live" words and NEXT block. The NEXT mechanism stays as the way to restage words under a live hash: never edit the words a live hash covers.**
+
+**GO 2, on today's main, checked in the browser for both hold lines: dark/checkout-hold f3a1dee (check_hold 158 and 158; hashes 0db0247c... standing, 2806f888... alternative); dark/checkout-paragraph fff14ab (179 and 179; 6f338c6f..., 3dbfbaf4...). Nothing owed. He types one of the four when he has had his test-mode look.**
+
+**Also dark: dark/proposals-clean 06f6c82 (hash 0fa235b3, not asked; NOT yet on today's main; waits on the Forge's sheet: one night, twelve months). The /gift lines: in main and off (d3615be0 banked) until the Forge's card and letters move the same day.**
+
+**LESSONS OF THIS GO, to keep: (1) rehearse again on the morning of a go: a date inside the builder (the gift band's end) changed what it writes with no commit, and the switch built on Dec 23 stopped the build on Dec 26; (2) run EVERY standing check on the approved BRANCH before a go's day, not only in a private copy: a row that compares with main behaves differently there; (3) on any red before a push, stop and send the Chief one line, even when the reading looks obvious.**
+
 # STATE AT 7:39 AM ET, Sat Dec 26, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **LIVE: main 9b82766 (+ notes), nine switches on. NOTHING MERGES AND NOTHING GOES LIVE UNTIL THE CHIEF BRINGS MICK'S TYPED HASHES. The Forge's suite speedup rides first on his yes, then the batch.**
