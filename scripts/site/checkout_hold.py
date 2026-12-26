@@ -192,12 +192,20 @@ CSS = '''
 '''
 
 
+def branch():
+    """The branch this page is written on, read from git: dark/checkout-hold, or dark/checkout-paragraph which holds it."""
+    import subprocess
+    r = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True)
+    name = r.stdout.strip()
+    return name if r.returncode == 0 and name.startswith('dark/checkout-') else 'dark/checkout-hold'
+
+
 def hash_page(pick=None):
     pick = pick or HOLD_LINE
     w = dict(WORDS, hold_screen=HOLD_LINES[pick])
     mine, other = sha256_for(pick), sha256_for('alt' if pick == 'standing' else 'standing')
     L = ['# The $750 hold, the 30% retainer and the text box · the one hash page · for Mick\'s own yes', '',
-         f'Branch dark/checkout-hold. Nothing here is live. **The hash: `{mine}`.**', '',
+         f'Branch {branch()}. Nothing here is live. **The hash: `{mine}`.**', '',
          *(['**THE HOLD LINE IS YOUR PICK, AND THE HASH YOU TYPE MAKES IT.** This page is the checkout with ' + ('the STANDING hold line' if pick == 'standing' else 'COUNSEL\'S ALTERNATIVE hold line') + ' (section 1). '
             'The same checkout with ' + ('Counsel\'s alternative' if pick == 'standing' else 'the standing line') + f' is hash `{other}`, on its own page (' + os.path.basename(HASH_PAGE_ALT if pick == 'standing' else HASH_PAGE) + '). '
             'The two differ in one sentence and nothing else:', '',
@@ -264,7 +272,7 @@ def hash_page(pick=None):
          '## Built and OFF: Version B, the second box', '', f'[ ] {C["sms_b_box"]}', '', C['sms_b_disclosure'], '',
          '## For his ruling, in one pass', '']
     L += [f'{i}. {q}' for i, q in enumerate(HIS_TO_RULE, 1)]
-    L += ['', f'The hash, again: {sha256()}']
+    L += ['', f'The hash, again: {mine}']      # this page's own hash (the pick's), never the other choice's
     return '\n'.join(L) + '\n'
 
 

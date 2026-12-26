@@ -150,4 +150,4 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 18. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
 19. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: 0db0247ced971595e00d3b7ad979a9086079b353060b69cc252fb0748173e8aa
+The hash, again: 2806f8886981b7111c2a17d14acc095c0636d8cda59b687893fad1c1228c3ba2

@@ -161,6 +161,10 @@ async function main() {
   if (C.hold_screen_alt) {
     const ALT = py('print(H.sha256_for("alt"))');
     check(fs.existsSync(altFile) && fs.readFileSync(altFile, 'utf8').trim() === py('sys.stdout.write(H.hash_page("alt"))') && fs.readFileSync(altFile, 'utf8').indexOf(ALT) >= 0, 'the alternative hold line\'s hash page on disk is the one its words make (hash ' + ALT.slice(0, 12) + '...)');
+    const feet = [[pageFile, HASH], [altFile, ALT]].map(([f, h]) => { const x = fs.readFileSync(f, 'utf8'); return x.split('`' + h + '`').length - 1 >= 1 && new RegExp('The hash, again: ' + h + '\\s*$').test(x) && x.indexOf('The hash, again: ' + (h === HASH ? ALT : HASH)) < 0; });
+    check(feet[0] && feet[1], 'each hash page opens AND closes on its own hash, never the other choice\'s (a fault the Chief found on 2026-12-25: the alternative\'s page closed on the standing hash)');
+    const br = sh('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: ROOT }).stdout.trim();
+    check(!/^dark\/checkout-/.test(br) || [pageFile, altFile].every((f) => fs.readFileSync(f, 'utf8').indexOf('Branch ' + br + '. Nothing here is live.') >= 0), 'each hash page names the branch it sits on (' + br + ')');
     check(ALT !== HASH && py('print(H.sha256_for("standing") == H.sha256() and H.HOLD_LINE == "standing")') === 'True', 'as committed the standing line is the one built, and the two choices have two hashes');
     check(C.hold_screen.length === 3 && C.hold_screen_alt.length === 3 && C.hold_screen[0] === C.hold_screen_alt[0] && C.hold_screen[2] === C.hold_screen_alt[2] && C.hold_screen[1] !== C.hold_screen_alt[1], 'the two lines differ in their second sentence and in nothing else: "' + C.hold_screen_alt[1] + '"');
   }
