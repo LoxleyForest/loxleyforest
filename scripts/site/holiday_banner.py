@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-holiday-banner-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_BANNER') == '1'
-APPROVED_SHA256 = 'e9d7306d0ae6c63c10b859b2a260f0a65500358083bdd16d765ccb98a7215711'   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = 'd05ab214a155d68ab7b65540d77e7d4a69dfa3b18c6cc7f69aecec4ce8b50d5f'   # Mick's own yes names the hash the build prints
 
 # Where it stands (under the hero) and what it reads. The window is the ticket's: February and March.
 PLACES = ('index.html', 'elopements.html')

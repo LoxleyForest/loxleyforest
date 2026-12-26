@@ -875,3 +875,8 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 }
 .lf-gr__quote p + p { margin-top: 0.8em; }
 .lf-gr__by { font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.16em; line-height: 1.7; text-transform: uppercase; color: var(--stone); border-top: 1px solid rgba(107, 99, 87, 0.22); padding-top: 16px; }
+
+/* ---- batch26 ---- */
+/* The rating row under "What they remember most", centred with its heading (the Dec 26 batch, batch26.py). */
+.lf-reviews__head .lf-rating { justify-content: center; }
+.lf-reviews__head .lf-rating__count { text-align: center; }

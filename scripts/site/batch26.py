@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-23-dec26-batch-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_BATCH26') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '2a3dfb13da69af2b3b92c800379aa686c3c4af32e5a7c53265eae031e238e188'   # Mick's own yes names the hash the build prints
 
 # (what he called it, the page file, the line as it stands, his line, the markup around it)
 LINES = [
