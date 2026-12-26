@@ -33,14 +33,30 @@ def read(p):
     return open(p, encoding='utf-8').read()
 
 
+def differs_from_main():
+    """Served files that differ from main AS THE BUILDER WRITES IT TODAY. From 2026-12-25 the builder leaves the home
+    page's gift band out (its own end date, build_v2.GIVE_BAND_UNTIL), so until main's file is rebuilt the home page
+    here may differ from main's by exactly that one block and nothing else."""
+    out = []
+    for l in run('git', 'diff', '--name-only', 'main', '--', '*.html', 'css', 'js', 'images', 'llms.txt', 'sitemap.xml', 'robots.txt', 'netlify.toml', cwd=ROOT).stdout.split('\n'):
+        if not l:
+            continue
+        if l == 'index.html':
+            theirs = run('git', 'show', 'main:index.html', cwd=ROOT).stdout
+            if re.sub(r'    <!-- ========== GIVE A STAY:.*?</script>\n\n', '', theirs, count=1, flags=re.S) == read(os.path.join(ROOT, 'index.html')) and 'id="give-a-stay"' in theirs:
+                continue
+        out.append(l)
+    return out
+
+
 if B.approved():
     print('check_batch26: APPROVED on this tree at %s; the proof of an approved tree is check_go.py' % B.sha256())
     sys.exit(0)
 
 print('OFF, as committed')
 check(B.APPROVED_SHA256 is None and not B.on(), 'the switch is off and no hash is approved')
-changed = [l for l in run('git', 'diff', '--name-only', 'main', '--', '*.html', 'css', 'js', 'images', 'llms.txt', 'sitemap.xml', 'robots.txt', 'netlify.toml', cwd=ROOT).stdout.split('\n') if l]
-check(changed == [], 'no page, stylesheet, script or picture differs from main' + (': ' + ', '.join(changed) if changed else ''))
+changed = differs_from_main()
+check(changed == [], 'no page, stylesheet, script or picture differs from main as the builder writes it today (the home page\'s dated gift band aside, which the builder leaves out since Dec 25)' + (': ' + ', '.join(changed) if changed else ''))
 b = run('python3', os.path.join(HERE, 'build_v2.py'), cwd=ROOT)
 dirty = [l for l in run('git', 'status', '--short', cwd=ROOT).stdout.split('\n') if l.strip()]
 check(b.returncode == 0 and dirty == [], 'a rebuild leaves every file as committed' + (': ' + dirty[0] if dirty else ''))
@@ -65,6 +81,34 @@ if os.path.exists(LOG):
             check(('"' + new) in (entry + rulings), what + ': "%s" is his, letter for letter from its opening quote mark (his order, or his answers of 10:41 AM)' % new)
 else:
     print('  --   the Chief\'s log is not on this machine: the words are held by the hash alone')
+
+print('THE GIFT BAND\'S LINE, BOTH CASES (the band has its own end date; the rule is only for that one line)')
+gb = [l for l in B.LINES if l[4].startswith('<h2 class="lf-h2" id="gv-h">')]
+check(len(gb) == 1, 'one line of the batch is the gift band\'s')
+if gb:
+    _w, _f, old, new, shell = gb[0]
+    saved = B.PREVIEW
+    B.PREVIEW = True
+    try:
+        with_band = 'x<section id="give-a-stay">' + shell.format(old) + '</section>y'
+        got = B.apply('nothing.html', with_band)
+        only = [l for l in B.LINES if l is gb[0]]
+        keep = B.LINES[:]
+        B.LINES[:] = only
+        got = B.apply('index.html', with_band)
+        check(got == 'x<section id="give-a-stay">' + shell.format(new) + '</section>y', 'the band is on the page (its date not yet passed, or set again): its line becomes "%s"' % new)
+        got = B.apply('index.html', 'x<p>no band here</p>y')
+        check(got == 'x<p>no band here</p>y', 'the builder has left the band out: that one line is passed over and nothing else is touched')
+        stale = None
+        try:
+            B.apply('index.html', 'x<section id="give-a-stay"><h2 class="lf-h2" id="gv-h">Some other line.</h2></section>y')
+        except SystemExit as e:
+            stale = str(e)
+        check(bool(stale) and 'stale' in stale, 'the band is on the page with a line that is not the one he changed: the build still stops, as for every other line')
+        B.LINES[:] = keep
+    finally:
+        B.PREVIEW = saved
+check(B.sha256() == '2a3dfb13da69af2b3b92c800379aa686c3c4af32e5a7c53265eae031e238e188', 'the plain lines\' hash is the one sent to him: 2a3dfb13...')
 
 print('ON, in a private preview copy')
 with tempfile.TemporaryDirectory() as tmp:
@@ -91,6 +135,9 @@ with tempfile.TemporaryDirectory() as tmp:
                         back = back.replace(shell.format(n2), shell.format(o2), 1)
             check(back == a, f + ': put back %s and it is main\'s byte for byte' % (('its %d line%s' % (len(mine), '' if len(mine) == 1 else 's') if mine else '') + (' and ' if mine and f in rated else '') + ('the rating row\'s two spaces' if f in rated else '')))
             for what, _f, old, new, shell in mine:
+                if shell.startswith('<h2 class="lf-h2" id="gv-h">') and 'id="give-a-stay"' not in a:
+                    check('id="give-a-stay"' not in c and new not in c, what + ': the builder has left the band out (past its date), so there is no line to change and none is printed')
+                    continue
                 vis = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', c)).replace('&#x27;', "'")
                 check(new in vis and (old not in vis or new in old or old in new), what + ': reads "%s"' % new)
         css_a, css_c = read(os.path.join(ROOT, 'css/v2-pages.css')), read(os.path.join(out, 'css/v2-pages.css'))

@@ -106,6 +106,12 @@ def apply(name, body):
                 continue
         elif page != name:
             continue
+        # THE GIFT BAND HAS ITS OWN END DATE (build_v2.GIVE_BAND_UNTIL): after it the builder leaves the band out of the
+        # home page altogether, so there is no line to change. Then this one line is passed over; it applies again
+        # the day the band's date is set and the builder writes the band. (Found 2026-12-26: without this the switch
+        # stopped the build as "stale" from Dec 25 on.)
+        if shell.startswith('<h2 class="lf-h2" id="gv-h">') and 'id="give-a-stay"' not in body:
+            continue
         found, entity = _find(body, shell, old)
         if not found:
             raise SystemExit('batch26: %s: the line on %s is no longer the one he changed; this switch is stale' % (what, name))

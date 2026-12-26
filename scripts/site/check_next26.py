@@ -48,6 +48,22 @@ def vis(t):
 pages = sorted(f for f in os.listdir(ROOT) if f.endswith('.html'))
 FILES = pages + ['llms.txt', 'sitemap.xml'] + [d + '/' + f for d in ('css', 'js') for f in sorted(os.listdir(os.path.join(ROOT, d))) if os.path.isfile(os.path.join(ROOT, d, f))]
 
+def differs_from_main():
+    """Served files that differ from main AS THE BUILDER WRITES IT TODAY. From 2026-12-25 the builder leaves the home
+    page's gift band out (its own end date, build_v2.GIVE_BAND_UNTIL), so until main's file is rebuilt the home page
+    here may differ from main's by exactly that one block and nothing else."""
+    out = []
+    for l in run('git', 'diff', '--name-only', 'main', '--', '*.html', 'css', 'js', 'images', 'llms.txt', 'sitemap.xml', 'robots.txt', 'netlify.toml', cwd=ROOT).stdout.split('\n'):
+        if not l:
+            continue
+        if l == 'index.html':
+            theirs = run('git', 'show', 'main:index.html', cwd=ROOT).stdout
+            if re.sub(r'    <!-- ========== GIVE A STAY:.*?</script>\n\n', '', theirs, count=1, flags=re.S) == read(os.path.join(ROOT, 'index.html')) and 'id="give-a-stay"' in theirs:
+                continue
+        out.append(l)
+    return out
+
+
 if any(m.APPROVED_SHA256 == m.NEXT_SHA256 for _n, m, _w in MODS):
     print('check_next26: a next hash is APPROVED on this tree; the proof of an approved tree is check_go.py')
     sys.exit(0)
@@ -55,8 +71,8 @@ if any(m.APPROVED_SHA256 == m.NEXT_SHA256 for _n, m, _w in MODS):
 print('LIVE, as committed')
 for name, m, what in MODS:
     check(m.APPROVED_SHA256 == m.LIVE_SHA256 == m.sha256() and m.approved() and not m.NEXT_ON, '%s: approved at its live hash %s..., building its live words; its next hash is %s' % (what, m.LIVE_SHA256[:8], m.NEXT_SHA256))
-changed = [l for l in run('git', 'diff', '--name-only', 'main', '--', '*.html', 'css', 'js', 'images', 'llms.txt', 'sitemap.xml', 'robots.txt', 'netlify.toml', cwd=ROOT).stdout.split('\n') if l]
-check(changed == [], 'no page, stylesheet, script or picture differs from main' + (': ' + ', '.join(changed) if changed else ''))
+changed = differs_from_main()
+check(changed == [], 'no page, stylesheet, script or picture differs from main as the builder writes it today (the home page\'s dated gift band aside, which the builder leaves out since Dec 25)' + (': ' + ', '.join(changed) if changed else ''))
 b = run('python3', os.path.join(HERE, 'build_v2.py'), cwd=ROOT)
 dirty = [l for l in run('git', 'status', '--short', cwd=ROOT).stdout.split('\n') if l.strip()]
 check(b.returncode == 0 and dirty == [], 'a rebuild leaves every file as committed' + (': ' + dirty[0] if dirty else ''))
