@@ -1,6 +1,6 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `6f338c6fab699cdc0f0bd6eb153436429a5e19d171bf81be1ebef111b6dcaddf`.**
+Branch dark/checkout-paragraph. Nothing here is live. **The hash: `6f338c6fab699cdc0f0bd6eb153436429a5e19d171bf81be1ebef111b6dcaddf`.**
 
 **THE HOLD LINE IS YOUR PICK, AND THE HASH YOU TYPE MAKES IT.** This page is the checkout with the STANDING hold line (section 1). The same checkout with Counsel's alternative is hash `3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1`, on its own page (2026-12-24-checkout-hold-alt-line-hash-page.md). The two differ in one sentence and nothing else:
 

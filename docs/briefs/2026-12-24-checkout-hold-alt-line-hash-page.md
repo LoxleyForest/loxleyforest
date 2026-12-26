@@ -1,6 +1,6 @@
 # The $750 hold, the 30% retainer and the text box · the one hash page · for Mick's own yes
 
-Branch dark/checkout-hold. Nothing here is live. **The hash: `3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1`.**
+Branch dark/checkout-paragraph. Nothing here is live. **The hash: `3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1`.**
 
 **THE HOLD LINE IS YOUR PICK, AND THE HASH YOU TYPE MAKES IT.** This page is the checkout with COUNSEL'S ALTERNATIVE hold line (section 1). The same checkout with the standing line is hash `6f338c6fab699cdc0f0bd6eb153436429a5e19d171bf81be1ebef111b6dcaddf`, on its own page (2026-12-21-checkout-hold-hash-page.md). The two differ in one sentence and nothing else:
 
@@ -170,4 +170,4 @@ By checking this box, you agree Loxley Forest may send you marketing texts about
 18. The hold step keeps the live heading "Hold your date" and the live button "Hold our date"; the pay button keeps "Sign and pay {{today_amount}}".
 19. The agreement itself is the engine's text. The page shows what the engine sends; the check compares these sentences with the Forge's staged agreement the day its branch holds one.
 
-The hash, again: 6f338c6fab699cdc0f0bd6eb153436429a5e19d171bf81be1ebef111b6dcaddf
+The hash, again: 3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1
