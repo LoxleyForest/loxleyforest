@@ -1,3 +1,12 @@
+# ON THIS BRANCH ONLY (dark/privacy-pixel), written 8:50 AM ET Sun Dec 27, 2026. This block wins over the one under it. Carry both to main's notes when his lock lifts ("All locks stay as-is until I type hashes or run commands myself.").
+
+**His Sunday rulings (the Chief; chief log at 37136cc):** the quiet pages APPROVED in words, the hash NOT yet typed: do nothing until the Chief brings the typed line. Clarity: "Kill it." It is one tag in Tag Manager, his toggle; no site change. The unified /privacy page: staged here. Meta is held until Go 2 passes his phone walk. The Question waits strictly behind Go 2 (paid in full at booking, $2,250 plus tax; the $500 credit kept, 2027 wedding dates only); no work on its page before Go 2.
+- `privacy_pixel` is now THE UNIFIED PAGE, hash 95b7c64c..., page docs/briefs/2026-12-27-privacy-unified-hash-page.md, memo 2026-12-27-counsel-privacy-unified.md. Counsel's pixel words WITHOUT Microsoft or Clarity, plus the Go 2 text-message paragraph. Last night's 9a4a78cd... is RETIRED.
+- ORDER, and it matters: (1) he takes Clarity out and publishes; `python3 scripts/site/check_container.py` goes from red to green (it is RED today on purpose: clarity.ms 3 times, version 8). (2) the quiet pages by his typed hash. (3) the unified words by his typed hash. Never (3) before (1).
+- The text-message paragraph rides this hash here and still sits in the four checkout hashes, untouched (0db0247c, 2806f888, 6f338c6f, 3dbfbaf4). Whichever goes first prints it; apply() does not print it twice (a check row simulates Go 2 first). The two branches have still NOT been merged and built together; do that when they meet.
+- Owed to the Chief when he says Mick has published: three outside readings with the minute (file version above 8; clarity.ms 0 times; a browser on live /, /book, /elopements asks for no clarity.ms).
+- Forge: its restaged sheet for The Question (loxley-rescue dark/question-sheet 06126c5) stays off engine main until ladder2027.py has taken its step under a new hash of his; it tells me before that ref moves.
+
 # ON THIS BRANCH ONLY (dark/privacy-pixel), written 10:08 PM ET Sat Dec 26, 2026. Main's notes do not carry this yet: his overnight lock was zero merges to main. Carry this block to main's notes when the lock lifts.
 
 **Mick's overnight order (relayed by the Chief): audit /privacy for the Meta Pixel, stage any text dark, prove the pixel does not reach /proposals. Locks: zero deploys, zero merges to main, zero change to the Go 2 lock, nothing sent outside, no guest details.**

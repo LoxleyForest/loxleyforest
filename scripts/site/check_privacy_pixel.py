@@ -47,12 +47,32 @@ check(read(PP.HASH_PAGE) == PP.hash_page() and PP.sha256() in read(PP.HASH_PAGE)
 
 print('THE WORDS')
 memo = read(PP.MEMO)
-staged = [PP.NEW_5] + PP.NEW_7 + [PP.QUIET_LINE]
-for s in staged:
-    check(s in memo, 'in Counsel\'s memo letter for letter: "' + s[:70] + '..."')
-check('change "%s" to "%s"' % (PP.OLD_8_PART, PP.NEW_8_PART) in memo and 'delete "That\'s it."' in memo, 'the two small changes are the memo\'s: the removal words, and "That\'s it." deleted')
-check(not any('—' in s or '–' in s for s in staged), 'no dash of either long kind in any staged sentence')
-check(all(c.split(' (the builder')[0].rstrip('.') in memo.replace('\n', ' ') for c in PP.CONDITIONS), 'the three things he must confirm are Counsel\'s OWNER CONFIRMS notes')
+for i, s_ in enumerate(PP.page_words()):
+    check(('%d. %s' % (i + 1, s_)) in memo, 'paragraph %d is in Counsel\'s memo letter for letter, in that place: "%s..."' % (i + 1, s_[:60]))
+staged = [PP.NEW_2, PP.NEW_5] + PP.NEW_7 + [PP.QUIET_LINE, PP.TEXTS]
+check(not any('\u2014' in s_ or '\u2013' in s_ for s_ in staged), 'no dash of either long kind in any staged sentence')
+check(not any(w in ' '.join(PP.page_words()) for w in ('Microsoft', 'Clarity')), 'the page names neither Microsoft nor Clarity')
+check(all(c in memo for c in PP.CONDITIONS), 'the five things he must confirm are Counsel\'s list, letter for letter')
+
+print('THE TEXT-MESSAGE PARAGRAPH AND THE CHECKOUT BRANCHES (read by git show; nothing there is touched)')
+HASHES = {'origin/dark/checkout-hold': ('0db0247ced971595e00d3b7ad979a9086079b353060b69cc252fb0748173e8aa', '2806f8886981b7111c2a17d14acc095c0636d8cda59b687893fad1c1228c3ba2'),
+          'origin/dark/checkout-paragraph': ('6f338c6fab699cdc0f0bd6eb153436429a5e19d171bf81be1ebef111b6dcaddf', '3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1')}
+for ref, (h1, h2) in HASHES.items():
+    p1 = run('git', 'show', ref + ':docs/briefs/2026-12-21-checkout-hold-hash-page.md', cwd=ROOT).stdout
+    p2 = run('git', 'show', ref + ':docs/briefs/2026-12-24-checkout-hold-alt-line-hash-page.md', cwd=ROOT).stdout
+    if not p1:
+        print('  --   %s is not on this machine\'s refs; skipped' % ref)
+        continue
+    check(PP.TEXTS in p1 and PP.TEXTS in p2, ref + ': its two hash pages carry the same text-message paragraph, letter for letter')
+    check(h1 in p1 and h2 in p2, ref + ': its two hashes stand as they were (%s..., %s...)' % (h1[:8], h2[:8]))
+import importlib
+os.environ['LF_PREVIEW_PRIVACY'] = '1'
+PV = importlib.reload(PP)
+src = read(os.path.join(ROOT, PP.PAGE))
+first = src.replace(PP.LAST_START, PP.P % PP.TEXTS + PP.LAST_START, 1)   # the page as Go 2 would hand it over
+check(PV.apply(PP.PAGE, first).count(PP.TEXTS) == 1 and PV.apply(PP.PAGE, first) == PV.apply(PP.PAGE, src), 'if Go 2 goes on first, the paragraph prints ONCE and the page is the same page')
+del os.environ['LF_PREVIEW_PRIVACY']
+importlib.reload(PP)
 
 old = paras(read(os.path.join(ROOT, PP.PAGE)))
 with tempfile.TemporaryDirectory() as tmp:
@@ -75,13 +95,17 @@ with tempfile.TemporaryDirectory() as tmp:
                 expect.append(PP.NEW_5)
             elif t == PP.OLD_7:
                 expect += PP.NEW_7 + ([PP.QUIET_LINE] if quiet else [])
+            elif PP.OLD_8_PART in t:
+                expect += [PP.TEXTS, t.replace(PP.OLD_8_PART, PP.NEW_8_PART)]
             else:
-                expect.append(t.replace(PP.OLD_8_PART, PP.NEW_8_PART))
+                expect.append(t)
+        if quiet:
+            check(new == PP.page_words(), 'the page reads exactly as the hash page prints it, thirteen paragraphs in order')
         check(new == expect, '/privacy reads as main\'s, paragraph for paragraph, but for the sentences named (%d paragraphs, were %d)' % (len(new), len(old)))
         check((PP.QUIET_LINE in new) == quiet, 'the proposal line is ' + ('printed: the quiet pages are on' if quiet else 'NOT printed: the quiet pages are off, so it would be untrue'))
         t = read(os.path.join(out, PP.PAGE))
-        check(not any(g in t for g in ('Period.', "That's it.", 'for one purpose', 'No personal data is sold')), 'gone from the page: "Period.", "That\'s it.", "for one purpose", "No personal data is sold"')
-        check(all('href="https://%s"' % a in t for a in PP.ADDRESSES), 'the four addresses open as links')
+        check(not any(g in t for g in ('Period.', "That's it.", 'for one purpose', 'No personal data is sold', 'Microsoft', 'Clarity')), 'not on the page: "Period.", "That\'s it.", "for one purpose", "No personal data is sold", Microsoft, Clarity')
+        check(all('href="https://%s"' % a in t for a in PP.ADDRESSES), 'the two addresses open as links')
         head = lambda x: x[:x.index('<main')]
         check(head(t) == head(read(os.path.join(ROOT, PP.PAGE))), 'nothing above the page\'s words moved: the same head, the same Tag Manager, the same header')
 
