@@ -1109,6 +1109,14 @@ def render(page):
 
 def build(page):
     name, html = render(page)
+    # QUIET PAGES, STAGED (scripts/site/quiet_pages.py, branch dark/privacy-pixel): off, as committed, nothing here runs.
+    # On: /proposals is written with no Tag Manager, and its form's own confirmation page is written beside /success.
+    import quiet_pages
+    extra = quiet_pages.landing(name, html)
+    html = quiet_pages.apply(name, html)
+    if extra:
+        open(os.path.join(ROOT, extra[0]), 'w').write(extra[1])
+        print('wrote', extra[0], len(extra[1]))
     open(os.path.join(ROOT, name), 'w').write(html)
     print('wrote', name, len(html))
 
