@@ -41,8 +41,10 @@ def paras(t):
 
 print('OFF, as committed')
 check(PP.APPROVED_SHA256 is None and not PP.on(), 'the switch is off and no hash is approved')
-changed = [l for l in run('git', 'diff', '--name-only', 'main', '--', '*.html', 'css', 'js', 'images', 'llms.txt', 'sitemap.xml', 'robots.txt', 'netlify.toml', cwd=ROOT).stdout.split('\n') if l]
-check(changed == [], 'no page, stylesheet, script or picture differs from main' + (': ' + ', '.join(changed) if changed else ''))
+# Only the pages this switch can touch are compared with main: a row that compares the WHOLE tree with main goes
+# falsely red the day this branch meets another that is ahead of main by its own pages (the lesson of Dec 26).
+changed = [f for f in [PP.PAGE] if run('git', 'show', 'main:' + f, cwd=ROOT).stdout != read(os.path.join(ROOT, f))]
+check(changed == [], 'the pages this switch can touch are main\'s, byte for byte: ' + ', '.join([PP.PAGE]) + ('; DIFFER: ' + ', '.join(changed) if changed else ''))
 check(read(PP.HASH_PAGE) == PP.hash_page() and PP.sha256() in read(PP.HASH_PAGE) and 'PROPOSED' in read(PP.HASH_PAGE), 'the hash page is what the module writes, says PROPOSED, and names ' + PP.sha256())
 
 print('THE WORDS')

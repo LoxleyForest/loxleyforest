@@ -50,8 +50,10 @@ if Q.approved():
 print('OFF, as committed' if not Q.approved() else 'AS COMMITTED')
 if not Q.approved():
     check(Q.APPROVED_SHA256 is None and not Q.on(), 'the switch is off and no hash is approved')
-    changed = [l for l in run('git', 'diff', '--name-only', 'main', '--', '*.html', 'css', 'js', 'images', 'llms.txt', 'sitemap.xml', 'robots.txt', 'netlify.toml', cwd=ROOT).stdout.split('\n') if l]
-    check(changed == [], 'no page, stylesheet, script or picture differs from main' + (': ' + ', '.join(changed) if changed else ''))
+    # Only the pages this switch can touch are compared with main: a row that compares the WHOLE tree with main goes
+    # falsely red the day this branch meets another that is ahead of main by its own pages (the lesson of Dec 26).
+    changed = [f for f in [Q.PAGE, Q.FROM] if run('git', 'show', 'main:' + f, cwd=ROOT).stdout != read(os.path.join(ROOT, f))]
+    check(changed == [], 'the pages this switch can touch are main\'s, byte for byte: ' + ', '.join([Q.PAGE, Q.FROM]) + ('; DIFFER: ' + ', '.join(changed) if changed else ''))
     b = run('python3', os.path.join(HERE, 'build_v2.py'), cwd=ROOT)
     dirty = [l for l in run('git', 'status', '--short', cwd=ROOT).stdout.split('\n') if l.strip()]
     check(b.returncode == 0 and dirty == [], 'a rebuild leaves every file as committed' + (': ' + dirty[0] if dirty else ''))
