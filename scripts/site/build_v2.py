@@ -1114,6 +1114,9 @@ def build(page):
     import quiet_pages
     extra = quiet_pages.landing(name, html)
     html = quiet_pages.apply(name, html)
+    # THE /privacy WORDS, STAGED (scripts/site/privacy_pixel.py, same branch): off, as committed, nothing here runs.
+    import privacy_pixel
+    html = privacy_pixel.apply(name, html)
     if extra:
         open(os.path.join(ROOT, extra[0]), 'w').write(extra[1])
         print('wrote', extra[0], len(extra[1]))
