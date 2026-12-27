@@ -1,3 +1,13 @@
+# ON THIS BRANCH ONLY (dark/privacy-pixel), written 10:08 PM ET Sat Dec 26, 2026. Main's notes do not carry this yet: his overnight lock was zero merges to main. Carry this block to main's notes when the lock lifts.
+
+**Mick's overnight order (relayed by the Chief): audit /privacy for the Meta Pixel, stage any text dark, prove the pixel does not reach /proposals. Locks: zero deploys, zero merges to main, zero change to the Go 2 lock, nothing sent outside, no guest details.**
+- FOUND: Tag Manager (on every page) ALREADY fires the Meta Pixel, Microsoft Clarity and Google's ads tags on every page view, /proposals included (the container's public file, version 8). No consent banner exists. Excluding one page from one tag is done in the Tag Manager account, his hands; the only thing this repo can enforce is not loading Tag Manager on a page.
+- STAGED, both OFF, no hash set, no served file differs from main: `quiet_pages` (dae2e859...; /proposals and a new /success-proposal carry no Tag Manager; check_quiet.py) and `privacy_pixel` (9a4a78cd...; Counsel's PROPOSED words for /privacy; check_privacy_pixel.py). Hash pages and Counsel's memo are in docs/briefs/, dated 2026-12-26.
+- ORDER IF HE SAYS YES: the quiet pages first, then the /privacy words (their proposal line prints only while the quiet pages are on). A licensed attorney reads the words first; Counsel's five questions are in the memo.
+- COST of the quiet pages: a proposal inquiry is no longer counted as a conversion in Google Ads.
+- NOT DONE, his or the Chief's to rule: /where-to-propose-north-georgia is still tagged; /your-adventure has no Privacy link; no consent banner; Clarity records on pages with forms.
+- Also sent tonight: the website's half of the Go 2 walk sheet (facts only). There is no phone-openable staging URL for the checkout.
+
 # THE DEC 26 BATCH IS LIVE. STATE AT 1:07 PM ET, Sat Dec 26, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main is a8fc705. TEN switches on: ladder2027 (now at 8fd79bbb...), elopements_air, writer_words, pictures22, holiday_banner (now d05ab214...), giveaway_note, cut_a, cut_b (now 364a7eeb...), cut_c, batch26 (2a3dfb13...). `python3 scripts/site/check_go.py` is the proof of this tree: 0 failed, 10 on.**
