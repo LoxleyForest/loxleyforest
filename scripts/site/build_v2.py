@@ -1104,6 +1104,11 @@ def render(page):
             + '</body>\n</html>\n')
     if name in ROOTED_PAGES:
         html = rooted(html)
+    # THE FAQ'S FOREST KITCHEN AND NO TRAILS OF OURS (scripts/site/quiet_trails.py; on by his hash of 2026-12-28). It sits in the
+    # render step, with the earlier cuts, so every reader of a rendered page (check_pseo rebuilds the landing pages this
+    # way) sees the same page the builder writes. It works on the whole page: each answer stands in the head's data too.
+    import quiet_trails
+    html = quiet_trails.apply(name, html)
     return name, html
 
 
@@ -1120,9 +1125,6 @@ def build(page):
     if extra:
         open(os.path.join(ROOT, extra[0]), 'w').write(extra[1])
         print('wrote', extra[0], len(extra[1]))
-    # NO TRAILS OF OURS, STAGED (scripts/site/quiet_trails.py, branch dark/quiet-trails): off, as committed, nothing here runs.
-    import quiet_trails
-    html = quiet_trails.apply(name, html)
     open(os.path.join(ROOT, name), 'w').write(html)
     print('wrote', name, len(html))
 
