@@ -1,3 +1,30 @@
+# STATE AT 10:03 AM ET, Mon Dec 28, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is this commit's parent line: de92b97 (the Dec 29 stay guide, live 10:01 AM Dec 28) plus the notes-strip fix and these notes. The same TEN switches are on as on Dec 26. HIS LOCK STANDS: "All locks stay as-is until I type hashes or run commands myself." Nothing a visitor sees goes on without his typed hash, relayed by the Chief (or typed to this seat and logged by the Chief).**
+
+## LIVE SINCE DEC 26
+- The stay guide for the stay arriving Dec 29: /private/stay-guide-2026-12-29-6a4d36/ (unlisted, no name, no Tag Manager). His yes by the Chief, chief log d124b20. Its working notes are in docs/stay-guides/, not in the served page.
+- scripts/stay-guide/check.py now refuses: the word sink; a grill written as there (it is offered on request); "Yeti" and "ice taken care of"; any HTML comment left in a guide. scripts/stay-guide/strip.py moves a guide's notes out. The template's forest kitchen line is KNOWN STALE and waits for the Writer and his hash.
+- One house test form sent on the live /elopements, 9:12:14 AM Dec 28 (the Marketer's Dec 28 form check; utm_source house, utm_campaign dec28-form-check). Tag Manager was blocked in that browser.
+
+## STAGED DARK, EACH WAITING ON HIS TYPED HASH (branch, tip when written, hash, hash page in docs/briefs on that branch)
+1. dark/privacy-pixel 77f9dc9. TWO switches: quiet_pages dae2e8599b912a5121e9fbb1a7d9b0f522d91d2b17762778bc27c947e90242a7 (/proposals and a new /success-proposal carry no Tag Manager; he approved in words Dec 27, hash not typed) and privacy_pixel 95b7c64cf0306e2e50f24c2c653bde8da34ef30d9562216ec4539d2e87f04835 (the unified /privacy page, Counsel's words, no Microsoft). ORDER: he DELETES the Clarity tag in Tag Manager and publishes; check_container.py goes green (red on purpose until then) and I send the Chief three outside readings; then the quiet pages; then the privacy page. Never the privacy page before Clarity is gone.
+2. dark/cards-one 5b5d238. c9fbed44747b14a191659c12b9aec9e372e9615abf32a534c5acdf991caf18bd: the four package cards in the engine's own lines (point 12). Replaces the ladder's live 8fd79bbb in one step. Adds the sparkling-cider glasses line to the public cards; The Falls card is 1.52 phone screens.
+3. dark/faq-kitchen-trails 0db2aa3. 7f0c2e5e8f0d1bca9546fb3e6740df945c9c275a471906933f32cfc4fda789c7: /faq's forest kitchen, and no trails of ours on the pages people read (his voice to this seat, Dec 28). RETIRED and superseded: e52383c6 (dark/faq-kitchen) and ac78d8e5 (dark/quiet-trails).
+4. Go 2: dark/checkout-hold 4b00e55 (A 0db0247c..., B 2806f888...) and dark/checkout-paragraph 11cdd75 (C 6f338c6f..., D 3dbfbaf4...). Waits on his Stripe test walk and one typed hash. Twelve walk pictures in ~/work/loxleyforest-dark-checkout/tmp/review-dec23/.
+5. dark/proposals-clean 06f6c82 (0fa235b3...): not asked; The Question is queued strictly behind Go 2 and its sheet changes (the Forge's dark/question-sheet 06126c5 stays off engine main until ladder2027.py takes its own step; the Forge tells me before that ref moves).
+
+## WHEN TWO DARK BRANCHES MEET
+Each adds a line at the same spot in build_v2.build() and the same list in check_go.py, so git stops. Keep both lines; done by hand in a scratch tree Dec 28 and the combined builds were clean (privacy with checkout-paragraph; cards with privacy and checkout; kitchen with trails). Each dark branch also carries its own block at the top of this file: keep this one and drop theirs.
+
+## WAITING FOR THE WRITER, THEN HIS HASH
+The stay-guide template's forest kitchen line; /experiences' fire pit card and the Dahlonega elopement page (twice), which state the grill as there; "A kitchen" on the home page, /treehouses and llms.txt. /terms' trails sentences go to Counsel first.
+
+## OWED BY THIS SEAT
+- Before any go: bring main into the branch, rerun every standing check on the branch itself, check_talk.js and check_gift.js each alone, compare the hash to the Chief's log by script, read the live page, send the commit and the minute.
+- The engine's list of guide pages (agreed with the Forge, nothing built): one file under /private with its own random suffix, check-in date to path; the suffix goes to the Chief, never into chat.
+- Lessons of these three days: read `date` before every stamp (three guesses on Dec 28, corrected); count before giving a count; a check row that compares the whole tree with main goes falsely red when branches meet; a guide's source is public too.
+
 # THE DEC 26 BATCH IS LIVE. STATE AT 1:07 PM ET, Sat Dec 26, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main is a8fc705. TEN switches on: ladder2027 (now at 8fd79bbb...), elopements_air, writer_words, pictures22, holiday_banner (now d05ab214...), giveaway_note, cut_a, cut_b (now 364a7eeb...), cut_c, batch26 (2a3dfb13...). `python3 scripts/site/check_go.py` is the proof of this tree: 0 failed, 10 on.**
