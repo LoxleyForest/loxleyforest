@@ -1109,6 +1109,9 @@ def render(page):
 
 def build(page):
     name, html = render(page)
+    # NO TRAILS OF OURS, STAGED (scripts/site/quiet_trails.py, branch dark/quiet-trails): off, as committed, nothing here runs.
+    import quiet_trails
+    html = quiet_trails.apply(name, html)
     open(os.path.join(ROOT, name), 'w').write(html)
     print('wrote', name, len(html))
 
@@ -1159,3 +1162,5 @@ if __name__ == '__main__':
     for m in mods:
         for fn in getattr(m, 'AFTER', ()):
             fn()
+    import quiet_trails
+    quiet_trails.llms()      # staged; nothing while its switch is off
