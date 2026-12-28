@@ -1,3 +1,12 @@
+# ON THIS BRANCH ONLY (dark/cards-one), written 8:50 AM ET Mon Dec 28, 2026. Main's notes do not carry this: his lock holds main ("All locks stay as-is until I type hashes or run commands myself."). Carry it to main when the lock lifts. The privacy and pixel notes are on dark/privacy-pixel's copy of this file.
+
+**POINT 12, ONE TEXT (the Chief, Dec 28): the four package cards moved to the booking server's own Included lines. STAGED, not asked of him yet.**
+- ladder2027.py holds a second staged step (ONE_ITEMS, ONE_SHA256). Live hash 8fd79bbb untouched; the staged hash c9fbed44747b14a191659c12b9aec9e372e9615abf32a534c5acdf991caf18bd replaces it in one step. Hash page docs/briefs/2026-12-28-cards-one-text-hash-page.md. Check: scripts/site/check_cards_one.py (holds each card to the Forge's block on its origin main at the hash he approved Dec 26).
+- It can ride ahead of Go 2. It ADDS the sparkling-cider glasses line to all four public cards: a promise, his to see.
+- The Falls card is 1.52 phone screens tall staged (1.41 today). Shown to the Chief; nothing shortened. A shorter card means his words in the engine's block under a new hash there.
+- Not yet done: this branch merged and built with a checkout branch. Run check_talk.js and check_gift.js alone before any go.
+- Go 2 walk pictures (git-ignored, ~/work/loxleyforest-dark-checkout/tmp/review-dec23/): five new on Dec 28 (sign step, three payment lines, confirmation) and cards-one/ (eight, now and staged). SEEN IN THEM: the calm note's gold quotation mark sits on the first letter of the declined line and the rest-page-open line. Go 2 code, under his lock: NOT changed; waits on the Chief's word.
+
 # THE DEC 26 BATCH IS LIVE. STATE AT 1:07 PM ET, Sat Dec 26, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main is a8fc705. TEN switches on: ladder2027 (now at 8fd79bbb...), elopements_air, writer_words, pictures22, holiday_banner (now d05ab214...), giveaway_note, cut_a, cut_b (now 364a7eeb...), cut_c, batch26 (2a3dfb13...). `python3 scripts/site/check_go.py` is the proof of this tree: 0 failed, 10 on.**
