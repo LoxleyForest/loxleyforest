@@ -21,7 +21,8 @@ python3 scripts/stay-guide/check.py private/stay-guide-2026-11-14-<random>
 It fails on anything left of the writing (a block, an EDIT comment, a
 `[MICK RATIFIES]` or `[SCOUT]` marker), on a missing noindex or a Tag Manager
 tag, a nav pill without its section, an image the site does not have, anything
-fetched from a host but Google Fonts, a late checkout, an em dash, or a name in
+fetched from a host but Google Fonts, a late checkout, an em dash, the word
+sink, a grill written as there (it is offered on request, never stated), or a name in
 the "Prepared for" line; it warns on every dollar sign. Push to `main`; Netlify
 serves it in seconds.
 
