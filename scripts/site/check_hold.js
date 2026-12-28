@@ -229,8 +229,8 @@ async function main() {
   const must = (BOX ? ['book.html', 'elopements.html'] : []).concat(['elopement-offer.html', 'your-day.html', 'terms.html']).concat(privLive ? [] : ['privacy.html']);
   if (!BOX) {
     check(boxAnywhere.length === 0, 'THE BOX HELD BACK: on no page of the built site is there a text box, its words, its fine print or a mobile number field (' + everyPage.length + ' pages read)' + (boxAnywhere.length ? ': ' + boxAnywhere.join(', ') : ''));
-    const stray = changed.filter((f) => !must.includes(f) && !(f === 'book.html' || f === 'elopements.html'));
-    check(must.every((f) => changed.includes(f)) && landing.length === 0 && stray.length === 0, 'THE BOX HELD BACK: the switch changes the offer page, /your-day and /terms' + (privLive ? '' : ', /privacy') + '; no landing page changes, since only the box changed them (' + changed.join(', ') + ')');
+    const stray = changed.filter((f) => !must.includes(f));
+    check(must.every((f) => changed.includes(f)) && stray.length === 0, 'THE BOX HELD BACK: the switch changes exactly the offer page, /your-day and /terms' + (privLive ? '' : ', /privacy') + '; no inquiry form\'s page changes by a byte, since only the box changed them (changed: ' + changed.join(', ') + ')');
   }
   if (BOX) check(must.every((f) => changed.includes(f)) && changed.includes('privacy.html') === !privLive
     && landing.every((f) => /class="lf-sms"/.test(readOn(f))), 'the switch changes the two forms\' pages, the offer page, /your-day, /terms' + (privLive ? '' : ', /privacy') + ', and the ' + landing.length + ' landing pages that lift a form; no other page');
