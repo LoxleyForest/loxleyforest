@@ -359,7 +359,7 @@ def approved():
 
 
 def on():
-    return approved() or PREVIEW or globals().get('NEXT_PREVIEW', False) or globals().get('ONE_PREVIEW', False)
+    return approved() or PREVIEW or globals().get('NEXT_PREVIEW', False)
 
 
 def _own_words():
@@ -574,96 +574,6 @@ def next_hash_page():
     return '\n'.join(head + rows + foot)
 
 
-
-# ---- ONE TEXT: THE CARDS IN THE BOOKING SERVER'S OWN WORDS (point 12 of the Dec 23 twelve; branch dark/cards-one).
-# STAGED. Each card's list becomes the engine's Included list for that package, line for line and in the engine's
-# order, so the card a couple reads and the agreement they sign carry ONE text. The engine's four lines blocks are his,
-# approved by hash on 2026-12-26 (c8d0410f Firelight, be845eae The Vow, 6bdf6c58 The Crossing, 8a6e770d The Falls, on
-# loxley-rescue main); none of them moves. The cards move to them. The seat wrote no word: every line below is the
-# engine's, and check_cards_one.py holds each card to its block at that hash, letter for letter.
-# Under the same mechanism as the Dec 26 cards: while APPROVED_SHA256 is today's live hash the live cards build;
-# naming ONE_SHA256 in its place switches in one step. LF_PREVIEW_CARDS_ONE=1 builds them in a private copy.
-ONE_PREVIEW = os.environ.get('LF_PREVIEW_CARDS_ONE') == '1'
-TOAST_GLASSES = 'Two chilled glasses, set out with local sparkling cider'
-ONE_DAWN = DAWN_TABLE.rstrip('.')
-ONE_WINERY = WINERY.rstrip('.')
-# The nights line is built on both sides from the sheet's count: here "{N} nights", in the engine "{Nights}".
-ONE_ITEMS = {
-    'the-crossing': ['{N} nights in the treehouse', 'Your vows on the rope bridge at golden hour', 'An officiant', 'Three hours of editorial photography',
-                     'Lush seasonal flowers', TOAST_GLASSES, SUPPER, ONE_WINERY, 'A cake made for your wedding', PIZZA_OTHER, ONE_DAWN],
-    'the-vow': ['{N} nights in the treehouse', 'Your vows at the Fire Circle, or on the Sky Deck with the rope bridge as your aisle', 'An officiant',
-                'Two hours of photography', 'Seasonal flowers', TOAST_GLASSES, 'A small local cake', PIZZA_EVENING, ONE_DAWN],
-    'firelight': ['{N} night in the treehouse', 'Your vows at the Fire Circle', 'An officiant', 'An hour and a half of photography', 'Seasonal flowers',
-                  TOAST_GLASSES, PIZZA_EVENING, ONE_DAWN],
-    'the-falls': ['{N} nights in the treehouse, {stay_days}', 'Your vows at our waterfall', 'An officiant', TOAST_GLASSES,
-                  'Portraits on the rope bridge at golden hour, after', 'Five hours of editorial photography', 'A highlight film of your day',
-                  'Full floral styling for your wedding', SUPPER, ONE_WINERY, 'A cake made for your wedding', PIZZA_EVENING, ONE_DAWN],
-}
-
-
-# For the hash page only: which staged line or lines take the place of a line that leaves (a full stop aside).
-ONE_PAIRS = {'Officiant': ['An officiant'], 'Lush seasonal florals': ['Lush seasonal flowers'], 'Seasonal florals': ['Seasonal flowers'],
-             'Fire Circle or Sky Deck vows': ['Your vows at the Fire Circle, or on the Sky Deck with the rope bridge as your aisle'],
-             'Fire Circle vows': ['Your vows at the Fire Circle'],
-             'Private waterfall vows and golden-hour bridge portraits': ['Your vows at our waterfall', 'Portraits on the rope bridge at golden hour, after']}
-
-
-def _one_cards():
-    cards = _copy.deepcopy(_NEXT)
-    for c in cards:
-        marks = {t.rstrip('.'): m for t, m in c['items']}          # a line that stays keeps its mark
-        c['items'] = [[t, marks.get(t)] for t in ONE_ITEMS[c['slug']]]
-    return cards
-
-
-def one_changes():
-    """Card by card: (name, the lines as live today, the lines as staged), each as built."""
-    return [(c['name'], [fill(t, c['slug']) for t, _m in c['items']], [fill(t, c['slug']) for t in ONE_ITEMS[c['slug']]]) for c in _NEXT]
-
-
-_ONE = _one_cards()
-ONE_FROM_SHA256 = NEXT_SHA256          # the hash that is live today; ONE_SHA256 replaces it in one step
-ONE_SHA256 = hashlib.sha256(json.dumps({'words': dict(WORDS, cards=_ONE), 'sheet': SHEET}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
-ONE_ON = ONE_PREVIEW or APPROVED_SHA256 == ONE_SHA256
-if ONE_ON:
-    CARDS[:] = _ONE           # WORDS['cards'] is this same list: sha256() is now ONE_SHA256
-ONE_HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-28-cards-one-text-hash-page.md')
-
-
-def one_hash_page():
-    out = ['# One text · the package cards in the agreement\'s own words · hash page', '',
-           'Branch `dark/cards-one`. Staged dark: nothing here is live. Point 12 of the Dec 23 twelve: the card a couple reads',
-           'and the Included list of the agreement they sign become ONE text. It is done by moving the CARDS to the booking',
-           'server\'s lines, the four blocks you approved by hash on Dec 26 (c8d0410f Firelight, be845eae The Vow, 6bdf6c58 The',
-           'Crossing, 8a6e770d The Falls). None of those moves. The seat wrote no word.', '',
-           '**The hash: `%s`**' % ONE_SHA256, '',
-           'This is the 2027 ladder\'s own hash, moving once more: the live one is `%s`. Naming the new one replaces the old in' % ONE_FROM_SHA256,
-           'one step; the ladder is never off in between.', '']
-    for name, old, new in one_changes():
-        out += ['## %s' % name, '']
-        gone = [o for o in old if o not in new]
-        came = [n for n in new if n not in old]
-        out += ['Lines that change:', '']
-        for o in gone:
-            to = ONE_PAIRS.get(o, [o.rstrip('.')])
-            assert all(t in came for t in to), (name, o, to)
-            came = [n for n in came if n not in to]
-            out += ['- Now: %s' % o, '  Staged: %s%s' % (' / '.join(to), '   (only the full stop leaves)' if to == [o.rstrip('.')] else ''), '']
-        for n in came:
-            out += ['- Now: (not on the card)', '  Staged, ADDED: %s' % n, '']
-        if [n for n in new if n in old] != [o for o in old if o in new]:
-            out += ['The order of the lines also changes, to the agreement\'s order.', '']
-        out += ['The card as staged, whole, in the agreement\'s order (%d lines; today %d):' % (len(new), len(old)), ''] + ['%d. %s' % (i + 1, n) for i, n in enumerate(new)] + ['']
-    out += ['## What does not change', '',
-            '- Every price, and "plus tax".',
-            '- The picture on each card and its label.',
-            '- The line at each card\'s foot (Firelight\'s "Monday to Thursday nights."; The Falls\' weekends line).',
-            '- The button on each card, the order of the four cards, the line under them.',
-            '- The Question on /proposals: nothing.',
-            '- The booking server\'s lines: nothing. The cards move to them.', '']
-    return '\n'.join(out)
-
-
 if __name__ == '__main__':
     if '--sync' in sys.argv:
         b = forge_bytes()
@@ -672,10 +582,6 @@ if __name__ == '__main__':
         else:
             open(SHEET_PATH, 'wb').write(b)
             print('copied the Forge\'s sheet (%s at %s) over %s; rebuild, re-hash (--page), run check_ladder.py' % (forge_ref() + (os.path.relpath(SHEET_PATH, ROOT),)))
-        sys.exit(0)
-    if '--one-page' in sys.argv:
-        open(ONE_HASH_PAGE, 'w', encoding='utf-8').write(one_hash_page())
-        print('wrote', os.path.relpath(ONE_HASH_PAGE, ROOT), '| live', ONE_FROM_SHA256[:8], '| one text', ONE_SHA256, '| on:', ONE_ON)
         sys.exit(0)
     if '--next-page' in sys.argv:
         os.makedirs(os.path.dirname(NEXT_HASH_PAGE), exist_ok=True)
