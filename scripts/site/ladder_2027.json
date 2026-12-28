@@ -1,0 +1,75 @@
+{
+ "staged": true,
+ "note": "STAGED, not live. Mick's rulings of 2026-12-21, about 10:48 AM and 11:45 AM EST (chief docs/v2/2026-12-21-rulings-and-three-tanks.md, sections 2, 3 and 7): the house's own names, on his keys. Nothing reads this file while the ledger setting ladder_2027 is off, and it is off as shipped. Prices are before tax in price_cents; all_in_cents is the price with the tax rule below, as gatehouse/ladder.py computes it; retainer_cents is 30% of the price BEFORE tax, and balance_cents is the rest of the price with every tax and fee (a test holds every figure here to that computation, to the cent). The droplet's own tax settings are the truth at quote time.",
+ "tax_rule": {
+  "note": "docs/taxes.md and GATEHOUSE-SPEC 16.3: Georgia sales tax 8%, Lumpkin County hotel-motel tax 8%, the Georgia hotel-motel fee $5 a night. Awaits the accountant, as the live packages do.",
+  "tax_rate": "0.08",
+  "extra_taxes": [
+   {"label": "Lumpkin County hotel-motel tax (8%)", "rate": "0.08", "on": "both"},
+   {"label": "Georgia hotel-motel fee ($5 a night)", "per_night_cents": 500}
+  ]
+ },
+ "packages": {
+  "firelight": {
+   "name": "Firelight", "price_cents": 295000, "nights": 1,
+   "check_in_days": ["mon", "tue", "wed", "thu"],
+   "replaces": "Firelight at $2,500, wholly; never shown beside it",
+   "all_in_cents": 342700, "retainer_cents": 88500, "balance_cents": 254200,
+   "ruling": 1
+  },
+  "the-vow": {
+   "name": "The Vow", "price_cents": 495000, "nights": 2,
+   "all_in_cents": 575200, "retainer_cents": 148500, "balance_cents": 426700,
+   "ruling": 1
+  },
+  "the-crossing": {
+   "name": "The Crossing", "price_cents": 695000, "nights": 2,
+   "chef": false,
+   "replaces": "The Crossing at $6,500 with a private chef's dinner; the name stays, that package and every line of it go",
+   "all_in_cents": 807200, "retainer_cents": 208500, "balance_cents": 598700,
+   "ruling": 1
+  },
+  "the-falls": {
+   "name": "The Falls", "price_cents": 1050000, "nights": 3,
+   "season": ["2027-06", "2027-12"], "weekends_per_month": 2,
+   "check_in_days": ["fri"],
+   "weekends": ["2027-06-11", "2027-06-25", "2027-07-09", "2027-07-23", "2027-08-13", "2027-08-27", "2027-09-10", "2027-09-24", "2027-10-08", "2027-10-22", "2027-11-12", "2027-11-19", "2027-12-10", "2027-12-17"],
+   "weekends_ruling": "Mick, 2026-12-21, relayed whole by the Chief at 1:47 PM ET (his words are in docs/lantern-log.md that hour): the 2nd and 4th Friday of each month, June to December 2027, with Nov 19 and Dec 17 in place of Thanksgiving weekend and Christmas Eve",
+   "presale": "Q1 2027",
+   "all_in_cents": 1219500, "retainer_cents": 315000, "balance_cents": 904500,
+   "ruling": 1
+  }
+ },
+ "proposal_stay": {
+  "key": "the-question",
+  "name": "The Question",
+  "nights": 2,
+  "sites": {
+   "canopy": {"price_cents": 225000, "all_in_cents": 262000},
+   "waterfall": {"price_cents": 245000, "all_in_cents": 285200}
+  },
+  "holds": ["the stay", "a hidden-camera local pro photographer", "5 same-night teasers and the full gallery", "Fire Circle or Sky Deck staging", "the house's pizza dough"],
+  "credit_cents": 50000, "credit_days": 60,
+  "credit_toward": "The Vow, The Crossing or The Falls, booked within 60 days",
+  "credit_toward_keys": ["the-vow", "the-crossing", "the-falls"],
+  "replaces": "The Question at $2,500 and $3,750 (hash 0a38a068)",
+  "ruling": 1
+ },
+ "checkout": {
+  "hold_cents": 75000, "hold_hours": 48, "hold_is": "authorization",
+  "hold_counts_toward_retainer": true,
+  "hold_at_signing": "captured whole into the retainer; the rest of the retainer is charged then",
+  "retainer_pct": 30, "retainer_of": "the package price before taxes and fees",
+  "taxes_with": "the balance",
+  "balance_days_before": 30, "in_full_inside_days": 30, "failed_charge_days": 7,
+  "ruling": 4
+ },
+ "off_the_ladder": ["the-canopy-vow", "the-bridge-and-cellar", "firelight-midweek", "the-elevation"],
+ "not_staged": ["a peak-foliage add (not ruled)", "any alcohol, in or beside a package (his line of 2026-12-21 for canon law 2: no letter, page or package promises or prices alcohol)", "a private chef's dinner (his ruling 1)"],
+ "mick_ratifies": [
+  "The Falls season: his ruling of 2026-12-21 names weekends from June 2027, and they are set here. docs/pricing.md and the LIVE Falls (gatehouse/offers.py, the card's \"From October 2027\") still carry his ruling of 2026-11-02, no night before October 1, 2027, one weekend a month. The Chief confirms June with him; the live words change only on his yes.",
+  "The Question: how it is paid. 30% of $2,250 is $675, less than the $750 hold, so the packages' hold and retainer do not fit it as they are. No retainer figure is staged for it.",
+  "The Question: whether its price is taxed as a package's is. Staged with the package tax rule.",
+  "The Elevation ($10,500, a live key today) is not on his ladder of 2026-12-21: listed off the ladder here; what becomes of the live key is his."
+ ]
+}
