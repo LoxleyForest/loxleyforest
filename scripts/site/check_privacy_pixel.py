@@ -105,9 +105,16 @@ def page_before():
 
 
 src = page_before()
-check(PP.OLD_5 in src and PP.OLD_7 in src and PP.TEXTS not in src, 'with this switch off the builder still writes the old page (the never-share sentence, the cookies sentence, no text-message paragraph): the switch alone makes the change')
-first = src.replace(PP.LAST_START, PP.P % PP.TEXTS + PP.LAST_START, 1)   # the page as Go 2 would hand it over
-check(PV.apply(PP.PAGE, first).count(PP.TEXTS) == 1 and PV.apply(PP.PAGE, first) == PV.apply(PP.PAGE, src), 'if Go 2 goes on first, the paragraph prints ONCE and the page is the same page')
+# Is the checkout (Go 2) on in this tree? Then the builder itself prints the text-message paragraph on /privacy, once,
+# whatever this switch does, and the "Go 2 first" case below is no longer a simulation: it is this tree.
+try:
+    import checkout_hold as _H
+    GO2 = _H.on()
+except Exception:
+    GO2 = False
+check(PP.OLD_5 in src and PP.OLD_7 in src and src.count(PP.TEXTS) == (1 if GO2 else 0), 'with this switch off the builder still writes the old page (the never-share sentence, the cookies sentence, ' + ('and the text-message paragraph once, printed by the checkout, which is on in this tree' if GO2 else 'no text-message paragraph') + '): the switch alone makes the change')
+first = src if GO2 else src.replace(PP.LAST_START, PP.P % PP.TEXTS + PP.LAST_START, 1)   # the page as Go 2 would hand it over
+check(PV.apply(PP.PAGE, first).count(PP.TEXTS) == 1 and PV.apply(PP.PAGE, first) == PV.apply(PP.PAGE, src), ('with Go 2 on in this tree' if GO2 else 'if Go 2 goes on first') + ', the paragraph prints ONCE and the page is the same page')
 del os.environ['LF_PREVIEW_PRIVACY']
 importlib.reload(PP)
 
