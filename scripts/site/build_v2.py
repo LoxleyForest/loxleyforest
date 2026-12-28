@@ -1104,11 +1104,27 @@ def render(page):
             + '</body>\n</html>\n')
     if name in ROOTED_PAGES:
         html = rooted(html)
+    # THE FAQ'S FOREST KITCHEN AND NO TRAILS OF OURS (scripts/site/quiet_trails.py; on by his hash of 2026-12-28). It sits in the
+    # render step, with the earlier cuts, so every reader of a rendered page (check_pseo rebuilds the landing pages this
+    # way) sees the same page the builder writes. It works on the whole page: each answer stands in the head's data too.
+    import quiet_trails
+    html = quiet_trails.apply(name, html)
     return name, html
 
 
 def build(page):
     name, html = render(page)
+    # QUIET PAGES, STAGED (scripts/site/quiet_pages.py, branch dark/privacy-pixel): off, as committed, nothing here runs.
+    # On: /proposals is written with no Tag Manager, and its form's own confirmation page is written beside /success.
+    import quiet_pages
+    extra = quiet_pages.landing(name, html)
+    html = quiet_pages.apply(name, html)
+    # THE /privacy WORDS, STAGED (scripts/site/privacy_pixel.py, same branch): off, as committed, nothing here runs.
+    import privacy_pixel
+    html = privacy_pixel.apply(name, html)
+    if extra:
+        open(os.path.join(ROOT, extra[0]), 'w').write(extra[1])
+        print('wrote', extra[0], len(extra[1]))
     open(os.path.join(ROOT, name), 'w').write(html)
     print('wrote', name, len(html))
 
@@ -1159,3 +1175,5 @@ if __name__ == '__main__':
     for m in mods:
         for fn in getattr(m, 'AFTER', ()):
             fn()
+    import quiet_trails
+    quiet_trails.llms()      # staged; nothing while its switch is off
