@@ -104,8 +104,11 @@ with tempfile.TemporaryDirectory() as tmp:
         check(f.returncode == 0 and 'quiet page, uncounted on purpose' in f.stdout, 'the forms check, switch on: ' + f.stdout.strip().split('\n')[-1][:170])
 
         print('IN A BROWSER, phone size (every request recorded; nothing leaves this machine)')
-        today = hosts(ROOT, '/proposals')
-        check(today is not None and any(AD.search(h) for h in today['/proposals']['hosts']), 'the test can see a tag: today\'s /proposals asks for ' + ', '.join(h for h in (today or {'/proposals': {'hosts': []}})['/proposals']['hosts'] if AD.search(h)))
+        # The control: a page that IS tagged. Before approval that is this tree's own /proposals; once the quiet pages are
+        # approved this tree's /proposals is quiet, so the control is the home page, which carries Tag Manager like every other page.
+        ctl = '/' if Q.approved() else '/proposals'      # the home page stays tagged whatever this switch does
+        today = hosts(ROOT, ctl)
+        check(today is not None and any(AD.search(h) for h in today[ctl]['hosts']), 'the test can see a tag: a tagged page (' + ctl + ') asks for ' + ', '.join(h for h in (today or {ctl: {'hosts': []}})[ctl]['hosts'] if AD.search(h)))
         q = hosts(out, '/proposals', '/success-proposal')
         check(q is not None, 'the two quiet pages load')
         if q:
@@ -114,7 +117,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 check(not any(AD.search(h) for h in hs) and set(hs) <= ALLOWED, pg + ' asks for no advertising or analytics host; the only outside hosts are ' + (', '.join(hs) or 'none'))
                 check(q[pg]['referrer_policy'] == 'no-referrer' and q[pg]['next_page_sees_referrer'] == '', pg + ': the next page a visitor opens is told nothing of where they came from')
         if today:
-            check(today['/proposals']['next_page_sees_referrer'] != '', '(today the next page IS told: "' + today['/proposals']['next_page_sees_referrer'][-22:] + '")')
+            check(today[ctl]['next_page_sees_referrer'] != '', '(from a tagged page the next page IS told: "' + today[ctl]['next_page_sees_referrer'][-22:] + '")')
 
 print('\ncheck_quiet: %d failed' % fails)
 sys.exit(1 if fails else 0)

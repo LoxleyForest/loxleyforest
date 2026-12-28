@@ -32,7 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-26-quiet-pages-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_QUIET') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = 'dae2e8599b912a5121e9fbb1a7d9b0f522d91d2b17762778bc27c947e90242a7'   # Mick's own yes by hash, 2026-12-28 (chief docs/log.md at 433cfb0: "Yes by hash dae2e859, the quiet pages.")
 
 PAGE = 'proposals.html'                 # the quiet page
 LANDING = 'success-proposal.html'       # where its form lands; made from FROM as built

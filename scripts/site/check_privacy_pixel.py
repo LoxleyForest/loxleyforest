@@ -78,15 +78,29 @@ importlib.reload(PP)
 
 old = paras(read(os.path.join(ROOT, PP.PAGE)))
 with tempfile.TemporaryDirectory() as tmp:
-    for label, flags, quiet in (('ON alone', ['LF_PREVIEW_PRIVACY=1'], False), ('ON with the quiet pages', ['LF_PREVIEW_PRIVACY=1', 'LF_PREVIEW_QUIET=1'], True)):
+    # BOTH STATES ARE PROVEN ON EVERY TREE. Before the quiet pages are approved: the page alone (quiet off), then with the
+    # quiet preview flag (quiet on). Once they are approved on this tree they are on in every build, so: the page as it
+    # will ship (quiet on), then the same with the quiet pages' hash TAKEN OUT in the private copy (quiet off).
+    cases = ((('ON, the quiet pages approved and on', ['LF_PREVIEW_PRIVACY=1'], True, False), ('ON, the quiet pages\' hash taken out in the private copy', ['LF_PREVIEW_PRIVACY=1'], False, True))
+             if Q.approved() else (('ON alone', ['LF_PREVIEW_PRIVACY=1'], False, False), ('ON with the quiet pages', ['LF_PREVIEW_PRIVACY=1', 'LF_PREVIEW_QUIET=1'], True, False)))
+    for label, flags, quiet, unset in cases:
         out = os.path.join(tmp, 'q' if quiet else 'a')
         p = run('sh', os.path.join(HERE, 'preview_copy.sh'), out, *flags)
+        if unset and p.returncode == 0:
+            qp = os.path.join(out, 'scripts', 'site', 'quiet_pages.py')
+            src = read(qp)
+            line = [l for l in src.split('\n') if l.startswith('APPROVED_SHA256 = ')]
+            assert len(line) == 1 and Q.sha256() in line[0]
+            open(qp, 'w', encoding='utf-8').write(src.replace(line[0], 'APPROVED_SHA256 = None'))
+            p = run('python3', 'scripts/site/build_v2.py', cwd=out, env=dict(os.environ, LF_PREVIEW_PRIVACY='1'))
         print(label + ', in a private preview copy')
         check(p.returncode == 0, 'the preview copy builds' + ('' if p.returncode == 0 else ': ' + p.stdout[-200:]))
         if p.returncode:
             continue
         differ = sorted(f for f in os.listdir(out) if f.endswith('.html') and (not os.path.exists(os.path.join(ROOT, f)) or read(os.path.join(ROOT, f)) != read(os.path.join(out, f))))
-        want = sorted([PP.PAGE] + (list(Q.PAGES) if quiet else []))
+        # What differs from the COMMITTED pages: /privacy always; the quiet pair when this case turns them on over a tree
+        # where they are off; /proposals alone when this case turns them off over a tree where they are on (it is tagged again).
+        want = sorted([PP.PAGE] + (list(Q.PAGES) if quiet and not Q.approved() else []) + ([Q.PAGE] if unset else []))
         check(differ == want, 'the pages that differ from the committed ones: ' + ', '.join(differ))
         new = paras(read(os.path.join(out, PP.PAGE)))
         expect = []
