@@ -202,7 +202,12 @@ async function main() {
   // ------------------------------------------------------------------ the preview copy
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lf-hold-'));
   const copy = path.join(tmp, 'site');
-  const pc = sh('sh', [path.join(__dirname, 'preview_copy.sh'), copy, 'LF_PREVIEW_HOLD=1'].concat(HOLD_PICK === 'alt' ? ['LF_PREVIEW_HOLD_LINE=alt'] : []));
+  // THE FIRST TEXT BOX: held back as shipped (checkout_hold.SMS_A false). This check proves BOTH states, none dropped:
+  //   node check_hold.js            the box as shipped: every row that needed the box now needs its ABSENCE
+  //   SMS=on node check_hold.js     the box drawn in the private copy (LF_PREVIEW_SMS=1): every box row as before
+  const BOX = process.env.SMS === 'on' || py('print(H.SMS_A)') === 'True';
+  console.log('THE TEXT BOX in this run: ' + (BOX ? 'DRAWN' : 'HELD BACK (as shipped): each box row requires its absence'));
+  const pc = sh('sh', [path.join(__dirname, 'preview_copy.sh'), copy, 'LF_PREVIEW_HOLD=1'].concat(HOLD_PICK === 'alt' ? ['LF_PREVIEW_HOLD_LINE=alt'] : []).concat(BOX ? ['LF_PREVIEW_SMS=1'] : []));
   check(pc.status === 0, 'the preview copy builds (LF_PREVIEW_HOLD=1)' + (pc.status ? ': ' + (pc.stdout + pc.stderr).slice(-300) : ''));
   if (pc.status !== 0) { console.log('\n' + passes + ' passed, ' + (failures) + ' failed'); process.exit(1); }
   const readOn = (n) => fs.readFileSync(path.join(copy, n), 'utf8');
@@ -210,6 +215,10 @@ async function main() {
   console.log('ON: the pages as built');
   const changed = fs.readdirSync(copy).filter((f) => f.endsWith('.html') && fs.existsSync(path.join(ROOT, f)) && readOn(f) !== fs.readFileSync(path.join(ROOT, f), 'utf8')).sort();
   const landing = changed.filter((f) => !['book.html', 'elopements.html', 'elopement-offer.html', 'your-day.html', 'privacy.html', 'terms.html'].includes(f));
+  // With the box held back, the inquiry forms do not change at all: only the pages that carry the checkout's own words do.
+  const FORMS = ['elopements.html', 'book.html'];
+  const everyPage = fs.readdirSync(copy).filter((f) => f.endsWith('.html'));
+  const boxAnywhere = everyPage.filter((f) => /name="sms_opt_in"|class="lf-sms"|name="sms_phone"/.test(readOn(f)) || visibleText(readOn(f)).indexOf(C.sms_a_box) >= 0 || visibleText(readOn(f)).indexOf(C.sms_a_disclosure) >= 0);
   // /privacy: Counsel's text-message paragraph went LIVE on 2026-12-28 with the unified privacy page (privacy_pixel.py, his
   // hash 95b7c64c), ahead of this switch. So this switch no longer changes /privacy: the page must carry the paragraph
   // exactly once with the switch on AND as committed, and be the same page in both. On a tree where the paragraph is not
@@ -217,8 +226,13 @@ async function main() {
   const PTXT = py('print(H.WORDS["privacy"])').trim();
   const count = (t) => t.split(PTXT).length - 1;
   const privLive = count(fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8')) === 1;
-  const must = ['book.html', 'elopements.html', 'elopement-offer.html', 'your-day.html', 'terms.html'].concat(privLive ? [] : ['privacy.html']);
-  check(must.every((f) => changed.includes(f)) && changed.includes('privacy.html') === !privLive
+  const must = (BOX ? ['book.html', 'elopements.html'] : []).concat(['elopement-offer.html', 'your-day.html', 'terms.html']).concat(privLive ? [] : ['privacy.html']);
+  if (!BOX) {
+    check(boxAnywhere.length === 0, 'THE BOX HELD BACK: on no page of the built site is there a text box, its words, its fine print or a mobile number field (' + everyPage.length + ' pages read)' + (boxAnywhere.length ? ': ' + boxAnywhere.join(', ') : ''));
+    const stray = changed.filter((f) => !must.includes(f) && !(f === 'book.html' || f === 'elopements.html'));
+    check(must.every((f) => changed.includes(f)) && landing.length === 0 && stray.length === 0, 'THE BOX HELD BACK: the switch changes the offer page, /your-day and /terms' + (privLive ? '' : ', /privacy') + '; no landing page changes, since only the box changed them (' + changed.join(', ') + ')');
+  }
+  if (BOX) check(must.every((f) => changed.includes(f)) && changed.includes('privacy.html') === !privLive
     && landing.every((f) => /class="lf-sms"/.test(readOn(f))), 'the switch changes the two forms\' pages, the offer page, /your-day, /terms' + (privLive ? '' : ', /privacy') + ', and the ' + landing.length + ' landing pages that lift a form; no other page');
   check(PTXT.length > 60 && count(readOn('privacy.html')) === 1, '/privacy carries Counsel\'s text-message paragraph exactly once with the switch on' + (privLive ? ' (it is live already, since the unified privacy page; this switch leaves /privacy byte for byte as committed)' : ' (this switch puts it there)'));
   // The preview builds the picked hold line, so it prints that pick's hash: the standing one, or the alternative's.
@@ -230,6 +244,7 @@ async function main() {
   check(tv.indexOf(C.terms) >= 0 && /<h2>Text Messages<\/h2>/.test(readOn('terms.html')), '/terms carries Counsel\'s paragraph under its heading');
   for (const f of ['elopements.html', 'book.html'].concat(landing)) {
     const h = readOn(f), boxes = h.match(/<input type="checkbox"[^>]*name="sms_opt_in"[^>]*>/g) || [];
+    if (!BOX) { check(boxes.length === 0 && visibleText(h).indexOf(C.sms_a_box) < 0 && visibleText(h).indexOf(C.sms_a_disclosure) < 0 && !/name="sms_offers"/.test(h), '/' + f.replace('.html', '') + ': THE BOX HELD BACK: no box, none of its words, no second box'); continue; }
     const okBox = boxes.length === 1 && !/\bchecked\b|\brequired\b/.test(boxes[0]) && /value="yes"/.test(boxes[0]);
     const v = visibleText(h);
     check(okBox && v.indexOf(C.sms_a_box) >= 0 && v.indexOf(C.sms_a_disclosure) >= 0 && /<a href="\/privacy">Privacy<\/a> · <a href="\/terms">Terms<\/a>/.test(h) && !/name="sms_offers"/.test(h),
@@ -320,6 +335,21 @@ async function main() {
     check((await T(page, '#eo-paybtn')) === 'Sign and pay ' + calm(o.due_today_cents), 'the pay button names the engine\'s own figure for today (' + calm(o.due_today_cents) + ', the rest of the retainer after the $750), not one worked out on the page');
     check(!/Half today/.test(await bodyText(page)), '"Half today" is nowhere');
     const box = await page.evaluate(() => { const i = document.getElementById('eo-sms_opt_in'); return i ? { checked: i.checked, required: i.required, inTick: !!i.closest('.gh-agree'), type: i.type } : null; });
+    if (!BOX) {
+      // THE BOX HELD BACK at the sign step: nothing of it on the screen, the mobile number field cannot open, and the
+      // request the page sends when the couple signs says nothing about texts.
+      check(box === null && !(await page.$('.lf-sms')) && !(await page.$('.eo-sms')) && !(await page.$('.lf-sms__phone')) && !(await page.$('#eo-sms-phone')) && !(await page.$('#eo-sms_offers')), 'THE BOX HELD BACK at the sign step: no box, no fine print, no mobile number field, no second box');
+      check((await bodyText(page)).indexOf(C.sms_a_box) < 0 && (await bodyText(page)).indexOf('Mobile number') < 0 && (await bodyText(page)).indexOf('Reply STOP') < 0, 'and none of its words on the screen');
+      await shot(page, 'retainer-step');
+      await page.click('#eo-paybtn'); await page.waitForTimeout(300);
+      check(rec.checkouts.length === 0 && /type your full name/i.test(await T(page, '#eo-error')), 'nothing typed: nothing is sent, the page asks for the name and the agreement\'s tick');
+      await page.fill('#eo-name', 'Ana Example'); await page.check('#eo-tick');
+      await page.click('#eo-paybtn'); await page.waitForTimeout(600);
+      const sent0 = rec.checkouts[0] || {};
+      check(rec.checkouts.length === 1 && !('sms_opt_in' in sent0) && !('sms_phone' in sent0) && !('sms_offers' in sent0) && sent0.accepted === true && sent0.mode === 'deposit', 'signed and paid: the post carries NO sms_opt_in, no number, no offers key');
+      check((await T(page, '#eo-pay')) === 'stripe test mount', 'and the card step opens in place');
+      await ctx.close();
+    } else {
     check(box && box.type === 'checkbox' && box.checked === false && box.required === false && box.inTick === false, 'THE BOX: there, empty, not required, its own box apart from the agreement\'s');
     check((await T(page, '.eo-sms .lf-sms__box span')) === C.sms_a_box && (await T(page, '.eo-sms .lf-sms__fine')) === C.sms_a_disclosure
       && (await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.eo-sms .lf-sms__fine a'), (a) => a.getAttribute('href')).join(','))) === '/privacy,/terms',
@@ -341,8 +371,9 @@ async function main() {
       'NOT REQUIRED: signed and paid with the box empty; the post says sms_opt_in false and carries no number');
     check((await T(page, '#eo-pay')) === 'stripe test mount', 'and the card step opens in place');
     await ctx.close();
+    }
   }
-  {
+  if (BOX) {
     const { ctx, page, rec } = await open(on, { offer: offer({ staged_terms: TERMS }) }, OFFER);
     await page.check('#eo-sms_opt_in'); await page.fill('#eo-sms-phone', '706-555-0100');
     await page.fill('#eo-name', 'Ana Example'); await page.check('#eo-tick'); await page.click('#eo-paybtn'); await page.waitForTimeout(600);
@@ -352,8 +383,9 @@ async function main() {
   }
   {
     const { ctx, page } = await open(on, { offer: offer({ staged_terms: TERMS, sms: { phone_on_file: true } }) }, OFFER);
-    await page.check('#eo-sms_opt_in');
-    check(await page.evaluate(() => document.querySelector('.lf-sms__phone').hidden), 'a number already on file: no field opens');
+    if (!BOX) check(!(await page.$('#eo-sms_opt_in')) && !(await page.$('.lf-sms__phone')), 'THE BOX HELD BACK, a number already on file: still no box and no field');
+    else { await page.check('#eo-sms_opt_in');
+    check(await page.evaluate(() => document.querySelector('.lf-sms__phone').hidden), 'a number already on file: no field opens'); }
     await ctx.close();
   }
   {
@@ -396,7 +428,7 @@ async function main() {
     check(!/\$\d/.test((line || '').replace(/\$750/g, '')), 'the pair names no amount but the $750: the page works out nothing');
     check(t.indexOf(C.retainer_screen[1]) < 0 && !/no balance later|Half today|Retainer deposit/.test(t), 'neither "thirty days before you arrive", the live whole-amount line, "Half today" nor the retainer label is on the screen');
     check((await T(page, '#eo-paybtn')) === 'Sign and pay ' + calm(500200), 'the pay button names the engine\'s own figure for today (' + calm(500200) + '), not one worked out on the page');
-    check(!!(await page.$('#eo-sms_opt_in')), 'the text box stands at the sign step as on any staged offer');
+    check(!!(await page.$('#eo-sms_opt_in')) === BOX, BOX ? 'the text box stands at the sign step as on any staged offer' : 'THE BOX HELD BACK inside thirty days too: no text box at the sign step');
     await shot(page, 'retainer-step-inside-30');
     await page.fill('#eo-name', 'Ana Example'); await page.check('#eo-tick'); await page.click('#eo-paybtn'); await page.waitForTimeout(600);
     check(rec.checkouts.length === 1 && rec.checkouts[0].mode === 'full', 'signed: the post says mode full');
@@ -691,10 +723,12 @@ async function main() {
       await ask.ctx.close();
     }
     const box = await page.evaluate(() => { const i = document.getElementById('eo-hold-sms_opt_in'); return i ? { checked: i.checked, required: i.required } : null; });
-    check(box && box.checked === false && box.required === false, 'THE BOX: there, empty, not required');
+    if (BOX) check(box && box.checked === false && box.required === false, 'THE BOX: there, empty, not required');
+    else check(box === null && !(await page.$('.lf-sms')) && !(await page.$('.lf-sms__phone')), 'THE BOX HELD BACK at the hold step: no box, no fine print, no mobile number field');
     await shot(page, 'hold-step');
     await page.click('#eo-askbtn'); await page.waitForTimeout(700);
-    check(rec.holds.length === 1 && rec.holds[0].sms_opt_in === false && rec.holds[0].token === INVITE, 'Hold our date with the box empty: the post says sms_opt_in false');
+    if (BOX) check(rec.holds.length === 1 && rec.holds[0].sms_opt_in === false && rec.holds[0].token === INVITE, 'Hold our date with the box empty: the post says sms_opt_in false');
+    else check(rec.holds.length === 1 && !('sms_opt_in' in rec.holds[0]) && !('sms_phone' in rec.holds[0]) && rec.holds[0].token === INVITE, 'THE BOX HELD BACK: Hold our date posts the token and the names and NO sms_opt_in');
     check((await T(page, '#eo-pay')) === 'stripe test mount', 'the engine answers with a card step: it opens in place');
     check(await page.evaluate(() => document.getElementById('eo-askbtn').getClientRects().length === 0), 'and the Hold button is off the screen in fact, not only marked hidden');
     await ctx.close();
@@ -806,6 +840,11 @@ async function main() {
     await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); return u.origin === base ? r.continue() : r.fulfill({ status: 200, contentType: 'text/plain', body: '' }); });
     const page = await ctx.newPage();
     await page.goto(base + srvPage, { waitUntil: 'load' }); await page.waitForTimeout(1200);
+    if (!BOX) {
+      const n = await page.evaluate(() => ({ boxes: document.querySelectorAll('[name="sms_opt_in"], .lf-sms, [name="sms_phone"]').length, posts: Array.prototype.map.call(document.forms, (f) => new FormData(f).has('sms_opt_in')).filter(Boolean).length, forms: document.forms.length, words: /Text me about my inquiry/.test(document.body.innerText) }));
+      check(n.forms >= 1 && n.boxes === 0 && n.posts === 0 && n.words === false, srvPage + ': THE BOX HELD BACK: after every script has run there is no box on the page and none of its ' + n.forms + ' form' + (n.forms === 1 ? '' : 's') + ' posts sms_opt_in');
+      await ctx.close(); continue;
+    }
     const s = await page.evaluate((i) => { const e = document.getElementById(i); if (!e) return null; const f = e.form; const fd = new FormData(f);
       return { checked: e.checked, required: e.required, name: f.getAttribute('name'), posted: fd.has('sms_opt_in'), box: e.getBoundingClientRect().width }; }, id);
     check(s && s.checked === false && s.required === false && s.posted === false && s.box >= 20, srvPage + ': after every script has run the box is still empty, not required, and an untouched form posts no sms_opt_in');
