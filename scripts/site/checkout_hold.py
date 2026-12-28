@@ -185,6 +185,9 @@ CSS = '''
 .lf-sms__phone { margin: 10px 0 0 36px; }
 .eo-way__line strong, .eo-hold strong, .eo-sub strong { font-weight: 600; }
 .gh-error.eo-note { padding: 14px 16px; border-left: 3px solid var(--gold, #c4a265); background: var(--cream); line-height: 1.5; color: var(--bark); }
+/* The calm note borrows the offer page's note box, which opens with a large quotation mark for Mick's own quoted note.
+   A payment line is not a quote, and the mark sat on its first letter (seen in the walk pictures, 2026-12-28). */
+.gh-error.eo-note::before { content: none; }
 .eo-each { margin: 2px 0 0; }
 .eo-each > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.95rem; color: var(--stone); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .eo-each > summary::-webkit-details-marker { display: none; }
