@@ -52,7 +52,7 @@ MEMOS = [os.path.join(os.path.dirname(ROOT), 'chief', 'docs', 'briefs', n) for n
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-checkout-hold-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_HOLD') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1'   # Mick's own yes by hash, 2026-12-28, pick D (chief docs/log.md at 2619c43: "Yes by hash 3dbfbaf4, the checkout with Counsel's hold line and the payment paragraph.")
 SMS_B = False            # Version B's second box (offers). Off. A TCPA attorney reads it before it is ever on.
 # THE CALM SUMMARY (Mick, 2026-12-22, by the Chief; chief docs/briefs/2026-12-22-checkout-polish-words.md): part of
 # these words and of their one hash since the restage of Dec 22 (it was built behind LF_PREVIEW_POLISH until Counsel's
