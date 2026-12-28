@@ -13,6 +13,7 @@ Fails (exit 1) on anything a guest must never see or the house's rules forbid:
   - a stylesheet, script, image or font from any host but Google Fonts
   - a late checkout promised, or an em dash (the house writes none)
   - the word sink, or a grill written as there (Mick, 2026-12-28: neither is advertised; the grill is an offer on request)
+  - Yeti, or ice taken care of (the template's stale kitchen line: a brand name, and ice the house does not supply to a stay)
   - the names hook missing: the #for reader, and a generic "Prepared for" line in the file
 Warns (exit 0) on a dollar sign, so every price on the page is a deliberate one.
 Standard library only. Prints one line per check; the last line is the verdict.
@@ -105,6 +106,14 @@ def main(argv):
         fail(f"a grill is written as there ({len(grills)}): " + " | ".join(x.strip() for x in grills[:3]))
     else:
         ok("no grill written as there (an offer of it on request is fine)")
+
+    # The template's stale forest kitchen line (the Chief, 2026-12-28): a brand name the letter law keeps out, and ice
+    # promised to every stay when the house supplies it only for an elopement. Refused until new words land by his hash.
+    stale = re.findall(r"[^.]{0,40}(?:\b[Yy]eti\b|ice (?:is )?taken care of)[^.]{0,30}", words)
+    if stale:
+        fail(f"the stale kitchen line is on the page, a brand name or ice promised ({len(stale)}): " + " | ".join(x.strip() for x in stale[:2]))
+    else:
+        ok("no brand-name cooler and no ice promised")
 
     # The names ride in the link.
     if "location.hash" in html and "for=" in html and 'id="for"' in html:
