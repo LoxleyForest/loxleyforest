@@ -43,6 +43,8 @@ SWITCHES = [('ladder2027', 'LF_PREVIEW_LADDER', 'the ladder'), ('elopements_air'
             ('cut_a', 'LF_PREVIEW_CUT_A', 'Cut A, the paragraph above /elopements\' footer'),
             ('cut_b', 'LF_PREVIEW_CUT_B', 'Cut B, the Not included line once below the cards'), ('cut_c', 'LF_PREVIEW_CUT_C', 'Cut C, the guest sentence'),
             ('batch26', 'LF_PREVIEW_BATCH26', 'the Dec 26 batch\'s plain lines'),
+            ('quiet_pages', 'LF_PREVIEW_QUIET', 'the quiet pages: no tag on /proposals or its landing page'),
+            ('privacy_pixel', 'LF_PREVIEW_PRIVACY', 'the /privacy words beside the advertising tags'),
             ('quiet_trails', 'LF_PREVIEW_QUIET_TRAILS', 'no trails of ours on the pages people read')]
 
 fails = 0

@@ -285,6 +285,10 @@ def choose(text, flags, seen):
     return "".join(out)
 
 
+FONT_ICON = '<link rel="icon" href="/favicon.svg">\n'
+FONT_NOTE = "<!-- Fonts: EB Garamond and Inter (SIL Open Font License). -->\n"
+
+
 def render(flags, values):
     html = TEMPLATE.read_text(encoding="utf-8")
     html = re.sub(r"[ \t]*<!--t:.*?-->[ \t]*\n?", "", html, flags=re.S)
@@ -306,6 +310,13 @@ def render(flags, values):
     if missing:
         raise Refused("template: no value for " + ", ".join(missing))
     html = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], html)
+    # No comment is written into a page a couple is sent (the Chief, 2026-12-28): the template's header note, which
+    # names the stay's dates and package, stays in the template and out of the served page's source.
+    html = re.sub(r"[ \t]*<!--.*?-->[ \t]*\n?", "", html, flags=re.S)
+    # One line stays, and only this one: the embedded fonts' licence asks that its notice travel with the fonts.
+    if html.count(FONT_ICON) != 1:
+        raise Refused("template: the icon line the font notice sits under is not there exactly once")
+    html = html.replace(FONT_ICON, FONT_ICON + FONT_NOTE, 1)
     return html, sheets, len(re.findall(r'<span class="n">\d+</span>', html)), held
 
 
@@ -317,8 +328,8 @@ def guard(html, alcohol):
         raise Refused("a {{token}} is left in the page")
     if DIRECTIVE.search(bare) or "<!--t:" in bare:
         raise Refused("a template directive is left in the page")
-    if "MICK RATIFIES" in bare.upper() or bare.count("<!--") != 1:
-        raise Refused("a comment beyond the page's header is in the page; a line Mick has not "
+    if "MICK RATIFIES" in bare.upper() or bare.count("<!--") != 1 or FONT_NOTE not in bare:
+        raise Refused("a comment other than the one font licence line is in the page; a line Mick has not "
                       "heard is a hold in new.py (HOLDS), never a comment beside words a couple reads")
     if re.search("[\\u2013\\u2014]", bare):
         raise Refused("an en or em dash is in the page")
