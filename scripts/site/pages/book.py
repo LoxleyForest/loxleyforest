@@ -12,6 +12,7 @@ import re
 import sys
 
 import build_v2 as B
+import checkout_hold as H   # the hold, the 30% and the text box, STAGED; off, nothing below runs (dark/checkout-hold)
 
 
 def _giveaway_line():
@@ -153,7 +154,7 @@ def page_book():
             <label for="phone">Phone</label>
             <input type="tel" id="phone" name="phone" autocomplete="tel">
           </div>
-          <div class="lf-bk-row">
+{('          ' + H.form_row('bk') + chr(10)) if H.on() else ''}          <div class="lf-bk-row">
             <div class="lf-bk-field">
               <label for="checkin">Preferred check-in</label>
               <input type="date" id="checkin" name="checkin">
