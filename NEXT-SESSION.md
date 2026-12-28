@@ -1,3 +1,27 @@
+# STATE AT 11:20 AM ET, Mon Dec 28, 2026 (read from the box at 11:19:55). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is dcbbaec plus this notes commit. THIRTEEN switches on: the ten of Dec 26 and, today on his three typed hashes (chief docs/log.md at 433cfb0, af36b35, 3ef4f15), quiet_pages, privacy_pixel and quiet_trails. His lock stands for everything else.**
+
+## WENT LIVE TODAY, each on his typed hash, compared by script before it was set, each read on the live site
+1. 10:12 AM: Clarity deleted from Tag Manager by the Chief on his word (container version 9, 7 tags). check_container.py reads 0 failed. RULE FROM HERE: page first, tag second. Any new tag in Tag Manager means /privacy changes first.
+2. 10:29:49 AM, df150c0: the quiet pages (dae2e859...). /proposals and the new /success-proposal carry no Tag Manager. A proposal inquiry is no longer counted in Google Ads.
+3. 10:44:52 AM, 38a9b9f: the unified /privacy page (95b7c64c...), 13 paragraphs, Counsel's words.
+4. 11:17:57 AM, dcbbaec: /faq's forest kitchen and no trails of ours on the pages people read (7f0c2e5e...). Four files: faq.html, elope-in-dahlonega.html, our-story.html, llms.txt.
+Earlier today: the Dec 29 stay guide (10:00 AM) and the source comments stripped from every hand-made page under /private.
+
+## STILL DARK, EACH WAITING ON HIS TYPED HASH
+- dark/cards-one 5b5d238, c9fbed44...: the package cards in the engine's lines. GATE: check_packages.py reads 2 failed on main today (both rows about the order the cards are built in; not caused by anything of Dec 28). Read it and settle it BEFORE this hash goes on. It also needs main merged in and the one mechanical merge in build_v2.render/build and check_go.
+- Go 2: dark/checkout-hold 4b00e55 (A 0db0247c, B 2806f888) and dark/checkout-paragraph 11cdd75 (C 6f338c6f, D 3dbfbaf4). Its text-message paragraph is ALREADY on /privacy since 10:44 AM; privacy_pixel.apply prints it once. /terms' section still rides Go 2.
+- dark/proposals-clean 06f6c82: not asked; behind Go 2. NOTE: /proposals is a quiet page now; whatever changes it must keep it quiet (check_quiet.py).
+- Spent, superseded or merged, safe to delete on origin when the Chief says: dark/guide-guard, dark/guide-dec29, dark/privacy-pixel, dark/faq-kitchen, dark/quiet-trails, dark/faq-kitchen-trails.
+
+## LESSONS OF THIS MORNING'S THREE GOES
+- A dark check's rows written for "switch off", or that read MAIN's page as "the old page", break the moment the hash is set or main moves. Write each such row from the start to build the old page in a private copy with the hash taken out and no preview flag (check_quiet.py and check_privacy_pixel.py now do; check_quiet_trails.py still exits early on an approved tree and leans on check_go).
+- An after-build overlay belongs in build_v2.render(), not build(): check_pseo rebuilds landing pages through render() and compares with the file on disk.
+- A live page with a Netlify form never equals its committed file: Netlify rewrites the form's opening tag. Compare with that tag set aside.
+- check_gift.js takes 2 to 12 minutes alone. Never wait on it with pgrep -f (it matches itself): let the background task notify.
+- Stop on red and send one line, every time. It cost minutes and caught two real faults of mine.
+
 # STATE AT 10:03 AM ET, Mon Dec 28, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main is this commit's parent line: de92b97 (the Dec 29 stay guide, live 10:01 AM Dec 28) plus the notes-strip fix and these notes. The same TEN switches are on as on Dec 26. HIS LOCK STANDS: "All locks stay as-is until I type hashes or run commands myself." Nothing a visitor sees goes on without his typed hash, relayed by the Chief (or typed to this seat and logged by the Chief).**
