@@ -210,8 +210,17 @@ async function main() {
   console.log('ON: the pages as built');
   const changed = fs.readdirSync(copy).filter((f) => f.endsWith('.html') && fs.existsSync(path.join(ROOT, f)) && readOn(f) !== fs.readFileSync(path.join(ROOT, f), 'utf8')).sort();
   const landing = changed.filter((f) => !['book.html', 'elopements.html', 'elopement-offer.html', 'your-day.html', 'privacy.html', 'terms.html'].includes(f));
-  check(['book.html', 'elopements.html', 'elopement-offer.html', 'your-day.html', 'privacy.html', 'terms.html'].every((f) => changed.includes(f))
-    && landing.every((f) => /class="lf-sms"/.test(readOn(f))), 'the switch changes the two forms\' pages, the offer page, /your-day, /privacy, /terms, and the ' + landing.length + ' landing pages that lift a form; no other page');
+  // /privacy: Counsel's text-message paragraph went LIVE on 2026-12-28 with the unified privacy page (privacy_pixel.py, his
+  // hash 95b7c64c), ahead of this switch. So this switch no longer changes /privacy: the page must carry the paragraph
+  // exactly once with the switch on AND as committed, and be the same page in both. On a tree where the paragraph is not
+  // yet live, the old rule holds: the switch must change /privacy and put the paragraph there once.
+  const PTXT = py('print(H.WORDS["privacy"])').trim();
+  const count = (t) => t.split(PTXT).length - 1;
+  const privLive = count(fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8')) === 1;
+  const must = ['book.html', 'elopements.html', 'elopement-offer.html', 'your-day.html', 'terms.html'].concat(privLive ? [] : ['privacy.html']);
+  check(must.every((f) => changed.includes(f)) && changed.includes('privacy.html') === !privLive
+    && landing.every((f) => /class="lf-sms"/.test(readOn(f))), 'the switch changes the two forms\' pages, the offer page, /your-day, /terms' + (privLive ? '' : ', /privacy') + ', and the ' + landing.length + ' landing pages that lift a form; no other page');
+  check(PTXT.length > 60 && count(readOn('privacy.html')) === 1, '/privacy carries Counsel\'s text-message paragraph exactly once with the switch on' + (privLive ? ' (it is live already, since the unified privacy page; this switch leaves /privacy byte for byte as committed)' : ' (this switch puts it there)'));
   // The preview builds the picked hold line, so it prints that pick's hash: the standing one, or the alternative's.
   const PICKED = HOLD_PICK === 'alt' ? py('print(H.sha256_for("alt"))') : HASH;
   check(fs.readFileSync(path.join(copy, 'build.log'), 'utf8').indexOf('words sha256 ' + PICKED + ' (ON, preview') >= 0, 'the build prints the one hash, ' + PICKED + (HOLD_PICK === 'alt' ? ' (the alternative hold line\'s)' : ''));
