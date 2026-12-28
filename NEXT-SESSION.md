@@ -1,3 +1,67 @@
+# STATE AT 11:20 AM ET, Mon Dec 28, 2026 (read from the box at 11:19:55). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is dcbbaec plus this notes commit. THIRTEEN switches on: the ten of Dec 26 and, today on his three typed hashes (chief docs/log.md at 433cfb0, af36b35, 3ef4f15), quiet_pages, privacy_pixel and quiet_trails. His lock stands for everything else.**
+
+## WENT LIVE TODAY, each on his typed hash, compared by script before it was set, each read on the live site
+1. 10:12 AM: Clarity deleted from Tag Manager by the Chief on his word (container version 9, 7 tags). check_container.py reads 0 failed. RULE FROM HERE: page first, tag second. Any new tag in Tag Manager means /privacy changes first. THE CHIEF'S WATCH: workshop/tag-watch.py (chief commit 7642ab1) reads the container's public file every hour since 10:39 AM Dec 28, by the same rules as check_container.py, on Mick's yes. If /privacy ever names a new company, tell the Chief IN THE SAME SITTING so the watch's list changes with the page.
+2. 10:29:49 AM, df150c0: the quiet pages (dae2e859...). /proposals and the new /success-proposal carry no Tag Manager. A proposal inquiry is no longer counted in Google Ads.
+3. 10:44:52 AM, 38a9b9f: the unified /privacy page (95b7c64c...), 13 paragraphs, Counsel's words.
+4. 11:17:57 AM, dcbbaec: /faq's forest kitchen and no trails of ours on the pages people read (7f0c2e5e...). Four files: faq.html, elope-in-dahlonega.html, our-story.html, llms.txt.
+Earlier today: the Dec 29 stay guide (10:00 AM) and the source comments stripped from every hand-made page under /private.
+
+## STILL DARK, EACH WAITING ON HIS TYPED HASH
+- dark/cards-one 5b5d238, c9fbed44...: the package cards in the engine's lines. GATE: check_packages.py reads 2 failed on main today (both rows about the order the cards are built in; not caused by anything of Dec 28). Read it and settle it BEFORE this hash goes on. It also needs main merged in and the one mechanical merge in build_v2.render/build and check_go.
+- Go 2: dark/checkout-hold 4b00e55 (A 0db0247c, B 2806f888) and dark/checkout-paragraph 11cdd75 (C 6f338c6f, D 3dbfbaf4). Its text-message paragraph is ALREADY on /privacy since 10:44 AM; privacy_pixel.apply prints it once. /terms' section still rides Go 2.
+- dark/proposals-clean 06f6c82: not asked; behind Go 2. NOTE: /proposals is a quiet page now; whatever changes it must keep it quiet (check_quiet.py).
+- DELETED on origin at 11:21 AM Dec 28 on the Chief's word, with their local worktrees: dark/guide-guard, dark/guide-dec29, dark/privacy-pixel, dark/faq-kitchen (its one commit 3aacb39, the kitchen alone under the retired hash e52383c6, was never merged; superseded), dark/quiet-trails, dark/faq-kitchen-trails.
+
+## LESSONS OF THIS MORNING'S THREE GOES
+- A dark check's rows written for "switch off", or that read MAIN's page as "the old page", break the moment the hash is set or main moves. Write each such row from the start to build the old page in a private copy with the hash taken out and no preview flag (check_quiet.py, check_privacy_pixel.py and, since 11:23 AM Dec 28, check_quiet_trails.py all do).
+- An after-build overlay belongs in build_v2.render(), not build(): check_pseo rebuilds landing pages through render() and compares with the file on disk.
+- A live page with a Netlify form never equals its committed file: Netlify rewrites the form's opening tag. Compare with that tag set aside.
+- check_gift.js takes 2 to 12 minutes alone. Never wait on it with pgrep -f (it matches itself): let the background task notify.
+- Stop on red and send one line, every time. It cost minutes and caught two real faults of mine.
+
+# STATE AT 10:03 AM ET, Mon Dec 28, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is this commit's parent line: de92b97 (the Dec 29 stay guide, live 10:01 AM Dec 28) plus the notes-strip fix and these notes. The same TEN switches are on as on Dec 26. HIS LOCK STANDS: "All locks stay as-is until I type hashes or run commands myself." Nothing a visitor sees goes on without his typed hash, relayed by the Chief (or typed to this seat and logged by the Chief).**
+
+## LIVE SINCE DEC 26
+- The stay guide for the stay arriving Dec 29: /private/stay-guide-2026-12-29-6a4d36/ (unlisted, no name, no Tag Manager). His yes by the Chief, chief log d124b20. Its working notes are in docs/stay-guides/, not in the served page.
+- scripts/stay-guide/check.py now refuses: the word sink; a grill written as there (it is offered on request); "Yeti" and "ice taken care of"; any HTML comment left in a guide. scripts/stay-guide/strip.py moves a guide's notes out. The template's forest kitchen line is KNOWN STALE and waits for the Writer and his hash.
+- One house test form sent on the live /elopements, 9:12:14 AM Dec 28 (the Marketer's Dec 28 form check; utm_source house, utm_campaign dec28-form-check). Tag Manager was blocked in that browser.
+
+## STAGED DARK, EACH WAITING ON HIS TYPED HASH (branch, tip when written, hash, hash page in docs/briefs on that branch)
+1. dark/privacy-pixel 77f9dc9. TWO switches: quiet_pages dae2e8599b912a5121e9fbb1a7d9b0f522d91d2b17762778bc27c947e90242a7 (/proposals and a new /success-proposal carry no Tag Manager; he approved in words Dec 27, hash not typed) and privacy_pixel 95b7c64cf0306e2e50f24c2c653bde8da34ef30d9562216ec4539d2e87f04835 (the unified /privacy page, Counsel's words, no Microsoft). ORDER: he DELETES the Clarity tag in Tag Manager and publishes; check_container.py goes green (red on purpose until then) and I send the Chief three outside readings; then the quiet pages; then the privacy page. Never the privacy page before Clarity is gone.
+2. dark/cards-one 5b5d238. c9fbed44747b14a191659c12b9aec9e372e9615abf32a534c5acdf991caf18bd: the four package cards in the engine's own lines (point 12). Replaces the ladder's live 8fd79bbb in one step. Adds the sparkling-cider glasses line to the public cards; The Falls card is 1.52 phone screens.
+3. dark/faq-kitchen-trails 0db2aa3. 7f0c2e5e8f0d1bca9546fb3e6740df945c9c275a471906933f32cfc4fda789c7: /faq's forest kitchen, and no trails of ours on the pages people read (his voice to this seat, Dec 28). RETIRED and superseded: e52383c6 (dark/faq-kitchen) and ac78d8e5 (dark/quiet-trails).
+4. Go 2: dark/checkout-hold 4b00e55 (A 0db0247c..., B 2806f888...) and dark/checkout-paragraph 11cdd75 (C 6f338c6f..., D 3dbfbaf4...). Waits on his Stripe test walk and one typed hash. Twelve walk pictures in ~/work/loxleyforest-dark-checkout/tmp/review-dec23/.
+5. dark/proposals-clean 06f6c82 (0fa235b3...): not asked; The Question is queued strictly behind Go 2 and its sheet changes (the Forge's dark/question-sheet 06126c5 stays off engine main until ladder2027.py takes its own step; the Forge tells me before that ref moves).
+
+## WHEN TWO DARK BRANCHES MEET
+Each adds a line at the same spot in build_v2.build() and the same list in check_go.py, so git stops. Keep both lines; done by hand in a scratch tree Dec 28 and the combined builds were clean (privacy with checkout-paragraph; cards with privacy and checkout; kitchen with trails). Each dark branch also carries its own block at the top of this file: keep this one and drop theirs.
+
+## WAITING FOR THE WRITER, THEN HIS HASH
+The stay-guide template's forest kitchen line; /experiences' fire pit card and the Dahlonega elopement page (twice), which state the grill as there; "A kitchen" on the home page, /treehouses and llms.txt. /terms' trails sentences go to Counsel first.
+
+## OWED BY THIS SEAT
+- Before any go: bring main into the branch, rerun every standing check on the branch itself, check_talk.js and check_gift.js each alone, compare the hash to the Chief's log by script, read the live page, send the commit and the minute.
+- The engine's list of guide pages (agreed with the Forge, nothing built): one file under /private with its own random suffix, check-in date to path; the suffix goes to the Chief, never into chat.
+- Lessons of these three days: read `date` before every stamp (three guesses on Dec 28, corrected); count before giving a count; a check row that compares the whole tree with main goes falsely red when branches meet; a guide's source is public too.
+
+# THE DEC 26 BATCH IS LIVE. STATE AT 1:07 PM ET, Sat Dec 26, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is a8fc705. TEN switches on: ladder2027 (now at 8fd79bbb...), elopements_air, writer_words, pictures22, holiday_banner (now d05ab214...), giveaway_note, cut_a, cut_b (now 364a7eeb...), cut_c, batch26 (2a3dfb13...). `python3 scripts/site/check_go.py` is the proof of this tree: 0 failed, 10 on.**
+- 3147656, pushed and up at 12:53 PM: the batch, on Mick's four typed hashes (chief docs/log.md at 5e78a8e, "HIS SIXTEEN YESES BY HASH"), each compared by script before it was set; the same commit carried the gift band's ten dead lines out of the home page file (the Chief's ruling). Read live at phone size: the cards with every one of his lines; the line under the cards with no pizza sentence; the banner "Open in February and March 2027" beginning exactly at the second screen; the hero line; /terms; /book; /faq; "The Way In"; the weather answer; "1 to 6 guests"; "Your note has reached us."; the rating row. Fourteen live pages equal main. The one difference from the rehearsal: the banner says "+ 6" (the booking server lists twelve open weekend days now, not fourteen).
+- a8fc705, 12:55 PM: check_teardown.js only. Two spent rows RETIRED (they compared the tree with main and could only fail on a branch ahead of main; one did, falsely, minutes before the push, and the go stopped on it until the Chief had read the row and said push). One durable row in their place. 10 ok.
+- **THE NEXT LADDER/CUT B/BANNER words are now the live ones; each module still carries its old "live" words and NEXT block. The NEXT mechanism stays as the way to restage words under a live hash: never edit the words a live hash covers.**
+
+**GO 2, on today's main, checked in the browser for both hold lines: dark/checkout-hold f3a1dee (check_hold 158 and 158; hashes 0db0247c... standing, 2806f888... alternative); dark/checkout-paragraph fff14ab (179 and 179; 6f338c6f..., 3dbfbaf4...). Nothing owed. He types one of the four when he has had his test-mode look.**
+
+**Also dark: dark/proposals-clean 06f6c82 (hash 0fa235b3, not asked; NOT yet on today's main; waits on the Forge's sheet: one night, twelve months). The /gift lines: in main and off (d3615be0 banked) until the Forge's card and letters move the same day.**
+
+**LESSONS OF THIS GO, to keep: (1) rehearse again on the morning of a go: a date inside the builder (the gift band's end) changed what it writes with no commit, and the switch built on Dec 23 stopped the build on Dec 26; (2) run EVERY standing check on the approved BRANCH before a go's day, not only in a private copy: a row that compares with main behaves differently there; (3) on any red before a push, stop and send the Chief one line, even when the reading looks obvious.**
+
 # STATE AT 7:39 AM ET, Sat Dec 26, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **LIVE: main 9b82766 (+ notes), nine switches on. NOTHING MERGES AND NOTHING GOES LIVE UNTIL THE CHIEF BRINGS MICK'S TYPED HASHES. The Forge's suite speedup rides first on his yes, then the batch.**
