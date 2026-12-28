@@ -28,7 +28,7 @@ HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-28-faq-kitchen-and-tra
 RETIRED = ('e52383c67426e8192cd0bc0630edd73cf23f8febc1b8ac958895fc752eb983d6', 'ac78d8e52e1b1f7a32566e1d6e7589afd13a41af5369721fe23f62279484cf64')   # the two separate hashes of the same morning; neither sets anything
 
 PREVIEW = os.environ.get('LF_PREVIEW_QUIET_TRAILS') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '7f0c2e5e8f0d1bca9546fb3e6740df945c9c275a471906933f32cfc4fda789c7'   # Mick's own yes by hash, 2026-12-28 (chief docs/log.md at 3ef4f15: "Yes by hash 7f0c2e5e, the kitchen and the trails.")
 
 FAQ_QUESTION = 'What are the trails like?'
 FOOTPATHS_OLD = 'Forty-two acres of wild, unmarked footpaths made by the animals who live here.'
