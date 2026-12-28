@@ -306,6 +306,9 @@ def render(flags, values):
     if missing:
         raise Refused("template: no value for " + ", ".join(missing))
     html = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], html)
+    # No comment is written into a page a couple is sent (the Chief, 2026-12-28): the template's header note, which
+    # names the stay's dates and package, stays in the template and out of the served page's source.
+    html = re.sub(r"[ \t]*<!--.*?-->[ \t]*\n?", "", html, flags=re.S)
     return html, sheets, len(re.findall(r'<span class="n">\d+</span>', html)), held
 
 
@@ -317,8 +320,8 @@ def guard(html, alcohol):
         raise Refused("a {{token}} is left in the page")
     if DIRECTIVE.search(bare) or "<!--t:" in bare:
         raise Refused("a template directive is left in the page")
-    if "MICK RATIFIES" in bare.upper() or bare.count("<!--") != 1:
-        raise Refused("a comment beyond the page's header is in the page; a line Mick has not "
+    if "MICK RATIFIES" in bare.upper() or bare.count("<!--") != 0:
+        raise Refused("a comment is in the page; a line Mick has not "
                       "heard is a hold in new.py (HOLDS), never a comment beside words a couple reads")
     if re.search("[\\u2013\\u2014]", bare):
         raise Refused("an en or em dash is in the page")
