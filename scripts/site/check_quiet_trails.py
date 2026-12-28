@@ -87,6 +87,9 @@ with tempfile.TemporaryDirectory() as tmp:
         print('  --   what those three pages still say of a trail (each known, none of ours to explore):')
         for l in left:
             print('         ' + l.strip()[:150])
+        check(v.count(Q.KITCHEN_NEW) == 1 and v.count(Q.ICE_NEW + ' A willingness to do absolutely nothing.') == 1 and Q.KITCHEN_OLD not in t, '/faq reads the forest kitchen sentence once and "Ice for the cooler." in its place; "A fully equipped kitchen." nowhere')
+        check(not re.search(r'\\bsinks?\\b|stainless steel grill|grill over', Q.KITCHEN_NEW + Q.ICE_NEW, flags=re.I) and '\u2014' not in Q.KITCHEN_NEW, 'the kitchen words: no sink, no grill written as there, no long dash')
+        check(all(h in read(Q.HASH_PAGE) for h in Q.RETIRED) and Q.sha256() not in Q.RETIRED, 'the hash page names both retired hashes, and the hash is neither')
         check(v.count(Q.FOOTPATHS_NEW) == 1 and v.count(Q.SHOES_NEW + ' Layers') == 1, '/faq reads "%s" and "%s" once each to a visitor' % (Q.FOOTPATHS_NEW, Q.SHOES_NEW))
         a, c = read(os.path.join(ROOT, 'llms.txt')), read(os.path.join(out, 'llms.txt'))
         check(c == a.replace(Q.LLMS_AFTER, Q.LLMS_AFTER + Q.LLMS_LINE, 1) and c.count(Q.LLMS_LINE) == 1, 'llms.txt is main\'s with one line added under the 42 acres line')

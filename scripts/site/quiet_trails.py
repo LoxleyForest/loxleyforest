@@ -1,4 +1,5 @@
-"""NO TRAILS OF OURS ON THE PAGES PEOPLE READ, STAGED, under its own hash (branch dark/quiet-trails).
+"""/faq'S FOREST KITCHEN, AND NO TRAILS OF OURS ON THE PAGES PEOPLE READ, STAGED, under ONE hash (branch dark/faq-kitchen-trails;
+it folds in dark/faq-kitchen and dark/quiet-trails, whose two hashes are retired).
 Mick, by voice to this seat, 2026-12-28: "we're not saying that we have trails here, right? ... I've had guests ask,
 'Where are the trails?'"; "If we put anything at all, maybe it's better not to put anything"; "The better way to put
 it is: you have 42 acres to explore. Any trails that look manicured are service trails. You're on the wrong one. Find
@@ -23,7 +24,8 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-28-quiet-trails-hash-page.md')
+HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-28-faq-kitchen-and-trails-hash-page.md')
+RETIRED = ('e52383c67426e8192cd0bc0630edd73cf23f8febc1b8ac958895fc752eb983d6', 'ac78d8e52e1b1f7a32566e1d6e7589afd13a41af5369721fe23f62279484cf64')   # the two separate hashes of the same morning; neither sets anything
 
 PREVIEW = os.environ.get('LF_PREVIEW_QUIET_TRAILS') == '1'
 APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
@@ -33,10 +35,16 @@ FOOTPATHS_OLD = 'Forty-two acres of wild, unmarked footpaths made by the animals
 FOOTPATHS_NEW = 'Forty-two acres to explore.'
 SHOES_OLD = 'Comfortable shoes for the trails.'
 SHOES_NEW = 'Comfortable shoes.'
+# THE FOREST KITCHEN ON /faq, on the same hash (the Chief, 2026-12-28: one line for him, not two). The Chief's words, put to
+# Mick from his own of that morning (no stove or fridge; the grill on request; guests bring ice). The seat wrote none.
+KITCHEN_OLD = 'A fully equipped kitchen.'
+KITCHEN_NEW = 'A forest kitchen: the pizza oven on the Sky Deck with a cast iron pan, and a big cooler on the deck. No stove or fridge. Say the word and the grill is at the Fire Circle for you.'
+ICE_AFTER = 'Groceries if you plan to cook.'
+ICE_NEW = 'Groceries if you plan to cook. Ice for the cooler.'
 STORY_OLD = '42 acres of hardwood cove forest, with trails down to the creek'
 STORY_NEW = '42 acres of hardwood cove forest'
 # (page, the line as it stands, what stands after, how many times it is on the page: the visible copy and, where there is one, the search-engine copy)
-CUTS = [('faq.html', FOOTPATHS_OLD, FOOTPATHS_NEW, 2), ('faq.html', SHOES_OLD, SHOES_NEW, 2),
+CUTS = [('faq.html', KITCHEN_OLD, KITCHEN_NEW, 2), ('faq.html', ICE_AFTER, ICE_NEW, 2), ('faq.html', FOOTPATHS_OLD, FOOTPATHS_NEW, 2), ('faq.html', SHOES_OLD, SHOES_NEW, 2),
         ('elope-in-dahlonega.html', SHOES_OLD, SHOES_NEW, 2), ('our-story.html', STORY_OLD, STORY_NEW, 1)]
 PAGES = ('faq.html', 'elope-in-dahlonega.html', 'our-story.html')
 # llms.txt, the file AI readers take: his four sentences, word for word, as one line under the line that names the acres.
@@ -97,46 +105,84 @@ def llms():
     open(p, 'w', encoding='utf-8').write(t.replace(LLMS_AFTER, LLMS_AFTER + LLMS_LINE, 1))
 
 
+def _answers(html):
+    """/faq's two answers as a visitor reads them, whole: (What's included, What should I bring)."""
+    v = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', html, flags=re.S))).replace('&#x27;', "'").replace('&#39;', "'")
+    def ans(q, nxt):
+        i = v.index(q) + len(q); return v[i:v.index(nxt, i)].strip()
+    return ans("What's included in my stay?", 'What should I bring?'), ans('What should I bring?', 'What are the trails like?' if 'What are the trails like?' in v else 'Is the treehouse heated')
+
+
 def hash_page():
     faq = open(os.path.join(ROOT, 'faq.html'), encoding='utf-8').read()
-    ans = faq_answer(faq) or '(already removed on this tree)'
-    return '''# No trails of ours on the pages people read · hash page
+    if FAQ_QUESTION not in faq:
+        return open(HASH_PAGE, encoding='utf-8').read()      # on an approved tree the page stands as it was read
+    inc, bring = _answers(faq)
+    inc2 = inc.replace(KITCHEN_OLD, KITCHEN_NEW).replace(FOOTPATHS_OLD, FOOTPATHS_NEW)
+    bring2 = bring.replace(SHOES_OLD, SHOES_NEW).replace(ICE_AFTER, ICE_NEW)
+    assert inc2 != inc and bring2 != bring
+    return """# /faq's forest kitchen, and no trails of ours on the pages people read · ONE hash page
 
-Branch `dark/quiet-trails`. Staged dark: nothing here is live. Your words by voice on Dec 28: guests ask "Where are the
-trails?", so the pages say nothing, and your four sentences go where the AI readers take them. You said: "do what's
-best ... Make that happen now." This is that, waiting on your hash. The seat wrote no sentence.
+Branch `dark/faq-kitchen-trails`. Staged dark: nothing here is live. Two things from your words of Dec 28, on one line:
+the kitchen as it is (no stove or fridge, the grill on request, bring ice), and nothing about trails on the pages a
+person reads ("I've had guests ask, 'Where are the trails?'"; "do what's best ... Make that happen now."). The kitchen
+words are the Chief's from yours; the four sentences for the AI readers are yours word for word. The seat wrote none.
 
 **The hash: `%s`**
 
-## 1. /faq: the question "%s" comes off, whole
+Two hashes from earlier the same morning are RETIRED and set nothing: `%s` (the kitchen alone) and `%s` (the trails alone).
+
+## 1. /faq, "What's included in my stay?", the whole answer
+
+Now:
+
+> %s
+
+Staged:
+
+> %s
+
+Two sentences change: "%s" and "%s"
+
+## 2. /faq, "What should I bring?", the whole answer
+
+Now:
+
+> %s
+
+Staged:
+
+> %s
+
+## 3. /faq: the question "%s" comes off, whole
 
 It leaves the page and the page's data for search engines. The answer that goes with it:
 
 > %s
 
-## 2. /faq, "What's included in my stay?": one sentence becomes four words
+## 4. The Dahlonega elopement page, "What should we bring?"
 
 Now: %s
 
-Staged: %s   (your "you have 42 acres to explore", in that list's form)
+Staged: %s   (the rest of that answer does not change)
 
-## 3. "What should I bring?" on /faq, and "What should we bring?" on the Dahlonega elopement page
-
-Now: %s
-
-Staged: %s
-
-## 4. /our-story, in its list
+## 5. /our-story, in its list
 
 Now: %s
 
 Staged: %s
 
-## 5. The file the AI readers take (llms.txt): one line added, your four sentences word for word
+## 6. The file the AI readers take (llms.txt): one line added, your four sentences word for word
 
 > %s
 
 It sits under the line that names the 42 acres. No person reads this file on the site; ChatGPT, Gemini and the like do.
+
+## Where each stands
+
+Every /faq answer and the Dahlonega page's answer is on its page twice: where a visitor reads it, and in the page's data
+for search engines. Both copies change together. Four served files change: faq.html, elope-in-dahlonega.html,
+our-story.html and llms.txt.
 
 ## NOT changed, and why. Each is yours to rule
 
@@ -147,10 +193,13 @@ It sits under the line that names the 42 acres. No person reads this file on the
 - **Guests' own reviews** that speak of the hike in, and every mention of the walk from the parking area to the bridge.
 - **The waterfall as a thing sold:** The Falls' card on /elopements and the "Waterfall" price on /proposals. With the
   trails question gone, no page tells anyone to go find the hidden waterfall.
-- **Stay guides:** a check row for "no trails of ours in a guide" is not written yet.
+- **"A kitchen" elsewhere:** the home page and /treehouses still say "A kitchen for morning coffee and midnight snacks"
+  in their lists and name "A kitchen" in their data for search engines; llms.txt says "a kitchen". Words of their own, later.
+- **The two public sentences that state the grill as there** (/experiences' fire pit card; the Dahlonega elopement page,
+  twice) and the stay-guide template's kitchen line: waiting for the Writer.
 
 To turn it on, Mick names this hash.
-''' % (sha256(), FAQ_QUESTION, ans, FOOTPATHS_OLD, FOOTPATHS_NEW, SHOES_OLD, SHOES_NEW, STORY_OLD, STORY_NEW, LLMS_LINE.strip()[2:])
+""" % (sha256(), RETIRED[0], RETIRED[1], inc, inc2, KITCHEN_OLD, FOOTPATHS_OLD, bring, bring2, FAQ_QUESTION, faq_answer(faq), SHOES_OLD, SHOES_NEW, STORY_OLD, STORY_NEW, LLMS_LINE.strip()[2:])
 
 
 if __name__ == '__main__':
