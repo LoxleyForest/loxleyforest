@@ -29,7 +29,7 @@ HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-27-privacy-unified-has
 MEMO = os.path.join(ROOT, 'docs', 'briefs', '2026-12-27-counsel-privacy-unified.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_PRIVACY') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '95b7c64cf0306e2e50f24c2c653bde8da34ef30d9562216ec4539d2e87f04835'   # Mick's own yes by hash, 2026-12-28 (chief docs/log.md at af36b35: "Yes by hash 95b7c64c, the privacy page.")
 
 PAGE = 'privacy.html'
 P = '      <p>%s</p>\n'

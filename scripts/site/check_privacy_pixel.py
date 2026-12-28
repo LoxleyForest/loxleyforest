@@ -39,13 +39,29 @@ def paras(t):
     return [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', p))).strip() for p in re.findall(r'<p>(.*?)</p>', t, flags=re.S)]
 
 
-print('OFF, as committed')
-check(PP.APPROVED_SHA256 is None and not PP.on(), 'the switch is off and no hash is approved')
-# Only the pages this switch can touch are compared with main: a row that compares the WHOLE tree with main goes
-# falsely red the day this branch meets another that is ahead of main by its own pages (the lesson of Dec 26).
-changed = [f for f in [PP.PAGE] if run('git', 'show', 'main:' + f, cwd=ROOT).stdout != read(os.path.join(ROOT, f))]
-check(changed == [], 'the pages this switch can touch are main\'s, byte for byte: ' + ', '.join([PP.PAGE]) + ('; DIFFER: ' + ', '.join(changed) if changed else ''))
-check(read(PP.HASH_PAGE) == PP.hash_page() and PP.sha256() in read(PP.HASH_PAGE) and 'PROPOSED' in read(PP.HASH_PAGE), 'the hash page is what the module writes, says PROPOSED, and names ' + PP.sha256())
+if PP.approved():
+    # APPROVED on this tree: the OFF rows cannot hold, so the same things are proven of the page AS COMMITTED.
+    print('APPROVED, as committed (at %s)' % PP.sha256())
+    check(PP.APPROVED_SHA256 == PP.sha256() and PP.on(), 'the switch is on at the approved hash')
+    committed = paras(read(os.path.join(ROOT, PP.PAGE)))
+    want = [w for w in PP.page_words() if Q.on() or w != PP.QUIET_LINE]
+    check(committed == want, '/privacy as committed reads exactly as the hash page prints it, %d paragraphs in order' % len(want))
+    check((PP.QUIET_LINE in committed) == Q.on(), 'the proposal line is %s, and the quiet pages are %s' % ('printed' if PP.QUIET_LINE in committed else 'not printed', 'on' if Q.on() else 'off'))
+    t0 = read(os.path.join(ROOT, PP.PAGE))
+    check(not any(g in t0 for g in ('Period.', "That's it.", 'for one purpose', 'No personal data is sold', 'Microsoft', 'Clarity')), 'not on the committed page: "Period.", "That\'s it.", "for one purpose", "No personal data is sold", Microsoft, Clarity')
+    main_head = run('git', 'show', 'main:' + PP.PAGE, cwd=ROOT).stdout
+    b = run('python3', os.path.join(HERE, 'build_v2.py'), cwd=ROOT)
+    dirty = [l for l in run('git', 'status', '--short', cwd=ROOT).stdout.split('\n') if l.strip() and not l.strip().endswith('.py')]
+    check(b.returncode == 0 and dirty == [], 'a rebuild leaves every served file as it stands' + (': ' + dirty[0] if dirty else ''))
+    check(read(PP.HASH_PAGE) == PP.hash_page() and PP.sha256() in read(PP.HASH_PAGE), 'the hash page is what the module writes')
+else:
+    print('OFF, as committed')
+    check(PP.APPROVED_SHA256 is None and not PP.on(), 'the switch is off and no hash is approved')
+    # Only the pages this switch can touch are compared with main: a row that compares the WHOLE tree with main goes
+    # falsely red the day this branch meets another that is ahead of main by its own pages (the lesson of Dec 26).
+    changed = [f for f in [PP.PAGE] if run('git', 'show', 'main:' + f, cwd=ROOT).stdout != read(os.path.join(ROOT, f))]
+    check(changed == [], 'the pages this switch can touch are main\'s, byte for byte: ' + ', '.join([PP.PAGE]) + ('; DIFFER: ' + ', '.join(changed) if changed else ''))
+    check(read(PP.HASH_PAGE) == PP.hash_page() and PP.sha256() in read(PP.HASH_PAGE) and 'PROPOSED' in read(PP.HASH_PAGE), 'the hash page is what the module writes, says PROPOSED, and names ' + PP.sha256())
 
 print('THE WORDS')
 memo = read(PP.MEMO)
@@ -70,13 +86,35 @@ for ref, (h1, h2) in HASHES.items():
 import importlib
 os.environ['LF_PREVIEW_PRIVACY'] = '1'
 PV = importlib.reload(PP)
-src = read(os.path.join(ROOT, PP.PAGE))
+def page_before():
+    """/privacy as the builder writes it with THIS switch off. Before approval that is the committed page. On an approved
+    tree the committed page already carries the words, so it is built in a private copy with the hash taken out."""
+    if not PP.approved():
+        return read(os.path.join(ROOT, PP.PAGE))
+    with tempfile.TemporaryDirectory() as t2:
+        o = os.path.join(t2, 'site')
+        clean = {k: v for k, v in os.environ.items() if not k.startswith('LF_PREVIEW_')}      # no preview flag reaches this build
+        r = run('sh', os.path.join(HERE, 'preview_copy.sh'), o, env=clean)
+        mp = os.path.join(o, 'scripts', 'site', 'privacy_pixel.py')
+        m = read(mp)
+        line = [l for l in m.split('\n') if l.startswith('APPROVED_SHA256 = ')]
+        assert r.returncode == 0 and len(line) == 1 and PP.sha256() in line[0]
+        open(mp, 'w', encoding='utf-8').write(m.replace(line[0], 'APPROVED_SHA256 = None'))
+        assert run('python3', 'scripts/site/build_v2.py', cwd=o, env=clean).returncode == 0
+        return read(os.path.join(o, PP.PAGE))
+
+
+src = page_before()
+check(PP.OLD_5 in src and PP.OLD_7 in src and PP.TEXTS not in src, 'with this switch off the builder still writes the old page (the never-share sentence, the cookies sentence, no text-message paragraph): the switch alone makes the change')
 first = src.replace(PP.LAST_START, PP.P % PP.TEXTS + PP.LAST_START, 1)   # the page as Go 2 would hand it over
 check(PV.apply(PP.PAGE, first).count(PP.TEXTS) == 1 and PV.apply(PP.PAGE, first) == PV.apply(PP.PAGE, src), 'if Go 2 goes on first, the paragraph prints ONCE and the page is the same page')
 del os.environ['LF_PREVIEW_PRIVACY']
 importlib.reload(PP)
 
-old = paras(read(os.path.join(ROOT, PP.PAGE)))
+old = paras(run('git', 'show', 'main:' + PP.PAGE, cwd=ROOT).stdout) if not PP.approved() else None
+if PP.approved():
+    print('\ncheck_privacy_pixel: %d failed' % fails)
+    sys.exit(1 if fails else 0)
 with tempfile.TemporaryDirectory() as tmp:
     # BOTH STATES ARE PROVEN ON EVERY TREE. Before the quiet pages are approved: the page alone (quiet off), then with the
     # quiet preview flag (quiet on). Once they are approved on this tree they are on in every build, so: the page as it
