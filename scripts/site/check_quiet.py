@@ -75,10 +75,26 @@ with tempfile.TemporaryDirectory() as tmp:
         differ = [f for f in pages if read(os.path.join(ROOT, f)) != read(os.path.join(out, f))]
         if not Q.approved():
             check(differ == [Q.PAGE] and [f for f in prev if f not in pages] == [Q.LANDING], 'exactly one page differs, %s, and one page is new, %s' % (Q.PAGE, Q.LANDING) + ('' if differ == [Q.PAGE] else ': ' + ', '.join(differ)))
-        a_src = run('git', 'show', 'main:' + Q.PAGE, cwd=ROOT).stdout
+        # The TAGGED /proposals this switch starts from. Before approval that is main's page. Once the quiet pages are
+        # approved and pushed, main's page is the quiet one, so the tagged page is built in a private copy with the
+        # hash taken out and no preview flag: what the builder writes with this switch off.
+        if not Q.approved():
+            a_src = run('git', 'show', 'main:' + Q.PAGE, cwd=ROOT).stdout
+        else:
+            off = os.path.join(tmp, 'off')
+            clean = {k: v for k, v in os.environ.items() if not k.startswith('LF_PREVIEW_')}
+            r0 = run('sh', os.path.join(HERE, 'preview_copy.sh'), off, env=clean)
+            qp = os.path.join(off, 'scripts', 'site', 'quiet_pages.py')
+            m = read(qp)
+            line = [l for l in m.split('\n') if l.startswith('APPROVED_SHA256 = ')]
+            assert r0.returncode == 0 and len(line) == 1 and Q.sha256() in line[0]
+            open(qp, 'w', encoding='utf-8').write(m.replace(line[0], 'APPROVED_SHA256 = None'))
+            assert run('python3', 'scripts/site/build_v2.py', cwd=off, env=clean).returncode == 0
+            a_src = read(os.path.join(off, Q.PAGE))
+        check('gtm.js?id=' in a_src and Q.OLD_ACTION in a_src and Q.REFERRER not in a_src, 'with this switch off the builder writes /proposals TAGGED, posting to /success, with no referrer rule: the switch alone makes the change')
         s_src = read(os.path.join(out, Q.FROM))
         c = read(os.path.join(out, Q.PAGE))
-        check(Q.quiet(a_src.replace(Q.OLD_ACTION, Q.NEW_ACTION, 1)) == c, '%s is main\'s page with Tag Manager taken out, the no-referrer line added and the form\'s landing address changed; not a byte else' % Q.PAGE)
+        check(Q.quiet(a_src.replace(Q.OLD_ACTION, Q.NEW_ACTION, 1)) == c, '%s is the tagged page with Tag Manager taken out, the no-referrer line added and the form\'s landing address changed; not a byte else' % Q.PAGE)
         canon = '<link rel="canonical" href="https://loxleyforest.com/success">'
         land = read(os.path.join(out, Q.LANDING))
         check(Q.quiet(s_src.replace(canon, canon.replace('/success', '/success-proposal'), 1)) == land, '%s is /success as built, word for word, with Tag Manager out, the no-referrer line and its own address; not a byte else' % Q.LANDING)
