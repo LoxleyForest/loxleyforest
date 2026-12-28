@@ -12,7 +12,7 @@
    counted, and a self-contained page makes none. The names are made up (Zqxv and Wjkp).
 
    For every shape it proves:
-     - the page is written with noindex, no Tag Manager, no token, no comment at all, and
+     - the page is written with noindex, no Tag Manager, no token, no comment but the one line naming the embedded fonts and their licence, and
        neither name in it;
      - every line held for Mick (HOLDS in new.py) is out of the page; and, for the rows marked
        "every hold set", that the page still prints on four sheets once Mick has said yes to them;
@@ -117,7 +117,7 @@ function make(args, allSet) {
     if (/\{\{|\}\}|\bHER\b|\bHIM\b/.test(bare)) fail('a name token is left in the page');
     for (const n of NAMES) if (bare.includes(n)) fail(`the name ${n} is in the file`);
     if (/[\u2013\u2014]/.test(bare)) fail('a dash the house does not use');
-    if ((bare.match(/<!--/g) || []).length !== 0 || /MICK RATIFIES/i.test(bare)) fail('a comment is in the page (none is written, not even a header: a couple can view the source)');
+    if ((bare.match(/<!--/g) || []).length !== 1 || !bare.includes('<!-- Fonts: EB Garamond and Inter (SIL Open Font License). -->') || /MICK RATIFIES/i.test(bare)) fail('a comment other than the one font licence line is in the page (a couple can view the source)');
     if (/https?:\/\/(?!loxleyforest\.com)/.test(bare.replace(/<!--[\s\S]*?-->/g, ''))) fail('the page names an outside address');
     const children = / --children [1-9]/.test(args), pizza = / --pizza-night/.test(args);
     let met = 0;
