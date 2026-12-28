@@ -16,7 +16,7 @@ Earlier today: the Dec 29 stay guide (10:00 AM) and the source comments stripped
 - DELETED on origin at 11:21 AM Dec 28 on the Chief's word, with their local worktrees: dark/guide-guard, dark/guide-dec29, dark/privacy-pixel, dark/faq-kitchen (its one commit 3aacb39, the kitchen alone under the retired hash e52383c6, was never merged; superseded), dark/quiet-trails, dark/faq-kitchen-trails.
 
 ## LESSONS OF THIS MORNING'S THREE GOES
-- A dark check's rows written for "switch off", or that read MAIN's page as "the old page", break the moment the hash is set or main moves. Write each such row from the start to build the old page in a private copy with the hash taken out and no preview flag (check_quiet.py, check_privacy_pixel.py and, since 11:30 AM Dec 28, check_quiet_trails.py all do).
+- A dark check's rows written for "switch off", or that read MAIN's page as "the old page", break the moment the hash is set or main moves. Write each such row from the start to build the old page in a private copy with the hash taken out and no preview flag (check_quiet.py, check_privacy_pixel.py and, since 11:23 AM Dec 28, check_quiet_trails.py all do).
 - An after-build overlay belongs in build_v2.render(), not build(): check_pseo rebuilds landing pages through render() and compares with the file on disk.
 - A live page with a Netlify form never equals its committed file: Netlify rewrites the form's opening tag. Compare with that tag set aside.
 - check_gift.js takes 2 to 12 minutes alone. Never wait on it with pgrep -f (it matches itself): let the background task notify.
