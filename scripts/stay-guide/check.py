@@ -14,6 +14,7 @@ Fails (exit 1) on anything a guest must never see or the house's rules forbid:
   - a late checkout promised, or an em dash (the house writes none)
   - the word sink, or a grill written as there (Mick, 2026-12-28: neither is advertised; the grill is an offer on request)
   - Yeti, or ice taken care of (the template's stale kitchen line: a brand name, and ice the house does not supply to a stay)
+  - a working note (any HTML comment) left in the page's source; strip.py moves them out
   - the names hook missing: the #for reader, and a generic "Prepared for" line in the file
 Warns (exit 0) on a dollar sign, so every price on the page is a deliberate one.
 Standard library only. Prints one line per check; the last line is the verdict.
@@ -114,6 +115,14 @@ def main(argv):
         fail(f"the stale kitchen line is on the page, a brand name or ice promised ({len(stale)}): " + " | ".join(x.strip() for x in stale[:2]))
     else:
         ok("no brand-name cooler and no ice promised")
+
+    # No working note in the page's source (the Chief, 2026-12-28): a guest who views source must not read where a
+    # fact came from, whose words a block is or what was cut. scripts/stay-guide/strip.py moves them to docs/stay-guides/.
+    notes = len(re.findall(r"<!--", html))
+    if notes:
+        fail(f"working notes left in the page's source ({notes} comments): run scripts/stay-guide/strip.py")
+    else:
+        ok("no working note in the page's source")
 
     # The names ride in the link.
     if "location.hash" in html and "for=" in html and 'id="for"' in html:
