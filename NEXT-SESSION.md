@@ -1,4 +1,4 @@
-# THE CARDS ARE LIVE. STATE AT 6:41 AM ET, Tue Dec 29, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+# THE CARDS ARE LIVE. STATE AT 6:40 AM ET, Tue Dec 29, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main is 1a6df65 plus this notes commit. The same FOURTEEN switches on; the ladder's hash is now 2585a14197faba1d4131cea307af2a2721ff7fbf40ad2f7c3f543cf20dcdc6af (his typed line in chief docs/log.md at 1525859; pushed 6:39:48 AM Dec 29). It replaced 8fd79bbb in one step.**
 - /elopements' four cards ARE the booking server's Included lists, line for line (its blocks at 04cf8561 Firelight, daad4ea2 The Vow, da796209 The Crossing, 991fc302 The Falls; engine main 748e9df, live since about 11:35 PM Dec 28). Firelight says "One hour of photography". No glasses line anywhere. The page's search data and llms.txt follow. Point 12 (one text for card and agreement) is done.
