@@ -8,6 +8,7 @@ PREVIEW (LF_PREVIEW_CARDS_ONE=1): only /elopements and llms.txt differ; the four
 prices, picture labels, foot lines, buttons and the line under the cards are today's.
 THE DAY, REHEARSED: the live hash replaced by the staged one in a private copy, no flag: the same pages, byte for byte."""
 import hashlib
+import json
 import html
 import os
 import re
@@ -20,12 +21,16 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import ladder2027 as L
 
-FORGE_REPO = os.path.join(os.path.dirname(ROOT), 'loxley-rescue')
-FORGE_REF = 'refs/remotes/origin/main'
-FORGE_BLOCKS = {'firelight': 'c8d0410fa801c47577bf64fa9a90aac8b5530386f54e40bd94670e785c92a20b',
-                'the-vow': 'be845eaeedb29637863630415768954abae17561b0075e3db37449268ddb99d7',
-                'the-crossing': '6bdf6c58a84d952c8efcea9178bfb9a0b043d44155c1b8c8bbf2b728becfdf62',
-                'the-falls': '8a6e770d81f8e3102ffdd3b3102e0552ae353e289d3554d81c8144fe028a913f'}
+# The Forge's repository is read by git show only. FORGE_REPO may name another clone of it (the seat's scratch clone, where
+# a fetch is allowed); the blocks are looked for on its main first, then on its staged branch dark/no-toast.
+FORGE_REPO = os.environ.get('FORGE_REPO') or os.path.join(os.path.dirname(ROOT), 'loxley-rescue')
+# (ref, where the four blocks sit there): placed on its main once its train lands; until then, proposed on its staged branch.
+FORGE_REFS = [('refs/remotes/origin/main', 'canon/packages-2027/%s.md'), ('refs/remotes/origin/dark/no-toast', 'canon/packages-2027/proposed-no-toast-2026-12-28/%s.md')]
+# His typed hashes of 2026-12-28 for the four Included blocks WITHOUT the toast (chief docs/log.md at 49b7477).
+FORGE_BLOCKS = {'firelight': '9d09e7e8b1ee7e43cd61de462cbd11da6f9fa1f3c5ea92ca3426dd43490a0d32',
+                'the-vow': 'daad4ea24bf8a4ba50b76d17ae808a0aea6c883cf6ccf35689eca0966885e6fc',
+                'the-crossing': 'da7962093bdacd7dc37ae0b677a1d78cb8a4645376083875688e1228478ef50b',
+                'the-falls': '991fc302a4529ba39950b5ac979423ae51da3b36e60b9d4f2414bbae2995bd3a'}
 TOUCHED = ['elopements.html', 'llms.txt']
 fails = 0
 
@@ -69,18 +74,39 @@ check(read(L.ONE_HASH_PAGE) == L.one_hash_page() and L.ONE_SHA256 in read(L.ONE_
 check(L.broken_rules() == [] and not any('—' in t or '–' in t for v in L.ONE_ITEMS.values() for t in v), 'no locked word and no long dash in any staged line')
 
 print('THE BOOKING SERVER\'S LINES (the Forge\'s origin main, read by git show)')
-tip = run('git', '-C', FORGE_REPO, 'rev-parse', '--short', FORGE_REF)
-if tip.returncode != 0:
-    check(False, 'the Forge\'s main is not on this machine: the cards cannot be held to its blocks')
+def block(refpath, slug):
+    src = run('git', '-C', FORGE_REPO, 'show', '%s:%s' % (refpath[0], refpath[1] % slug)).stdout
+    m = re.search(r'<!-- lines:begin -->\n([\s\S]*?)\n<!-- lines:end -->', src)
+    return m.group(1) if m else None
+
+
+have = [r for r in FORGE_REFS if run('git', '-C', FORGE_REPO, 'rev-parse', '--short', r[0]).returncode == 0]
+good = [r for r in have if all(block(r, s_) is not None and hashlib.sha256(block(r, s_).encode('utf-8')).hexdigest() == w for s_, w in FORGE_BLOCKS.items())]
+if not have:
+    check(False, 'the Forge\'s repository is not readable here: the cards cannot be held to its blocks')
+elif not good:
+    check(False, 'NONE of the Forge\'s refs read here carries the four blocks at the hashes he typed (' + ', '.join(r[0].split('/origin/')[-1] for r in have) + '): the cards cannot be held to them')
 else:
+    FORGE_REF = good[0]
+    tip = run('git', '-C', FORGE_REPO, 'rev-parse', '--short', FORGE_REF[0])
+    on_main = FORGE_REF[0].endswith('/main')
+    print('  --   the blocks are read from the Forge\'s ' + FORGE_REF[0].split('/origin/')[-1] + ' (' + FORGE_REF[1] % '<package>' + ') at ' + tip.stdout.strip() + ('' if on_main else '  (NOT YET ON ITS MAIN: its main still carries the old blocks; read again when its train lands)'))
     for slug, want in FORGE_BLOCKS.items():
-        src = run('git', '-C', FORGE_REPO, 'show', '%s:canon/packages-2027/%s.md' % (FORGE_REF, slug)).stdout
-        m = re.search(r'<!-- lines:begin -->\n([\s\S]*?)\n<!-- lines:end -->', src)
-        got = hashlib.sha256(m.group(1).encode('utf-8')).hexdigest() if m else None
-        check(got == want, '%s: the engine\'s lines block at %s is the one he approved on Dec 26 (%s...)' % (slug, tip.stdout.strip(), want[:8]) + ('' if got == want else ' BUT IT HASHES ' + str(got)))
-        engine = re.findall(r'"((?:[^"\\]|\\.)*)"', re.sub(r'"(includes|gifts)":', '', m.group(1))) if m else []
+        blk = block(FORGE_REF, slug)
+        got = hashlib.sha256(blk.encode('utf-8')).hexdigest()
+        check(got == want, '%s: the engine\'s lines block at %s is the one he approved on Dec 28, without the toast (%s...)' % (slug, tip.stdout.strip(), want[:8]))
+        engine = re.findall(r'"((?:[^"\\]|\\.)*)"', re.sub(r'"(includes|gifts)":', '', blk))
         mine = [re.sub(r'^\{N\} nights?', '{Nights}', t).replace('{stay_days}', L.fill('{stay_days}', slug) if '{stay_days}' in t else '') for t in L.ONE_ITEMS[slug]]
-        check(mine == engine, '%s: the staged card IS that block: %d lines, the same order, letter for letter' % (slug, len(engine)) + ('' if mine == engine else ': ' + ' | '.join(a + ' <> ' + b for a, b in zip(mine, engine) if a != b)[:300]))
+        check(mine == engine, '%s: the staged card IS that block: %d lines, the same order, letter for letter' % (slug, len(engine)) + ('' if mine == engine else ': ' + ' | '.join(a_ + ' <> ' + b_ for a_, b_ in zip(mine, engine) if a_ != b_)[:300]))
+        check(not any(re.search(r'cider|chilled glasses|toast|champagne', t, flags=re.I) for t in engine + mine), '%s: no cider, no glasses, no toast in the block or the card' % slug)
+check(L.GLASSES_LINE_CUT not in json.dumps(L.ONE_ITEMS) and L.ONE_SHA256 != L.ONE_RETIRED and L.ONE_RETIRED in read(L.ONE_HASH_PAGE), 'the glasses line is in no staged card; the hash is not the retired c9fbed44, and the hash page names that one as retired')
+import copy as _c
+_was = _c.deepcopy(L.ONE_ITEMS)
+for k, v in _was.items():
+    eng_at = {'the-crossing': 5, 'the-vow': 5, 'firelight': 5, 'the-falls': 3}[k]
+    v.insert(eng_at, L.GLASSES_LINE_CUT)
+_h = hashlib.sha256(json.dumps({'words': dict(L.WORDS, cards=[dict(c, items=[[t, dict((x.rstrip('.'), m) for x, m in c['items']).get(t)] for t in _was[c['slug']]]) for c in _c.deepcopy(L._NEXT)]), 'sheet': L.SHEET}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+check(_h == L.ONE_RETIRED, 'PROOF OF THE ONLY CHANGE: putting the glasses line back where it stood, on all four cards, gives exactly the retired hash c9fbed44')
 
 with tempfile.TemporaryDirectory() as tmp:
     out = os.path.join(tmp, 'pv')

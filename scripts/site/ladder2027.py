@@ -578,24 +578,29 @@ def next_hash_page():
 # ---- ONE TEXT: THE CARDS IN THE BOOKING SERVER'S OWN WORDS (point 12 of the Dec 23 twelve; branch dark/cards-one).
 # STAGED. Each card's list becomes the engine's Included list for that package, line for line and in the engine's
 # order, so the card a couple reads and the agreement they sign carry ONE text. The engine's four lines blocks are his,
-# approved by hash on 2026-12-26 (c8d0410f Firelight, be845eae The Vow, 6bdf6c58 The Crossing, 8a6e770d The Falls, on
-# loxley-rescue main); none of them moves. The cards move to them. The seat wrote no word: every line below is the
+# approved by hash on 2026-12-28 without the glasses line (9d09e7e8 Firelight, daad4ea2 The Vow, da796209 The Crossing,
+# 991fc302 The Falls); none of them moves. The cards move to them. The seat wrote no word: every line below is the
 # engine's, and check_cards_one.py holds each card to its block at that hash, letter for letter.
 # Under the same mechanism as the Dec 26 cards: while APPROVED_SHA256 is today's live hash the live cards build;
 # naming ONE_SHA256 in its place switches in one step. LF_PREVIEW_CARDS_ONE=1 builds them in a private copy.
 ONE_PREVIEW = os.environ.get('LF_PREVIEW_CARDS_ONE') == '1'
-TOAST_GLASSES = 'Two chilled glasses, set out with local sparkling cider'
+# THE GLASSES LINE IS GONE (Mick, 2026-12-28: "drop cider completely from packages and copy"). The engine's four Included
+# blocks were restaged without it and approved by his typed hashes that evening (chief docs/log.md at 49b7477: 9d09e7e8
+# Firelight, daad4ea2 The Vow, da796209 The Crossing, 991fc302 The Falls). The cards follow those blocks, so the line that
+# was staged here under c9fbed44 is cut and that hash is RETIRED; it sets nothing.
+ONE_RETIRED = 'c9fbed44747b14a191659c12b9aec9e372e9615abf32a534c5acdf991caf18bd'
+GLASSES_LINE_CUT = 'Two chilled glasses, set out with local sparkling cider'
 ONE_DAWN = DAWN_TABLE.rstrip('.')
 ONE_WINERY = WINERY.rstrip('.')
 # The nights line is built on both sides from the sheet's count: here "{N} nights", in the engine "{Nights}".
 ONE_ITEMS = {
     'the-crossing': ['{N} nights in the treehouse', 'Your vows on the rope bridge at golden hour', 'An officiant', 'Three hours of editorial photography',
-                     'Lush seasonal flowers', TOAST_GLASSES, SUPPER, ONE_WINERY, 'A cake made for your wedding', PIZZA_OTHER, ONE_DAWN],
+                     'Lush seasonal flowers', SUPPER, ONE_WINERY, 'A cake made for your wedding', PIZZA_OTHER, ONE_DAWN],
     'the-vow': ['{N} nights in the treehouse', 'Your vows at the Fire Circle, or on the Sky Deck with the rope bridge as your aisle', 'An officiant',
-                'Two hours of photography', 'Seasonal flowers', TOAST_GLASSES, 'A small local cake', PIZZA_EVENING, ONE_DAWN],
+                'Two hours of photography', 'Seasonal flowers', 'A small local cake', PIZZA_EVENING, ONE_DAWN],
     'firelight': ['{N} night in the treehouse', 'Your vows at the Fire Circle', 'An officiant', 'An hour and a half of photography', 'Seasonal flowers',
-                  TOAST_GLASSES, PIZZA_EVENING, ONE_DAWN],
-    'the-falls': ['{N} nights in the treehouse, {stay_days}', 'Your vows at our waterfall', 'An officiant', TOAST_GLASSES,
+                  PIZZA_EVENING, ONE_DAWN],
+    'the-falls': ['{N} nights in the treehouse, {stay_days}', 'Your vows at our waterfall', 'An officiant',
                   'Portraits on the rope bridge at golden hour, after', 'Five hours of editorial photography', 'A highlight film of your day',
                   'Full floral styling for your wedding', SUPPER, ONE_WINERY, 'A cake made for your wedding', PIZZA_EVENING, ONE_DAWN],
 }
@@ -627,16 +632,17 @@ ONE_SHA256 = hashlib.sha256(json.dumps({'words': dict(WORDS, cards=_ONE), 'sheet
 ONE_ON = ONE_PREVIEW or APPROVED_SHA256 == ONE_SHA256
 if ONE_ON:
     CARDS[:] = _ONE           # WORDS['cards'] is this same list: sha256() is now ONE_SHA256
-ONE_HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-28-cards-one-text-hash-page.md')
+ONE_HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-28-cards-no-toast-hash-page.md')
 
 
 def one_hash_page():
-    out = ['# One text · the package cards in the agreement\'s own words · hash page', '',
-           'Branch `dark/cards-one`. Staged dark: nothing here is live. Point 12 of the Dec 23 twelve: the card a couple reads',
-           'and the Included list of the agreement they sign become ONE text. It is done by moving the CARDS to the booking',
-           'server\'s lines, the four blocks you approved by hash on Dec 26 (c8d0410f Firelight, be845eae The Vow, 6bdf6c58 The',
-           'Crossing, 8a6e770d The Falls). None of those moves. The seat wrote no word.', '',
+    out = ['# One text, no toast · the package cards in the agreement\'s own words · hash page', '',
+           'Branch `dark/cards-no-toast`. Staged dark: nothing here is live. Each card\'s list becomes the booking server\'s Included',
+           'list for that package, line for line, as you approved those four blocks by hash on Dec 28 without the toast (9d09e7e8',
+           'Firelight, daad4ea2 The Vow, da796209 The Crossing, 991fc302 The Falls). None of those moves. The seat wrote no word.', '',
            '**The hash: `%s`**' % ONE_SHA256, '',
+           '**The only change from the cards page you were shown this morning (`%s`, now RETIRED, it sets nothing):**' % ONE_RETIRED,
+           '**the line "%s" is gone from all four cards.** Every other staged line is the same, in the same order.' % GLASSES_LINE_CUT, '',
            'This is the 2027 ladder\'s own hash, moving once more: the live one is `%s`. Naming the new one replaces the old in' % ONE_FROM_SHA256,
            'one step; the ladder is never off in between.', '']
     for name, old, new in one_changes():

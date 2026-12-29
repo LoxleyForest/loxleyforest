@@ -1,11 +1,13 @@
-# One text · the package cards in the agreement's own words · hash page
+# One text, no toast · the package cards in the agreement's own words · hash page
 
-Branch `dark/cards-one`. Staged dark: nothing here is live. Point 12 of the Dec 23 twelve: the card a couple reads
-and the Included list of the agreement they sign become ONE text. It is done by moving the CARDS to the booking
-server's lines, the four blocks you approved by hash on Dec 26 (c8d0410f Firelight, be845eae The Vow, 6bdf6c58 The
-Crossing, 8a6e770d The Falls). None of those moves. The seat wrote no word.
+Branch `dark/cards-no-toast`. Staged dark: nothing here is live. Each card's list becomes the booking server's Included
+list for that package, line for line, as you approved those four blocks by hash on Dec 28 without the toast (9d09e7e8
+Firelight, daad4ea2 The Vow, da796209 The Crossing, 991fc302 The Falls). None of those moves. The seat wrote no word.
 
-**The hash: `c9fbed44747b14a191659c12b9aec9e372e9615abf32a534c5acdf991caf18bd`**
+**The hash: `1f417362ecbe79f4914273232192d84c7b549426ff27aa6b4a58c24233845a6a`**
+
+**The only change from the cards page you were shown this morning (`c9fbed44747b14a191659c12b9aec9e372e9615abf32a534c5acdf991caf18bd`, now RETIRED, it sets nothing):**
+**the line "Two chilled glasses, set out with local sparkling cider" is gone from all four cards.** Every other staged line is the same, in the same order.
 
 This is the 2027 ladder's own hash, moving once more: the live one is `8fd79bbbf251b5ce116e8b0945c7d339730ddd5d9f7b4cfa1df0bc0ebbc5dbb7`. Naming the new one replaces the old in
 one step; the ladder is never off in between.
@@ -29,22 +31,18 @@ Lines that change:
 - Now: The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door.
   Staged: The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door   (only the full stop leaves)
 
-- Now: (not on the card)
-  Staged, ADDED: Two chilled glasses, set out with local sparkling cider
-
-The card as staged, whole, in the agreement's order (11 lines; today 10):
+The card as staged, whole, in the agreement's order (10 lines; today 10):
 
 1. Two nights in the treehouse
 2. Your vows on the rope bridge at golden hour
 3. An officiant
 4. Three hours of editorial photography
 5. Lush seasonal flowers
-6. Two chilled glasses, set out with local sparkling cider
-7. Your wedding supper for two: several hot courses from Dahlonega, brought to your door
-8. An afternoon tasting reserved for you at a licensed local winery, paid at the winery
-9. A cake made for your wedding
-10. On your other evening, pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven
-11. The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door
+6. Your wedding supper for two: several hot courses from Dahlonega, brought to your door
+7. An afternoon tasting reserved for you at a licensed local winery, paid at the winery
+8. A cake made for your wedding
+9. On your other evening, pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven
+10. The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door
 
 ## The Vow
 
@@ -65,20 +63,16 @@ Lines that change:
 - Now: The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door.
   Staged: The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door   (only the full stop leaves)
 
-- Now: (not on the card)
-  Staged, ADDED: Two chilled glasses, set out with local sparkling cider
-
-The card as staged, whole, in the agreement's order (9 lines; today 8):
+The card as staged, whole, in the agreement's order (8 lines; today 8):
 
 1. Two nights in the treehouse
 2. Your vows at the Fire Circle, or on the Sky Deck with the rope bridge as your aisle
 3. An officiant
 4. Two hours of photography
 5. Seasonal flowers
-6. Two chilled glasses, set out with local sparkling cider
-7. A small local cake
-8. An evening of pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven
-9. The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door
+6. A small local cake
+7. An evening of pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven
+8. The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door
 
 ## Firelight
 
@@ -99,19 +93,15 @@ Lines that change:
 - Now: The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door.
   Staged: The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door   (only the full stop leaves)
 
-- Now: (not on the card)
-  Staged, ADDED: Two chilled glasses, set out with local sparkling cider
-
-The card as staged, whole, in the agreement's order (8 lines; today 7):
+The card as staged, whole, in the agreement's order (7 lines; today 7):
 
 1. One night in the treehouse
 2. Your vows at the Fire Circle
 3. An officiant
 4. An hour and a half of photography
 5. Seasonal flowers
-6. Two chilled glasses, set out with local sparkling cider
-7. An evening of pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven
-8. The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door
+6. An evening of pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven
+7. The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door
 
 ## The Falls
 
@@ -129,24 +119,20 @@ Lines that change:
 - Now: The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door.
   Staged: The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door   (only the full stop leaves)
 
-- Now: (not on the card)
-  Staged, ADDED: Two chilled glasses, set out with local sparkling cider
-
-The card as staged, whole, in the agreement's order (13 lines; today 11):
+The card as staged, whole, in the agreement's order (12 lines; today 11):
 
 1. Three nights in the treehouse, Friday to Monday
 2. Your vows at our waterfall
 3. An officiant
-4. Two chilled glasses, set out with local sparkling cider
-5. Portraits on the rope bridge at golden hour, after
-6. Five hours of editorial photography
-7. A highlight film of your day
-8. Full floral styling for your wedding
-9. Your wedding supper for two: several hot courses from Dahlonega, brought to your door
-10. An afternoon tasting reserved for you at a licensed local winery, paid at the winery
-11. A cake made for your wedding
-12. An evening of pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven
-13. The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door
+4. Portraits on the rope bridge at golden hour, after
+5. Five hours of editorial photography
+6. A highlight film of your day
+7. Full floral styling for your wedding
+8. Your wedding supper for two: several hot courses from Dahlonega, brought to your door
+9. An afternoon tasting reserved for you at a licensed local winery, paid at the winery
+10. A cake made for your wedding
+11. An evening of pizza on the Sky Deck: our house-proofed dough and toppings, baked by the two of you in the stone-fired oven
+12. The Dawn Table, a gift from us: the morning after, a brunch made from scratch and carried by hand across the bridge to your door
 
 ## What does not change
 
