@@ -780,6 +780,23 @@ body:has(#ga-buy, #ga-card-page, #ga-manage, #ga-thanks) .book-fab { display: no
 .yd-ask .lf-inq { max-width: 640px; margin: 0 auto; }
 .yd-ask .lf-eyebrow:empty, .yd-ask .lf-lead:empty { display: none; }
 
+/* The hold, the 30% and the text box, staged (scripts/site/checkout_hold.py) */
+.lf-sms { margin: 4px 0 18px; text-align: left; }
+.lf-sms__box { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-family: 'Cormorant Garamond', Georgia, serif !important; font-size: 1.15rem !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; line-height: 1.4; color: inherit; }
+.lf-sms__box input { flex: none; width: 24px !important; height: 24px; min-height: 0 !important; margin: 2px 0 0; padding: 0; accent-color: var(--forest-deep); }
+.lf-sms__fine { margin: 8px 0 0 36px; font-size: 0.9rem; line-height: 1.5; color: var(--stone); }
+.lf-sms__fine a { color: inherit; text-decoration: underline; }
+.lf-sms__phone { margin: 10px 0 0 36px; }
+.eo-way__line strong, .eo-hold strong, .eo-sub strong { font-weight: 600; }
+.gh-error.eo-note { padding: 14px 16px; border-left: 3px solid var(--gold, #c4a265); background: var(--cream); line-height: 1.5; color: var(--bark); }
+/* The calm note borrows the offer page's note box, which opens with a large quotation mark for Mick's own quoted note.
+   A payment line is not a quote, and the mark sat on its first letter (seen in the walk pictures, 2026-12-28). */
+.gh-error.eo-note::before { content: none; }
+.eo-each { margin: 2px 0 0; }
+.eo-each > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.95rem; color: var(--stone); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.eo-each > summary::-webkit-details-marker { display: none; }
+.eo-each[open] > summary { margin-bottom: 6px; }
+
 /* ---- our_story ---- */
 /* the fog photograph is pale at the top: shade it under the header so the menu reads on desktop */
 @media (min-width: 900px) { .st-hero .hero__media::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 180px; z-index: 1; background: linear-gradient(180deg, rgba(20, 36, 24, 0.8), rgba(20, 36, 24, 0)); } }

@@ -97,7 +97,17 @@ with tempfile.TemporaryDirectory() as tmp:
         check(Q.quiet(a_src.replace(Q.OLD_ACTION, Q.NEW_ACTION, 1)) == c, '%s is the tagged page with Tag Manager taken out, the no-referrer line added and the form\'s landing address changed; not a byte else' % Q.PAGE)
         canon = '<link rel="canonical" href="https://loxleyforest.com/success">'
         land = read(os.path.join(out, Q.LANDING))
-        check(Q.quiet(s_src.replace(canon, canon.replace('/success', '/success-proposal'), 1)) == land, '%s is /success as built, word for word, with Tag Manager out, the no-referrer line and its own address; not a byte else' % Q.LANDING)
+        made = Q.quiet(s_src.replace(canon, canon.replace('/success', '/success-proposal'), 1))
+        # The proposal page's own form (proposal_form.py), once it is on in this tree, changes ONE line of this page: the
+        # line after sending. Then the page is /success with that one line changed and nothing else.
+        try:
+            import proposal_form as PF
+            pf_on = PF.on()
+        except Exception:
+            pf_on = False
+        if pf_on:
+            made = PF.landing((Q.LANDING, made))[1]
+        check(made == land, '%s is /success as built, word for word, with Tag Manager out, the no-referrer line and its own address' % Q.LANDING + ('; and, with the proposal form on, its one line after sending' if pf_on else '') + '; not a byte else')
         fa, fc = a_src[a_src.index('<form'):a_src.index('</form>')], c[c.index('<form'):c.index('</form>')]
         check(fa.replace(Q.OLD_ACTION, Q.NEW_ACTION, 1) == fc and 'name="booking-inquiry"' in fc, 'the form is main\'s but for where the browser goes afterwards: the same Netlify form name and every field')
         for f in Q.PAGES:

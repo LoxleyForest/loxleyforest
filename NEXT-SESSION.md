@@ -1,3 +1,35 @@
+# THE CARDS ARE LIVE. STATE AT 6:40 AM ET, Tue Dec 29, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is 1a6df65 plus this notes commit. The same FOURTEEN switches on; the ladder's hash is now 2585a14197faba1d4131cea307af2a2721ff7fbf40ad2f7c3f543cf20dcdc6af (his typed line in chief docs/log.md at 1525859; pushed 6:39:48 AM Dec 29). It replaced 8fd79bbb in one step.**
+- /elopements' four cards ARE the booking server's Included lists, line for line (its blocks at 04cf8561 Firelight, daad4ea2 The Vow, da796209 The Crossing, 991fc302 The Falls; engine main 748e9df, live since about 11:35 PM Dec 28). Firelight says "One hour of photography". No glasses line anywhere. The page's search data and llms.txt follow. Point 12 (one text for card and agreement) is done.
+- RETIRED, never live: c9fbed44 (the glasses line) and 1f417362 (Firelight at an hour and a half). dark/cards-one and dark/go2-d-then-cards on origin are spent; dark/cards-no-toast is merged.
+- THE ENGINE'S TOAST IS GONE from the live /your-day (read 6:08 AM Dec 29): no "After the vows", no cider, no bottle.
+- check_cards_one.py holds the cards to the engine's blocks. It reads the Forge's repository by git show; run it with FORGE_REPO pointing at the scratch clone (fetch there, never in ~/work/loxley-rescue) and REQUIRE_FORGE_MAIN=1 before any push. IF THE ENGINE'S INCLUDED BLOCKS EVER CHANGE, THE CARDS MUST CHANGE WITH THEM under a new hash: the two are one text now.
+- STILL OPEN: the first text box held back (SMS_A); the closed-offer sentence ("all right", the hold-released line: the Forge's field, the Writer's line, a new hash for the offer page's words 731cdb6e); a proposal-only form and The Question's sheet on /proposals (his ruling; build them together); the Writer's list (the template's kitchen line, the two public grill sentences, "a kitchen" on three pages, the demo pages' champagne toast); /terms' trails for Counsel; dark/proposals-clean 06f6c82.
+
+# GO 2 IS LIVE. STATE AT 7:45 PM ET, Mon Dec 28, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is 0aa8293 plus this notes commit. FOURTEEN switches on: the thirteen of this morning and checkout_hold, pick D (3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1; his typed line in chief docs/log.md at 2619c43). The website's half went on at 7:33:42 PM; his three switch lines at the booking server ran at 7:41 PM (chief d7ca2de); the engine's train 2 is deploy commit ee64223.**
+
+## WHAT WENT LIVE TONIGHT
+- Three pages (the offer page, /your-day, /terms), the stylesheet, js/offer.js and the two unlisted demo pages. /terms has its Text Messages section. /privacy did not change (its paragraph went live this morning).
+- THE FIRST TEXT BOX IS HELD BACK: checkout_hold.SMS_A is false, because the engine keeps no tick yet. No box, no fine print, no Mobile number field, on any inquiry form, the hold step or the sign step; no page posts sms_opt_in. Its words are approved under hash D and unprinted (they sit in the offer page's and /your-day's data block, unseen). TO TURN IT ON: one value in the module, no hash moves; ONLY on the Chief's word that the engine records each tick with its time and the words shown. check_hold.js proves both states: plain run = held back (168 rows), `SMS=on` = drawn (180 rows).
+- Read live at 7:43 PM, a real browser, three days tapped on /your-day: the engine answers on the 2027 ladder with staged terms; Counsel's day-page sentence prints in both forms; totals $5,752 (The Vow) and $8,072 (The Crossing); no text box; no error.
+
+## OPEN, SAID TO THE CHIEF AT 7:44 PM
+1. THE CIDER IS LIVE THROUGH THE ENGINE on /your-day ("Two chilled glasses are waiting, with local sparkling cider. A favorite bottle of your own...", the engine's stop for The Vow and The Crossing). His ruling of this afternoon: "drop cider completely from packages and copy". The Forge's block and his hash there; my page prints what the engine sends.
+2. No live hold step has been read: it needs a real Invitation or offer link. /your-day offers no hold, only "Ask for this date". The Falls is not on /your-day at all.
+3. THE CARDS DO NOT RIDE: c9fbed44 (dark/cards-one, dark/go2-d-then-cards) is HELD and will be recut by the Writer without the glasses line, under a new hash.
+4. Queued behind launch, each needs a new hash for the offer page's words (live hash 731cdb6e): the closed-offer sentence gaining a line that the $750 hold was released (needs the engine to say which kind of ending it is) and "alright" becoming "all right". The two back-to-back "Your invoice..." sentences are the engine's.
+5. The two Go 2 hash pages still say /privacy gains a paragraph at Go 2 and quote the old never-share sentence as live: stale prose, no word or hash depends on it.
+6. Waiting for the Writer: the stay-guide template's kitchen line; the two public grill sentences; "a kitchen" on the home page, /treehouses and llms.txt; the invitation demo pages' "A champagne toast". /terms' trails sentences wait for Counsel; Stripe is not named on /privacy (Counsel's list).
+
+## LESSONS OF TONIGHT
+- check_hold.js assumes an UNAPPROVED tree: run it BEFORE the hash is set, in both box states; after the hash, check_go.py is the proof. I set the hash first, had to take it out and set it again.
+- A value that hides markup must hide its white space too, or eight pages change by a blank line.
+- With a switch really on in the tree, a row that SIMULATES that switch must not add it a second time (check_privacy_pixel's Go 2 row).
+- Before pressing anything on another seat's engine, even a practice one, say so first.
+
 # STATE AT 11:20 AM ET, Mon Dec 28, 2026 (read from the box at 11:19:55). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main is dcbbaec plus this notes commit. THIRTEEN switches on: the ten of Dec 26 and, today on his three typed hashes (chief docs/log.md at 433cfb0, af36b35, 3ef4f15), quiet_pages, privacy_pixel and quiet_trails. His lock stands for everything else.**

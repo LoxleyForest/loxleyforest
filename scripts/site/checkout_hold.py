@@ -52,8 +52,15 @@ MEMOS = [os.path.join(os.path.dirname(ROOT), 'chief', 'docs', 'briefs', n) for n
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-checkout-hold-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_HOLD') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1'   # Mick's own yes by hash, 2026-12-28, pick D (chief docs/log.md at 2619c43: "Yes by hash 3dbfbaf4, the checkout with Counsel's hold line and the payment paragraph.")
 SMS_B = False            # Version B's second box (offers). Off. A TCPA attorney reads it before it is ever on.
+# THE FIRST TEXT BOX IS HELD BACK (the Chief, 2026-12-28, on the Forge's word that tonight's engine keeps no tick from the
+# inquiry forms, the hold step or the sign step). While SMS_A is False the box is drawn NOWHERE: not on an inquiry form,
+# not at the hold step, not at the sign step; its fine print and the "Mobile number" field cannot show; no page posts
+# sms_opt_in. Its words stay in WORDS, approved under the same hash and unprinted: the hash covers the words, not whether
+# the box is drawn, so turning this on later moves no hash. It goes on only when the engine keeps each tick with its time
+# and the words shown. LF_PREVIEW_SMS=1 draws it in a private copy, for the check that proves both states.
+SMS_A = os.environ.get('LF_PREVIEW_SMS') == '1'
 # THE CALM SUMMARY (Mick, 2026-12-22, by the Chief; chief docs/briefs/2026-12-22-checkout-polish-words.md): part of
 # these words and of their one hash since the restage of Dec 22 (it was built behind LF_PREVIEW_POLISH until Counsel's
 # three-sentence hold screen came through the Forge's block, so the hash moved once, with all of it).
@@ -141,7 +148,7 @@ def on():
 
 def words_block():
     """What js/offer.js reads, written into the offer page and /your-day only when on. '</' is escaped."""
-    data = dict(WORDS, numbers=N, sms_b=SMS_B, preview=PREVIEW and not approved())
+    data = dict(WORDS, numbers=N, sms_a=SMS_A, sms_b=SMS_B, preview=PREVIEW and not approved())
     if POLISH:
         data['polish'] = POLISH_WORDS
     body = json.dumps(data, ensure_ascii=False, sort_keys=True).replace('</', '<\\/')
@@ -157,6 +164,8 @@ def _linked(disclosure):
 
 def form_row(prefix):
     """The box for a public inquiry form: empty, not required, its own field, after the phone field."""
+    if not SMS_A:
+        return ''          # held back: no box, no fine print, no field, on any inquiry form
     rows = [('sms_opt_in', WORDS['sms_a_box'], WORDS['sms_a_disclosure'])]
     if SMS_B:
         rows.append(('sms_offers', WORDS['sms_b_box'], WORDS['sms_b_disclosure']))

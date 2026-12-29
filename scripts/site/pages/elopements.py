@@ -556,7 +556,7 @@ def page_elopements():
               <label for="el-phone">Phone</label>
               <input type="tel" id="el-phone" name="phone" autocomplete="tel">
             </div>
-{(chr(10) + '            ' + H.form_row('el') + chr(10)) if H.on() else ''}
+{(chr(10) + '            ' + H.form_row('el') + chr(10)) if (H.on() and H.SMS_A) else ''}
             <div class="lf-form__row">
               <label for="el-date">Preferred date or month</label>
               <input type="text" id="el-date" name="preferred_date" placeholder="e.g. May 2027 or 5/12/2027">

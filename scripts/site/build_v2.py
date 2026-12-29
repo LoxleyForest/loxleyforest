@@ -1109,6 +1109,9 @@ def render(page):
     # way) sees the same page the builder writes. It works on the whole page: each answer stands in the head's data too.
     import quiet_trails
     html = quiet_trails.apply(name, html)
+    # THE PROPOSAL PAGE'S OWN FORM, STAGED (scripts/site/proposal_form.py, branch dark/proposal-form): off, as committed, nothing here runs.
+    import proposal_form
+    html = proposal_form.apply(name, html)
     return name, html
 
 
@@ -1118,6 +1121,8 @@ def build(page):
     # On: /proposals is written with no Tag Manager, and its form's own confirmation page is written beside /success.
     import quiet_pages
     extra = quiet_pages.landing(name, html)
+    import proposal_form
+    extra = proposal_form.landing(extra)      # staged: the line after sending, on the proposal form's own confirmation page
     html = quiet_pages.apply(name, html)
     # THE /privacy WORDS, STAGED (scripts/site/privacy_pixel.py, same branch): off, as committed, nothing here runs.
     import privacy_pixel

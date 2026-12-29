@@ -167,7 +167,9 @@
   // The text opt-in box (Twilio: it starts EMPTY, nothing here ever ticks it, it is not required, and it is
   // apart from the agreement's tick). read() is what the post carries.
   function smsBox(o, id) {
-    if (!H) return null;
+    // Held back unless the page's words say the box is on (checkout_hold.py SMS_A): no box, no fine print, no mobile
+    // number field, and nothing about texts in any request the page sends.
+    if (!H || H.sms_a !== true) return null;
     function one(key, box, fine) {
       var input = el('input', { type: 'checkbox', id: id + '-' + key, name: key });
       var tail = 'Privacy \u00b7 Terms', body = String(fine || '');
