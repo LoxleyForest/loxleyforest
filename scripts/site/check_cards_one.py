@@ -25,9 +25,10 @@ import ladder2027 as L
 # a fetch is allowed); the blocks are looked for on its main first, then on its staged branch dark/no-toast.
 FORGE_REPO = os.environ.get('FORGE_REPO') or os.path.join(os.path.dirname(ROOT), 'loxley-rescue')
 # (ref, where the four blocks sit there): placed on its main once its train lands; until then, proposed on its staged branch.
-FORGE_REFS = [('refs/remotes/origin/main', 'canon/packages-2027/%s.md'), ('refs/remotes/origin/dark/no-toast', 'canon/packages-2027/proposed-no-toast-2026-12-28/%s.md')]
+FORGE_REFS = [('refs/remotes/origin/main', 'canon/packages-2027/%s.md'), ('refs/remotes/origin/dark/firelight-one-hour', 'canon/packages-2027/proposed-one-hour-2026-12-28/%s.md'), ('refs/remotes/origin/dark/no-toast', 'canon/packages-2027/proposed-no-toast-2026-12-28/%s.md')]
 # His typed hashes of 2026-12-28 for the four Included blocks WITHOUT the toast (chief docs/log.md at 49b7477).
-FORGE_BLOCKS = {'firelight': '9d09e7e8b1ee7e43cd61de462cbd11da6f9fa1f3c5ea92ca3426dd43490a0d32',
+# Firelight's is his later hash of the same evening, with one hour of photography (chief docs/log.md at b06f93a).
+FORGE_BLOCKS = {'firelight': '04cf8561e41d1cbeffa051f327201ce4e6f6efcc528957d82dbbddcfd4103cef',
                 'the-vow': 'daad4ea24bf8a4ba50b76d17ae808a0aea6c883cf6ccf35689eca0966885e6fc',
                 'the-crossing': 'da7962093bdacd7dc37ae0b677a1d78cb8a4645376083875688e1228478ef50b',
                 'the-falls': '991fc302a4529ba39950b5ac979423ae51da3b36e60b9d4f2414bbae2995bd3a'}
@@ -80,33 +81,52 @@ def block(refpath, slug):
     return m.group(1) if m else None
 
 
+def hashed(refpath, slug):
+    b_ = block(refpath, slug)
+    return hashlib.sha256(b_.encode('utf-8')).hexdigest() if b_ is not None else None
+
+
 have = [r for r in FORGE_REFS if run('git', '-C', FORGE_REPO, 'rev-parse', '--short', r[0]).returncode == 0]
-good = [r for r in have if all(block(r, s_) is not None and hashlib.sha256(block(r, s_).encode('utf-8')).hexdigest() == w for s_, w in FORGE_BLOCKS.items())]
 if not have:
     check(False, 'the Forge\'s repository is not readable here: the cards cannot be held to its blocks')
-elif not good:
-    check(False, 'NONE of the Forge\'s refs read here carries the four blocks at the hashes he typed (' + ', '.join(r[0].split('/origin/')[-1] for r in have) + '): the cards cannot be held to them')
-else:
-    FORGE_REF = good[0]
-    tip = run('git', '-C', FORGE_REPO, 'rev-parse', '--short', FORGE_REF[0])
-    on_main = FORGE_REF[0].endswith('/main')
-    print('  --   the blocks are read from the Forge\'s ' + FORGE_REF[0].split('/origin/')[-1] + ' (' + FORGE_REF[1] % '<package>' + ') at ' + tip.stdout.strip() + ('' if on_main else '  (NOT YET ON ITS MAIN: its main still carries the old blocks; read again when its train lands)'))
-    for slug, want in FORGE_BLOCKS.items():
-        blk = block(FORGE_REF, slug)
-        got = hashlib.sha256(blk.encode('utf-8')).hexdigest()
-        check(got == want, '%s: the engine\'s lines block at %s is the one he approved on Dec 28, without the toast (%s...)' % (slug, tip.stdout.strip(), want[:8]))
-        engine = re.findall(r'"((?:[^"\\]|\\.)*)"', re.sub(r'"(includes|gifts)":', '', blk))
-        mine = [re.sub(r'^\{N\} nights?', '{Nights}', t).replace('{stay_days}', L.fill('{stay_days}', slug) if '{stay_days}' in t else '') for t in L.ONE_ITEMS[slug]]
-        check(mine == engine, '%s: the staged card IS that block: %d lines, the same order, letter for letter' % (slug, len(engine)) + ('' if mine == engine else ': ' + ' | '.join(a_ + ' <> ' + b_ for a_, b_ in zip(mine, engine) if a_ != b_)[:300]))
-        check(not any(re.search(r'cider|chilled glasses|toast|champagne', t, flags=re.I) for t in engine + mine), '%s: no cider, no glasses, no toast in the block or the card' % slug)
-check(L.GLASSES_LINE_CUT not in json.dumps(L.ONE_ITEMS) and L.ONE_SHA256 != L.ONE_RETIRED and L.ONE_RETIRED in read(L.ONE_HASH_PAGE), 'the glasses line is in no staged card; the hash is not the retired c9fbed44, and the hash page names that one as retired')
+all_on_main = True
+for slug, want in FORGE_BLOCKS.items():
+    # each block is looked for on the Forge's main first (once its train has placed it), then on its staged branches
+    where = [r for r in have if hashed(r, slug) == want]
+    if not where:
+        check(False, '%s: NONE of the Forge\'s refs read here carries its lines block at the hash he typed (%s...)' % (slug, want[:8]))
+        all_on_main = False
+        continue
+    ref = where[0]
+    tip = run('git', '-C', FORGE_REPO, 'rev-parse', '--short', ref[0]).stdout.strip()
+    on_main = ref[0].endswith('/main')
+    all_on_main = all_on_main and on_main
+    blk = block(ref, slug)
+    check(True, '%s: the engine\'s lines block is the one he approved on Dec 28 (%s...), read from the Forge\'s %s at %s%s' % (slug, want[:8], ref[0].split('/origin/')[-1], tip, '' if on_main else '  [NOT YET ON ITS MAIN]'))
+    engine = re.findall(r'"((?:[^"\\]|\\.)*)"', re.sub(r'"(includes|gifts)":', '', blk))
+    mine = [re.sub(r'^\{N\} nights?', '{Nights}', t).replace('{stay_days}', L.fill('{stay_days}', slug) if '{stay_days}' in t else '') for t in L.ONE_ITEMS[slug]]
+    check(mine == engine, '%s: the staged card IS that block: %d lines, the same order, letter for letter' % (slug, len(engine)) + ('' if mine == engine else ': ' + ' | '.join(a_ + ' <> ' + b_ for a_, b_ in zip(mine, engine) if a_ != b_)[:300]))
+    check(not any(re.search(r'cider|chilled glasses|toast|champagne', t, flags=re.I) for t in engine + mine), '%s: no cider, no glasses, no toast in the block or the card' % slug)
+print('  --   ' + ('every block is on the Forge\'s main' if all_on_main else 'NOT every block is on the Forge\'s main yet: read this check again when its trains have landed, before any push'))
+if os.environ.get('REQUIRE_FORGE_MAIN') == '1':
+    check(all_on_main, 'REQUIRED FOR THE PUSH: all four blocks are on the Forge\'s main at the hashes he typed')
+check(L.GLASSES_LINE_CUT not in json.dumps(L.ONE_ITEMS) and L.FIRELIGHT_PHOTOGRAPHS_WAS not in json.dumps(L.ONE_ITEMS) and L.FIRELIGHT_PHOTOGRAPHS in L.ONE_ITEMS['firelight'], 'the glasses line is in no staged card; Firelight says "One hour of photography" and no card says an hour and a half')
 import copy as _c
-_was = _c.deepcopy(L.ONE_ITEMS)
-for k, v in _was.items():
-    eng_at = {'the-crossing': 5, 'the-vow': 5, 'firelight': 5, 'the-falls': 3}[k]
-    v.insert(eng_at, L.GLASSES_LINE_CUT)
-_h = hashlib.sha256(json.dumps({'words': dict(L.WORDS, cards=[dict(c, items=[[t, dict((x.rstrip('.'), m) for x, m in c['items']).get(t)] for t in _was[c['slug']]]) for c in _c.deepcopy(L._NEXT)]), 'sheet': L.SHEET}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
-check(_h == L.ONE_RETIRED, 'PROOF OF THE ONLY CHANGE: putting the glasses line back where it stood, on all four cards, gives exactly the retired hash c9fbed44')
+
+
+def _hash_with(items):
+    return hashlib.sha256(json.dumps({'words': dict(L.WORDS, cards=[dict(c, items=[[t, dict((x.rstrip('.'), m) for x, m in c['items']).get(t)] for t in items[c['slug']]]) for c in _c.deepcopy(L._NEXT)]), 'sheet': L.SHEET}, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+
+
+check(_hash_with(L.ONE_ITEMS) == L.ONE_SHA256, 'the check\'s own way of hashing a set of cards gives the module\'s staged hash (so the two rows below mean what they say)')
+_fl = _c.deepcopy(L.ONE_ITEMS)
+_fl['firelight'] = [L.FIRELIGHT_PHOTOGRAPHS_WAS if t == L.FIRELIGHT_PHOTOGRAPHS else t for t in _fl['firelight']]
+check(_fl != L.ONE_ITEMS and _hash_with(_fl) == L.ONE_RETIRED_2, 'PROOF OF THE ONLY CHANGE from 1f417362: putting "An hour and a half of photography" back on the Firelight card, and nothing else, gives exactly the retired hash 1f417362')
+_gl = _c.deepcopy(_fl)
+for k, v in _gl.items():
+    v.insert({'the-crossing': 5, 'the-vow': 5, 'firelight': 5, 'the-falls': 3}[k], L.GLASSES_LINE_CUT)
+check(_hash_with(_gl) == L.ONE_RETIRED, 'and putting the glasses line back as well, on all four cards, gives exactly this morning\'s retired hash c9fbed44')
+check(all(h in read(L.ONE_HASH_PAGE) for h in (L.ONE_RETIRED, L.ONE_RETIRED_2)) and L.ONE_SHA256 not in (L.ONE_RETIRED, L.ONE_RETIRED_2), 'the hash page names both retired hashes, and the staged hash is neither')
 
 with tempfile.TemporaryDirectory() as tmp:
     out = os.path.join(tmp, 'pv')

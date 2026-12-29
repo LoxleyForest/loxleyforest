@@ -49,7 +49,7 @@ HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-21-ladder-2027-hash-pa
 PROPOSALS_FILE = 'proposals' + '.html'
 
 PREVIEW = os.environ.get('LF_PREVIEW_LADDER') == '1'
-APPROVED_SHA256 = '1f417362ecbe79f4914273232192d84c7b549426ff27aa6b4a58c24233845a6a'   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = '8fd79bbbf251b5ce116e8b0945c7d339730ddd5d9f7b4cfa1df0bc0ebbc5dbb7'   # Mick's own yes names the hash the build prints
 
 # /your-day, when the engine answers a 2027 day and the checkout's approved words (branch dark/checkout-hold) are not
 # on the site yet. Two forms, his pick by the Chief; neither writes a word, so neither is in the hash.
@@ -589,6 +589,13 @@ ONE_PREVIEW = os.environ.get('LF_PREVIEW_CARDS_ONE') == '1'
 # Firelight, daad4ea2 The Vow, da796209 The Crossing, 991fc302 The Falls). The cards follow those blocks, so the line that
 # was staged here under c9fbed44 is cut and that hash is RETIRED; it sets nothing.
 ONE_RETIRED = 'c9fbed44747b14a191659c12b9aec9e372e9615abf32a534c5acdf991caf18bd'
+# FIRELIGHT IS ONE HOUR OF PHOTOGRAPHY (Mick, 2026-12-28 evening, by the Chief: "That's one hour of photography"; "told them
+# 1hr"). The engine's Firelight block was restaged with that line and approved by his typed hash (chief docs/log.md at
+# b06f93a: 04cf8561). The card follows it. The cards hash he typed minutes before, 1f417362, said an hour and a half on
+# Firelight: it is RETIRED too and sets nothing.
+ONE_RETIRED_2 = '1f417362ecbe79f4914273232192d84c7b549426ff27aa6b4a58c24233845a6a'
+FIRELIGHT_PHOTOGRAPHS = 'One hour of photography'
+FIRELIGHT_PHOTOGRAPHS_WAS = 'An hour and a half of photography'
 GLASSES_LINE_CUT = 'Two chilled glasses, set out with local sparkling cider'
 ONE_DAWN = DAWN_TABLE.rstrip('.')
 ONE_WINERY = WINERY.rstrip('.')
@@ -598,7 +605,7 @@ ONE_ITEMS = {
                      'Lush seasonal flowers', SUPPER, ONE_WINERY, 'A cake made for your wedding', PIZZA_OTHER, ONE_DAWN],
     'the-vow': ['{N} nights in the treehouse', 'Your vows at the Fire Circle, or on the Sky Deck with the rope bridge as your aisle', 'An officiant',
                 'Two hours of photography', 'Seasonal flowers', 'A small local cake', PIZZA_EVENING, ONE_DAWN],
-    'firelight': ['{N} night in the treehouse', 'Your vows at the Fire Circle', 'An officiant', 'An hour and a half of photography', 'Seasonal flowers',
+    'firelight': ['{N} night in the treehouse', 'Your vows at the Fire Circle', 'An officiant', FIRELIGHT_PHOTOGRAPHS, 'Seasonal flowers',
                   PIZZA_EVENING, ONE_DAWN],
     'the-falls': ['{N} nights in the treehouse, {stay_days}', 'Your vows at our waterfall', 'An officiant',
                   'Portraits on the rope bridge at golden hour, after', 'Five hours of editorial photography', 'A highlight film of your day',
@@ -607,7 +614,7 @@ ONE_ITEMS = {
 
 
 # For the hash page only: which staged line or lines take the place of a line that leaves (a full stop aside).
-ONE_PAIRS = {'Officiant': ['An officiant'], 'Lush seasonal florals': ['Lush seasonal flowers'], 'Seasonal florals': ['Seasonal flowers'],
+ONE_PAIRS = {'An hour and a half of photography': ['One hour of photography'], 'Officiant': ['An officiant'], 'Lush seasonal florals': ['Lush seasonal flowers'], 'Seasonal florals': ['Seasonal flowers'],
              'Fire Circle or Sky Deck vows': ['Your vows at the Fire Circle, or on the Sky Deck with the rope bridge as your aisle'],
              'Fire Circle vows': ['Your vows at the Fire Circle'],
              'Private waterfall vows and golden-hour bridge portraits': ['Your vows at our waterfall', 'Portraits on the rope bridge at golden hour, after']}
@@ -632,19 +639,21 @@ ONE_SHA256 = hashlib.sha256(json.dumps({'words': dict(WORDS, cards=_ONE), 'sheet
 ONE_ON = ONE_PREVIEW or APPROVED_SHA256 == ONE_SHA256
 if ONE_ON:
     CARDS[:] = _ONE           # WORDS['cards'] is this same list: sha256() is now ONE_SHA256
-ONE_HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-28-cards-no-toast-hash-page.md')
+ONE_HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-28-cards-one-hour-hash-page.md')
 
 
 def one_hash_page():
-    out = ['# One text, no toast · the package cards in the agreement\'s own words · hash page', '',
+    out = ['# One text, no toast, Firelight at one hour · the package cards in the agreement\'s own words · hash page', '',
            'Branch `dark/cards-no-toast`. Staged dark: nothing here is live. Each card\'s list becomes the booking server\'s Included',
-           'list for that package, line for line, as you approved those four blocks by hash on Dec 28 without the toast (9d09e7e8',
-           'Firelight, daad4ea2 The Vow, da796209 The Crossing, 991fc302 The Falls). None of those moves. The seat wrote no word.', '',
+           'list for that package, line for line, as you approved those four blocks by hash on Dec 28: 04cf8561 Firelight (one hour),',
+           'daad4ea2 The Vow, da796209 The Crossing, 991fc302 The Falls. None of those moves. The seat wrote no word.', '',
            '**The hash: `%s`**' % ONE_SHA256, '',
-           '**The only change from the cards page you were shown this morning (`%s`, now RETIRED, it sets nothing):**' % ONE_RETIRED,
-           '**the line "%s" is gone from all four cards.** Every other staged line is the same, in the same order.' % GLASSES_LINE_CUT, '',
+           '**The only change from the cards hash you typed at about 8 PM (`%s`, now RETIRED, it sets nothing):**' % ONE_RETIRED_2,
+           '**on the Firelight card, "%s" becomes "%s".** Every other line of all four cards is the same, in the same order.' % (FIRELIGHT_PHOTOGRAPHS_WAS, FIRELIGHT_PHOTOGRAPHS), '',
+           'Also retired, from this morning: `%s` (the cards with the line "%s").' % (ONE_RETIRED, GLASSES_LINE_CUT), '',
            'This is the 2027 ladder\'s own hash, moving once more: the live one is `%s`. Naming the new one replaces the old in' % ONE_FROM_SHA256,
-           'one step; the ladder is never off in between.', '']
+           'one step; the ladder is never off in between. The live Firelight card says "%s" today; this is the change that corrects it,' % FIRELIGHT_PHOTOGRAPHS_WAS,
+           'on the card, in the page\'s data for search engines and in llms.txt together.', '']
     for name, old, new in one_changes():
         out += ['## %s' % name, '']
         gone = [o for o in old if o not in new]
