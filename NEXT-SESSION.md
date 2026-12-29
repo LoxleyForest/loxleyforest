@@ -1,3 +1,12 @@
+# THE CARDS ARE LIVE. STATE AT 6:41 AM ET, Tue Dec 29, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is 1a6df65 plus this notes commit. The same FOURTEEN switches on; the ladder's hash is now 2585a14197faba1d4131cea307af2a2721ff7fbf40ad2f7c3f543cf20dcdc6af (his typed line in chief docs/log.md at 1525859; pushed 6:39:48 AM Dec 29). It replaced 8fd79bbb in one step.**
+- /elopements' four cards ARE the booking server's Included lists, line for line (its blocks at 04cf8561 Firelight, daad4ea2 The Vow, da796209 The Crossing, 991fc302 The Falls; engine main 748e9df, live since about 11:35 PM Dec 28). Firelight says "One hour of photography". No glasses line anywhere. The page's search data and llms.txt follow. Point 12 (one text for card and agreement) is done.
+- RETIRED, never live: c9fbed44 (the glasses line) and 1f417362 (Firelight at an hour and a half). dark/cards-one and dark/go2-d-then-cards on origin are spent; dark/cards-no-toast is merged.
+- THE ENGINE'S TOAST IS GONE from the live /your-day (read 6:08 AM Dec 29): no "After the vows", no cider, no bottle.
+- check_cards_one.py holds the cards to the engine's blocks. It reads the Forge's repository by git show; run it with FORGE_REPO pointing at the scratch clone (fetch there, never in ~/work/loxley-rescue) and REQUIRE_FORGE_MAIN=1 before any push. IF THE ENGINE'S INCLUDED BLOCKS EVER CHANGE, THE CARDS MUST CHANGE WITH THEM under a new hash: the two are one text now.
+- STILL OPEN: the first text box held back (SMS_A); the closed-offer sentence ("all right", the hold-released line: the Forge's field, the Writer's line, a new hash for the offer page's words 731cdb6e); a proposal-only form and The Question's sheet on /proposals (his ruling; build them together); the Writer's list (the template's kitchen line, the two public grill sentences, "a kitchen" on three pages, the demo pages' champagne toast); /terms' trails for Counsel; dark/proposals-clean 06f6c82.
+
 # GO 2 IS LIVE. STATE AT 7:45 PM ET, Mon Dec 28, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main is 0aa8293 plus this notes commit. FOURTEEN switches on: the thirteen of this morning and checkout_hold, pick D (3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1; his typed line in chief docs/log.md at 2619c43). The website's half went on at 7:33:42 PM; his three switch lines at the booking server ran at 7:41 PM (chief d7ca2de); the engine's train 2 is deploy commit ee64223.**
