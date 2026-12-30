@@ -1,6 +1,8 @@
-"""THE WEEKEND STRIP, June to December 2027, STAGED under its own hash (branch dark/weekend-strip, 2026-12-30).
+"""THE WEEKEND STRIP, June to December 2027, STAGED under its own hash (branch dark/weekend-strip-elopements,
+2026-12-30). /ELOPEMENTS ONLY: the home page keeps February and March, whose nights still need filling. Branch
+dark/weekend-strip a9ff770 is the same strip on both pages, under its own hash; only one of the two is ever approved.
 The live banner under the hero of the home page and /elopements (holiday_banner.py) lists the open Fridays and Saturdays
-of February and March. With this switch on, the same box lists the open WEEKENDS of June to December, one Friday to a
+of February and March. With this switch on, the box on /elopements lists the open WEEKENDS of June to December, one Friday to a
 weekend, by month, all of them. The title and the line under it came with the Chief's orders; the button is the live one. The seat wrote none.
 
 The dates are the booking server's own at that moment (js/holiday-banner.js), so a held, offered or booked weekend is
@@ -26,7 +28,7 @@ HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2026-12-30-weekend-strip-hash-
 PREVIEW = os.environ.get('LF_PREVIEW_WEEKENDS') == '1'
 APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
 
-PLACES = HB.PLACES
+PLACES = ('elopements.html',)   # not the home page, though the live banner stands on both
 FROM, TO = '2027-06-01', '2027-12-31'
 WORDS = {'headline': 'Weekends open, June to December 2027', 'dates_label': 'Friday to Sunday, for The Vow. The Falls is offered two weekends a month.', 'button': 'Inquire about your date'}
 WAS = 'Open in February and March 2027'
@@ -71,8 +73,8 @@ def apply(name, body):
 def hash_page():
     return '''# The weekend strip, June to December 2027 · hash page · staged dark
 
-Branch `dark/weekend-strip`. Nothing here is live. It takes the place of the strip under the top picture on the home page
-and on /elopements.
+Branch `dark/weekend-strip-elopements`. Nothing here is live. It takes the place of the strip under the top picture on
+/elopements only. **The home page does not change: it keeps February and March.**
 
 **The hash: `%s`**
 
@@ -88,7 +90,9 @@ A line reads, for example: **Jun** Fri 4, Fri 11, Fri 18, Fri 25.
 The dates are never typed. They are the booking server's own answer for The Vow at that moment. A weekend counts only
 when Friday and Saturday nights are both open. One that is held, offered or booked is simply not there. If the server does not answer, nothing shows.
 
-February and March leave the strip. They stay open to book and to ask for.
+February and March leave the strip on /elopements. They stay on the home page, and stay open to book and to ask for.
+
+(The same strip on both pages is `acc552da...`, branch `dark/weekend-strip`, not approved. Name one or the other, not both.)
 
 To turn it on, Mick names this hash.
 ''' % (sha256(), WAS, WORDS['headline'], WORDS['dates_label'], WORDS['button'], WORDS['button'])

@@ -1,9 +1,9 @@
 # The weekend strip, June to December 2027 · hash page · staged dark
 
-Branch `dark/weekend-strip`. Nothing here is live. It takes the place of the strip under the top picture on the home page
-and on /elopements.
+Branch `dark/weekend-strip-elopements`. Nothing here is live. It takes the place of the strip under the top picture on
+/elopements only. **The home page does not change: it keeps February and March.**
 
-**The hash: `acc552dad2b835dc9a4bbe94806b325e6f51f01019e2e9e8868dc4a50becc37b`**
+**The hash: `acd58c2551e2928998960d95de766cded21ad8c3d8c456b4138219df7b1cb805`**
 
 | | Today | With your yes |
 |---|---|---|
@@ -17,6 +17,8 @@ A line reads, for example: **Jun** Fri 4, Fri 11, Fri 18, Fri 25.
 The dates are never typed. They are the booking server's own answer for The Vow at that moment. A weekend counts only
 when Friday and Saturday nights are both open. One that is held, offered or booked is simply not there. If the server does not answer, nothing shows.
 
-February and March leave the strip. They stay open to book and to ask for.
+February and March leave the strip on /elopements. They stay on the home page, and stay open to book and to ask for.
+
+(The same strip on both pages is `acc552da...`, branch `dark/weekend-strip`, not approved. Name one or the other, not both.)
 
 To turn it on, Mick names this hash.

@@ -4,7 +4,7 @@
 
      node scripts/site/check_weekend_strip.js      (REAL=1 also reads the live server once and times it; SHOTS=dir keeps pictures)
 
-   The page as committed, and a private copy with the switch on, each on the home page and /elopements, phone and wide,
+   The page as committed, and a private copy with the switch on, each on /elopements (the home page must stay as it is), phone and wide,
    against made-up answers from the booking server: open days, a weekend taken, the server down, slow, wrong or empty. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
@@ -40,7 +40,7 @@ const some = every.filter((d) => !TAKEN.includes(d));
   if (pc.status) process.exit(1);
   const rd = (r, f) => fs.readFileSync(path.join(r, f), 'utf8'), names = fs.readdirSync(copy).filter((f) => /\.(html|txt|xml)$/.test(f)).concat(['css/v2-pages.css', 'js/holiday-banner.js']);
   const differ = names.filter((f) => !fs.existsSync(path.join(ROOT, f)) || rd(copy, f) !== rd(ROOT, f)).sort().join();
-  check(differ === (M.approved ? '' : 'elopements.html,index.html'), 'on, only the home page and /elopements change (' + (differ || 'nothing') + ')');
+  check(differ === (M.approved ? '' : 'elopements.html'), 'on, only /elopements changes, the home page is the same byte for byte (' + (differ || 'nothing') + ')');
   for (const f of ['index.html', 'elopements.html']) check(!/2027-0[6-9]-\d\d"[^}]*,\s*"20|Jun 4|Fri 4/.test(rd(copy, f)) && /id="lf-hb" hidden><\/aside>/.test(rd(copy, f)), f + ': the box ships empty and hidden, no weekend typed in it');
 
   const srv = { live: await serve(ROOT), on: await serve(copy) }, browser = await pw.chromium.launch({ executablePath: EXE });
@@ -70,7 +70,7 @@ const some = every.filter((d) => !TAKEN.includes(d));
     return { ctx, page, rec, s };
   }
   const jobs = [];
-  for (const [url, href] of [['/', '/elopements#inquiry'], ['/elopements', '#inquiry']]) for (const wide of [false, true]) {
+  for (const [url, href] of [['/elopements', '#inquiry']]) for (const wide of [false, true]) {
     const at = url + (wide ? ' wide' : ' phone') + ': ';
     jobs.push(async () => { const { ctx, s, rec } = await open('on', url, D(some), wide);
       const want = fridays.filter((d) => !TAKEN.includes(d));
@@ -83,9 +83,9 @@ const some = every.filter((d) => !TAKEN.includes(d));
     for (const [engine, what] of [['down', 'down'], [500, 'answering 500'], [404, 'answering 404'], ['<html>', 'answering nonsense'], [D([]), 'with nothing open'], [D(every.filter((d) => d < '2027-06-01')), 'with nothing open from June on'], [D(['2027-06-05', '2027-06-07']), 'with only a Saturday and a Monday open']])
       jobs.push(async () => { const { ctx, s, rec } = await open('on', url, engine, wide); check(!s.shown && s.html === '' && !rec.errors.length, at + 'the server ' + what + ': nothing shows, the box is empty'); await ctx.close(); });
   }
-  jobs.push(async () => { const half = D(['2027-07-02', '2027-07-09']); half.dates[1].check_out = '2027-07-10'; const { ctx, s } = await open('on', '/', half, false); check(s.days.join() === '2027-07-02', 'a half-open weekend (Friday night alone) drops out (' + s.days.join() + ')'); await ctx.close(); });
+  jobs.push(async () => { const half = D(['2027-07-02', '2027-07-09']); half.dates[1].check_out = '2027-07-10'; const { ctx, s } = await open('on', '/elopements', half, false); check(s.days.join() === '2027-07-02', 'a half-open weekend (Friday night alone) drops out (' + s.days.join() + ')'); await ctx.close(); });
   jobs.push(async () => { const { ctx, s } = await open('on', '/elopements', 'never', false); check(!s.shown && s.html === '', 'the server never answering: nothing shows, and it stops waiting'); await ctx.close(); });
-  if (!M.approved) jobs.push(async () => { const { ctx, s } = await open('live', '/', D(some), false); check(s.h === M.was && s.flat.join('|') === 'Fri, Feb 5|Sat, Feb 6|Fri, Feb 12|Sat, Feb 13|Fri, Feb 19|Sat, Feb 20|+ 10' && !s.months.length, 'off: the February and March strip is drawn as before by the same script (' + s.flat.join(', ') + ')'); await ctx.close(); });
+  for (const [which, url] of [['on', '/']].concat(M.approved ? [] : [['live', '/'], ['live', '/elopements']])) for (const wide of [false, true]) jobs.push(async () => { const { ctx, s } = await open(which, url, D(some), wide); check(s.shown && s.h === M.was && s.flat.join('|') === 'Fri, Feb 5|Sat, Feb 6|Fri, Feb 12|Sat, Feb 13|Fri, Feb 19|Sat, Feb 20|+ 10' && !s.months.length, 'switch ' + (which === 'on' ? 'on' : 'off') + ', ' + url + (wide ? ' wide' : ' phone') + ': the February and March strip is drawn as today (' + s.flat.join(', ') + ')'); await ctx.close(); });
   const q = jobs.slice(); await Promise.all([0, 1, 2].map(async () => { while (q.length) await q.shift()(); }));
   if (REAL) for (const [url, n] of [['/', 'home'], ['/elopements', 'elopements']]) for (const which of ['live', 'on']) {
     const { ctx, page, s } = await open(which, url, 'real', false);
