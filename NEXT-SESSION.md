@@ -1,3 +1,14 @@
+# COUNSEL'S STEP 1 FOR /privacy IS STAGED DARK. STATE AT 12:15 AM ET, Wed Dec 30, 2026 (read from the box). This block is on branch dark/privacy-step1 only; main's notes do not carry it (the Chief: nothing to main tonight).
+
+**The Chief's order of Dec 30 on Mick's word that night ("Ask now and build over night brother", chief docs/log.md 12:09 AM). Dark only. HE HAS NOT APPROVED THESE WORDS.**
+- Branch dark/privacy-step1 off 93d17be, module scripts/site/privacy_step1.py, APPROVED_SHA256 None, hash 8a045e50fd39195e7e7120b0ae3cf6337ffcb08ca7b21f943e0c6e6c9673a06f, hash page docs/briefs/2026-12-30-privacy-step1-hash-page.md, Counsel's words copied in docs/briefs/2026-12-30-counsel-privacy-step1-words.md. Two served files would change: privacy.html and the hand-made your-adventure.html (one line, the Privacy link). Step 2 (the notes) is NOT here; it waits for the day Lino starts.
+- MUST NOT GO ON until the laptop's backup copy stops keeping everything (loxley-rescue tools/laptop_pull.sh, "NO --delete"; the Forge is checking): "within a year" is false until then.
+- TO TURN IT ON: bring main in; run check_privacy_step1 BEFORE the hash; compare his typed line by script; set APPROVED_SHA256 AND SHIP_DATE ('January 5, 2027' style, the day it ships) in one commit, run build_v2, commit the two pages; then check_privacy_step1, check_privacy_pixel, check_go, check_quiet, the standing set, check_talk and check_gift alone. With the hash and no date the site refuses to build, on purpose. The go was rehearsed in a throwaway clone: check_go 0 failed, 15 on.
+- dark/proposal-form adds its lines at the same places in build_v2.py and check_go.py: a mechanical merge, both kept.
+- ANOTHER FORM WITH NO PRIVACY LINK, listed and not touched: private/letter-62a1b3/ (The Letter). It also says "for nothing else".
+- check_next_step reads 1 WRONG on main too (the giveaway line's links); not from this branch, not looked into.
+- A fresh worktree has no scripts/logo/node_modules, so check_quiet's browser rows fail until it is linked from ~/work/loxleyforest/scripts/logo/node_modules (never commit the link).
+
 # THE PROPOSAL FORM IS STAGED DARK, WAITING ON HIS TYPED LINE. STATE AT 4:28 PM ET, Tue Dec 29, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main's served files are as at 1a6df65 (the cards); nothing visible moved today after 6:39 AM. Mick is near his model limit and asked every seat to stop: start no work, run no checks, until he switches this seat's model himself.**
