@@ -1082,6 +1082,8 @@ def render(page):
     body = batch26.apply(name, body)
     import holiday_banner
     body, banner_script = holiday_banner.insert(name, body)
+    import weekend_strip      # the June to December weekends in the banner's box, STAGED (scripts/site/weekend_strip.py): off, untouched
+    body = weekend_strip.apply(name, body)
     if name in KEYS_PAGES:
         head = set_keys(head)
     if gatehouse and PRECONNECT not in head:

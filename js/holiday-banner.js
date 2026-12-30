@@ -73,11 +73,25 @@
         .map(function (d) { return d && typeof d === 'object' ? d.check_in : d; })
         .filter(function (d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= W.start && d <= W.end && d > today && !seen[d] && (seen[d] = 1); })
         // His look, one value on the page (scripts/site/holiday_banner.py DAYS): Fridays and Saturdays only.
-        .filter(function (d) { if (W.only !== 'fri-sat') return true; var p = d.split('-'), wd = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); return wd === 5 || wd === 6; })
+        // 'fri' (scripts/site/weekend_strip.py, staged): one day to a weekend, its Friday.
+        .filter(function (d) { if (W.only !== 'fri-sat' && W.only !== 'fri') return true; var p = d.split('-'), wd = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); return wd === 5 || (wd === 6 && W.only === 'fri-sat'); })
         .sort();
       if (!days.length) return;
       var show = Math.max(1, +W.show || 6);
-      var list = node('ul', 'lf-hb__dates');
+      var list = node('ul', W.by === 'month' ? 'lf-hb__months' : 'lf-hb__dates');
+      // By month (staged): one line to a month, every day of it, no "+ N".
+      if (W.by === 'month') {
+        var line = null, last = '';
+        days.forEach(function (d) {
+          if (d.slice(0, 7) !== last) {
+            last = d.slice(0, 7);
+            var row = node('li', 'lf-hb__month'); row.appendChild(node('span', 'lf-hb__m', MON[+d.slice(5, 7) - 1]));
+            line = node('ul', 'lf-hb__dates'); row.appendChild(line); list.appendChild(row);
+          }
+          var one = node('li', '', label(d).slice(0, 3) + ' ' + (+d.slice(8))); one.setAttribute('data-day', d); line.appendChild(one);
+        });
+        show = days.length;
+      } else
       days.slice(0, show).forEach(function (d) { var li = node('li', '', label(d)); li.setAttribute('data-day', d); list.appendChild(li); });
       if (days.length > show) list.appendChild(node('li', 'lf-hb__more', '+ ' + (days.length - show)));
       var go = node('a', 'lf-btn lf-btn--ghost lf-hb__go', W.button);
