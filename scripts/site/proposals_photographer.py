@@ -35,7 +35,7 @@ def on():
 
 
 def apply(name, html):
-    if not on() or name != PAGE:
+    if not on() or name != PAGE or 'id="pr-stay-h"' not in html:      # the ladder's own page, known by its card (as quiet_pages.py); a held landing page is built under the same name first
         return html
     old = '<li>%s</li>' % OLD
     if html.count(old) != 1 or html.count(OLD) != 1:
