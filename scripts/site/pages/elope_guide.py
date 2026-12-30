@@ -140,5 +140,6 @@ CSS = '''
 .eg-way p { margin: 8px 0 0; }
 .eg-way .lf-acorns { margin: 10px 0 12px; }
 .eg-wrong-h { margin-top: 14px; }
+.eg-way a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .eg-close .lf-body { opacity: .8; font-size: .98rem; margin: 6px 0; }
 '''
