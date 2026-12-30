@@ -2,10 +2,14 @@
 
 Branch `dark/proposal-form`. Staged dark: nothing here is live. /proposals borrows the plain stay form today and asks a
 person planning a surprise "Which treehouse?", with "Treehouse 2 (Coming Soon)", and "What brings you to Loxley?". This
-gives the page a form of its own. The words are the Writer's, from the voice canon, relayed by the Chief on Dec 29.
-The seat wrote none.
+gives the page a form of its own. The words are the Writer's, from the voice canon, relayed by the Chief on Dec 29,
+but for the line after sending, which is Counsel's of Dec 30. The seat wrote none.
 
-**The hash: `56569e1472d48c0fa34c3e5a1caa8a268266749c048e5fd2c59029a1ea0388e7`**
+**The hash: `1c158c3e858430242b37c920a61bf5e28f06baca73fcccd2b4390e2151ab4df2`**
+
+(Yesterday's hash, 56569e14..., is retired and was never approved. One line differs: it said "It reached us, and it
+stays between us. We answer fast." The note passes through the company behind our forms and the mailbox, so that promised
+too much. "We'll keep the secret" promises what we control: the one being surprised won't hear it from us.)
 
 ## The form as it will read, top to bottom
 
@@ -25,7 +29,7 @@ The button: **Send it quietly**
 
 ## After sending, on the proposal form's own page
 
-> It reached us, and it stays between us. We answer fast.
+> It reached us, and we'll keep the secret. We answer fast.
 
 (Today: "We'll be in touch soon.". The heading above it, "Your note has reached us.", does not change. /success, where every other
 form lands, keeps its line.)
@@ -59,7 +63,7 @@ form lands, keeps its line.)
 
 ## For your eye, three things the words lean on
 
-- "We answer fast." and "it stays between us" are promises. The Forge says no machine letter goes to a /proposals inquiry
+- "We answer fast." and "we'll keep the secret" are promises, and yours to keep. The Forge says no machine letter goes to a /proposals inquiry
   today (the stay first reply is in shadow). If that reply is ever switched on, a proposal inquiry with dates would get
   it unless proposals are held out. The Chief is carrying the question of texts and calendar invites to you.
 - The card above the form still says "Two nights in the treehouse." and two prices. The Question's restaged sheet (one

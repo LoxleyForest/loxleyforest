@@ -30,7 +30,7 @@ APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
 PAGE = 'proposals.html'
 LANDING = 'success-proposal.html'
 
-# ---- THE WRITER'S WORDS, exactly as the Chief relayed them (2026-12-29).
+# ---- THE WRITER'S WORDS, exactly as the Chief relayed them (2026-12-29); after_sending is Counsel's (2026-12-30).
 WORDS = {
     'above_the_form': "Tell us the nights you have in mind. We'll keep the secret.",
     'q1_name': 'Your name',
@@ -43,7 +43,7 @@ WORDS = {
     'q5_secret': 'The secret, and the scene',
     'q5_helper': "Who knows, who doesn't, the quiet way to reach you, and anything that would make the moment.",
     'button': 'Send it quietly',
-    'after_sending': 'It reached us, and it stays between us. We answer fast.',
+    'after_sending': "It reached us, and we'll keep the secret. We answer fast.",   # Counsel, 2026-12-30: "it stays between us" promised too much (the note passes through the form company and the mailbox)
 }
 # What leaves the page (the stay form's own labels), for the hash page and the check.
 OUT = ['Which treehouse?', 'Treehouse 2 (Coming Soon)', 'What brings you to Loxley?', 'How did you hear about us?', 'Preferred check-in', 'Preferred check-out', 'Anything else?', 'Send your request']
@@ -162,10 +162,14 @@ def hash_page():
 
 Branch `dark/proposal-form`. Staged dark: nothing here is live. /proposals borrows the plain stay form today and asks a
 person planning a surprise "Which treehouse?", with "Treehouse 2 (Coming Soon)", and "What brings you to Loxley?". This
-gives the page a form of its own. The words are the Writer's, from the voice canon, relayed by the Chief on Dec 29.
-The seat wrote none.
+gives the page a form of its own. The words are the Writer's, from the voice canon, relayed by the Chief on Dec 29,
+but for the line after sending, which is Counsel's of Dec 30. The seat wrote none.
 
 **The hash: `%s`**
+
+(Yesterday's hash, 56569e14..., is retired and was never approved. One line differs: it said "It reached us, and it
+stays between us. We answer fast." The note passes through the company behind our forms and the mailbox, so that promised
+too much. "We'll keep the secret" promises what we control: the one being surprised won't hear it from us.)
 
 ## The form as it will read, top to bottom
 
@@ -212,7 +216,7 @@ form lands, keeps its line.)
 
 ## For your eye, three things the words lean on
 
-- "We answer fast." and "it stays between us" are promises. The Forge says no machine letter goes to a /proposals inquiry
+- "We answer fast." and "we'll keep the secret" are promises, and yours to keep. The Forge says no machine letter goes to a /proposals inquiry
   today (the stay first reply is in shadow). If that reply is ever switched on, a proposal inquiry with dates would get
   it unless proposals are held out. The Chief is carrying the question of texts and calendar invites to you.
 - The card above the form still says "Two nights in the treehouse." and two prices. The Question's restaged sheet (one
