@@ -64,7 +64,8 @@
 .eo-way__label { font-size: 18px; font-weight: 600; color: var(--forest-deep); }
 .eo-way__line { font-size: 16px; line-height: 1.45; color: var(--bark); }
 .eo-lead-in { margin: 0; font-size: 17px; line-height: 1.55; color: var(--bark); }
-.eo .gh-agreement { overflow-wrap: anywhere; }
+/* The whole agreement reads down the page: no scroll inside a scroll (2026-12-30). /book keeps its own box. */
+.eo .gh-agreement { overflow-wrap: anywhere; max-height: none; overflow: visible; overscroll-behavior: auto; }
 .eo-choice { border: 0; margin: 0.4em 0 1em; padding: 0; display: grid; gap: 8px; min-width: 0; }
 .eo-choice legend { padding: 0; margin-bottom: 4px; font-weight: 600; color: var(--forest-deep); }
 .eo-choice label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; cursor: pointer; line-height: 1.4; }

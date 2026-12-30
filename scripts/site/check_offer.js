@@ -348,8 +348,9 @@ async function main() {
     check(has(ag, 'Elopement Hosting Agreement') && has(ag, NAMES) && !has(ag, '[[choice') && !has(ag, '**'), 'the agreement in its own words, formatted, no marker left');
     check((await page.$$eval('.eo-choice input', (l) => l.length)) === 3 && (await page.isChecked('#eo-choice-marketing-release-0')),
       'its question asked in place, its own default chosen');
-    check(await page.evaluate(() => { const b = document.querySelector('.gh-agreement'); return b.scrollHeight >= b.clientHeight && b.clientHeight <= window.innerHeight * 0.62; }),
-      'the agreement in a box of its own, under two-thirds of the screen');
+    check(await page.evaluate(() => { const b = document.querySelector('.gh-agreement'), s = getComputedStyle(b); return s.maxHeight === 'none' && s.overflowY === 'visible' && b.scrollHeight <= b.clientHeight + 1
+      && b.getBoundingClientRect().bottom <= document.getElementById('eo-name').getBoundingClientRect().top; }),
+      'the whole agreement open on the page, no scroll inside it, above the name to sign (Mick, 2026-12-30; check_agreement_open.js)');
     check(await noSideways(page), 'no sideways scroll at ' + width);
     await shot(page, 'offer-' + width + '.png');
     // signing: nothing goes until the name and the tick
