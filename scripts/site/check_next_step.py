@@ -26,6 +26,10 @@ import build_v2 as B  # noqa: E402
 
 TOKEN = re.compile(r'^[a-z0-9_-]{1,40}$')
 MUST_NOT = re.compile(r'\b(odds|chances?|champagne|deal|save)\b', re.I)
+# The line under the form since the draw, as he approved it (chief docs/log.md, 2026-12-18 8:01 AM).
+DRAWN_HASH = '9c7b3e6515707de6979b99bb383835f378db2e51692704320015d849ecc1ca71'
+DRAWN_HREF = '/book?month=2027-01'
+DRAWN_LINE = 'Here for the treehouse itself? See <a href="%s">January\'s open nights</a>.'
 bad = []
 notes = []
 
@@ -59,7 +63,7 @@ def main():
     check(len(set(tags.values())) == 3, 'one tag a page')
 
     # The pages the links lead to.
-    hrefs = [h for h, _k in gw.NEXT_ACTIONS] + list(gw.NEXT_FORM_HREFS.values()) + [h for h, _a, _b in gw.DOORS]
+    hrefs = ([DRAWN_HREF] if gw.drawn_on() else []) + [h for h, _k in gw.NEXT_ACTIONS] + list(gw.NEXT_FORM_HREFS.values()) + [h for h, _a, _b in gw.DOORS]
     for h in sorted(set(hrefs)):
         p, _q, query = h.partition('?')
         f = os.path.join(ROOT, 'index.html' if p == '/' else p.lstrip('/') + '.html')
@@ -113,8 +117,15 @@ def main():
     lines = re.findall(r'<p class="gw-next-line">(.*?)</p>', rules, re.S)
     check(len(lines) == 1, 'the rules page carries the one line once')
     if lines:
+        # Since 2026-12-18 the page carries the line for after the draw (Mick's yes by hash 9c7b3e65): held here word for
+        # word and link for link, while that switch is on. With it off, the line is the one from before the draw.
         merged = gw.w('next_form_line', **{k: tagged(h, gw.RULES_TAG) for k, h in gw.NEXT_FORM_HREFS.items()})
-        check(lines[0] == merged, 'the line is the Writer\'s, its links tagged %s' % gw.RULES_TAG)
+        if gw.drawn_on():
+            check(gw.drawn_sha256() == DRAWN_HASH, 'the after-the-draw words are the ones he approved, %s' % DRAWN_HASH[:8])
+            merged = DRAWN_LINE % tagged(DRAWN_HREF, gw.RULES_TAG)
+        check(lines[0] == merged, 'the line is the approved one for %s the draw, its links tagged %s' % ('after' if gw.drawn_on() else 'before', gw.RULES_TAG))
+        got = [h for h, _t in links_in(lines[0])]
+        check(got and all(h.endswith('src=' + gw.RULES_TAG) for h in got), 'every link in the line is tagged %s: %s' % (gw.RULES_TAG, ', '.join(got)))
         entry = re.search(r'<div class="gw-entry">.*?</section>', rules, re.S).group(0)
         check(entry.index('</form>') < entry.index('gw-next-line'), 'the line sits under the form, inside the entry box')
         check(rules.index('gw-next-line') < rules.index('class="gw-doors"'), 'the line sits above the doors row')

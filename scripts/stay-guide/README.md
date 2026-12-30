@@ -51,6 +51,8 @@ serves it in seconds.
   no stacked exclamation marks, "holler" not "ravine". A thing may be given,
   never discounted.
 
+- **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
+
 ## What changes per stay
 
 Hero note, the forecast grid, Book These Today, one section per day, the pack

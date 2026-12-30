@@ -1,13 +1,18 @@
-# COUNSEL'S STEP 1 FOR /privacy IS STAGED DARK. STATE AT 12:15 AM ET, Wed Dec 30, 2026 (read from the box). This block is on branch dark/privacy-step1 only; main's notes do not carry it (the Chief: nothing to main tonight).
+# STANDING BAR
 
-**The Chief's order of Dec 30 on Mick's word that night ("Ask now and build over night brother", chief docs/log.md 12:09 AM). Dark only. HE HAS NOT APPROVED THESE WORDS.**
-- Branch dark/privacy-step1 off 93d17be, module scripts/site/privacy_step1.py, APPROVED_SHA256 None, hash 8a045e50fd39195e7e7120b0ae3cf6337ffcb08ca7b21f943e0c6e6c9673a06f, hash page docs/briefs/2026-12-30-privacy-step1-hash-page.md, Counsel's words copied in docs/briefs/2026-12-30-counsel-privacy-step1-words.md. Two served files would change: privacy.html and the hand-made your-adventure.html (one line, the Privacy link). Step 2 (the notes) is NOT here; it waits for the day Lino starts.
-- MUST NOT GO ON until the laptop's backup copy stops keeping everything (loxley-rescue tools/laptop_pull.sh, "NO --delete"; the Forge is checking): "within a year" is false until then.
-- TO TURN IT ON: bring main in; run check_privacy_step1 BEFORE the hash; compare his typed line by script; set APPROVED_SHA256 AND SHIP_DATE ('January 5, 2027' style, the day it ships) in one commit, run build_v2, commit the two pages; then check_privacy_step1, check_privacy_pixel, check_go, check_quiet, the standing set, check_talk and check_gift alone. With the hash and no date the site refuses to build, on purpose. The go was rehearsed in a throwaway clone: check_go 0 failed, 15 on.
-- dark/proposal-form adds its lines at the same places in build_v2.py and check_go.py: a mechanical merge, both kept.
-- ANOTHER FORM WITH NO PRIVACY LINK, listed and not touched: private/letter-62a1b3/ (The Letter). It also says "for nothing else".
-- check_next_step reads 1 WRONG on main too (the giveaway line's links); not from this branch, not looked into.
-- A fresh worktree has no scripts/logo/node_modules, so check_quiet's browser rows fail until it is linked from ~/work/loxleyforest/scripts/logo/node_modules (never commit the link).
+**The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
+
+# TWO HASHES RETIRED, DEC 30, 2026. This wins over every older line below that names them.
+
+- 56569e14 (the proposal form) and 8a045e50 (/privacy step 1) are RETIRED; he approved neither. If a line naming either arrives, stop and tell the Chief.
+- dark/proposal-form da3537f: 1c158c3e858430242b37c920a61bf5e28f06baca73fcccd2b4390e2151ab4df2. One line changed, Counsel's: "It reached us, and we'll keep the secret. We answer fast."
+- dark/privacy-step1 599e6e9: f8da175c378d6f1ef337d146429ad6071ce6e05f0ea01a5f77f8101373b7d524, Counsel's corrected words. Held by two things: the laptop's backup copy, and Mick's own reading that "Help Improve our AI models" is off on his Claude account.
+
+# DATED: THE GIVEAWAY'S TWO JANUARY LINES COME OFF BY SUN JAN 31, 2027. ONE DARK BRANCH WAITS ON COUNSEL. STATE AT 12:28 AM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+- MERGED to main on the Chief's word (Dec 30), dark/check-next-step: check_next_step.py was red on main since Dec 18, when the giveaway page took its after-the-draw words (his hash 9c7b3e65) and the check kept asking for the December line. The page is right; the check now holds the approved line and its tag. One check file; no served file.
+- dark/privacy-step1 at 9c478dd: hash 8a045e50 is NOT going to Mick. Counsel has five points and may change the words; the Chief sends the corrected ones, then a new hash. The survey link stays on that hash: one yes. Leave the branch as it is until then. How it goes on is in that branch's own NEXT-SESSION.
+- **BY SUN JAN 31, 2027, or the day January fills if sooner (the Chief, Dec 30): take the two January lines off /giveaway.** (1) "The treehouse has open nights through January." at the top: DRAWN_OPEN_NIGHTS = False in scripts/site/pages/giveaway.py; no hash moves. (2) "See January's open nights" under the form has NO switch yet: next_line_html() needs one, outside the DRAWN words so his hash 9c7b3e65 does not move, and check_next_step.py must then expect no line. The Chief is reading January's open nights himself.
 
 # THE PROPOSAL FORM IS STAGED DARK, WAITING ON HIS TYPED LINE. STATE AT 4:28 PM ET, Tue Dec 29, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
