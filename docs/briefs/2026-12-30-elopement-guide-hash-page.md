@@ -2,7 +2,7 @@
 
 Branch `elopement-guide`. Nothing here is live. The address: loxleyforest.com/eloping-in-north-georgia. The words are the Writer's, cleared by Counsel on December 30.
 
-**The hash: `db23487c215d323543205b2bfa1741c45bd94df83f3526ed14002e9928e043e0`**
+**The hash: `e9f845d882224c776ff08a6f7f773df0b3c2a9ebdb653c82be65a4e64c34e088`**
 
 ## What one yes does
 
@@ -82,13 +82,13 @@ Good: one booking, and at the castle a tier for "up to 25 guests (or more)".
 
 Harder: the castle's all-inclusive puts your nights at a "luxury hotel, or B&B near Dahlonega," so you marry in one place and sleep in another.
 
-**4. A cabin, with a traveling officiant and photographer**
+**4. A rented cabin, with a traveling officiant and photographer**
 
 Good: you choose every person.
 
 Harder: three or four bookings to line up. An officiant from $250 and a photographer from $2,500 come on top of the cabin. Ask the owner, in writing, whether a ceremony is allowed.
 
-**5. A private treehouse stay**
+**5. Loxley Forest, a treehouse suspended 60 feet in the canopy**
 
 That's us. You stay with us, and your ceremony is part of your stay.
 

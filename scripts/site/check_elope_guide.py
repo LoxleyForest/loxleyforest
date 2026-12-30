@@ -99,6 +99,9 @@ def main():
                  'on its marriage license page read December 9, 2026:', 'permits page, read December 9, 2026, does not mention weddings',
                  'ask what the price covers, and where you will sleep.', 'Only the castle can confirm its prices.', "That's us. You stay with us,"]:
         ok(f'reads: "{kept}"') if kept in text else fail(f'missing Counsel\'s words: "{kept}"')
+    # Mick, 2026-12-30: "we're a suspended treehouse". The cabin is someone else's, and ours says so by name.
+    heads = [htmllib.unescape(x) for x in re.findall(r'<h3 class="lf-h3">(.*?)</h3>', guide)]
+    ok('way 4 is a rented cabin, way 5 is Loxley Forest by name, a suspended treehouse') if len(heads) == 5 and heads[3].startswith('4. A rented cabin,') and heads[4] == '5. Loxley Forest, a treehouse suspended 60 feet in the canopy' else fail('the headings of ways 4 and 5: ' + ' | '.join(heads[3:]))
     limits = re.findall(r'(.{0,28})Amicalola Falls Lodge limits the wedding party to ten people', text)
     ok('the ten-person limit is said of an outdoor ceremony, all %d times' % len(limits)) if len(limits) == 3 and all(x.endswith('For an outdoor ceremony, ') for x in limits) else fail('the ten-person limit stands without "For an outdoor ceremony,"')
     rivals_read = [r[5] for r in G.WORDS['rivals']]

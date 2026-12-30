@@ -3,7 +3,8 @@ The page is scripts/site/pages/elope_guide.py, which only lays this out. /elopin
 
 THE WORDS are the Writer's of 2026-12-30 (chief docs/drafts/2026-12-30-guide/page.md, "The draft"), cleared by Counsel
 the same day (chief docs/briefs/2026-12-30-counsel-guide.md, six edits, in) over its seventeen of 2026-12-10. The seat
-wrote none. OUR FOUR ROWS are read from the live cards (ladder2027.py) and our prices in the running text from the same
+wrote none, but for two headings changed after Mick's own remark of 2026-12-30 (he read "A cabin, with..." as ours):
+number 4 says "rented", number 5 says our name and the site's own "suspended 60 feet in the canopy". OUR FOUR ROWS are read from the live cards (ladder2027.py) and our prices in the running text from the same
 sheet, so they cannot drift; they ride in the hash, so a card change asks for his yes again.
 
 Rivals' prices were read December 30, 2026 (READ). Georgia's code, the judges' council's page and the forest page stand
@@ -86,9 +87,9 @@ WORDS = {
         ['A chapel', '', 'a roof if it rains, and a set place and time.', 'ask what the price covers, and where you will sleep.'],
         ['An all-in package at a hotel or castle', '', 'one booking, and at the castle a tier for "up to 25 guests (or more)".',
          'the castle\'s all-inclusive puts your nights at a "luxury hotel, or B&B near Dahlonega," so you marry in one place and sleep in another.'],
-        ['A cabin, with a traveling officiant and photographer', '', 'you choose every person.',
+        ['A rented cabin, with a traveling officiant and photographer', '', 'you choose every person.',
          'three or four bookings to line up. An officiant from $250 and a photographer from $2,500 come on top of the cabin. Ask the owner, in writing, whether a ceremony is allowed.'],
-        ['A private treehouse stay', "That's us. You stay with us, and your ceremony is part of your stay.",
+        ['Loxley Forest, a treehouse suspended 60 feet in the canopy', "That's us. You stay with us, and your ceremony is part of your stay.",
          'you marry where you sleep, with your officiant, photographs and flowers in one price, plus tax.',
          'the marriage license is yours to bring. Hair and makeup, and any food and drink beyond what your package lists, are yours to arrange.'],
     ],
