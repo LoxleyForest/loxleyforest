@@ -1,3 +1,24 @@
+# COUNSEL'S STEP 1 FOR /privacy IS STAGED DARK. STATE AT 12:15 AM ET, Wed Dec 30, 2026 (read from the box). This block is on branch dark/privacy-step1 only; main's notes do not carry it (the Chief: nothing to main tonight).
+
+**The Chief's order of Dec 30 on Mick's word that night ("Ask now and build over night brother", chief docs/log.md 12:09 AM). Dark only. HE HAS NOT APPROVED THESE WORDS.**
+- Branch dark/privacy-step1 off 93d17be, module scripts/site/privacy_step1.py, APPROVED_SHA256 None, hash 8a045e50fd39195e7e7120b0ae3cf6337ffcb08ca7b21f943e0c6e6c9673a06f, hash page docs/briefs/2026-12-30-privacy-step1-hash-page.md, Counsel's words copied in docs/briefs/2026-12-30-counsel-privacy-step1-words.md. Two served files would change: privacy.html and the hand-made your-adventure.html (one line, the Privacy link). Step 2 (the notes) is NOT here; it waits for the day Lino starts.
+- MUST NOT GO ON until the laptop's backup copy stops keeping everything (loxley-rescue tools/laptop_pull.sh, "NO --delete"; the Forge is checking): "within a year" is false until then.
+- TO TURN IT ON: bring main in; run check_privacy_step1 BEFORE the hash; compare his typed line by script; set APPROVED_SHA256 AND SHIP_DATE ('January 5, 2027' style, the day it ships) in one commit, run build_v2, commit the two pages; then check_privacy_step1, check_privacy_pixel, check_go, check_quiet, the standing set, check_talk and check_gift alone. With the hash and no date the site refuses to build, on purpose. The go was rehearsed in a throwaway clone: check_go 0 failed, 15 on.
+- dark/proposal-form adds its lines at the same places in build_v2.py and check_go.py: a mechanical merge, both kept.
+- ANOTHER FORM WITH NO PRIVACY LINK, listed and not touched: private/letter-62a1b3/ (The Letter). It also says "for nothing else".
+- check_next_step reads 1 WRONG on main too (the giveaway line's links); not from this branch, not looked into.
+- A fresh worktree has no scripts/logo/node_modules, so check_quiet's browser rows fail until it is linked from ~/work/loxleyforest/scripts/logo/node_modules (never commit the link).
+
+# THE PROPOSAL FORM IS STAGED DARK, WAITING ON HIS TYPED LINE. STATE AT 4:28 PM ET, Tue Dec 29, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main's served files are as at 1a6df65 (the cards); nothing visible moved today after 6:39 AM. Mick is near his model limit and asked every seat to stop: start no work, run no checks, until he switches this seat's model himself.**
+- THE PROPOSAL PAGE'S OWN FORM: branch dark/proposal-form at a0b6174 (pushed, off bcf1ead), module scripts/site/proposal_form.py, APPROVED_SHA256 None, hash 56569e1472d48c0fa34c3e5a1caa8a268266749c048e5fd2c59029a1ea0388e7, hash page docs/briefs/2026-12-29-proposal-form-hash-page.md on that branch. The line he types: "Yes by hash 56569e14, the proposal page's own form." The Chief has read the page and recomputed the hash; it goes to Mick after the April 1 couple's link.
+- Read on the branch before it was reported (11:01 AM): check_proposal_form 0 failed (24 rows), check_go 0 failed (14 on, proposal_form off), check_quiet, check_privacy_pixel, check_quiet_trails, check_container, check_packages 0 failed, check_pseo 0 problems, check_forms 12 + 1 quiet. NOT RUN: check_talk, check_gift.
+- WHEN HIS LINE IS IN chief docs/log.md: bring main in; run check_proposal_form BEFORE the hash is set; compare the hash to the Chief's entry by script; set it; check_go, the standing set, check_quiet, then check_talk and check_gift each alone; push; read live /proposals and /success-proposal; send the Chief the commit and the minute.
+- Agreed with the Forge: form name stays "booking-inquiry", fields name/email/phone/checkin/checkout/message, hidden occasion=proposal, no treehouse field; its engine and its older inbox reader are not disturbed.
+- OPEN, the Chief carries them: one night or two on the card above the form (goes to Mick with The Question's sheet, not this hash); the Forge to hold proposals out of the automatic stay reply before it is ever on; where Netlify's own form notification email goes (Mick's Netlify screen only; this seat does not open that dashboard). The confirmation page's hidden description stays as it is (the Chief).
+- OWED AFTER THE FORM, per the Chief (4:25 PM): the three picture swaps for his eye; the page's title, H1 and first line from the Marketer's sheet; the universal line once he picks it. None started.
+
 # THE CARDS ARE LIVE. STATE AT 6:40 AM ET, Tue Dec 29, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main is 1a6df65 plus this notes commit. The same FOURTEEN switches on; the ladder's hash is now 2585a14197faba1d4131cea307af2a2721ff7fbf40ad2f7c3f543cf20dcdc6af (his typed line in chief docs/log.md at 1525859; pushed 6:39:48 AM Dec 29). It replaced 8fd79bbb in one step.**

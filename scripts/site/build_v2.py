@@ -1109,9 +1109,6 @@ def render(page):
     # way) sees the same page the builder writes. It works on the whole page: each answer stands in the head's data too.
     import quiet_trails
     html = quiet_trails.apply(name, html)
-    # THE PROPOSAL PAGE'S OWN FORM, STAGED (scripts/site/proposal_form.py, branch dark/proposal-form): off, as committed, nothing here runs.
-    import proposal_form
-    html = proposal_form.apply(name, html)
     return name, html
 
 
@@ -1121,12 +1118,13 @@ def build(page):
     # On: /proposals is written with no Tag Manager, and its form's own confirmation page is written beside /success.
     import quiet_pages
     extra = quiet_pages.landing(name, html)
-    import proposal_form
-    extra = proposal_form.landing(extra)      # staged: the line after sending, on the proposal form's own confirmation page
     html = quiet_pages.apply(name, html)
     # THE /privacy WORDS, STAGED (scripts/site/privacy_pixel.py, same branch): off, as committed, nothing here runs.
     import privacy_pixel
     html = privacy_pixel.apply(name, html)
+    # COUNSEL'S STEP 1 ON /privacy, STAGED (scripts/site/privacy_step1.py, branch dark/privacy-step1): off, nothing here runs.
+    import privacy_step1
+    html = privacy_step1.apply(name, html)
     if extra:
         open(os.path.join(ROOT, extra[0]), 'w').write(extra[1])
         print('wrote', extra[0], len(extra[1]))
@@ -1182,3 +1180,5 @@ if __name__ == '__main__':
             fn()
     import quiet_trails
     quiet_trails.llms()      # staged; nothing while its switch is off
+    import privacy_step1
+    privacy_step1.survey()   # staged; the hand-made /your-adventure is left as it stands while the switch is off
