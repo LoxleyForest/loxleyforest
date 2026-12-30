@@ -1109,6 +1109,8 @@ def render(page):
     # way) sees the same page the builder writes. It works on the whole page: each answer stands in the head's data too.
     import quiet_trails
     html = quiet_trails.apply(name, html)
+    import proposals_photographer      # the photographer's line on /proposals, STAGED (scripts/site/proposals_photographer.py): off, untouched
+    html = proposals_photographer.apply(name, html)
     return name, html
 
 
