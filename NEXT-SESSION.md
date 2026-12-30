@@ -2,7 +2,7 @@
 
 **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
 
-# FOUR DARK BRANCHES WAIT ON HIS HASH. STATE AT 11:47 AM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+# DARK BRANCHES WAIT ON HIS HASH. STATE AT 11:47 AM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main is 983e809 plus this notes commit. No approved hash moved today.**
 - LIVE today: a0c0857 (on a couple's private page the agreement reads down the page, no scroll in a scroll) and 954c815 (when the card form cannot open, the hold step comes back with the page's own error line). 983e809 is check_hold only: three stale rows brought up to the live checkout, 168 passed.
@@ -11,6 +11,7 @@
 WAITING, all dark; each needs Mick's typed hash through the Chief:
 - elopement-guide fdfd60d: e9f845d882224c776ff08a6f7f773df0b3c2a9ebdb653c82be65a4e64c34e088. It replaces db23487c (RETIRED, never approved): Mick read "A cabin, with a traveling officiant" as ours, so way 4 says "A rented cabin" and way 5 says "Loxley Forest, a treehouse suspended 60 feet in the canopy". Also open: the officiant question to Mick. Run on that commit: talk 170, gift 307, offer 189, its own check and the site checks, 0 failed.
 - dark/weekend-strip a9ff770: acc552dad2b835dc9a4bbe94806b325e6f51f01019e2e9e8868dc4a50becc37b. June to December 2027 on the home page and /elopements. A weekend shows only when Friday and Saturday nights are both open.
+- OR, dark/weekend-strip-elopements e134e7d: acd58c2551e2928998960d95de766cded21ad8c3d8c456b4138219df7b1cb805. The same strip on /elopements only, the home page left on February and March (the Chief's recommendation). He picks ONE of the two hashes; the other is then retired.
 - dark/privacy-step1 3afabb0: 44a2d922671c297631e747c7bdbe0090c156603015149d8caba11a3f7d493cc8. It replaces f8da175c (RETIRED, never approved): Counsel's unsubscribe sentence joined. Still held by the laptop's backup copy and Mick's reading that "Help Improve our AI models" is off.
 - dark/proposals-photographer 850a87d: 7a22c0c2514ccc1f3151ffe70868469587c7b4aff76ef5b1a377bfd712fd6826.
 - dark/proposal-form da3537f: 1c158c3e. NOT asked alone: The Question waits on Mick and an agreed photographer. When it goes to one date box, keep the field name `checkin`; `checkout` may be empty or gone.
