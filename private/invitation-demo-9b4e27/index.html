@@ -75,7 +75,8 @@
 .eo-way__label { font-size: 18px; font-weight: 600; color: var(--forest-deep); }
 .eo-way__line { font-size: 16px; line-height: 1.45; color: var(--bark); }
 .eo-lead-in { margin: 0; font-size: 17px; line-height: 1.55; color: var(--bark); }
-.eo .gh-agreement { overflow-wrap: anywhere; }
+/* The whole agreement reads down the page: no scroll inside a scroll (2026-12-30). /book keeps its own box. */
+.eo .gh-agreement { overflow-wrap: anywhere; max-height: none; overflow: visible; overscroll-behavior: auto; }
 .eo-choice { border: 0; margin: 0.4em 0 1em; padding: 0; display: grid; gap: 8px; min-width: 0; }
 .eo-choice legend { padding: 0; margin-bottom: 4px; font-weight: 600; color: var(--forest-deep); }
 .eo-choice label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; cursor: pointer; line-height: 1.4; }
@@ -858,12 +859,14 @@
           failed();
         }).catch(function (e) {
           btn.disabled = false;
+          [payPart, foot, act].forEach(function (n) { if (n) { n.hidden = false; n.style.display = ''; } });   // as on the offer's own Hold step
           if (e && e.status === 404) return ended();
           // A hold refused (409: taken, not_open, too_soon, balance_date, not_held, held_before; the
           // Forge, 2026-12-04): the Invitation read again, and the engine's mode now decides the foot
           // (Ask, with the open dates near theirs) so the page never says a hold it cannot make.
           if (e && e.status === 409) { readInvite(token); root.scrollIntoView({ block: 'start' }); return; }
           err.textContent = [w('failure'), w('questions')].join(' ');
+          err.scrollIntoView({ block: 'center' });
         });
       });
       return;
@@ -919,6 +922,8 @@
           // No page to open: the card is already held (or the engine says so), so the offer is read again.
           return load(token);
         }).catch(function (e) {
+          // The card form could not open: the step comes back, so its error line is on the screen (2026-12-30).
+          [hAg, hPart, hFoot, hAct].forEach(function (n) { if (n) { n.hidden = false; n.style.display = ''; } });
           var code = e && e.body && e.body.error;
           if (code === 'offer_closed' || (e && e.status === 404)) return ended();
           // rest_page_open: a payment page for this stay is still open, so pressing again cannot help yet.
@@ -927,6 +932,7 @@
           if (code === 'rest_page_open' && H.line_rest_page_open) { calmNote(hErr, H.line_rest_page_open); return; }
           if (code === 'rest_page_open') { hBtn.disabled = true; hErr.textContent = w('questions'); return; }
           hErr.textContent = [w('failure'), w('questions')].join(' ');
+          hErr.scrollIntoView({ block: 'center' });
         });
       });
       return;

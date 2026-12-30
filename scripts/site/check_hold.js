@@ -168,12 +168,15 @@ async function main() {
   const HASH = py('print(H.sha256())');
   check(py('print(H.APPROVED_SHA256 is None and not H.on() and H.SMS_B is False)') === 'True', 'the switch is off as committed: no approved hash, no preview flag, Version B off');
   const pageFile = path.join(ROOT, 'docs', 'briefs', '2026-12-21-checkout-hold-hash-page.md');
-  check(fs.existsSync(pageFile) && fs.readFileSync(pageFile, 'utf8').trim() === py('sys.stdout.write(H.hash_page())'), 'the hash page on disk is the one the words make (hash ' + HASH.slice(0, 12) + '...)');
+  // Since the checkout is live (2026-12-28) the two pages are the record of what he read, and each names the branch he
+  // read it from. That one name is taken from the page itself; every other letter must be the one the words make today.
+  const asMade = (file, pick) => { const m = /^Branch (dark\/checkout-[a-z-]+)\. Nothing here is live\./m.exec(fs.readFileSync(file, 'utf8')); return m ? py('H.branch = lambda: "' + m[1] + '"; sys.stdout.write(H.hash_page("' + pick + '"))') : null; };
+  check(fs.existsSync(pageFile) && fs.readFileSync(pageFile, 'utf8').trim() === asMade(pageFile, 'standing'), 'the hash page on disk is the one the words make (hash ' + HASH.slice(0, 12) + '...)');
   // Each choice of hold line has its page: the standing one above, and Counsel's alternative here, with its own hash.
   const altFile = path.join(ROOT, 'docs', 'briefs', '2026-12-24-checkout-hold-alt-line-hash-page.md');
   if (C.hold_screen_alt) {
     const ALT = py('print(H.sha256_for("alt"))');
-    check(fs.existsSync(altFile) && fs.readFileSync(altFile, 'utf8').trim() === py('sys.stdout.write(H.hash_page("alt"))') && fs.readFileSync(altFile, 'utf8').indexOf(ALT) >= 0, 'the alternative hold line\'s hash page on disk is the one its words make (hash ' + ALT.slice(0, 12) + '...)');
+    check(fs.existsSync(altFile) && fs.readFileSync(altFile, 'utf8').trim() === asMade(altFile, 'alt') && fs.readFileSync(altFile, 'utf8').indexOf(ALT) >= 0, 'the alternative hold line\'s hash page on disk is the one its words make (hash ' + ALT.slice(0, 12) + '...)');
     const feet = [[pageFile, HASH], [altFile, ALT]].map(([f, h]) => { const x = fs.readFileSync(f, 'utf8'); return x.split('`' + h + '`').length - 1 >= 1 && new RegExp('The hash, again: ' + h + '\\s*$').test(x) && x.indexOf('The hash, again: ' + (h === HASH ? ALT : HASH)) < 0; });
     check(feet[0] && feet[1], 'each hash page opens AND closes on its own hash, never the other choice\'s (a fault the Chief found on 2026-12-25: the alternative\'s page closed on the standing hash)');
     const br = sh('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: ROOT }).stdout.trim();
@@ -197,7 +200,8 @@ async function main() {
   const stray = demo.filter((l) => l.trim() && script.indexOf(l.trim()) < 0);
   check(stray.length === 0, 'the private Invitation demo (two files that carry js/offer.js inside them) differs from main by the script\'s own lines and nothing else' + (stray.length ? ': ' + stray[0].slice(0, 80) : ''));
   d = sh('git', ['diff', '--stat', 'main', '--', 'js'], { cwd: ROOT }).stdout.trim().split('\n').filter((l) => /\|/.test(l)).map((l) => l.split('|')[0].trim());
-  check(d.length === 1 && d[0] === 'js/offer.js', 'one script differs from main, js/offer.js (the private offer page\'s; scripts/site/check_offer.js proves it as before)');
+  // The checkout's script is on main now, so on main nothing differs; on a branch js/offer.js alone may.
+  check(d.every((f) => f === 'js/offer.js'), 'no script but js/offer.js differs from main' + (d.length ? ': ' + d.join(', ') : ' (none does here)') + ' (the private offer page\'s; scripts/site/check_offer.js proves it as before)');
 
   // ------------------------------------------------------------------ the preview copy
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lf-hold-'));
