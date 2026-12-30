@@ -60,7 +60,10 @@
     })
     .then(function (r) { if (!r.ok) throw new Error('no'); return r.json(); })
     .then(function (r) {
-      var all = (Array.isArray(r) ? r : (r && r.dates) || []).map(function (d) { return d && typeof d === 'object' ? d.check_in : d; })
+      var all = (Array.isArray(r) ? r : (r && r.dates) || [])
+        // A weekend (staged, 'fri') is Friday and Saturday nights both: a stay that does not leave two days on is not one.
+        .filter(function (d) { return W.only !== 'fri' || !d || typeof d !== 'object' || Date.parse(d.check_out) - Date.parse(d.check_in) === 1728e5; })
+        .map(function (d) { return d && typeof d === 'object' ? d.check_in : d; })
         .filter(function (d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d); });
       keep(all);
       return { dates: all };
