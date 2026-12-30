@@ -1,3 +1,7 @@
+# STANDING BAR
+
+**The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
+
 # DATED: THE GIVEAWAY'S TWO JANUARY LINES COME OFF BY SUN JAN 31, 2027. ONE DARK BRANCH WAITS ON COUNSEL. STATE AT 12:28 AM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 - MERGED to main on the Chief's word (Dec 30), dark/check-next-step: check_next_step.py was red on main since Dec 18, when the giveaway page took its after-the-draw words (his hash 9c7b3e65) and the check kept asking for the December line. The page is right; the check now holds the approved line and its tag. One check file; no served file.
