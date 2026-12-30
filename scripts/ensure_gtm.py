@@ -48,6 +48,28 @@ def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     files = sorted(os.path.basename(p) for p in glob.glob(os.path.join(root, "*.html")))
 
+    # QUIET PAGES (scripts/site/quiet_pages.py, staged dark): with that switch ON, these pages carry NO Tag Manager, on
+    # purpose (Mick, 2026-12-26: "zero retargeting on proposal visitors"). They are never healed, and a quiet page that
+    # carries the container stops the deploy. While the switch is off the list is empty and nothing here changes.
+    quiet = ()
+    sys.path.insert(0, os.path.join(root, "scripts", "site"))
+    try:
+        import quiet_pages
+        quiet = tuple(quiet_pages.PAGES) if quiet_pages.on() else ()
+    except ImportError:
+        pass
+    loud = []
+    for name in quiet:
+        full = os.path.join(root, name)
+        if not os.path.exists(full):
+            loud.append(name + " (missing)")
+        elif any(m in open(full, encoding="utf-8").read() for m in ("googletagmanager.com", "gtm.js?id=", GTM_ID)):
+            loud.append(name)
+    if loud:
+        sys.stderr.write("  A QUIET PAGE CARRIES TAG MANAGER OR IS MISSING: %s\n" % ", ".join(loud))
+        sys.exit(1)
+    files = [f for f in files if f not in quiet]
+
     ok, fixed, missing = [], [], []
 
     for name in files:
@@ -93,7 +115,7 @@ def main():
     if check_only and missing:
         sys.stderr.write("  MISSING GTM on: %s\n" % ", ".join(missing))
         sys.exit(1)
-    print("  all pages have GTM ✓")
+    print("  all pages have GTM ✓" + ((" (and %d quiet pages carry none, on purpose: %s)" % (len(quiet), ", ".join(quiet))) if quiet else ""))
 
 
 if __name__ == "__main__":

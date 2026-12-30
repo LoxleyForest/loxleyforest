@@ -392,20 +392,28 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       transitionOverlay.classList.remove('page-transition--hidden');
       // Resolve href: /treehouses -> treehouses.html for local dev, or keep as-is for production
-      // (split off any #anchor first so it survives the rewrite)
+      // (split off any ?query and #anchor first so both survive the rewrite: until 2026-12-10 the query
+      // rode along and ".html" landed on its last value, so /book?month=2026-12 asked for "2026-12.html"
+      // and a ?src= tag on an internal link reached the next page unreadable)
       let dest = href;
       let hash = '';
+      let query = '';
       const hashIndex = dest.indexOf('#');
       if (hashIndex !== -1) {
         hash = dest.slice(hashIndex);
         dest = dest.slice(0, hashIndex);
+      }
+      const queryIndex = dest.indexOf('?');
+      if (queryIndex !== -1) {
+        query = dest.slice(queryIndex);
+        dest = dest.slice(0, queryIndex);
       }
       if (dest.startsWith('/') && !dest.includes('.')) {
         dest = dest.slice(1) + '.html';
       }
       if (dest === '.html' || dest === '') dest = 'index.html';
       setTimeout(() => {
-        window.location.href = dest + hash;
+        window.location.href = dest + query + hash;
       }, 400);
     });
   });

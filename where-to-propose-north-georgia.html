@@ -95,7 +95,7 @@
   ]
 }
   </script>
-  <link rel="preload" as="image" type="image/webp" href="images/v2/ridge-sunset-1600.webp" media="(min-width: 768px)" fetchpriority="high">
+  <link rel="preload" as="image" type="image/webp" href="images/v2/ridge-sunset-1600.webp" imagesrcset="images/v2/ridge-sunset-800.webp 800w, images/v2/ridge-sunset-1600.webp 1600w" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">
   <link rel="preload" as="image" type="image/webp" href="images/v2/ridge-sunset-800.webp" media="(max-width: 767px)" fetchpriority="high">
 </head>
 <body class="v2" data-lf-path="/where-to-propose-north-georgia" data-lf-api="https://book.loxleyforest.com">
@@ -121,7 +121,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <!-- ========== A search landing page, built by scripts/site/pages/pseo.py from scripts/site/pseo/ ========== -->
     <section class="lf-hero lf-hero--page" aria-label="Where to propose">
-      <div class="hero__media"><picture><source media="(max-width: 767px)" srcset="images/v2/ridge-sunset-800.webp" type="image/webp"><img src="images/v2/ridge-sunset-1600.webp" width="1600" height="1198" alt="The sun low over the North Georgia ridges, the forest turning for fall" fetchpriority="high"></picture></div>
+      <div class="hero__media"><picture><source media="(max-width: 767px)" srcset="images/v2/ridge-sunset-800.webp" type="image/webp"><img src="images/v2/ridge-sunset-1600.webp" srcset="images/v2/ridge-sunset-800.webp 800w, images/v2/ridge-sunset-1600.webp 1600w" sizes="100vw" width="1600" height="1198" alt="The sun low over the North Georgia ridges, the forest turning for fall" data-pin-description="The sun low over the North Georgia ridges, the forest turning for fall" fetchpriority="high"></picture></div>
       <div class="lf-hero__shade"></div>
       <div class="lf-hero__inner">
         <p class="lf-eyebrow">Local guide</p>
@@ -227,6 +227,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <input type="hidden" name="fbclid" id="attr-fbclid">
           <input type="hidden" name="utm_source" id="attr-utm_source">
           <input type="hidden" name="utm_medium" id="attr-utm_medium">
+          <input type="hidden" name="utm_content" id="attr-utm_content">
           <input type="hidden" name="utm_campaign" id="attr-utm_campaign">
           <input type="hidden" name="landing_page" id="attr-landing">
           <input type="hidden" name="referrer" id="attr-referrer">
@@ -319,6 +320,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           put('attr-fbclid', pick('fbclid'));
           put('attr-utm_source', pick('utm_source'));
           put('attr-utm_medium', pick('utm_medium'));
+          put('attr-utm_content', pick('utm_content'));
           put('attr-utm_campaign', pick('utm_campaign'));
           put('attr-landing', saved.landing || window.location.pathname);
           put('attr-referrer', saved.referrer || document.referrer || '');

@@ -40,9 +40,22 @@ NOT_INQUIRY = ("giveaway", "anniversary-letter")
 EXEMPT = set()
 
 
+def quiet():
+    """The quiet pages (scripts/site/quiet_pages.py, staged dark): with that switch ON, /proposals carries no tag at
+    all and its form lands on its own untagged page, so its inquiry is NOT counted in Google Ads, on purpose (Mick's
+    "zero retargeting on proposal visitors"). {page file: the one path its form must post to}; {} while the switch is off."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import quiet_pages as Q
+    except ImportError:
+        return {}
+    return {Q.PAGE: {"/" + Q.LANDING, "/" + Q.LANDING[:-5]}} if Q.on() else {}
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..")
-    bad = checked = kept_off = 0
+    bad = checked = kept_off = quiet_forms = 0
+    QUIET = quiet()
     for name in sorted(os.listdir(root)):
         if not name.endswith(".html"):
             continue
@@ -62,6 +75,12 @@ def main():
                     print("FORM IS NOT AN INQUIRY: %s form %r posts to %r, where Google counts an inquiry" % (name, form, action))
                     bad += 1
                 continue
+            if name in QUIET:      # a quiet page's form: its own untagged landing page, and no other
+                quiet_forms += 1
+                if path not in QUIET[name]:
+                    print("QUIET PAGE'S FORM LANDS ON A TAGGED PAGE: %s form %r posts to %r, not %s" % (name, form, action, " or ".join(sorted(QUIET[name]))))
+                    bad += 1
+                continue
             checked += 1
             want = OWN.get(form, OK)
             if path not in want:
@@ -70,8 +89,13 @@ def main():
             if not re.search(r"<input\b[^>]*\bname=[\"']gclid[\"']", whole, re.I):
                 print("FORM DROPS THE AD CLICK: %s form %r has no hidden gclid field" % (name, form))
                 bad += 1
-    print("check_forms: %d inquiry forms checked, %d would not count or carry the ad click; %d other forms kept off /success"
-          % (checked, bad, kept_off))
+            # Every form that keeps the ad click also keeps which ad it was (the Chief's plumbing route, 2026-12-16):
+            # one utm_medium and one utm_content field, or two posts in one campaign cannot be told apart.
+            elif any(len(re.findall(r"<input\b[^>]*\bname=[\"']%s[\"']" % f, whole, re.I)) != 1 for f in ("utm_medium", "utm_content")):
+                print("FORM DROPS WHICH AD: %s form %r lacks one utm_medium and one utm_content field" % (name, form))
+                bad += 1
+    print("check_forms: %d inquiry forms checked, %d would not count or carry the ad click; %d other forms kept off /success%s"
+          % (checked, bad, kept_off, ("; %d form on a quiet page, uncounted on purpose" % quiet_forms) if quiet_forms else ""))
     return 1 if bad else 0
 
 

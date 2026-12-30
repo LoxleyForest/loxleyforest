@@ -250,7 +250,8 @@ async function main() {
           if (engine.hold && engine.hold.status) return json({ error: engine.hold.error, open_dates: engine.hold.open_dates || [] }, engine.hold.status);
           return json({ token: TOKEN });
         }
-        if (u.pathname === '/v1/your-day/dates' && req.method() === 'GET') {
+        // (With the 2027 ladder on, /your-day's picker asks the engine's 2027 dates read, the same shape; off, nothing asks it.)
+        if ((u.pathname === '/v1/your-day/dates' || u.pathname === '/v1/ladder/dates') && req.method() === 'GET') {
           rec.dateReads.push(u.searchParams.get('package'));
           // The engine's own shape (gatehouse/your_day.py, live 2026-12-05): {package, from, to, dates: [{check_in, check_out}]}.
           const pk = u.searchParams.get('package'), days = (engine.openDays || {})[pk] || [];
@@ -347,8 +348,9 @@ async function main() {
     check(has(ag, 'Elopement Hosting Agreement') && has(ag, NAMES) && !has(ag, '[[choice') && !has(ag, '**'), 'the agreement in its own words, formatted, no marker left');
     check((await page.$$eval('.eo-choice input', (l) => l.length)) === 3 && (await page.isChecked('#eo-choice-marketing-release-0')),
       'its question asked in place, its own default chosen');
-    check(await page.evaluate(() => { const b = document.querySelector('.gh-agreement'); return b.scrollHeight >= b.clientHeight && b.clientHeight <= window.innerHeight * 0.62; }),
-      'the agreement in a box of its own, under two-thirds of the screen');
+    check(await page.evaluate(() => { const b = document.querySelector('.gh-agreement'), s = getComputedStyle(b); return s.maxHeight === 'none' && s.overflowY === 'visible' && b.scrollHeight <= b.clientHeight + 1
+      && b.getBoundingClientRect().bottom <= document.getElementById('eo-name').getBoundingClientRect().top; }),
+      'the whole agreement open on the page, no scroll inside it, above the name to sign (Mick, 2026-12-30; check_agreement_open.js)');
     check(await noSideways(page), 'no sideways scroll at ' + width);
     await shot(page, 'offer-' + width + '.png');
     // signing: nothing goes until the name and the tick
@@ -367,6 +369,12 @@ async function main() {
       && b.choices['marketing-release'] === CHOICE.options[1], 'the token, half today, the typed name, the tick, the version and their answer');
     check((await text(page, '#eo-pay')) === 'stripe test mount' && !(await visible(page, '.gh-agreement')) && !(await visible(page, '#eo-paybtn')),
       'Stripe in place of the agreement and the button');
+    // What is DRAWN, not what is marked hidden (2026-12-22: the sections' own display rule outranked the hidden
+    // attribute, so the old step stayed on screen above the card form and the row above never saw it).
+    const drawn = await page.evaluate(() => ['.eo-ways', '.gh-agreement', '#eo-name', '#eo-tick', '#eo-paybtn', '#eo-pay'].map((s) => { const n = document.querySelector(s); return !!n && n.getClientRects().length > 0; }));
+    check(drawn.slice(0, 5).every((d) => d === false) && drawn[5] === true,
+      'AFTER "Sign and pay", ON THE SCREEN: the ways to pay, the agreement, the signature field, its tick and the old pay button are not drawn; the card form is' + (drawn.slice(0, 5).some(Boolean) ? ' (STILL DRAWN: ' + ['the ways to pay', 'the agreement', 'the signature field', 'the tick', 'the pay button'].filter((_, i) => drawn[i]).join(', ') + ')' : ''));
+    await shot(page, 'after-sign-and-pay-' + width + '.png');
     check(!(await visible(page, '.eo-done')), 'no thank-you before the payment succeeds');
     clean(rec, 'ready ' + width);
     await ctx.close();
@@ -428,6 +436,31 @@ async function main() {
     await until(() => visible(page, '#eo-paybtn'));
     check(rec.holds.length === 1 && rec.holds[0].token === INVITE && rec.holds[0].names === GREETING && rec.reads.length === 1 && rec.reads[0].token === TOKEN,
       'Hold posts the token and the names, then the made offer is read and its agreement shown');
+    await ctx.close();
+  }
+  // ---- the house's own look (2026-12-19): with the house's mark the read says house=1; without it, never
+  {
+    const { ctx, page, rec } = await open('invite, a couple', { invite: invitation() });
+    await page.goto(BASE + '/elopement/offer#invite=' + INVITE);
+    await until(() => visible(page, '#eo-askbtn'));
+    check(rec.invites.length === 1 && !('house' in rec.invites[0]), "a couple's own read of their page carries no house mark");
+    await ctx.close();
+  }
+  {
+    const { ctx, page, rec } = await open('invite, the house', { invite: invitation() });
+    await page.goto(BASE + '/elopement/offer?house=1#invite=' + INVITE);
+    await until(() => visible(page, '#eo-askbtn'));
+    check(rec.invites.length === 1 && rec.invites[0].house === '1' && rec.invites[0].token === INVITE, "opened with ?house=1: the read of /v1/invitation says house=1");
+    await page.goto(BASE + '/elopement/offer#invite=' + INVITE);
+    await page.reload();
+    await until(() => visible(page, '#eo-askbtn'));
+    check(rec.invites.length >= 2 && rec.invites[rec.invites.length - 1].house === '1', 'the mark stays in that browser: a later look, with no ?house in the link, still says house=1');
+    const n = rec.invites.length;
+    await page.goto(BASE + '/elopement/offer?house=0#invite=' + INVITE);
+    await page.reload();
+    await until(() => visible(page, '#eo-askbtn'));
+    check(rec.invites.length > n && !('house' in rec.invites[rec.invites.length - 1]), '?house=0 clears it: the next read carries no mark');
+    check(!has(page.url(), INVITE), 'the token is still out of the address bar');
     await ctx.close();
   }
   {
@@ -523,8 +556,11 @@ async function main() {
     check(!(await visible(page, '[data-eo-body]')) && rec.reads.length === 0 && rec.invites.length === 0, 'nothing of a day before a tap; no offer, no Invitation read');
     await page.click('.yd-cal [data-day="2027-04-16"]');
     await until(() => visible(page, '#eo-askbtn'));
-    check(rec.dayReads.length === 1 && rec.dayReads[0].package === 'the-crossing' && rec.dayReads[0].check_in === '2027-04-16' && Object.keys(rec.dayReads[0]).sort().join() === 'check_in,package',
-      'a tap posts the package and the day, nothing else');
+    // With the 2027 ladder on, the built picker names the 2027 dates read and a tap also says ladder "2027"; off, never.
+    const ladderOn = /"dates": "\/v1\/ladder\/dates"/.test(fs.readFileSync(path.join(ROOT, 'your-day.html'), 'utf8'));
+    check(rec.dayReads.length === 1 && rec.dayReads[0].package === 'the-crossing' && rec.dayReads[0].check_in === '2027-04-16'
+      && Object.keys(rec.dayReads[0]).sort().join() === (ladderOn ? 'check_in,ladder,package' : 'check_in,package') && (!ladderOn || rec.dayReads[0].ladder === '2027'),
+      ladderOn ? 'a tap posts the package, the day and ladder "2027" (the 2027 ladder is on), nothing else' : 'a tap posts the package and the day, nothing else');
     check((await page.$$eval('.eo-stop', (l) => l.length)) === 6 && !(await visible(page, '#eo-note-h')) && (await page.$$eval('.eo-photos img', (l) => l.length)) === 4
       && has(await text(page, '.eo-total'), '$7,550.00'), 'the day hour by hour, no note, the photographs, the price');
     check(!(await visible(page, '.gh-agreement')) && !(await visible(page, '#eo-paybtn')) && !(await visible(page, '.eo-way')), 'no agreement, no payment, no ways to pay');

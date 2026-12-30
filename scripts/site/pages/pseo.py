@@ -95,7 +95,10 @@ MIN_UNIQUE = 350
 MAX_SHARED_SENTENCES = 0.40
 MAX_SHARED_BLOCKS = 2
 TITLE_MAX, META_MAX = 70, 160
-HELD = ('slot', 'heard', 'recheck')
+HELD = ('slot', 'heard', 'recheck', 'taken')
+# 'taken' (2026-12-22): a held page whose address another page has by a switch that is on. With the 2027 ladder on,
+# /proposals is the ladder's page (scripts/site/ladder2027.py PROPOSALS_FILE); the held landing page of that address
+# stays held and is no fault. Off, nothing is 'taken' and the rules below read as they always have.
 
 # ------------------------------------------------------------------ the rules for words
 
@@ -232,7 +235,11 @@ def words(s):
 def load(folder=DATA_DIR):
     def read(name):
         return json.load(open(os.path.join(folder, name), encoding='utf-8'))
-    return {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
+    data = {'pages': read('pages.json'), 'blocks': read('blocks.json'), 'facts': read('facts.json')}
+    # The 2027 ladder, STAGED (scripts/site/ladder2027.py, W5): with its switch, the old-ladder and bridge-count
+    # sentences are cut whole from what the landing pages are built from. Off, the data is as read.
+    import ladder2027
+    return ladder2027.pseo_apply(data) if ladder2027.on() else data
 
 
 def slug_of(p):
@@ -446,7 +453,11 @@ def check_schema(data, p, slugs):
     if name in module_pages():
         out.append(('schema', f'{name} is written by another page module'))
     elif ours(name) is False:
-        out.append(('schema', f'{name} is a page this generator did not make; it will not be overwritten'))
+        el = sys.modules.get('lfpage_elopements')
+        if el is not None and getattr(el, 'L', None) is not None and el.L.on() and name == el.L.PROPOSALS_FILE:
+            out.append(('taken', f'{name} is the 2027 ladder\'s page while its switch is on; this one stays held'))
+        else:
+            out.append(('schema', f'{name} is a page this generator did not make; it will not be overwritten'))
     if '/' + slug in redirects() or '/' + name in redirects():
         out.append(('schema', f'/{slug} is a redirect in netlify.toml'))
     if len(p['title']) > TITLE_MAX:
@@ -610,7 +621,9 @@ def rendered_rules(p, page):
     door = '/success-elopement' if p['form'] == 'elopement' else '/success'
     if f'<input type="hidden" name="page" value="/{p["slug"]}">' not in page or f'action="{door}.html"' not in page:
         out.append(('render', f'as written, lacks its form posting to {door} with the hidden page field'))
-    rest = re.sub(r'<li class="ps-fact">.*?</li>|<figure class="ps-quote">.*?</figure>', ' ', page, flags=re.S)
+    # The text opt-in box (checkout_hold.py, staged, only with its switch) rides in the lifted form. Its disclosure is
+    # Counsel's, read under its own hash, and its "Message and data rates may apply." is no price of ours.
+    rest = re.sub(r'<li class="ps-fact">.*?</li>|<figure class="ps-quote">.*?</figure>|<div class="lf-sms">.*?</div>', ' ', page, flags=re.S)
     for c, m in text_rules(visible(rest)):
         if c != 'schema':   # markup is the page itself here; the copy was read for it before
             out.append((c, f'as written, {m}'))
@@ -697,8 +710,7 @@ def head(p):
   <link rel="stylesheet" href="css/v2.css">
   <link rel="stylesheet" href="css/v2-pages.css">
 
-{schema_blocks(p)}  <link rel="preload" as="image" type="image/webp" href="{big}" media="(min-width: 768px)" fetchpriority="high">
-  <link rel="preload" as="image" type="image/webp" href="{small}" media="(max-width: 767px)" fetchpriority="high">
+{schema_blocks(p)}  {B.hero_preload(p['hero']['photo'])}
 </head>
 '''
 
@@ -892,7 +904,7 @@ def body_html(data, p, linkable):
     out = f'''
     <!-- ========== A search landing page, built by scripts/site/pages/pseo.py from scripts/site/pseo/ ========== -->
     <section class="lf-hero lf-hero--page" aria-label="{attr(p["crumb"])}">
-      <div class="hero__media"><picture><source media="(max-width: 767px)" srcset="{small}" type="image/webp"><img src="{big}" width="{w}" height="{h}" alt="{attr(p["hero"]["alt"])}" fetchpriority="high"></picture></div>
+      <div class="hero__media">{B.hero_picture(p['hero']['photo'], attr(p['hero']['alt']))}</div>
       <div class="lf-hero__shade"></div>
       <div class="lf-hero__inner">
         <p class="lf-eyebrow">{esc(p["eyebrow"])}</p>

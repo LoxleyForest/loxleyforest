@@ -100,11 +100,22 @@ function serve() {
 // ---- the words, as the builder wrote them into each page (from the one WORDS block)
 const read = (n) => fs.readFileSync(path.join(ROOT, n), 'utf8');
 const wordsOf = (n) => JSON.parse(/<script type="application\/json" id="lf-gift-words">([\s\S]*?)<\/script>/.exec(read(n))[1]);
-const PANEL = wordsOf('gift.html'), CARD_W = wordsOf('gift-card.html'), BOOK_W = wordsOf('book.html'), STAY_W = wordsOf('manage.html');
+// The two sentences /gift shows when the booking system cannot be reached, as its page carried them
+// until 2026-12-20. Since then they are in js/gift.js (OWN), never in the page. Never to change here.
+const GIFT_OWN = {
+  down: 'We couldn\u2019t reach our booking system just now. Nothing was charged. Call or text Mick at 706-502-4823, or try again in a moment.',
+  no_payment: 'Secure payment could not open. Nothing was charged. Please try again, or call or text Mick at 706-502-4823.',
+};
+const PANEL_PAGE = wordsOf('gift.html');
+const PANEL = Object.assign({}, PANEL_PAGE, GIFT_OWN), CARD_W = wordsOf('gift-card.html'), BOOK_W = wordsOf('book.html'), STAY_W = wordsOf('manage.html');
 // The card's ratified words (loxley-rescue docs/gift-card/golden-arrow/card.html).
 const RATIFIED = 'Good for any three nights, weekends included, within twelve months of purchase. After that it never expires; we ask only the difference if rates have risen.';
+// The six lines without the champagne words (scripts/site/gift_lines.py, staged dark): with that switch ON (its preview
+// flag or Mick's hash) the lines this check expects are Counsel's; off, they are the ratified ones below, as on main.
+const GIFT_LINES_ON = / ON at /.test(require('child_process').spawnSync('python3', [path.join(__dirname, 'gift_lines.py')], { encoding: 'utf8' }).stdout || '');
+const GL = (s) => GIFT_LINES_ON ? s.replace('champagne brunch carried', 'a brunch made from scratch, carried') : s;
 // Mick, 2026-10-27: brunch, not breakfast; "Champagne brunch across the bridge" approved by ear.
-const RATIFIED_GIFT = 'Three nights in the treehouse, and the Dawn Table: champagne brunch carried across the bridge to your door.';
+const RATIFIED_GIFT = GL('Three nights in the treehouse, and the Dawn Table: champagne brunch carried across the bridge to your door.');
 // The engine's own sentences (gatehouse/gifts.py, gatehouse/api.py at cdb68bc).
 const NOT_FOUND = 'We could not find that gift. Please check the code on the card.';
 const BLACKOUT = 'The Golden Arrow covers any nights but Valentine\'s weekend, the nights of February 12, 13 and 14, 2027. Please choose other dates.';
@@ -130,9 +141,9 @@ const oneLine = (name) => (GIFT_JS.match(new RegExp('var ' + name + ' = (true|fa
 // three-night lines while it is off, the Writer's lines that fit every size while it is on. The "on"
 // runs serve gift.html with those lines swapped in, as the builder would write it, so the page as it
 // would be built is the page rendered.
-const NEUTRAL = { h: 'Nights <em>in the trees</em>', lead: 'Nights in the treehouse, and the Dawn Table: champagne brunch carried across the bridge to their door.',
+const NEUTRAL = { h: 'Nights <em>in the trees</em>', lead: GL('Nights in the treehouse, and the Dawn Table: champagne brunch carried across the bridge to their door.'),
   desc: 'A gift of nights in the treehouse at Loxley Forest, and the Dawn Table.' };
-const THREE = { h: 'Three nights <em>in the trees</em>', lead: 'Three nights in the treehouse, and the Dawn Table: champagne brunch carried across the bridge to their door.',
+const THREE = { h: 'Three nights <em>in the trees</em>', lead: GL('Three nights in the treehouse, and the Dawn Table: champagne brunch carried across the bridge to their door.'),
   desc: 'A gift of three nights in the treehouse at Loxley Forest, and the Dawn Table.' };
 const WHEN_SIZES = 'Any weeknight for one night, Monday to Thursday; any two or three nights, weekends included. Good within twelve months of purchase. After that it never expires; we ask only the difference if rates have risen.';
 const giftBuiltOn = () => ['h', 'lead', 'desc'].reduce((h, k) => h.split(THREE[k]).join(NEUTRAL[k]), read('gift.html'));
@@ -563,6 +574,11 @@ async function main() {
     check(await overflow(page) <= 0, 'no sideways scroll at 390');
     await shot(page, 'gift-off.png');
     await ctx.close();
+  }
+  {
+    const raw = read('gift.html');
+    check(!('down' in PANEL_PAGE) && !('no_payment' in PANEL_PAGE) && !/reach our booking system|Secure payment could not open/.test(raw),
+      'unrun, /gift\'s HTML holds neither sentence that says the booking system could not be reached (2026-12-20)');
   }
   {
     const { ctx, page } = await open('gift-down', { down: true });

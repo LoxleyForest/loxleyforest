@@ -12,6 +12,7 @@ import re
 import sys
 
 import build_v2 as B
+import checkout_hold as H   # the hold, the 30% and the text box, STAGED; off, nothing below runs (dark/checkout-hold)
 
 
 def _giveaway_line():
@@ -41,15 +42,17 @@ def tidy(head):
 # data-stripe-key is B.STRIPE_KEY (scripts/site/build_v2.py), the live publishable key at cutover.
 # Until it is set, the checkout runs to the agreement and then says plainly that payment opens
 # shortly, with the phone number; it never claims nights it cannot take payment for.
+# #gh-down ships EMPTY. The sentence a guest reads when the calendar cannot be reached lives in
+# js/gatehouse.js (fallback()) and is written in only then: a reader that does not run the page
+# (an AI assistant, a crawler) read the hidden sentence as live text and reported the calendar
+# broken (the Chief's route of 2026-12-20). scripts/site/check_fallback.js holds both halves.
 GATEHOUSE = f'''<div id="gatehouse"
            data-api="{B.API}"
            data-unit="{B.UNIT}"
            data-stripe-key="{B.STRIPE_KEY}"
            data-fallback="#gh-down">{B.GH_WAIT}</div>
       {B.quote_card()}
-      <div id="gh-down" class="lf-book__alt" hidden>
-        <p>Our booking calendar isn't answering just now. Nothing is lost: <a href="#inquiry">send us your dates</a> and we'll write back within two hours, or call or text <a href="tel:+17065024823">706-502-4823</a>.</p>
-      </div>'''
+      <div id="gh-down" class="lf-book__alt" hidden></div>'''
 
 DAY = [('3:00 PM', 'Turn off the paved road onto a gravel path through the forest. The world gets quieter with every turn.'),
        ('3:30 PM', 'Park at the trailhead. Walk four hundred feet through mountain laurel and fern. Hear the creek before you see it.'),
@@ -131,6 +134,7 @@ def page_book():
           <input type="hidden" name="fbclid" id="attr-fbclid">
           <input type="hidden" name="utm_source" id="attr-utm_source">
           <input type="hidden" name="utm_medium" id="attr-utm_medium">
+          <input type="hidden" name="utm_content" id="attr-utm_content">
           <input type="hidden" name="utm_campaign" id="attr-utm_campaign">
           <input type="hidden" name="landing_page" id="attr-landing">
           <input type="hidden" name="referrer" id="attr-referrer">
@@ -150,7 +154,7 @@ def page_book():
             <label for="phone">Phone</label>
             <input type="tel" id="phone" name="phone" autocomplete="tel">
           </div>
-          <div class="lf-bk-row">
+{('          ' + H.form_row('bk') + chr(10)) if (H.on() and H.SMS_A) else ''}          <div class="lf-bk-row">
             <div class="lf-bk-field">
               <label for="checkin">Preferred check-in</label>
               <input type="date" id="checkin" name="checkin">
@@ -223,6 +227,7 @@ def page_book():
           put('attr-fbclid', pick('fbclid'));
           put('attr-utm_source', pick('utm_source'));
           put('attr-utm_medium', pick('utm_medium'));
+          put('attr-utm_content', pick('utm_content'));
           put('attr-utm_campaign', pick('utm_campaign'));
           put('attr-landing', saved.landing || window.location.pathname);
           put('attr-referrer', saved.referrer || document.referrer || '');
@@ -289,6 +294,14 @@ CSS = '''
 .lf-bk-top .lf-eyebrow, .lf-bk-top .lf-h1, .lf-bk-top .lf-lead { text-shadow: 0 1px 18px rgba(20, 36, 24, 0.6); }
 .lf-bk-top .lf-h1 { font-size: clamp(2.6rem, 9vw, 4.8rem); }
 .lf-bk-top .lf-lead { margin-left: auto; margin-right: auto; color: var(--on-dark); opacity: 0.92; }
+/* TEARDOWN FIX 2 (branch dark/teardown, 2026-12-21): on a phone the calendar began 858 px down an 844 px screen, a
+   full screen below the top, while Bolt Farm and Aman put the way to book on the first screen. The band is
+   shorter on a phone (it was 76% of the screen), so the calendar begins on the first screen (639 px). The first
+   open night is still below it while a month is mostly gone (985 px on Dec 21); that is the calendar's own doing and is listed.
+   No word and no picture changes; the photograph is the same one, anchored at its foot as before. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .lf-bk-top { min-height: clamp(340px, 50vh, 460px); min-height: clamp(340px, 50svh, 460px); padding-bottom: 28px; }
+}
 @media (min-width: 768px) and (orientation: portrait) {
   .lf-bk-top { min-height: 0; padding-top: calc(66.667vw - 88px); padding-bottom: 64px; }
   .lf-bk-top__photo, .lf-bk-top::before { top: 0; bottom: auto; height: 66.667vw; }

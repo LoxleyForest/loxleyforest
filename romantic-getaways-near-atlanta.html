@@ -119,7 +119,7 @@
   ]
 }
   </script>
-  <link rel="preload" as="image" type="image/webp" href="images/v2/eq3a0907-1600.webp" media="(min-width: 768px)" fetchpriority="high">
+  <link rel="preload" as="image" type="image/webp" href="images/v2/eq3a0907-1600.webp" imagesrcset="images/v2/eq3a0907-800.webp 800w, images/v2/eq3a0907-1600.webp 1600w" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">
   <link rel="preload" as="image" type="image/webp" href="images/v2/eq3a0907-800.webp" media="(max-width: 767px)" fetchpriority="high">
 </head>
 <body class="v2" data-lf-path="/romantic-getaways-near-atlanta" data-lf-api="https://book.loxleyforest.com">
@@ -145,7 +145,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <!-- ========== A search landing page, built by scripts/site/pages/pseo.py from scripts/site/pseo/ ========== -->
     <section class="lf-hero lf-hero--page" aria-label="Near Atlanta">
-      <div class="hero__media"><picture><source media="(max-width: 767px)" srcset="images/v2/eq3a0907-800.webp" type="image/webp"><img src="images/v2/eq3a0907-1600.webp" width="1600" height="1067" alt="The treehouse at dusk, its canvas glowing from inside, the rope bridge strung with lights" fetchpriority="high"></picture></div>
+      <div class="hero__media"><picture><source media="(max-width: 767px)" srcset="images/v2/eq3a0907-800.webp" type="image/webp"><img src="images/v2/eq3a0907-1600.webp" srcset="images/v2/eq3a0907-800.webp 800w, images/v2/eq3a0907-1600.webp 1600w" sizes="100vw" width="1600" height="1067" alt="The treehouse at dusk, its canvas glowing from inside, the rope bridge strung with lights" data-pin-description="The treehouse at dusk, its canvas glowing from inside, the rope bridge strung with lights" fetchpriority="high"></picture></div>
       <div class="lf-hero__shade"></div>
       <div class="lf-hero__inner">
         <p class="lf-eyebrow">A romantic getaway near Atlanta</p>
@@ -203,7 +203,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div>
           <p class="lf-eyebrow lf-rise">The bridge</p>
           <h2 class="lf-h2 lf-rise" id="ps-b3">One hundred feet <em>between two white oaks</em></h2>
-          <div class="lf-body lf-rise"><p>A hundred feet long. Sixty feet up. It hangs between two white oaks over the holler, strung with small warm lights that come on at dark and burn for two or three hours. The planks are white oak, salvaged and milled from standing dead trees on this land. A crew of riggers from North Carolina strung its first cables.</p><p>It sways. That's by design. The ropes are chest-high and the planks are solid. It's rated for eight people at one time, everyone counted, and that number is the engineer's, not ours.</p><p>Every guest crosses it. It isn't optional. It's the way home.</p></div>
+          <div class="lf-body lf-rise"><p>A hundred feet long. Sixty feet up. It hangs between two white oaks over the holler, strung with small warm lights that come on at dark and burn for two or three hours. The planks are white oak, salvaged and milled from standing dead trees on this land. A crew of riggers from North Carolina strung its first cables.</p><p>It sways. That's by design. The ropes are chest-high and the planks are solid.</p><p>Every guest crosses it. It isn't optional. It's the way home.</p></div>
         </div>
       </div>
     </section>
@@ -252,6 +252,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <input type="hidden" name="fbclid" id="attr-fbclid">
           <input type="hidden" name="utm_source" id="attr-utm_source">
           <input type="hidden" name="utm_medium" id="attr-utm_medium">
+          <input type="hidden" name="utm_content" id="attr-utm_content">
           <input type="hidden" name="utm_campaign" id="attr-utm_campaign">
           <input type="hidden" name="landing_page" id="attr-landing">
           <input type="hidden" name="referrer" id="attr-referrer">
@@ -344,6 +345,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           put('attr-fbclid', pick('fbclid'));
           put('attr-utm_source', pick('utm_source'));
           put('attr-utm_medium', pick('utm_medium'));
+          put('attr-utm_content', pick('utm_content'));
           put('attr-utm_campaign', pick('utm_campaign'));
           put('attr-landing', saved.landing || window.location.pathname);
           put('attr-referrer', saved.referrer || document.referrer || '');

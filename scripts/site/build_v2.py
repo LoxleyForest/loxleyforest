@@ -108,6 +108,33 @@ def pic(name, alt, sizes, eager=False, cls='', frame=None, phone=None):
     return f'<picture><source media="(max-width: 767px)" srcset="{small}" type="image/webp">{img}</picture>'
 
 
+# A page's hero (the first screen's photograph, /elopements and the ad landing pages): one file per screen. A phone
+# (under 768 px) takes the 800 and nothing else, as pic() does; a desk takes the 1600 (or the 800 in a narrow 1x
+# window). The <img> declares both candidates with srcset and sizes, and the desk preload declares the same two with
+# imagesrcset and imagesizes, so the preload and the picture always agree on one file and no screen loads two (the
+# Marketer's read of 2026-12-09, routed by the Chief 2026-12-10: Google rates the ad landing page below average on
+# ten of eleven keywords, 88 percent of impressions on phones; measured here, a phone at 390 px loads the 800 alone).
+def hero_sources(name):
+    """(the phone's file, the desk's file, the srcset candidates); a hero with no 1600 serves its 800 everywhere."""
+    small, big = f'images/v2/{name}-800.webp', f'images/v2/{name}-1600.webp'
+    if not os.path.exists(os.path.join(ROOT, big)):
+        return small, small, f'{small} 800w'
+    return small, big, f'{small} 800w, {big} 1600w'
+
+
+def hero_preload(name):
+    small, big, candidates = hero_sources(name)
+    return (f'<link rel="preload" as="image" type="image/webp" href="{big}" imagesrcset="{candidates}" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">\n'
+            f'  <link rel="preload" as="image" type="image/webp" href="{small}" media="(max-width: 767px)" fetchpriority="high">')
+
+
+def hero_picture(name, alt):
+    small, big, candidates = hero_sources(name)
+    w, h = Image.open(os.path.join(ROOT, big)).size
+    return (f'<picture><source media="(max-width: 767px)" srcset="{small}" type="image/webp">'
+            f'<img src="{big}" srcset="{candidates}" sizes="100vw" width="{w}" height="{h}" alt="{alt}" data-pin-description="{alt}" fetchpriority="high"></picture>')
+
+
 FRAMED = {(4, 5): (684, 855)}
 
 
@@ -287,6 +314,8 @@ GH_WAIT = ('<div class="gh-wait" role="status"><div class="gh-wait__cal" aria-hi
 
 # The calendar on the home, treehouse and experiences pages: live nights and the all-in total,
 # then "Book these nights" carries the dates to /book, where the checkout is.
+# #gh-fallback ships EMPTY: js/gatehouse.js writes the "isn't answering" sentence in only when the
+# engine cannot be reached, so a reader that does not run the page never meets it (2026-12-20).
 BOOK = f'''    <section class="lf-sec lf-parch lf-book" id="book" aria-labelledby="book-h">
       <div class="lf-book__head">
         <p class="lf-eyebrow">Your dates</p>
@@ -298,9 +327,7 @@ BOOK = f'''    <section class="lf-sec lf-parch lf-book" id="book" aria-labelledb
            data-unit="{UNIT}"
            data-handoff="/book"
            data-fallback="#gh-fallback">{GH_WAIT}</div>
-      <div id="gh-fallback" class="lf-book__alt" hidden>
-        <p>Our booking calendar isn't answering just now. <a href="/book#inquiry">Send us your dates</a> and we'll write back within two hours, or call or text <a href="tel:+17065024823">706-502-4823</a>.</p>
-      </div>
+      <div id="gh-fallback" class="lf-book__alt" hidden></div>
       <p class="lf-book__alt">Questions before you book? <a href="/faq">Read the answers</a> or write to stay@loxleyforest.com.</p>
     </section>
 '''
@@ -555,6 +582,10 @@ ATTR_FIELDS = (
     '            <input type="hidden" name="wbraid" data-lf-attr="wbraid">\n'
     '            <input type="hidden" name="utm_source" data-lf-attr="utm_source">\n'
     '            <input type="hidden" name="utm_campaign" data-lf-attr="utm_campaign">\n'
+    # The ad's medium and its content (the Chief's plumbing route, 2026-12-16): two Instagram posts share a campaign
+    # and a src, and only utm_content tells them apart. js/global.js already keeps both from the first ad click.
+    '            <input type="hidden" name="utm_medium" data-lf-attr="utm_medium">\n'
+    '            <input type="hidden" name="utm_content" data-lf-attr="utm_content">\n'
     '            <input type="hidden" name="landing_page" data-lf-attr="landing">\n'
     # The road the visit came in by (the Marketer's finding of 2026-12-06, the Chief's route): the ?src= token the
     # funnel beacon keeps for the visit (js/funnel.js), or google-ads for an ad click with no road named, so the
@@ -590,7 +621,7 @@ def treehouse_two(photo=('img_2546', 'A treehouse deck with chairs above the for
 INCLUDED = '''          <ul class="lf-acorns lf-rise">
             <li>A queen bed framed by panoramic windows</li>
             <li>A private deck above the forest floor</li>
-            <li><b>Fire &amp; Flour:</b> fresh dough and a wood-fired oven on your sky deck</li>
+            <li><b>Fire &amp; Flour:</b> fresh dough and a stone-fired oven on your sky deck</li>
             <li>A pop-up projector for cinema night in the canopy</li>
             <li>A fire pit on the forest floor</li>
             <li>Heated for the cold seasons, with windows that open to the forest in summer</li>
@@ -642,7 +673,7 @@ def feature(name, value=True):
 TREEHOUSE_FEATURES = [feature(n) for n in (
     'Sixty feet up in the forest canopy', 'A hundred-foot suspended rope bridge to the door',
     'A queen bed framed by panoramic windows', 'Full bathroom', 'A private deck above the forest floor',
-    'A wood-fired pizza oven on the sky deck, with fresh dough', 'A fire pit on the forest floor',
+    'A stone-fired pizza oven on the sky deck, with fresh dough', 'A fire pit on the forest floor',
     'Heated for the cold seasons', 'A kitchen', 'WiFi', 'A pop-up projector for cinema night',
     '42 acres of cove forest to explore', 'Children welcome', 'Dogs welcome, up to two')] + [feature('Television', False)]
 
@@ -672,7 +703,7 @@ def schema_treehouse():
         'name': 'The treehouse at Loxley Forest', 'url': SITE + '/treehouses',
         'description': ('A hand-built treehouse with a canvas peak, sixty feet up in living oaks, reached by a hundred-foot '
                         'suspended rope bridge strung with small warm lights. A queen bed framed by panoramic windows, a full '
-                        'bathroom, a private deck and a wood-fired pizza oven on the sky deck. Sleeps 4 comfortably, up to 6 '
+                        'bathroom, a private deck and a stone-fired pizza oven on the sky deck. Sleeps 4 comfortably, up to 6 '
                         'guests in all. Children and up to two well-behaved dogs are welcome. No smoking. Check-in from 3:00 PM, '
                         'check-out by 11:00 AM.'),
         'image': [SITE + '/images/v2/' + n + '.webp' for n in TREEHOUSE_PHOTOS[RA_PHOTOS]['schema']],
@@ -1040,6 +1071,17 @@ def render(page):
     """The page's whole file, (name, html). build() writes it; scripts/site/check_pseo.py
     compares it with the file on disk."""
     name, head, gtm, body, book, gatehouse = page()
+    # The holiday banner, STAGED (scripts/site/holiday_banner.py, branch dark/holiday-banner): off, as committed,
+    # the body comes back untouched and no script is added.
+    # The editorial room's cuts B and C, STAGED (scripts/site/cut_b.py, cut_c.py, branch dark/cut-a): off, as committed,
+    # the body comes back untouched. They work on the built body so no approved words table or hash is touched.
+    import cut_b
+    import cut_c
+    body = cut_c.apply(name, cut_b.apply(name, body))
+    import batch26      # the Dec 26 batch's plain lines, STAGED (scripts/site/batch26.py): off, the body comes back untouched
+    body = batch26.apply(name, body)
+    import holiday_banner
+    body, banner_script = holiday_banner.insert(name, body)
     if name in KEYS_PAGES:
         head = set_keys(head)
     if gatehouse and PRECONNECT not in head:
@@ -1058,14 +1100,31 @@ def render(page):
             + ('  <script src="js/gift.js" defer></script>\n' if name in GIFT_PAGES else '')
             + ('  <script src="js/offer.js" defer></script>\n' if name in OFFER_PAGES else '')
             + popup_block(name)
+            + banner_script
             + '</body>\n</html>\n')
     if name in ROOTED_PAGES:
         html = rooted(html)
+    # THE FAQ'S FOREST KITCHEN AND NO TRAILS OF OURS (scripts/site/quiet_trails.py; on by his hash of 2026-12-28). It sits in the
+    # render step, with the earlier cuts, so every reader of a rendered page (check_pseo rebuilds the landing pages this
+    # way) sees the same page the builder writes. It works on the whole page: each answer stands in the head's data too.
+    import quiet_trails
+    html = quiet_trails.apply(name, html)
     return name, html
 
 
 def build(page):
     name, html = render(page)
+    # QUIET PAGES, STAGED (scripts/site/quiet_pages.py, branch dark/privacy-pixel): off, as committed, nothing here runs.
+    # On: /proposals is written with no Tag Manager, and its form's own confirmation page is written beside /success.
+    import quiet_pages
+    extra = quiet_pages.landing(name, html)
+    html = quiet_pages.apply(name, html)
+    # THE /privacy WORDS, STAGED (scripts/site/privacy_pixel.py, same branch): off, as committed, nothing here runs.
+    import privacy_pixel
+    html = privacy_pixel.apply(name, html)
+    if extra:
+        open(os.path.join(ROOT, extra[0]), 'w').write(extra[1])
+        print('wrote', extra[0], len(extra[1]))
     open(os.path.join(ROOT, name), 'w').write(html)
     print('wrote', name, len(html))
 
@@ -1100,10 +1159,14 @@ def page_modules():
 
 if __name__ == '__main__':
     mods = page_modules()
+    import holiday_banner
+    print(holiday_banner.state())
     css = '/* Built by scripts/site/build_v2.py from scripts/site/pages/*.py. Do not edit by hand. */\n'
     for m in mods:
         if getattr(m, 'CSS', '').strip():
             css += f'\n/* ---- {m.__name__[7:]} ---- */\n' + m.CSS.strip() + '\n'
+    import batch26
+    css += batch26.css() and ('\n/* ---- batch26 ---- */\n' + batch26.css())
     open(os.path.join(ROOT, 'css', 'v2-pages.css'), 'w').write(css)
     for p in [page_index, page_treehouses] + [fn for m in mods for fn in m.PAGES]:
         build(p)
@@ -1112,3 +1175,5 @@ if __name__ == '__main__':
     for m in mods:
         for fn in getattr(m, 'AFTER', ()):
             fn()
+    import quiet_trails
+    quiet_trails.llms()      # staged; nothing while its switch is off

@@ -15,13 +15,18 @@ stamped. Then write every `{{...}}` block and follow each `<!-- EDIT -->`
 comment. Delete the comments when done. Before the push:
 
 ```
+python3 scripts/stay-guide/strip.py private/stay-guide-2026-11-14-<random>
 python3 scripts/stay-guide/check.py private/stay-guide-2026-11-14-<random>
 ```
 
-It fails on anything left of the writing (a block, an EDIT comment, a
+`strip.py` moves every working note (each HTML comment: where a fact was read,
+whose words a block is) out of the page into `docs/stay-guides/`, which is not
+served, so a guest who views the source reads none of the house's workings.
+The check fails on anything left of the writing (a block, an EDIT comment, a
 `[MICK RATIFIES]` or `[SCOUT]` marker), on a missing noindex or a Tag Manager
 tag, a nav pill without its section, an image the site does not have, anything
-fetched from a host but Google Fonts, a late checkout, an em dash, or a name in
+fetched from a host but Google Fonts, a late checkout, an em dash, the word
+sink, a grill written as there (it is offered on request, never stated), or a name in
 the "Prepared for" line; it warns on every dollar sign. Push to `main`; Netlify
 serves it in seconds.
 
@@ -45,6 +50,8 @@ serves it in seconds.
 - **The voice is Mick's.** Plain sentences from a man in the woods. No emoji,
   no stacked exclamation marks, "holler" not "ravine". A thing may be given,
   never discounted.
+
+- **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
 
 ## What changes per stay
 

@@ -4,7 +4,8 @@
    2026-10-25). Loaded after js/gatehouse.js, whose helpers it uses
    (window.Gatehouse: el, api, money, the phone). Every sentence it
    shows is in the page's JSON block (id lf-gift-words), written by
-   scripts/site/pages/gift.py from its WORDS (awaiting Mick).
+   scripts/site/pages/gift.py from its WORDS (awaiting Mick), but the
+   two that say the engine could not be reached (OWN below).
 
    The engine (book.loxleyforest.com, loxley-rescue ceo/golden-arrow,
    cdb68bc):
@@ -64,7 +65,16 @@
   var W = (function () {
     try { var n = document.getElementById('lf-gift-words'); return (n && JSON.parse(n.textContent)) || {}; } catch (e) { return {}; }
   })();
-  function w(k) { return W[k] || ''; }
+  // The two sentences that say the booking system could not be reached are kept here, never in the
+  // page's HTML: a reader that does not run the page (an AI assistant, a crawler) takes a failure
+  // sentence in the raw file for the state of the house (the Chief's route of 2026-12-20). Their
+  // words are gift.py's WORDS 'down' and 'no_payment', to the letter; the builder refuses to build
+  // if they differ, and scripts/site/check_gift.js holds them.
+  var OWN = {
+    down: 'We couldn\u2019t reach our booking system just now. Nothing was charged. Call or text Mick at 706-502-4823, or try again in a moment.',
+    no_payment: 'Secure payment could not open. Nothing was charged. Please try again, or call or text Mick at 706-502-4823.'
+  };
+  function w(k) { return W[k] || OWN[k] || ''; }
   // The engine's refusal, as it wrote it, then Mick's number; our own words when it gave none.
   function said(e, fallback) {
     var t = e && e.body && typeof e.body.error === 'string' ? e.body.error.trim() : '';
