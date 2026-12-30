@@ -1,8 +1,8 @@
-# TWO DARK BRANCHES WAIT. STATE AT 12:28 AM ET, Wed Dec 30, 2026 (read from the box). This block is on branch dark/check-next-step only; nothing goes to main tonight (the Chief).
+# DATED: THE GIVEAWAY'S TWO JANUARY LINES COME OFF BY SUN JAN 31, 2027. ONE DARK BRANCH WAITS ON COUNSEL. STATE AT 12:28 AM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
-- dark/check-next-step: check_next_step.py was red on main since Dec 18, when the giveaway page took its after-the-draw words (his hash 9c7b3e65) and the check kept asking for the December line. The page is right; the check now holds the approved line and its tag. One check file; no served file. Merges on the Chief's word.
+- MERGED to main on the Chief's word (Dec 30), dark/check-next-step: check_next_step.py was red on main since Dec 18, when the giveaway page took its after-the-draw words (his hash 9c7b3e65) and the check kept asking for the December line. The page is right; the check now holds the approved line and its tag. One check file; no served file.
 - dark/privacy-step1 at 9c478dd: hash 8a045e50 is NOT going to Mick. Counsel has five points and may change the words; the Chief sends the corrected ones, then a new hash. The survey link stays on that hash: one yes. Leave the branch as it is until then. How it goes on is in that branch's own NEXT-SESSION.
-- /giveaway's two January lines are true only while January has open nights. Last read Dec 18; not re-read tonight.
+- **BY SUN JAN 31, 2027, or the day January fills if sooner (the Chief, Dec 30): take the two January lines off /giveaway.** (1) "The treehouse has open nights through January." at the top: DRAWN_OPEN_NIGHTS = False in scripts/site/pages/giveaway.py; no hash moves. (2) "See January's open nights" under the form has NO switch yet: next_line_html() needs one, outside the DRAWN words so his hash 9c7b3e65 does not move, and check_next_step.py must then expect no line. The Chief is reading January's open nights himself.
 
 # THE PROPOSAL FORM IS STAGED DARK, WAITING ON HIS TYPED LINE. STATE AT 4:28 PM ET, Tue Dec 29, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
