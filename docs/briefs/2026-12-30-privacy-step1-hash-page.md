@@ -4,7 +4,9 @@ Branch `dark/privacy-step1`. Staged dark: nothing here is live. Every word on /p
 (`docs/briefs/2026-12-30-counsel-privacy-step1-words.md`). The seat wrote none. Step 1 only: it says nothing of notes
 about guests, because none are kept.
 
-**The hash: `8a045e50fd39195e7e7120b0ae3cf6337ffcb08ca7b21f943e0c6e6c9673a06f`**
+**The hash: `f8da175c378d6f1ef337d146429ad6071ce6e05f0ea01a5f77f8101373b7d524`**
+
+(The first hash, 8a045e50..., is retired and was never approved: Counsel corrected the Claude paragraph and "phone alerts".)
 
 ## Old and new, side by side
 
@@ -12,20 +14,25 @@ about guests, because none are kept.
 |---|---|---|
 | What we collect | When you book a stay, submit an inquiry, or join our email list, we collect the information you provide: your name, email, phone number, and stay preferences. | When you book a stay, submit an inquiry, or join our email list, we collect the information you provide: your name, email, phone number, stay preferences, and anything else you tell us. |
 | What we use it for | We use this information to write to you about your stay, your experience, and occasional updates from the forest. We never sell or rent your name, email or phone number, and we never give them to anyone for their own marketing. | We use this information to host you, and to write to you about your stay, your experience, and occasional updates from the forest. We never sell or rent your name, email or phone number, and we never give them to anyone for their own marketing. |
-| New, above the last paragraph | (nothing) | Claude, an AI model made by a company called Anthropic, helps us draft some of our letters. Anthropic may not train its models on what we send it, and it normally deletes it within 30 days. |
-| New, above the last paragraph | (nothing) | The companies behind our website, email, bookings, card payments, backups and phone alerts handle your information to do that work for us. |
+| New, above the last paragraph | (nothing) | Claude, an AI model made by a company called Anthropic, helps us write our letters, make our stay guides and get ready for you. It works from what you've told us. We've chosen not to let Anthropic train its models on it. Anthropic's own rules cover its safety checks and how long it keeps a copy. |
+| New, above the last paragraph | (nothing) | The companies behind our website, email, bookings, card payments, backups and the alerts on our own phones handle your information to do that work for us. |
 | The last paragraph | If you have questions about your privacy or want us to remove the information we hold, email stay@loxleyforest.com or call 706-502-4823. We'll take care of it personally. | If you have questions about your privacy, or want to see or erase what you've told us, email stay@loxleyforest.com or call 706-502-4823. We'll take care of it personally. We keep your booking, your payments, your signed agreement and the letters about them. Copies in our backups clear on their own within a year, unless a legal matter means we must hold them longer. |
 | New, the last line | (nothing) | This page last changed on [date]. |
 | The guest survey, /your-adventure, at the foot | (no link) | A link that says "Privacy" and opens /privacy, like the other pages' feet |
 
-## Not yet: one sentence is not true today
+## Not yet: two sentences wait
 
-"Copies in our backups clear on their own within a year." The laptop's backup copy is written to keep everything (the
-booking server's `tools/laptop_pull.sh`: "NO --delete"). The Forge is checking whether it still runs. **This page must
-not go on until that copy stops keeping everything.**
+**This page must not go on until both are settled.**
 
-The Privacy link on the survey is true today and could go on alone. It rides this hash; say so if you want it first, and
-it gets a hash of its own.
+1. **"Copies in our backups clear on their own within a year."** False today: the laptop's backup copy is written to keep
+   everything (the booking server's `tools/laptop_pull.sh`: "NO --delete"). The Forge is checking whether it still runs.
+   It waits until that copy stops keeping everything.
+2. **"We've chosen not to let Anthropic train its models on it."** True only if the switch "Help Improve our AI models"
+   is OFF on your own Claude account, and only you can read that. Where: claude.ai, your name, Settings, Privacy (or
+   claude.ai/settings/data-privacy-controls). If you use more than one Claude account for the house, each one. If there
+   is no such switch, tell Counsel.
+
+The Privacy link on the survey rides this hash, so there is one yes to give.
 
 ## The date
 
@@ -58,9 +65,9 @@ with this switch on, so the blank can never reach a guest. From then on, any cha
 
 12. Text messages. If you tick a box to get texts from us, we use your mobile number only for the texts you chose. We do not share mobile numbers or text message consent with third parties or affiliates for marketing or promotional purposes.
 
-13. Claude, an AI model made by a company called Anthropic, helps us draft some of our letters. Anthropic may not train its models on what we send it, and it normally deletes it within 30 days.  **(new or changed)**
+13. Claude, an AI model made by a company called Anthropic, helps us write our letters, make our stay guides and get ready for you. It works from what you've told us. We've chosen not to let Anthropic train its models on it. Anthropic's own rules cover its safety checks and how long it keeps a copy.  **(new or changed)**
 
-14. The companies behind our website, email, bookings, card payments, backups and phone alerts handle your information to do that work for us.  **(new or changed)**
+14. The companies behind our website, email, bookings, card payments, backups and the alerts on our own phones handle your information to do that work for us.  **(new or changed)**
 
 15. If you have questions about your privacy, or want to see or erase what you've told us, email stay@loxleyforest.com or call 706-502-4823. We'll take care of it personally. We keep your booking, your payments, your signed agreement and the letters about them. Copies in our backups clear on their own within a year, unless a legal matter means we must hold them longer.  **(new or changed)**
 

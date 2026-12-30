@@ -1,6 +1,6 @@
 """COUNSEL'S STEP 1 ON /privacy, AND A PRIVACY LINK ON THE GUEST SURVEY, STAGED under ONE hash (branch dark/privacy-step1).
 The Chief's order of 2026-12-30, on Mick's word that night. The words are Counsel's, letter for letter (the chief
-repo's docs/briefs/2026-12-29-counsel-lino-guest-memory.md, section 3, step 1 and its two redlines; copied into
+repo's docs/briefs/2026-12-29-counsel-lino-guest-memory.md: step 1 as corrected 2026-12-30, and its two redlines; copied into
 docs/briefs/2026-12-30-counsel-privacy-step1-words.md). The seat wrote none. STEP 1 ONLY: nothing here says notes are kept.
 
 It works on /privacy AFTER it is built and after privacy_pixel.py has put its words on. apply() refuses to run if a line
@@ -34,8 +34,8 @@ SURVEY = 'your-adventure.html'
 COLLECT_OLD, COLLECT_NEW = PP.NEW_2, PP.NEW_2.replace('and stay preferences.', 'stay preferences, and anything else you tell us.')
 USE_OLD, USE_NEW = PP.NEW_5, PP.NEW_5.replace('We use this information to write to you', 'We use this information to host you, and to write to you')
 LAST_OLD = "If you have questions about your privacy or want us to remove the information we hold, email stay@loxleyforest.com or call 706-502-4823. We'll take care of it personally."
-CLAUDE = 'Claude, an AI model made by a company called Anthropic, helps us draft some of our letters. Anthropic may not train its models on what we send it, and it normally deletes it within 30 days.'
-COMPANIES = 'The companies behind our website, email, bookings, card payments, backups and phone alerts handle your information to do that work for us.'
+CLAUDE = "Claude, an AI model made by a company called Anthropic, helps us write our letters, make our stay guides and get ready for you. It works from what you've told us. We've chosen not to let Anthropic train its models on it. Anthropic's own rules cover its safety checks and how long it keeps a copy."
+COMPANIES = 'The companies behind our website, email, bookings, card payments, backups and the alerts on our own phones handle your information to do that work for us.'
 LAST_NEW = "If you have questions about your privacy, or want to see or erase what you've told us, email stay@loxleyforest.com or call 706-502-4823. We'll take care of it personally. We keep your booking, your payments, your signed agreement and the letters about them. Copies in our backups clear on their own within a year, unless a legal matter means we must hold them longer."
 DATE_LINE = 'This page last changed on [date].'
 SURVEY_LINK = 'Privacy'
@@ -128,20 +128,27 @@ about guests, because none are kept.
 
 **The hash: `%s`**
 
+(The first hash, 8a045e50..., is retired and was never approved: Counsel corrected the Claude paragraph and "phone alerts".)
+
 ## Old and new, side by side
 
 | Where | Today | With your yes |
 |---|---|---|
 %s
 
-## Not yet: one sentence is not true today
+## Not yet: two sentences wait
 
-"Copies in our backups clear on their own within a year." The laptop's backup copy is written to keep everything (the
-booking server's `tools/laptop_pull.sh`: "NO --delete"). The Forge is checking whether it still runs. **This page must
-not go on until that copy stops keeping everything.**
+**This page must not go on until both are settled.**
 
-The Privacy link on the survey is true today and could go on alone. It rides this hash; say so if you want it first, and
-it gets a hash of its own.
+1. **"Copies in our backups clear on their own within a year."** False today: the laptop's backup copy is written to keep
+   everything (the booking server's `tools/laptop_pull.sh`: "NO --delete"). The Forge is checking whether it still runs.
+   It waits until that copy stops keeping everything.
+2. **"We've chosen not to let Anthropic train its models on it."** True only if the switch "Help Improve our AI models"
+   is OFF on your own Claude account, and only you can read that. Where: claude.ai, your name, Settings, Privacy (or
+   claude.ai/settings/data-privacy-controls). If you use more than one Claude account for the house, each one. If there
+   is no such switch, tell Counsel.
+
+The Privacy link on the survey rides this hash, so there is one yes to give.
 
 ## The date
 
