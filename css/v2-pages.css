@@ -116,9 +116,8 @@
 
 /* ---- elope_guide ---- */
 .eg-top { padding-top: calc(var(--hdr-h) + clamp(40px, 7vw, 80px)); }
-.eg-top .lf-h1 { font-size: clamp(2.4rem, 7vw, 4rem); }
-.eg-top .lf-h1 em { font-style: italic; }
-.eg-disclose { opacity: .78; }
+.eg-top .lf-h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); }
+.eg-top .lf-lead + .lf-lead { margin-top: 18px; }
 .eg-tablewrap { margin: 24px 0 20px; overflow-x: auto; }
 .eg-table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.45; }
 .eg-table th, .eg-table td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid rgba(61, 50, 40, 0.16); }

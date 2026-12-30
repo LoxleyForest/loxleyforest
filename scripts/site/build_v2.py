@@ -1109,6 +1109,8 @@ def render(page):
     # way) sees the same page the builder writes. It works on the whole page: each answer stands in the head's data too.
     import quiet_trails
     html = quiet_trails.apply(name, html)
+    import elope_guide_words      # the elopement guide's three links, STAGED (scripts/site/elope_guide_words.py): off, untouched
+    html = elope_guide_words.apply(name, html)
     return name, html
 
 
@@ -1176,4 +1178,6 @@ if __name__ == '__main__':
         for fn in getattr(m, 'AFTER', ()):
             fn()
     import quiet_trails
+    import elope_guide_words
+    elope_guide_words.files()      # its lines in llms.txt and the sitemap; taken out while its switch is off
     quiet_trails.llms()      # staged; nothing while its switch is off
