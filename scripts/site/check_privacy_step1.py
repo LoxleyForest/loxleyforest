@@ -75,13 +75,18 @@ bare = memo.replace('**', '')
 check('and stay preferences~~ \u2192 stay preferences, and anything else you tell us' in bare and S.COLLECT_NEW == S.COLLECT_OLD.replace('and stay preferences', 'stay preferences, and anything else you tell us')
       and S.COLLECT_NEW != S.COLLECT_OLD, 'the first redline is Counsel\'s and moves nothing else in its line')
 check('We use this information to host you, and to write to you about your stay' in bare and S.USE_NEW.replace(' to host you, and', '', 1) == S.USE_OLD, 'the second redline is Counsel\'s and moves nothing else in its line')
+memo2 = read(S.MEMO_2)
+check('\n> ' + S.LEAVE_NEW + '\n' in memo2 and S.LEAVE_OLD in S.PP.page_words(), 'the unsubscribe sentence is Counsel\'s, letter for letter, in place of the live one')
+src2 = os.path.expanduser('~/work/chief/docs/briefs/2026-12-30-counsel-follow-up-pulse-and-sealed-letters.md')
+if os.path.exists(src2):
+    check(memo2.split('---\n', 1)[1].strip() in read(src2), 'and the copy of her point here is still what the Chief\'s repo holds')
 src = os.path.expanduser('~/work/chief/docs/briefs/2026-12-29-counsel-lino-guest-memory.md')
 if os.path.exists(src):
     now = read(src)
     check(all(part.strip() in now for part in memo.split('---\n', 1)[1].split('**Redlines')) if '**Redlines' in memo else False, 'the copy of the memo here is still what the Chief\'s repo holds')
 else:
     print('  --   the Chief\'s repo is not on this machine; the copy is not compared')
-staged = ' '.join((S.COLLECT_NEW, S.USE_NEW, S.CLAUDE, S.COMPANIES, S.LAST_NEW, S.DATE_LINE))
+staged = ' '.join((S.COLLECT_NEW, S.USE_NEW, S.LEAVE_NEW, S.CLAUDE, S.COMPANIES, S.LAST_NEW, S.DATE_LINE))
 check('\u2014' not in staged and '\u2013' not in staged, 'no dash of either long kind in the staged words')
 check(not re.search(r'\bnotes?\b|remember|allerg|health', ' '.join(S.page_words()), flags=re.I), 'step 1 only: the page says nothing of notes, allergies or health')
 
@@ -104,6 +109,7 @@ with tempfile.TemporaryDirectory() as tmp:
     strip = lambda ps: [p.replace('BLANK UNTIL IT SHIPS ', '') for p in ps]
     check(paras(a) == S.PP.page_words(), 'the old page is the one live since Dec 28, %d paragraphs' % len(paras(a)))
     check(strip(paras(b)) == want, 'the new page reads exactly as the hash page prints it, %d paragraphs in order' % len(want))
+    check('every email includes' not in b and 'No hoops' not in b, 'the old promise, a link in every email, is gone from the new page')
     cut = lambda t: (t[:t.index('lf-legal__text')], t[t.index('<p class="lf-legal-sign"'):])
     check(cut(a) == cut(b), 'nothing above or below the words moved: head, Tag Manager, header, sign-off, foot')
     check(b.count('href="mailto:stay@loxleyforest.com"') == a.count('href="mailto:stay@loxleyforest.com"') and b.count('href="tel:+17065024823"') == a.count('href="tel:+17065024823"'), 'the address and the number still open')

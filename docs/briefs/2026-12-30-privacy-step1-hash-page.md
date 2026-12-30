@@ -1,12 +1,13 @@
 # The privacy page, Counsel's step 1 · ONE hash page · PROPOSED · for Mick's own yes
 
 Branch `dark/privacy-step1`. Staged dark: nothing here is live. Every word on /privacy is Counsel's, letter for letter
-(`docs/briefs/2026-12-30-counsel-privacy-step1-words.md`). The seat wrote none. Step 1 only: it says nothing of notes
+(`docs/briefs/2026-12-30-counsel-privacy-step1-words.md` and `2026-12-30-counsel-unsubscribe-words.md`). The seat wrote none. Step 1 only: it says nothing of notes
 about guests, because none are kept.
 
-**The hash: `f8da175c378d6f1ef337d146429ad6071ce6e05f0ea01a5f77f8101373b7d524`**
+**The hash: `44a2d922671c297631e747c7bdbe0090c156603015149d8caba11a3f7d493cc8`**
 
-(The first hash, 8a045e50..., is retired and was never approved: Counsel corrected the Claude paragraph and "phone alerts".)
+(The first hash, 8a045e50..., is retired and was never approved: Counsel corrected the Claude paragraph and "phone alerts". The second,
+f8da175c..., is retired and was never approved: the unsubscribe sentence joined it.)
 
 ## Old and new, side by side
 
@@ -14,6 +15,7 @@ about guests, because none are kept.
 |---|---|---|
 | What we collect | When you book a stay, submit an inquiry, or join our email list, we collect the information you provide: your name, email, phone number, and stay preferences. | When you book a stay, submit an inquiry, or join our email list, we collect the information you provide: your name, email, phone number, stay preferences, and anything else you tell us. |
 | What we use it for | We use this information to write to you about your stay, your experience, and occasional updates from the forest. We never sell or rent your name, email or phone number, and we never give them to anyone for their own marketing. | We use this information to host you, and to write to you about your stay, your experience, and occasional updates from the forest. We never sell or rent your name, email or phone number, and we never give them to anyone for their own marketing. |
+| How to stop our letters | If you receive emails from us and decide you'd rather not, every email includes an unsubscribe link that works immediately. No hoops. | Every letter from our list includes an unsubscribe link that works immediately. If one of us wrote to you by hand, reply "no more" and we'll stop. |
 | New, above the last paragraph | (nothing) | Claude, an AI model made by a company called Anthropic, helps us write our letters, make our stay guides and get ready for you. It works from what you've told us. We've chosen not to let Anthropic train its models on it. Anthropic's own rules cover its safety checks and how long it keeps a copy. |
 | New, above the last paragraph | (nothing) | The companies behind our website, email, bookings, card payments, backups and the alerts on our own phones handle your information to do that work for us. |
 | The last paragraph | If you have questions about your privacy or want us to remove the information we hold, email stay@loxleyforest.com or call 706-502-4823. We'll take care of it personally. | If you have questions about your privacy, or want to see or erase what you've told us, email stay@loxleyforest.com or call 706-502-4823. We'll take care of it personally. We keep your booking, your payments, your signed agreement and the letters about them. Copies in our backups clear on their own within a year, unless a legal matter means we must hold them longer. |
@@ -51,7 +53,7 @@ with this switch on, so the blank can never reach a guest. From then on, any cha
 
 5. We use this information to host you, and to write to you about your stay, your experience, and occasional updates from the forest. We never sell or rent your name, email or phone number, and we never give them to anyone for their own marketing.  **(new or changed)**
 
-6. If you receive emails from us and decide you'd rather not, every email includes an unsubscribe link that works immediately. No hoops.
+6. Every letter from our list includes an unsubscribe link that works immediately. If one of us wrote to you by hand, reply "no more" and we'll stop.  **(new or changed)**
 
 7. Our pages use cookies and tags from Meta (Facebook and Instagram) and Google, which receive the page you visit, the page you came from, your device and browser, your IP address and their own cookie IDs.
 
