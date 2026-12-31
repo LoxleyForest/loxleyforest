@@ -2,6 +2,14 @@
 
 **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
 
+# THE ELOPEMENT GUIDE IS LIVE. STATE AT 11:52 PM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+- https://loxleyforest.com/eloping-in-north-georgia, commit d5b4271, pushed 11:48:53 PM Dec 30, hash e9f845d882224c776ff08a6f7f773df0b3c2a9ebdb653c82be65a4e64c34e088. Mick: "Yes by hash e9f845d8, the guide." FIFTEEN switches on. Linked from /elopements, /elope-in-dahlonega and /eloping-from-atlanta; in the sitemap and llms.txt; indexable.
+- Its four rows of ours ARE the /elopements cards: if a card changes, the guide's words and hash change too, and it needs his new yes.
+- The rivals' prices were read Dec 30, 2026, and the page says so.
+- Still dark, not approved: the weekend strip (either hash), the /proposals line, the privacy page, the proposal form. Line below on the guide waiting is spent.
+- check_talk prints 169 or 170 rows: one row runs only when the quote shows just the card's top edge. Both are green.
+
 # DARK BRANCHES WAIT ON HIS HASH. STATE AT 11:47 AM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 **Main is 983e809 plus this notes commit. No approved hash moved today.**
