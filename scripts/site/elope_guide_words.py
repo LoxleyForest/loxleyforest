@@ -27,7 +27,7 @@ SLUG = 'eloping-in-north-georgia'
 SITE = 'https://loxleyforest.com'
 
 PREVIEW = os.environ.get('LF_PREVIEW_GUIDE') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+APPROVED_SHA256 = 'e9f845d882224c776ff08a6f7f773df0b3c2a9ebdb653c82be65a4e64c34e088'   # Mick, Dec 30, 2026, 11:37 PM: "Yes by hash e9f845d8, the guide."
 READ = 'December 30, 2026'   # the day every rival's page was read again; re-read and re-dated on publish day
 # Whether any business named here paid, was paid or has a deal with the house is Mick's fact alone (Counsel, section 3).
 PAID_LINE = 'No business named here paid to be listed, and we have no deal with any of them.'
