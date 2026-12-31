@@ -610,7 +610,11 @@
   // ------------------------------------------------------- a made offer
   function load(token) {
     say(w('loading'));
-    G.api(API, '/v1/offer', { token: token }, 20000).then(function (o) {
+    // Whose look it is (the Chief, 2026-12-31): the engine counts the opens of a made offer and keeps the house's apart, by
+    // the same mark readInvite reads below. Sent every time, 1 or 0: a read with no mark at all is not counted.
+    var house = 0;
+    try { house = localStorage.getItem('lf_house') === '1' ? 1 : 0; } catch (e) {}
+    G.api(API, '/v1/offer', { token: token, house: house }, 20000).then(function (o) {
       vars.package = o.package && o.package.name || '';
       if (o.check_in && o.check_out) vars.dates = dates(o.check_in, o.check_out);
       if (o.status === 'booked') return done('thanks');
