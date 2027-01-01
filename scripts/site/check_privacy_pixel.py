@@ -156,8 +156,8 @@ with tempfile.TemporaryDirectory() as tmp:
             continue
         differ = sorted(f for f in os.listdir(out) if f.endswith('.html') and (not os.path.exists(os.path.join(ROOT, f)) or read(os.path.join(ROOT, f)) != read(os.path.join(out, f))))
         # What differs from the COMMITTED pages: /privacy always; the quiet pair when this case turns them on over a tree
-        # where they are off; /proposals alone when this case turns them off over a tree where they are on (it is tagged again).
-        want = sorted([PP.PAGE] + (list(Q.PAGES) if quiet and not Q.approved() else []) + ([Q.PAGE] if unset else []))
+        # where they are off; /proposals and the proposal guide when this case turns them off over a tree where they are on (it is tagged again).
+        want = sorted([PP.PAGE] + (list(Q.PAGES) if quiet and not Q.approved() else []) + ([Q.PAGE, Q.GUIDE] if unset else []))
         check(differ == want, 'the pages that differ from the committed ones: ' + ', '.join(differ))
         new = paras(read(os.path.join(out, PP.PAGE)))
         expect = []
