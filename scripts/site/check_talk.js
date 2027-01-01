@@ -328,9 +328,16 @@ async function main() {
     const { ctx, page } = await open({ name: 'elopements-typing', phone: true });
     await page.goto(BASE + '/elopements');
     const field = await page.$('main form input[type="text"], main form input[type="email"]');
+    // The form is past 60% of the page, so reaching it makes the card due at the page's next whole second. The page's
+    // clock stands still from before the form is reached until the page has the letters: no second can fall between
+    // (2027-01-01: on a busy machine one did, the card came BEFORE the writing, and these rows read it as coming after).
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+    await page.evaluate(() => document.addEventListener('input', (e) => { window.__lfT.wrote = e.target.value; }));
     await field.scrollIntoViewIfNeeded();
     await field.focus();
     await page.keyboard.type('Sa');
+    await page.waitForFunction(() => window.__lfT.wrote === 'Sa', null, { polling: 50, timeout: 10000 }).catch(() => {});
+    check(!(await card(page)) && await page.evaluate(() => window.__lfT.wrote === 'Sa' && (scrollY + innerHeight) / document.documentElement.scrollHeight >= 0.6), 'past 60% of the page, the first letters are in the form, and no card came before them');
     await page.clock.runFor(50000);
     check(!(await card(page)), 'no card at 50 s while writing in the form');
     await page.evaluate(() => document.activeElement.blur());

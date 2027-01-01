@@ -26,6 +26,12 @@
                    the window (after the first 5 s). Stands down
                    once the visitor starts writing in the page's form.
 
+   Never over the page's inquiry form (2027-01-01), on any of the three: it does not rise while
+   any part of the form is on screen or the visitor is in it, and a floating card that is up
+   when the form comes into view closes by itself, for the visit. Due meanwhile, it waits and
+   may rise once the form is off the screen. Set into /book's quote card it covers nothing, and
+   stays.
+
    The email on /book goes to our own booking server alone, through
    js/gatehouse.js. 'marker' (on): a trail marker, the very call the
    page's own "Not ready? Leave a trail marker." makes (POST
@@ -158,6 +164,15 @@
   }
   var lastKey = 0, idle = 0, secs = 0, due = false, totalDue = false, done = false, wroteInForm = false;
   function typing() { return inField() || Date.now() - lastKey < KEY_QUIET; }
+  // The page's inquiry form (elopement-inquiry, booking-inquiry), by its name: Netlify rewrites the
+  // form's other attributes on the live page.
+  var inquiry = document.querySelector('main form[name$="-inquiry"]');
+  function formOnScreen() {
+    if (!inquiry) return false;
+    var r = inquiry.getBoundingClientRect();
+    return !!(r.width && r.height) && r.bottom > 0 && r.top < window.innerHeight;
+  }
+  function atForm() { return formOnScreen() || !!(inquiry && inquiry.contains(document.activeElement)); }
   function menuOpen() { return document.documentElement.classList.contains('lf-menu-open'); }
 
   function active() { idle = 0; }
@@ -166,9 +181,10 @@
   });
   window.addEventListener('scroll', function () { active(); if (cfg.depth) checkDepth(); }, { passive: true });
   document.addEventListener('keydown', function () { lastKey = Date.now(); active(); }, true);
-  // Writing to us already (the page's inquiry form): not hesitating. /book keeps its idle watch.
+  // Writing to us already (the page's inquiry form): not hesitating. /book keeps its watch through
+  // the booking's own fields.
   document.addEventListener('input', function (e) {
-    if (!cfg.book && e.target && e.target.closest && e.target.closest('main form')) wroteInForm = true;
+    if (inquiry && inquiry.contains(e.target)) wroteInForm = true;
   }, true);
 
   // /book: the Gatehouse keeps the dates and the step in the link (?checkIn&checkOut&step=pay).
@@ -193,6 +209,7 @@
     if (done) return;
     if (document.visibilityState === 'hidden') return;
     secs++; idle++;
+    if (wroteInForm) { stop(); return; }
     if (cfg.book) {
       var s = bookState();
       totalFor = s === 'dates' && totalShown() && stay() ? totalFor + 1 : 0;
@@ -201,7 +218,6 @@
       totalDue = totalFor > TOTAL_WAIT;
       if (s === 'pay' && idle >= PAY_IDLE) due = true;
     } else {
-      if (wroteInForm) { stop(); return; }
       if (cfg.after && secs >= cfg.after) due = true;
       if (cfg.depth) checkDepth();
     }
@@ -222,14 +238,14 @@
   function maybeShow() {
     if (done) return;
     if (seen()) { stop(); return; }
-    if (typing() || menuOpen() || document.visibilityState !== 'visible') return;   // wait for the next second
+    if (typing() || atForm() || menuOpen() || document.visibilityState !== 'visible') return;   // wait for the next second
     stop();
     var s = totalDue && bookState() === 'dates' ? stay() : null;
     show(asks(s));
   }
 
   // ---- the card
-  var card = null, back = null, raf = 0;
+  var card = null, back = null, raf = 0, formWatch = null;
 
   function link(href) { return /^https:\/\/[^\s"'<>]+$/i.test(href) ? href : ''; }
 
@@ -462,6 +478,7 @@
   }
   function place() {
     raf = 0;
+    if (card && !inline && formOnScreen()) { dismiss(); return; }   // the form came into view: step away
     arrange();
     noteSeen();
   }
@@ -574,6 +591,8 @@
     window.addEventListener('resize', queuePlace);
     card.addEventListener('focusout', queuePlace);   // out of the card's field: measured again
     document.addEventListener('visibilitychange', queuePlace);   // back in front: seen now, if on screen
+    // The form can come into view with no scroll (a picture above it loads, an answer closes).
+    if (inquiry && window.IntersectionObserver) { formWatch = new IntersectionObserver(queuePlace); formWatch.observe(inquiry); }
     // card_shown and marker_shown are told by noteSeen(), when the card can be seen.
   }
 
@@ -582,6 +601,7 @@
     var c = card, hadFocus = c.contains(document.activeElement);
     card = null;
     if (redraws) { redraws.disconnect(); redraws = null; }
+    if (formWatch) { formWatch.disconnect(); formWatch = null; }
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('pointerdown', onPointer, true);
     window.removeEventListener('scroll', queuePlace);

@@ -321,7 +321,7 @@ async function main() {
     const { ctx, page, rec } = await open('ready ' + width, { width });
     await page.goto(BASE + '/elopement/offer#offer=' + TOKEN);
     await until(() => visible(page, '#eo-paybtn'));
-    check(rec.reads.length === 1 && rec.reads[0].token === TOKEN && Object.keys(rec.reads[0]).join() === 'token', 'reads the offer by posting its token, and nothing else');
+    check(rec.reads.length === 1 && rec.reads[0].token === TOKEN && rec.reads[0].house === 0 && Object.keys(rec.reads[0]).join() === 'token,house', 'reads the offer by posting its token and whose look it is, and nothing else');
     check(!has(page.url(), TOKEN), 'the token is out of the address bar (the keys script runs before Tag Manager)');
     check((await text(page, '[data-eo-h1]')) === fill(WORDS.headline), 'the headline greets them by name');
     check(/^The Vow · [A-Z][a-z]+day, /.test(await text(page, '[data-eo-eyebrow]')) && (await text(page, '[data-eo-lead]')) === WORDS.opening, 'the package, the dates and the opening over the photograph');
@@ -436,6 +436,30 @@ async function main() {
     await until(() => visible(page, '#eo-paybtn'));
     check(rec.holds.length === 1 && rec.holds[0].token === INVITE && rec.holds[0].names === GREETING && rec.reads.length === 1 && rec.reads[0].token === TOKEN,
       'Hold posts the token and the names, then the made offer is read and its agreement shown');
+    await ctx.close();
+  }
+  // ---- whose look at a made offer (2026-12-31): every read of /v1/offer says house, 1 or 0, never nothing
+  {
+    const last = (rec) => JSON.stringify(rec.reads[rec.reads.length - 1]);
+    const said = (house) => JSON.stringify({ token: TOKEN, house });
+    const { ctx, page, rec } = await open('offer, whose look');
+    const look = async (q) => { const n = rec.reads.length; await page.goto('about:blank'); await page.goto(BASE + '/elopement/offer' + q + '#offer=' + TOKEN); await until(() => rec.reads.length > n); return until(() => visible(page, '#eo-paybtn')); };
+    check(await look('') && rec.reads.length === 1 && last(rec) === said(0), "a couple's own read of their offer says house 0 with the token, nothing else, and the offer loads");
+    check(await look('?house=1') && last(rec) === said(1), 'the house\'s browser says house 1, and the offer loads');
+    check(await look('') && last(rec) === said(1), 'the mark stays in that browser: a later look still says 1');
+    check(await look('?house=0') && last(rec) === said(0), '?house=0 clears it: the next read says 0');
+    await page.evaluate(() => localStorage.setItem('lf_house', 'yes'));
+    check(await look('') && last(rec) === said(0), 'any other value in its place is not the mark: 0');
+    await ctx.close();
+  }
+  for (const how of ['getItem throws', 'localStorage itself throws']) {
+    const { ctx, page, rec } = await open('offer, ' + how);
+    await page.addInitScript((getter) => {
+      const no = () => { throw new DOMException('denied', 'SecurityError'); };
+      if (getter) Object.defineProperty(window, 'localStorage', { get: no, configurable: true }); else Storage.prototype.getItem = no;
+    }, how !== 'getItem throws');
+    await page.goto(BASE + '/elopement/offer?house=1#offer=' + TOKEN);
+    check(await until(() => visible(page, '#eo-paybtn')) && rec.reads.length === 1 && JSON.stringify(rec.reads[0]) === JSON.stringify({ token: TOKEN, house: 0 }), how + ': the read says house 0, and the offer still loads');
     await ctx.close();
   }
   // ---- the house's own look (2026-12-19): with the house's mark the read says house=1; without it, never

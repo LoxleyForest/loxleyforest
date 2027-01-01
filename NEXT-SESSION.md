@@ -2,11 +2,44 @@
 
 **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
 
+# THE OFFER COUNT, THE SITE'S HALF, IS LIVE. STATE AT 11:34 AM ET, Fri Jan 1, 2027 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+- a121f79, pushed 11:33 AM Jan 1, on the Chief's word: js/offer.js load() sends house, 1 or 0, with every read of a made offer, so the engine can count a couple's opens apart from ours. No words changed, no hash. The engine (7bbdfdd) ignores it until its own half, loxley-rescue dark/offer-opens, goes on. The pair was tested with a601c7f on Dec 31, all five cases.
+- 0 means "no house mark", not "the couple". Before anyone of ours opens a couple's link: open loxleyforest.com/?house=1 in that same browser first. Never open a couple's own link from a session.
+- The Dec 31 stay guide, private/stay-guide-2026-12-31-6017d5/, ended at sha256 8ca244f8 (45ae75f). Its gas words are the safer ones: use them, not the Nov 13 guide's, in the next guide.
+- OWED, not started: the pizza guide (private/pizza-guide-5a376f/) needs the line that the dough comes off the parchment before the oven, the paper never goes in. The Chief brings the words.
+- check_talk ("writing in the form", two rows) and check_hold_error (a tap timing out) can go red when other suites run beside them; both were green alone. Rerun alone before believing either way.
+
+# THE ELOPEMENT GUIDE IS LIVE. STATE AT 11:52 PM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+- https://loxleyforest.com/eloping-in-north-georgia, commit d5b4271, pushed 11:48:53 PM Dec 30, hash e9f845d882224c776ff08a6f7f773df0b3c2a9ebdb653c82be65a4e64c34e088. Mick: "Yes by hash e9f845d8, the guide." FIFTEEN switches on. Linked from /elopements, /elope-in-dahlonega and /eloping-from-atlanta; in the sitemap and llms.txt; indexable.
+- Its four rows of ours ARE the /elopements cards: if a card changes, the guide's words and hash change too, and it needs his new yes.
+- The rivals' prices were read Dec 30, 2026, and the page says so.
+- Still dark, not approved: the weekend strip (either hash), the /proposals line, the privacy page, the proposal form. Line below on the guide waiting is spent.
+- check_talk prints 169 or 170 rows: one row runs only when the quote shows just the card's top edge. Both are green.
+
+# DARK BRANCHES WAIT ON HIS HASH. STATE AT 11:47 AM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+**Main is 983e809 plus this notes commit. No approved hash moved today.**
+- LIVE today: a0c0857 (on a couple's private page the agreement reads down the page, no scroll in a scroll) and 954c815 (when the card form cannot open, the hold step comes back with the page's own error line). 983e809 is check_hold only: three stale rows brought up to the live checkout, 168 passed.
+- KNOWN, LEFT FOR NOW (the Chief): if Stripe hangs with no answer at all, the hold step shows an empty space, no error. Do not fix unasked.
+
+WAITING, all dark; each needs Mick's typed hash through the Chief:
+- elopement-guide fdfd60d: e9f845d882224c776ff08a6f7f773df0b3c2a9ebdb653c82be65a4e64c34e088. It replaces db23487c (RETIRED, never approved): Mick read "A cabin, with a traveling officiant" as ours, so way 4 says "A rented cabin" and way 5 says "Loxley Forest, a treehouse suspended 60 feet in the canopy". Also open: the officiant question to Mick. Run on that commit: talk 170, gift 307, offer 189, its own check and the site checks, 0 failed.
+- dark/weekend-strip a9ff770: acc552dad2b835dc9a4bbe94806b325e6f51f01019e2e9e8868dc4a50becc37b. June to December 2027 on the home page and /elopements. A weekend shows only when Friday and Saturday nights are both open.
+- OR, dark/weekend-strip-elopements e134e7d: acd58c2551e2928998960d95de766cded21ad8c3d8c456b4138219df7b1cb805. The same strip on /elopements only, the home page left on February and March (the Chief's recommendation). He picks ONE of the two hashes; the other is then retired.
+- dark/privacy-step1 3afabb0: 44a2d922671c297631e747c7bdbe0090c156603015149d8caba11a3f7d493cc8. It replaces f8da175c (RETIRED, never approved): Counsel's unsubscribe sentence joined. Still held by the laptop's backup copy and Mick's reading that "Help Improve our AI models" is off.
+- dark/proposals-photographer 850a87d: 7a22c0c2514ccc1f3151ffe70868469587c7b4aff76ef5b1a377bfd712fd6826.
+- dark/proposal-form da3537f: 1c158c3e. NOT asked alone: The Question waits on Mick and an agreed photographer. When it goes to one date box, keep the field name `checkin`; `checkout` may be empty or gone.
+- Before any goes live: bring main in, rerun its check and check_go, and see that the hash still matches.
+
+CHECKS: check_talk takes about 10 minutes or more; give it a 25 minute limit and at most one other suite beside it (two rows went red once under load, green alone). check_hold needs a clone with the checkout hash taken out of both the branch and its main.
+
 # TWO HASHES RETIRED, DEC 30, 2026. This wins over every older line below that names them.
 
 - 56569e14 (the proposal form) and 8a045e50 (/privacy step 1) are RETIRED; he approved neither. If a line naming either arrives, stop and tell the Chief.
 - dark/proposal-form da3537f: 1c158c3e858430242b37c920a61bf5e28f06baca73fcccd2b4390e2151ab4df2. One line changed, Counsel's: "It reached us, and we'll keep the secret. We answer fast."
-- dark/privacy-step1 599e6e9: f8da175c378d6f1ef337d146429ad6071ce6e05f0ea01a5f77f8101373b7d524, Counsel's corrected words. Held by two things: the laptop's backup copy, and Mick's own reading that "Help Improve our AI models" is off on his Claude account.
+- (Superseded above) dark/privacy-step1 599e6e9: f8da175c378d6f1ef337d146429ad6071ce6e05f0ea01a5f77f8101373b7d524, Counsel's corrected words. Held by two things: the laptop's backup copy, and Mick's own reading that "Help Improve our AI models" is off on his Claude account.
 
 # DATED: THE GIVEAWAY'S TWO JANUARY LINES COME OFF BY SUN JAN 31, 2027. ONE DARK BRANCH WAITS ON COUNSEL. STATE AT 12:28 AM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
