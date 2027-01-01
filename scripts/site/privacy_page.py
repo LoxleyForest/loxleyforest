@@ -1,6 +1,6 @@
 """THE ONE PRIVACY PAGE, AND A PRIVACY LINK ON THE GUEST SURVEY, STAGED under ONE hash (branch dark/privacy-page).
 The Chief's order of 2027-01-01. The words are his ruled page, letter for letter (the chief repo's
-docs/drafts/2027-01-01-privacy-page-words.md at 6ee9297, copied into docs/briefs/2027-01-01-privacy-page-words.md): Counsel's,
+docs/drafts/2027-01-01-privacy-page-words.md at 4c2f993, copied into docs/briefs/2027-01-01-privacy-page-words.md): Counsel's,
 with the Critic's changes. The seat wrote none. It replaces dark/privacy-step1, whose hash 44a2d922 is retired, never approved.
 
 It works on /privacy AFTER it is built and after privacy_pixel.py has put its words on. apply() refuses to run if a line it
@@ -37,7 +37,10 @@ BLANKS = ('[the day this page goes live]', '[date]')
 DATE_RULE = 'Both blanks print the one day the page goes live, written like "January 5, 2027", and nothing else.'
 
 COLLECT_OLD, COLLECT_NEW = PP.NEW_2, 'When you book a stay, submit an inquiry, or join our email list, we collect the information you provide: your name, email, phone number, stay preferences, and anything else you tell us.'
+AD_OLD = "If one of our ads brought you here, your inquiry or booking also keeps that ad's click code, so we can tell which ads bring guests."
+AD_NEW = "If an ad or a link brought you here, your inquiry or booking also keeps which one, with the ad's click code and the first of our pages you saw, so we can tell what brings guests. We also count visits to our pages, each with a random number."
 USE_OLD, USE_NEW = PP.NEW_5, 'We use this information to host you, and to write to you about your stay, your experience, and occasional updates from the forest. We never sell or rent your name, email or phone number, and we never give them to anyone for their own marketing.'
+GIVEAWAY = 'If you entered our giveaway, we use your name and email only to run it and to reach the winner, unless you ticked the letters box.'
 LEAVE_OLD = "If you receive emails from us and decide you'd rather not, every email includes an unsubscribe link that works immediately. No hoops."
 LEAVE_NEW = 'Every letter from our list includes an unsubscribe link. If one of us wrote to you by hand, reply "no more" and we\'ll stop.'
 REMEMBER = [
@@ -57,7 +60,7 @@ LAST_NEW = [
 # once the guide carries no tag either (quiet_pages.py GUIDE); an approved build refuses to run until it does.
 QUIET_OLD = PP.QUIET_LINE
 QUIET_NEW = 'Our proposal pages, and the page you see after a proposal inquiry, carry none of these tags, so a surprise stays a surprise.'
-SWAPS = {COLLECT_OLD: [COLLECT_NEW], USE_OLD: [USE_NEW], LEAVE_OLD: [LEAVE_NEW] + REMEMBER, QUIET_OLD: [QUIET_NEW], LAST_OLD: LAST_NEW}
+SWAPS = {COLLECT_OLD: [COLLECT_NEW], AD_OLD: [AD_NEW], USE_OLD: [USE_NEW, GIVEAWAY], LEAVE_OLD: [LEAVE_NEW] + REMEMBER, QUIET_OLD: [QUIET_NEW], LAST_OLD: LAST_NEW}
 NEW = [t for v in SWAPS.values() for t in v]
 
 SURVEY_LINK = 'Privacy'
@@ -146,11 +149,11 @@ def hash_page():
     return '''# The one privacy page · ONE hash page · PROPOSED · for Mick's own yes
 
 Branch `dark/privacy-page`. Staged dark: nothing here is live. The words are the Chief's ruled page, letter for letter
-(`docs/briefs/2027-01-01-privacy-page-words.md`), with his one later sentence on the proposal pages. The seat wrote none.
+(`docs/briefs/2027-01-01-privacy-page-words.md`). The seat wrote none.
 
 **The hash: `%s`**
 
-(44a2d922..., the earlier step-1 page, is retired and was never approved.)
+(44a2d922, f8e6de75 and 0be074b6, the earlier pages, are retired and were never approved.)
 
 ## The two dates, and how one yes covers them
 

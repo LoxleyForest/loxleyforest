@@ -74,7 +74,7 @@ body = doc[doc.index('We keep this simple'):doc.index('\n## Ruled by the Chief')
 live = S.PP.page_words()
 want = []
 for p in [x.strip() for x in body.split('\n\n') if x.strip()]:
-    want += live[live.index(S.PP.NEW_7[0]):live.index(S.PP.NEW_7[3]) + 1] if p.startswith('[The cookies') else [S.PP.TEXTS] if p.startswith('[Text messages') else [S.QUIET_NEW] if p == S.QUIET_OLD else [p]   # his later wording, sent the same night
+    want += live[live.index(S.PP.NEW_7[0]):live.index(S.PP.NEW_7[3]) + 1] if p.startswith('[The cookies') else [S.PP.TEXTS] if p.startswith('[Text messages') else [p]
 check(want == S.page_words(), 'the page is the Chief\'s page, letter for letter and in his order, %d paragraphs, with the bracketed ones exactly as live' % len(want))
 src = os.path.expanduser('~/work/chief/docs/drafts/2027-01-01-privacy-page-words.md')
 if os.path.exists(src):
@@ -83,7 +83,7 @@ if os.path.exists(src):
 else:
     print('  --   the Chief\'s repo is not on this machine; the copy is not compared')
 check(not re.search('[\u2013\u2014]', ' '.join(S.page_words())), 'no dash of either long kind in the words')
-check([t for t in live if t not in S.page_words()] == [S.COLLECT_OLD, S.USE_OLD, S.LEAVE_OLD, S.QUIET_OLD, S.LAST_OLD], 'exactly five live paragraphs leave or change; every other stays as it is')
+check([t for t in live if t not in S.page_words()] == [S.COLLECT_OLD, S.AD_OLD, S.USE_OLD, S.LEAVE_OLD, S.QUIET_OLD, S.LAST_OLD], 'exactly six live paragraphs leave or change; every other stays as it is')
 
 with tempfile.TemporaryDirectory() as tmp:
     jobs = {'other': (None, None, None) if APPROVED else ('LF_PREVIEW_PRIVACY_PAGE=1', None, None), 'blank': (None, S.sha256(), None), 'go': (None, S.sha256(), 'January 5, 2027')}

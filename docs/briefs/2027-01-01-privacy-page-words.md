@@ -8,9 +8,11 @@ When you book a stay, submit an inquiry, or join our email list, we collect the 
 
 If you type your email at checkout and leave before paying, we keep it with the dates you chose so we can write to you personally about them, and it never joins our email list unless you tick the box.
 
-If one of our ads brought you here, your inquiry or booking also keeps that ad's click code, so we can tell which ads bring guests.
+If an ad or a link brought you here, your inquiry or booking also keeps which one, with the ad's click code and the first of our pages you saw, so we can tell what brings guests. We also count visits to our pages, each with a random number.
 
 We use this information to host you, and to write to you about your stay, your experience, and occasional updates from the forest. We never sell or rent your name, email or phone number, and we never give them to anyone for their own marketing.
+
+If you entered our giveaway, we use your name and email only to run it and to reach the winner, unless you ticked the letters box.
 
 Every letter from our list includes an unsubscribe link. If one of us wrote to you by hand, reply "no more" and we'll stop.
 
@@ -24,7 +26,7 @@ If you told us something before [the day this page goes live], we'll ask before 
 
 [The cookies, tags and ad-choice paragraphs: as live, unchanged.]
 
-Our proposal page, and the page you see after a proposal inquiry, carry none of these tags, so a surprise stays a surprise.
+Our proposal pages, and the page you see after a proposal inquiry, carry none of these tags, so a surprise stays a surprise.
 
 [Text messages paragraph: as live, unchanged.]
 
