@@ -2,6 +2,14 @@
 
 **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
 
+# THE OFFER COUNT, THE SITE'S HALF, IS LIVE. STATE AT 11:34 AM ET, Fri Jan 1, 2027 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+- a121f79, pushed 11:33 AM Jan 1, on the Chief's word: js/offer.js load() sends house, 1 or 0, with every read of a made offer, so the engine can count a couple's opens apart from ours. No words changed, no hash. The engine (7bbdfdd) ignores it until its own half, loxley-rescue dark/offer-opens, goes on. The pair was tested with a601c7f on Dec 31, all five cases.
+- 0 means "no house mark", not "the couple". Before anyone of ours opens a couple's link: open loxleyforest.com/?house=1 in that same browser first. Never open a couple's own link from a session.
+- The Dec 31 stay guide, private/stay-guide-2026-12-31-6017d5/, ended at sha256 8ca244f8 (45ae75f). Its gas words are the safer ones: use them, not the Nov 13 guide's, in the next guide.
+- OWED, not started: the pizza guide (private/pizza-guide-5a376f/) needs the line that the dough comes off the parchment before the oven, the paper never goes in. The Chief brings the words.
+- check_talk ("writing in the form", two rows) and check_hold_error (a tap timing out) can go red when other suites run beside them; both were green alone. Rerun alone before believing either way.
+
 # THE ELOPEMENT GUIDE IS LIVE. STATE AT 11:52 PM ET, Wed Dec 30, 2026 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 - https://loxleyforest.com/eloping-in-north-georgia, commit d5b4271, pushed 11:48:53 PM Dec 30, hash e9f845d882224c776ff08a6f7f773df0b3c2a9ebdb653c82be65a4e64c34e088. Mick: "Yes by hash e9f845d8, the guide." FIFTEEN switches on. Linked from /elopements, /elope-in-dahlonega and /eloping-from-atlanta; in the sitemap and llms.txt; indexable.
