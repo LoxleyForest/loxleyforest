@@ -45,7 +45,7 @@ EXEMPT = set()
 
 
 def quiet():
-    """The quiet pages (scripts/site/quiet_pages.py, staged dark): with that switch ON, /proposals carries no tag at
+    """The quiet pages (scripts/site/quiet_pages.py, staged dark): with that switch ON, /proposals (and the proposal guide) carries no tag at
     all and its form lands on its own untagged page, so its inquiry is NOT counted in Google Ads, on purpose (Mick's
     "zero retargeting on proposal visitors"). {page file: the one path its form must post to}; {} while the switch is off."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -53,7 +53,7 @@ def quiet():
         import quiet_pages as Q
     except ImportError:
         return {}
-    return {Q.PAGE: {"/" + Q.LANDING, "/" + Q.LANDING[:-5]}} if Q.on() else {}
+    return {p: {"/" + Q.LANDING, "/" + Q.LANDING[:-5]} for p in Q.FORM_PAGES if p in Q.PAGES} if Q.on() else {}
 
 
 def main():

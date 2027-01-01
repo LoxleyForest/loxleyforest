@@ -80,6 +80,7 @@ with tempfile.TemporaryDirectory() as tmp:
         # hash taken out and no preview flag: what the builder writes with this switch off.
         if not Q.approved():
             a_src = run('git', 'show', 'main:' + Q.PAGE, cwd=ROOT).stdout
+            d_src = run('git', 'show', 'main:' + Q.GUIDE, cwd=ROOT).stdout
         else:
             off = os.path.join(tmp, 'off')
             clean = {k: v for k, v in os.environ.items() if not k.startswith('LF_PREVIEW_')}
@@ -91,10 +92,17 @@ with tempfile.TemporaryDirectory() as tmp:
             open(qp, 'w', encoding='utf-8').write(m.replace(line[0], 'APPROVED_SHA256 = None'))
             assert run('python3', 'scripts/site/build_v2.py', cwd=off, env=clean).returncode == 0
             a_src = read(os.path.join(off, Q.PAGE))
+            d_src = read(os.path.join(off, Q.GUIDE))
         check('gtm.js?id=' in a_src and Q.OLD_ACTION in a_src and Q.REFERRER not in a_src, 'with this switch off the builder writes /proposals TAGGED, posting to /success, with no referrer rule: the switch alone makes the change')
         s_src = read(os.path.join(out, Q.FROM))
         c = read(os.path.join(out, Q.PAGE))
         check(Q.quiet(a_src.replace(Q.OLD_ACTION, Q.NEW_ACTION, 1)) == c, '%s is the tagged page with Tag Manager taken out, the no-referrer line added and the form\'s landing address changed; not a byte else' % Q.PAGE)
+        # The proposal guide (2027-01-01): the same change to its own page, but for the referrer rule.
+        d = read(os.path.join(out, Q.GUIDE))
+        check('gtm.js?id=' in d_src and Q.GUIDE_ACTION in d_src and 'name="referrer"' not in d_src, 'with this switch off the builder writes the proposal guide TAGGED, as it was')
+        check(Q.quiet(d_src.replace(Q.GUIDE_ACTION, Q.NEW_ACTION, 1), Q.GUIDE_REFERRER) == d, '%s is the tagged page with Tag Manager taken out, the referrer line added and every inquiry landing on the quiet page; not a byte else' % Q.GUIDE)
+        fields = re.findall(r'<input type="hidden" name="([^"]+)"', d[d.index('<form'):d.index('</form>')])
+        check(fields == ['form-name', 'page', 'gclid', 'fbclid', 'utm_source', 'utm_medium', 'utm_content', 'utm_campaign', 'landing_page', 'referrer', 'src'] and 'noindex' not in d, 'the guide\'s form still carries the ad click and source fields (' + ', '.join(fields[2:]) + '), and the page can still be found')
         canon = '<link rel="canonical" href="https://loxleyforest.com/success">'
         land = read(os.path.join(out, Q.LANDING))
         check(Q.quiet(s_src.replace(canon, canon.replace('/success', '/success-proposal'), 1)) == land, '%s is /success as built, word for word, with Tag Manager out, the no-referrer line and its own address; not a byte else' % Q.LANDING)
@@ -103,21 +111,22 @@ with tempfile.TemporaryDirectory() as tmp:
         for f in Q.PAGES:
             t = read(os.path.join(out, f))
             left = [m for m in Q.TAG_MARKS if m in t]
-            check(left == [] and Q.REFERRER in t and 'content="noindex' in t, f + ': no Tag Manager and no tag of any kind in its source; sends no referrer; noindex' + (': ' + ', '.join(left) if left else ''))
+            guide = f == Q.GUIDE
+            check(left == [] and (Q.GUIDE_REFERRER in t if guide else Q.REFERRER in t and 'content="noindex' in t), f + ': no Tag Manager and no tag of any kind in its source; ' + ('names only the site to the next page' if guide else 'sends no referrer; noindex') + (': ' + ', '.join(left) if left else ''))
         others = [f for f in prev if f not in Q.PAGES]
         loud = [f for f in others if 'gtm.js?id=' not in read(os.path.join(out, f))]
-        check(loud == [], 'every other page (%d) still carries Tag Manager: the switch quiets these two and nothing else' % len(others) + (': missing on ' + ', '.join(loud) if loud else ''))
+        check(loud == [], 'every other page (%d) still carries Tag Manager: the switch quiets these %d and nothing else' % (len(others), len(Q.PAGES)) + (': missing on ' + ', '.join(loud) if loud else ''))
         env = dict(os.environ, LF_PREVIEW_QUIET='1')
         g = run('python3', 'scripts/ensure_gtm.py', '--check', cwd=out, env=env)
-        check(g.returncode == 0 and '2 quiet pages carry none' in g.stdout, 'the deploy step, switch on: ' + g.stdout.strip().split('\n')[-1][:130])
+        check(g.returncode == 0 and '%d quiet pages carry none' % len(Q.PAGES) in g.stdout, 'the deploy step, switch on: ' + g.stdout.strip().split('\n')[-1][:130])
         g2 = run('python3', 'scripts/ensure_gtm.py', cwd=out, env=env)
-        check(g2.returncode == 0 and all('GTM-' not in read(os.path.join(out, f)) for f in Q.PAGES), 'the deploy step run in full (as Netlify runs it) does NOT put Tag Manager back on the two quiet pages')
+        check(g2.returncode == 0 and all('GTM-' not in read(os.path.join(out, f)) for f in Q.PAGES), 'the deploy step run in full (as Netlify runs it) does NOT put Tag Manager back on the quiet pages')
         open(os.path.join(out, Q.PAGE), 'a', encoding='utf-8').write('<!-- https://www.googletagmanager.com/gtm.js?id=GTM-TEST -->')
         g3 = run('python3', 'scripts/ensure_gtm.py', cwd=out, env=env)
         check(g3.returncode != 0 and 'QUIET PAGE CARRIES TAG MANAGER' in g3.stderr, 'a quiet page that carries the container STOPS the deploy')
         open(os.path.join(out, Q.PAGE), 'w', encoding='utf-8').write(c)
         f = run('python3', 'scripts/site/check_forms.py', cwd=out, env=env)
-        check(f.returncode == 0 and 'quiet page, uncounted on purpose' in f.stdout, 'the forms check, switch on: ' + f.stdout.strip().split('\n')[-1][:170])
+        check(f.returncode == 0 and 'on a quiet page, uncounted on purpose' in f.stdout, 'the forms check, switch on: ' + f.stdout.strip().split('\n')[-1][:170])
 
         print('IN A BROWSER, phone size (every request recorded; nothing leaves this machine)')
         # The control: a page that IS tagged. Before approval that is this tree's own /proposals; once the quiet pages are
@@ -125,12 +134,17 @@ with tempfile.TemporaryDirectory() as tmp:
         ctl = '/' if Q.approved() else '/proposals'      # the home page stays tagged whatever this switch does
         today = hosts(ROOT, ctl)
         check(today is not None and any(AD.search(h) for h in today[ctl]['hosts']), 'the test can see a tag: a tagged page (' + ctl + ') asks for ' + ', '.join(h for h in (today or {ctl: {'hosts': []}})[ctl]['hosts'] if AD.search(h)))
-        q = hosts(out, '/proposals', '/success-proposal')
-        check(q is not None, 'the two quiet pages load')
+        GUIDE = '/' + Q.GUIDE[:-5]
+        q = hosts(out, '/proposals', '/success-proposal', GUIDE)
+        check(q is not None, 'the three quiet pages load')
         if q:
-            for pg in ('/proposals', '/success-proposal'):
+            for pg in ('/proposals', '/success-proposal', GUIDE):
                 hs = q[pg]['hosts']
                 check(not any(AD.search(h) for h in hs) and set(hs) <= ALLOWED, pg + ' asks for no advertising or analytics host; the only outside hosts are ' + (', '.join(hs) or 'none'))
+                if pg == GUIDE:
+                    saw = q[pg]['next_page_sees_referrer']
+                    check(q[pg]['referrer_policy'] == 'strict-origin' and re.fullmatch(r'https?://[^/]+/', saw) and 'propos' not in saw, pg + ': the next page is told the site\'s name and never this page (' + saw + ')')
+                    continue
                 check(q[pg]['referrer_policy'] == 'no-referrer' and q[pg]['next_page_sees_referrer'] == '', pg + ': the next page a visitor opens is told nothing of where they came from')
         if today:
             check(today[ctl]['next_page_sees_referrer'] != '', '(from a tagged page the next page IS told: "' + today[ctl]['next_page_sees_referrer'][-22:] + '")')
