@@ -2,7 +2,7 @@
 /* A surprise stays a surprise (2027-01-01): every form that offers "Proposal" lands on /success-proposal, the thank-you
    page with no advertising tag, when Proposal is picked, and on /success, which Google Ads counts, for anything else.
 
-   Run from the repo:  node scripts/site/check_proposal_landing.js        (under a minute)
+   Run from the repo:  node scripts/site/check_proposal_landing.js        (about 3 minutes)
    Needs playwright-core (scripts/logo/node_modules has it; or set PLAYWRIGHT_CORE) and the Chromium at
    ~/.cache/ms-playwright/chromium-1243 (never "playwright install").
    Nothing leaves this machine and nothing is submitted anywhere: the site is served from disk under a local address, the
