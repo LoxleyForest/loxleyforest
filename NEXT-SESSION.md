@@ -70,6 +70,12 @@ CHECKS: check_talk takes about 10 minutes or more; give it a 25 minute limit and
 
 **Main is 0aa8293 plus this notes commit. FOURTEEN switches on: the thirteen of this morning and checkout_hold, pick D (3dbfbaf47b6b67cbfc7c61941fd05dbf2194b43ced8bd5e0d875a0af31a531f1; his typed line in chief docs/log.md at 2619c43). The website's half went on at 7:33:42 PM; his three switch lines at the booking server ran at 7:41 PM (chief d7ca2de); the engine's train 2 is deploy commit ee64223.**
 
+## Jan 1, 2027: the talk card keeps off the inquiry form (LIVE, js/talk.js, Mick's yes by the Chief)
+- Mick, typed to the Chief: "Yes, keep the card off the form. If you recommend so". "Rather talk it through?" never rises while the page's inquiry form is on screen or being filled, and steps away when the form comes into view (/elopements, /proposals, /book's payment step). No words changed. /book's email card ("Want a day to think it over?") covers nothing and is exempt: unchanged.
+- Its check: `node scripts/site/check_talk_form.js` (166 rows, about 2 minutes, four widths). It reads js/talk.js at 75e5c1a from git to prove the email card is as it was: if that card is changed on purpose, move that commit.
+- check_talk's "writing in the form" pair is settled: it was the test's timing, fixed in 75e5c1a (on main).
+- DARK, waiting for Mick's yes by the Chief: dark/pizza-parchment d6d6d73, one line in the pizza guide's Step 4, page sha256 3f162f94e774a2c89701e5662014e7b44f94215e059fafaafa2208bb94970873.
+
 ## WHAT WENT LIVE TONIGHT
 - Three pages (the offer page, /your-day, /terms), the stylesheet, js/offer.js and the two unlisted demo pages. /terms has its Text Messages section. /privacy did not change (its paragraph went live this morning).
 - THE FIRST TEXT BOX IS HELD BACK: checkout_hold.SMS_A is false, because the engine keeps no tick yet. No box, no fine print, no Mobile number field, on any inquiry form, the hold step or the sign step; no page posts sms_opt_in. Its words are approved under hash D and unprinted (they sit in the offer page's and /your-day's data block, unseen). TO TURN IT ON: one value in the module, no hash moves; ONLY on the Chief's word that the engine records each tick with its time and the words shown. check_hold.js proves both states: plain run = held back (168 rows), `SMS=on` = drawn (180 rows).
