@@ -46,7 +46,8 @@ SWITCHES = [('ladder2027', 'LF_PREVIEW_LADDER', 'the ladder'), ('elopements_air'
             ('quiet_pages', 'LF_PREVIEW_QUIET', 'the quiet pages: no tag on /proposals or its landing page'),
             ('privacy_pixel', 'LF_PREVIEW_PRIVACY', 'the /privacy words beside the advertising tags'),
             ('quiet_trails', 'LF_PREVIEW_QUIET_TRAILS', 'no trails of ours on the pages people read'),
-            ('elope_guide_words', 'LF_PREVIEW_GUIDE', 'the elopement guide and its links')]
+            ('elope_guide_words', 'LF_PREVIEW_GUIDE', 'the elopement guide and its links'),
+            ('privacy_page', 'LF_PREVIEW_PRIVACY_PAGE', 'the one privacy page and the survey\'s Privacy link')]
 
 fails = 0
 
