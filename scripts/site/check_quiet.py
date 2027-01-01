@@ -99,7 +99,7 @@ with tempfile.TemporaryDirectory() as tmp:
         check(Q.quiet(a_src.replace(Q.OLD_ACTION, Q.NEW_ACTION, 1)) == c, '%s is the tagged page with Tag Manager taken out, the no-referrer line added and the form\'s landing address changed; not a byte else' % Q.PAGE)
         # The proposal guide (2027-01-01): the same change to its own page, but for the referrer rule.
         d = read(os.path.join(out, Q.GUIDE))
-        check('gtm.js?id=' in d_src and Q.GUIDE_ACTION in d_src and 'name="referrer"' not in d_src, 'with this switch off the builder writes the proposal guide TAGGED, as it was')
+        check('gtm.js?id=' in d_src and Q.GUIDE_ACTION in d_src and '<meta name="referrer"' not in d_src, 'with this switch off the builder writes the proposal guide TAGGED, as it was')
         check(Q.quiet(d_src.replace(Q.GUIDE_ACTION, Q.NEW_ACTION, 1), Q.GUIDE_REFERRER) == d, '%s is the tagged page with Tag Manager taken out, the referrer line added and every inquiry landing on the quiet page; not a byte else' % Q.GUIDE)
         fields = re.findall(r'<input type="hidden" name="([^"]+)"', d[d.index('<form'):d.index('</form>')])
         check(fields == ['form-name', 'page', 'gclid', 'fbclid', 'utm_source', 'utm_medium', 'utm_content', 'utm_campaign', 'landing_page', 'referrer', 'src'] and 'noindex' not in d, 'the guide\'s form still carries the ad click and source fields (' + ', '.join(fields[2:]) + '), and the page can still be found')
