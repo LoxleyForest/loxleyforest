@@ -27,7 +27,10 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 const FORM = 'main form[name$="-inquiry"]';
 // The waits are cut short here (45 s, 30 s and 90 s to 5, 4 and 9) so the check is quick; check_talk.js holds the real ones.
 const SHORT = [[/after: 45,/g, 'after: 5,'], [/var TOTAL_WAIT = 30;/g, 'var TOTAL_WAIT = 4;'], [/var PAY_IDLE = 90;/g, 'var PAY_IDLE = 9;']];
-const TALK = SHORT.reduce((s, [a, b]) => { if (!s.match(a)) throw new Error('check_talk_form: a wait in js/talk.js moved: ' + a); return s.replace(a, b); }, fs.readFileSync(path.join(ROOT, 'js', 'talk.js'), 'utf8'));
+const shorten = (src) => SHORT.reduce((s, [a, b]) => { if (!s.match(a)) throw new Error('check_talk_form: a wait in js/talk.js moved: ' + a); return s.replace(a, b); }, src);
+const TALK = shorten(fs.readFileSync(path.join(ROOT, 'js', 'talk.js'), 'utf8'));
+// js/talk.js as it was before this change: /book's email card must behave as it did there.
+const WAS = shorten(require('child_process').execFileSync('git', ['-C', __dirname, 'show', '75e5c1a:js/talk.js'], { encoding: 'utf8' }));
 const SIZES = [[360, 740], [390, 844], [768, 1024], [1280, 800]];
 
 function day(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
@@ -60,7 +63,7 @@ async function width(browser, BASE, w, h) {
     const beacons = [];
     await ctx.route('**/*', (route) => {
       const u = new URL(route.request().url());
-      if (u.hostname === '127.0.0.1' && u.pathname === '/js/talk.js') return route.fulfill({ contentType: 'text/javascript', body: TALK });
+      if (u.hostname === '127.0.0.1' && u.pathname === '/js/talk.js') return route.fulfill({ contentType: 'text/javascript', body: opts.was ? WAS : TALK });
       if (u.hostname === '127.0.0.1' || /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return route.continue();
       if (u.hostname === 'book.loxleyforest.com') {
         const json = (o, s) => route.fulfill({ status: s || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(o) });
@@ -174,19 +177,40 @@ async function width(browser, BASE, w, h) {
     }
   }
 
-  { // /book, choosing dates: set into the quote card, over nothing.
-    const { ctx, page } = await open('/book' + DATES);
-    await page.waitForSelector('#gatehouse .gh-summary .gh-cta');
-    await put(page, 'top', 120); await rest(page, 7000);
-    let s = await state(page);
-    check(s.form && !s.up, '/book: the total quoted, the form on screen past the wait: no card');
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await rest(page, 2500);
-    s = await state(page);
-    check(!s.form && s.up && s.inline, '/book: off the form: the card comes, set into the quote card');
-    await put(page, 'top', h - 60); await rest(page, 2000);
-    s = await state(page);
-    check(s.form && s.up && s.inline && !s.over, '/book: the form in view: the card set into the page stays, over nothing');
-    await ctx.close();
+  { // /book, choosing dates: the email card, set into the quote card, is as it was before this change, step for step.
+    // One walk, taken with the script as it was and as it is; what the visitor sees at each step, and what is counted.
+    const walk = async (was, wrote) => {
+      const { ctx, page, beacons } = await open('/book' + DATES, { was });
+      await page.waitForSelector('#gatehouse .gh-summary .gh-cta');
+      const log = [];
+      const note = async (what) => log.push(what + ' ' + JSON.stringify(await page.evaluate((F) => {
+        const c = document.getElementById('lf-talk'), f = document.querySelector(F).getBoundingClientRect();
+        return { form: f.bottom > 0 && f.top < innerHeight, up: !!c && c.isConnected && c.classList.contains('is-in'), inline: !!c && c.classList.contains('is-inline'),
+          inQuote: !!c && !!c.closest('#gatehouse .gh-summary .gh-talk-slot'), email: !!c && !!c.querySelector('#lf-talk-email'), words: c && c.textContent,
+          box: c && [Math.round(c.getBoundingClientRect().width), Math.round(c.getBoundingClientRect().height)], cards: document.querySelectorAll('#lf-talk').length };
+      }, FORM)));
+      await put(page, 'top', 120);
+      if (wrote) {
+        await page.evaluate((F) => document.querySelector(F + ' input[type="text"], ' + F + ' input[type="email"]').focus({ preventScroll: true }), FORM);
+        await page.keyboard.type('S'); await rest(page, 7000); await note('writing in the form, past the wait');
+        await page.evaluate(() => document.activeElement.blur());
+      }
+      await rest(page, 8000); await note('the form on screen, past the wait');
+      await put(page, 'top', h - 60); await rest(page, 1000); await note('the form at the foot of the screen');
+      await page.evaluate(() => { const c = document.getElementById('lf-talk'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 150, behavior: 'instant' }); });
+      await rest(page, 1000); await page.waitForTimeout(150); await note('scrolled to the card');
+      await put(page, 'top', 120); await rest(page, 1000); await note('back at the form');
+      log.push('counted ' + beacons.filter((b) => /^(card|marker|hold)_/.test(b)).sort().join());
+      await ctx.close();
+      return log;
+    };
+    for (const wrote of [false, true]) {
+      const [a, b] = [await walk(true, wrote), await walk(false, wrote)];
+      const k = a.findIndex((x, n) => x !== b[n]), at = JSON.parse(b[wrote ? 1 : 0].replace(/^[^{]*/, ''));
+      check(k < 0 && a.length === b.length, '/book email card' + (wrote ? ', a letter written in the form' : '') + ': the same as before this change at every step, in place, words, size and count' + (k < 0 ? '' : ' (was: ' + a[k] + ' | is: ' + b[k] + ')'));
+      check(at.form && at.up && at.inline && at.inQuote && at.email && /card_shown,marker_shown$/.test(b[b.length - 1]),
+        '/book email card' + (wrote ? ', a letter written in the form' : '') + ': it comes with the form on screen, in the quote card, asking for an email, counted once');
+    }
   }
   { // /book, the payment step: there it floats.
     const { ctx, page } = await open('/book' + DATES + '&step=pay');
@@ -200,6 +224,15 @@ async function width(browser, BASE, w, h) {
     await put(page, 'top', h - 40); await rest(page, 600); await page.waitForTimeout(100);
     s = await state(page);
     check(s.form && !s.up, '/book, payment: the form comes into view: the card steps away');
+    await ctx.close();
+  }
+  { // /book, the payment step, after writing in the inquiry form.
+    const { ctx, page } = await open('/book' + DATES + '&step=pay');
+    await page.waitForSelector('#gatehouse .gh-form');
+    await page.evaluate((F) => document.querySelector(F + ' input[type="text"], ' + F + ' input[type="email"]').focus({ preventScroll: true }), FORM);
+    await page.keyboard.type('S'); await page.evaluate(() => { document.activeElement.blur(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+    await rest(page, 13000);
+    check(!(await up(page)), '/book, payment: written to us in the form, then idle off it: no card');
     await ctx.close();
   }
   { // /book with no booking engine: only the form is left, and no card.
