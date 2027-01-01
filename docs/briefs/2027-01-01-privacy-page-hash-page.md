@@ -1,9 +1,9 @@
 # The one privacy page · ONE hash page · PROPOSED · for Mick's own yes
 
 Branch `dark/privacy-page`. Staged dark: nothing here is live. The words are the Chief's ruled page, letter for letter
-(`docs/briefs/2027-01-01-privacy-page-words.md`). The seat wrote none.
+(`docs/briefs/2027-01-01-privacy-page-words.md`), with his one later sentence on the proposal pages. The seat wrote none.
 
-**The hash: `f8e6de75b698c8235639c7f0048411f7da569b43d06d5182c54ad0a6b41b58cd`**
+**The hash: `0be074b63084146a05deab6d31be09c870aaad907ba19fa8f3dccefe8f39515f`**
 
 (44a2d922..., the earlier step-1 page, is retired and was never approved.)
 
@@ -43,7 +43,7 @@ Until it is set the site will not build with this page on, so a blank can never 
 
 14. To turn off ads based on your visits, use google.com/settings/ads for Google or optout.aboutads.info for Meta and other ad companies, or block cookies in your browser.
 
-15. Our proposal page, and the page you see after a proposal inquiry, carry none of these tags, so a surprise stays a surprise.
+15. Our proposal pages, and the page you see after a proposal inquiry, carry none of these tags, so a surprise stays a surprise.  **(new or changed)**
 
 16. Text messages. If you tick a box to get texts from us, we use your mobile number only for the texts you chose. We do not share mobile numbers or text message consent with third parties or affiliates for marketing or promotional purposes.
 
