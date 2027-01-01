@@ -2,6 +2,14 @@
 
 **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
 
+# A SURPRISE STAYS A SURPRISE, LIVE; THE ONE PRIVACY PAGE IS DARK. STATE AT 5:45 PM ET, Fri Jan 1, 2027. THIS BLOCK WINS over the blocks under it wherever they differ.
+
+- LIVE 5:25 PM: a form that offers "Proposal" is written to land on the untagged /success-proposal; js/global.js moves any other pick to data-lf-landing (/success, which Google Ads counts). Holds with no script. /book and /romantic-getaways-near-atlanta. Check: `node scripts/site/check_proposal_landing.js` (about 3 minutes).
+- LIVE 5:35 PM, the Chief's ruling: /where-to-propose-north-georgia is quiet too (quiet_pages.py GUIDE): no Tag Manager, every inquiry lands on /success-proposal. NEVER point an ad at it: it would count nothing. All live Google ads and links were read that evening; none goes there. Undo: take GUIDE out of PAGES, rebuild.
+- OPEN, told to the Chief: a form sent from /proposals carries "Origin: null" (its no-referrer rule); no record shows an inquiry from it has ever arrived. The guide uses strict-origin, which keeps the origin.
+- DARK: dark/privacy-page, hash 0be074b63084146a05deab6d31be09c870aaad907ba19fa8f3dccefe8f39515f (`python3 scripts/site/check_privacy_page.py`). Waits on Mick's yes AND his Claude training setting. On the day: set APPROVED_SHA256 and SHIP_DATE ("January 5, 2027"), rebuild, checks, push. It replaces dark/privacy-step1; 44a2d922 and f8e6de75 are retired, never approved.
+- check_popup.js is red on main since the giveaway card closed: old, not from tonight.
+
 # THE TALK CARD KEEPS OFF THE INQUIRY FORM, LIVE. STATE AT 1:02 PM ET, Fri Jan 1, 2027 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 - Mick, typed to the Chief: "Yes, keep the card off the form. If you recommend so". "Rather talk it through?" never rises while the page's inquiry form is on screen or being filled, and steps away when the form comes into view (/elopements, /proposals, /book's payment step). No words changed. /book's email card ("Want a day to think it over?") covers nothing and is exempt: unchanged.
