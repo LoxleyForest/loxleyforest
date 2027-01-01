@@ -618,9 +618,11 @@ def rendered_rules(p, page):
     if f'<link rel="canonical" href="{B.SITE}/{p["slug"]}">' not in page:
         out.append(('render', 'as written, lacks its canonical'))
     # The elopement form lands on its own page since 2026-11-04 (pages/elopements.py; check_forms.py OWN).
-    door = '/success-elopement' if p['form'] == 'elopement' else '/success'
-    if f'<input type="hidden" name="page" value="/{p["slug"]}">' not in page or f'action="{door}.html"' not in page:
-        out.append(('render', f'as written, lacks its form posting to {door} with the hidden page field'))
+    # /book's form offers Proposal: it is written to land on the untagged page, and js/global.js moves it to /success
+    # for any other occasion (2027-01-01; check_forms.py).
+    door = 'action="/success-elopement.html"' if p['form'] == 'elopement' else 'action="/success-proposal.html" data-lf-landing="/success.html"'
+    if f'<input type="hidden" name="page" value="/{p["slug"]}">' not in page or door not in page:
+        out.append(('render', f'as written, lacks its form with {door} and the hidden page field'))
     # The text opt-in box (checkout_hold.py, staged, only with its switch) rides in the lifted form. Its disclosure is
     # Counsel's, read under its own hash, and its "Message and data rates may apply." is no price of ours.
     rest = re.sub(r'<li class="ps-fact">.*?</li>|<figure class="ps-quote">.*?</figure>|<div class="lf-sms">.*?</div>', ' ', page, flags=re.S)

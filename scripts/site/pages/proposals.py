@@ -40,6 +40,11 @@ def form_html():
     form = ps.form_html({'form': 'booking', 'slug': 'proposals'})
     pick = '<option value="proposal">Proposal</option>'
     assert form.count(pick) == 1, "/book's form lost its Proposal option; /proposals sets it"
+    # /book's form is written to land on the quiet page and is moved to /success by js/global.js unless Proposal is picked
+    # (2027-01-01). Here every inquiry lands on the quiet page: quiet_pages.py sets that from the plain action.
+    lands = 'action="/success-proposal.html" data-lf-landing="/success.html"'
+    assert form.count(lands) == 1, "/book's form moved its landing; /proposals takes it back to the plain one"
+    form = form.replace(lands, 'action="/success.html"')
     return form.replace(pick, '<option value="proposal" selected>Proposal</option>')
 
 
