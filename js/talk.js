@@ -167,10 +167,11 @@
   // The page's inquiry form (elopement-inquiry, booking-inquiry), by its name: Netlify rewrites the
   // form's other attributes on the live page.
   var inquiry = document.querySelector('main form[name$="-inquiry"]');
+  var RISE = 24;   // px: the page's fade-in (.lf-rise) holds the form this much low until it is reached
   function formOnScreen() {
     if (!inquiry) return false;
     var r = inquiry.getBoundingClientRect();
-    return !!(r.width && r.height) && r.bottom > 0 && r.top < window.innerHeight;
+    return !!(r.width && r.height) && r.bottom > 0 && r.top < window.innerHeight + RISE;
   }
   function atForm() { return formOnScreen() || !!(inquiry && inquiry.contains(document.activeElement)); }
   function menuOpen() { return document.documentElement.classList.contains('lf-menu-open'); }
@@ -592,7 +593,7 @@
     card.addEventListener('focusout', queuePlace);   // out of the card's field: measured again
     document.addEventListener('visibilitychange', queuePlace);   // back in front: seen now, if on screen
     // The form can come into view with no scroll (a picture above it loads, an answer closes).
-    if (inquiry && window.IntersectionObserver) { formWatch = new IntersectionObserver(queuePlace); formWatch.observe(inquiry); }
+    if (inquiry && window.IntersectionObserver) { formWatch = new IntersectionObserver(queuePlace, { rootMargin: '0px 0px ' + RISE + 'px 0px' }); formWatch.observe(inquiry); }
     // card_shown and marker_shown are told by noteSeen(), when the card can be seen.
   }
 

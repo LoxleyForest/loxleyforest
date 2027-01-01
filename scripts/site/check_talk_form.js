@@ -25,6 +25,9 @@ const ROOT = path.resolve(process.env.SITE || path.join(__dirname, '..', '..'));
 const EXE = process.env.CHROME || path.join(process.env.HOME, '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome');
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 const FORM = 'main form[name$="-inquiry"]';
+// The waits are cut short here (45 s, 30 s and 90 s to 5, 4 and 9) so the check is quick; check_talk.js holds the real ones.
+const SHORT = [[/after: 45,/g, 'after: 5,'], [/var TOTAL_WAIT = 30;/g, 'var TOTAL_WAIT = 4;'], [/var PAY_IDLE = 90;/g, 'var PAY_IDLE = 9;']];
+const TALK = SHORT.reduce((s, [a, b]) => { if (!s.match(a)) throw new Error('check_talk_form: a wait in js/talk.js moved: ' + a); return s.replace(a, b); }, fs.readFileSync(path.join(ROOT, 'js', 'talk.js'), 'utf8'));
 const SIZES = [[360, 740], [390, 844], [768, 1024], [1280, 800]];
 
 function day(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
@@ -57,6 +60,7 @@ async function width(browser, BASE, w, h) {
     const beacons = [];
     await ctx.route('**/*', (route) => {
       const u = new URL(route.request().url());
+      if (u.hostname === '127.0.0.1' && u.pathname === '/js/talk.js') return route.fulfill({ contentType: 'text/javascript', body: TALK });
       if (u.hostname === '127.0.0.1' || /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return route.continue();
       if (u.hostname === 'book.loxleyforest.com') {
         const json = (o, s) => route.fulfill({ status: s || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(o) });
@@ -74,6 +78,8 @@ async function width(browser, BASE, w, h) {
     page.on('pageerror', (e) => check(false, url + ': script error: ' + e.message));
     await page.clock.install();
     await page.goto(BASE + url);
+    await page.evaluate(() => document.fonts.ready.then(() => 0)); await page.waitForTimeout(300);   // the page's own height, settled
+    await page.waitForFunction((F) => { const n = document.querySelector(F).closest('.lf-rise'); return !n || !n.getAnimations().length; }, FORM, { polling: 50 });   // and its fade-in's start
     return { ctx, page, beacons };
   }
   const state = (page) => page.evaluate((F) => {
@@ -95,10 +101,12 @@ async function width(browser, BASE, w, h) {
     { // The form on screen: due or not, the card does not rise; off screen, it does, once.
       const { ctx, page, beacons } = await open(url);
       await put(page, 'top', h - 2);
-      await rest(page, 50000);
+      await rest(page, 8000);
       let s = await state(page);
-      check(s.form && !s.up, url + ': 2 px of the form showing at the foot of the screen for 50 s: no card');
-      await put(page, 'top', 120); await rest(page, 15000);
+      check(s.form && !s.up, url + ': 2 px of the form showing at the foot of the screen well past the wait: no card');
+      await put(page, 'top', h + 10); await rest(page, 2000);
+      check(!(await up(page)), url + ': the form a hair below the screen, where its fade-in will lift it into view: no card');
+      await put(page, 'top', 120); await rest(page, 3000);
       s = await state(page);
       check(s.form && !s.up, url + ': the form filling the screen: no card');
       await put(page, 'bottom', 2); await rest(page, 5000);
@@ -112,8 +120,8 @@ async function width(browser, BASE, w, h) {
     }
     { // Up already: every scroll down to the form and through it.
       const { ctx, page, beacons } = await open(url);
-      await rest(page, 46500);
-      check(await up(page), url + ': the card rises at 45 s away from the form, as before');
+      await rest(page, 6500);
+      check(await up(page), url + ': the card rises on time away from the form, as before');
       await put(page, 'top', h + 200);
       const before = await state(page);
       check(before.up && !before.form, url + ': still up with the form just below the screen');
@@ -129,14 +137,14 @@ async function width(browser, BASE, w, h) {
         const hit = document.elementFromPoint(x, y); return !hit || !(n.contains(hit) || hit.contains(n));
       }).map((n) => n.name || n.type), FORM);
       check(!hidden.length, url + ': every field on the screen can be tapped' + (hidden.length ? ' (not: ' + hidden.join(', ') + ')' : ''));
-      await put(page, 'top', h + 400); await rest(page, 60000);
-      check(!(await up(page)), url + ': back up the page for a minute: not again (once a visit)');
+      await put(page, 'top', h + 400); await rest(page, 12000);
+      check(!(await up(page)), url + ': back up the page, twice the wait: not again (once a visit)');
       check(beacons.filter((x) => x === 'card_shown').length === 1, url + ': counted as shown once');
       await ctx.close();
     }
     { // The form comes into view with no scroll: the page above it grows shorter.
       const { ctx, page } = await open(url, { reduced: true });
-      await rest(page, 46500);
+      await rest(page, 6500);
       const was = await up(page);
       await page.evaluate((F) => { let n = document.querySelector(F); while (n.parentElement.tagName !== 'BODY') { for (const s of n.parentElement.children) if (s !== n) s.style.display = 'none'; n = n.parentElement; } }, FORM);
       await page.waitForTimeout(300); await rest(page, 600); await page.waitForTimeout(100);
@@ -148,12 +156,12 @@ async function width(browser, BASE, w, h) {
       const { ctx, page } = await open(url);
       await put(page, 'top', 120);
       await page.evaluate((F) => { const b = document.querySelector(F + ' button[type="submit"]'); b.focus({ preventScroll: true }); }, FORM);
-      await put(page, 'top', h + 300); await rest(page, 50000);
+      await put(page, 'top', h + 300); await rest(page, 8000);
       check(!(await up(page)), url + ': the visitor is in the form, scrolled off it: no card');
       await page.evaluate((F) => { const i = document.querySelector(F + ' input[type="text"], ' + F + ' input[type="email"]'); i.focus({ preventScroll: true }); }, FORM);
       await page.keyboard.type('S'); await page.evaluate(() => document.activeElement.blur());
-      await put(page, 'top', h + 300); await rest(page, 60000);
-      check(!(await up(page)), url + ': one letter written, then a minute elsewhere on the page: no card');
+      await put(page, 'top', h + 300); await rest(page, 12000);
+      check(!(await up(page)), url + ': one letter written, then twice the wait elsewhere on the page: no card');
       await ctx.close();
     }
     if (!touch) { // The pointer leaving by the top, with the form on screen and then off it.
@@ -169,9 +177,9 @@ async function width(browser, BASE, w, h) {
   { // /book, choosing dates: set into the quote card, over nothing.
     const { ctx, page } = await open('/book' + DATES);
     await page.waitForSelector('#gatehouse .gh-summary .gh-cta');
-    await put(page, 'top', 120); await rest(page, 40000);
+    await put(page, 'top', 120); await rest(page, 7000);
     let s = await state(page);
-    check(s.form && !s.up, '/book: the total quoted, the form on screen for 40 s: no card');
+    check(s.form && !s.up, '/book: the total quoted, the form on screen past the wait: no card');
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await rest(page, 2500);
     s = await state(page);
     check(!s.form && s.up && s.inline, '/book: off the form: the card comes, set into the quote card');
@@ -183,12 +191,12 @@ async function width(browser, BASE, w, h) {
   { // /book, the payment step: there it floats.
     const { ctx, page } = await open('/book' + DATES + '&step=pay');
     await page.waitForSelector('#gatehouse .gh-form');
-    await put(page, 'top', 200); await rest(page, 95000);
+    await put(page, 'top', 200); await rest(page, 12000);
     let s = await state(page);
-    check(s.form && !s.up, '/book, payment: 95 s idle with the form on screen: no card');
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await rest(page, 92000);
+    check(s.form && !s.up, '/book, payment: idle past the wait with the form on screen: no card');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await rest(page, 11000);
     s = await state(page);
-    check(!s.form && s.up && !s.inline, '/book, payment: 90 s idle off the form: the card rises as before');
+    check(!s.form && s.up && !s.inline, '/book, payment: idle off the form: the card rises as before');
     await put(page, 'top', h - 40); await rest(page, 600); await page.waitForTimeout(100);
     s = await state(page);
     check(s.form && !s.up, '/book, payment: the form comes into view: the card steps away');
@@ -197,7 +205,7 @@ async function width(browser, BASE, w, h) {
   { // /book with no booking engine: only the form is left, and no card.
     const { ctx, page } = await open('/book' + DATES, { down: true });
     await page.waitForFunction(() => document.getElementById('gatehouse').hidden, null, { polling: 50 });
-    await rest(page, 100000);
+    await rest(page, 14000);
     check(!(await up(page)), '/book with the calendar not answering: no card, as before');
     await ctx.close();
   }
