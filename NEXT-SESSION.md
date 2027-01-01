@@ -2,6 +2,13 @@
 
 **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
 
+# THE TALK CARD KEEPS OFF THE INQUIRY FORM, LIVE. STATE AT 1:02 PM ET, Fri Jan 1, 2027 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
+
+- Mick, typed to the Chief: "Yes, keep the card off the form. If you recommend so". "Rather talk it through?" never rises while the page's inquiry form is on screen or being filled, and steps away when the form comes into view (/elopements, /proposals, /book's payment step). No words changed. /book's email card ("Want a day to think it over?") covers nothing and is exempt: unchanged.
+- Its check: `node scripts/site/check_talk_form.js` (166 rows, about 2 minutes, four widths). It reads js/talk.js at 75e5c1a from git to prove the email card is as it was: if that card is changed on purpose, move that commit.
+- check_talk's "writing in the form" pair is settled: it was the test's timing, fixed in 75e5c1a (on main).
+- DARK, waiting for Mick's yes by the Chief: dark/pizza-parchment d6d6d73, one line in the pizza guide's Step 4, page sha256 3f162f94e774a2c89701e5662014e7b44f94215e059fafaafa2208bb94970873.
+
 # THE OFFER COUNT, THE SITE'S HALF, IS LIVE. STATE AT 11:34 AM ET, Fri Jan 1, 2027 (read from the box). THIS BLOCK WINS over the blocks under it wherever they differ.
 
 - a121f79, pushed 11:33 AM Jan 1, on the Chief's word: js/offer.js load() sends house, 1 or 0, with every read of a made offer, so the engine can count a couple's opens apart from ours. No words changed, no hash. The engine (7bbdfdd) ignores it until its own half, loxley-rescue dark/offer-opens, goes on. The pair was tested with a601c7f on Dec 31, all five cases.

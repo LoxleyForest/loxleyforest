@@ -29,8 +29,8 @@
    Never over the page's inquiry form (2027-01-01), on any of the three: it does not rise while
    any part of the form is on screen or the visitor is in it, and a floating card that is up
    when the form comes into view closes by itself, for the visit. Due meanwhile, it waits and
-   may rise once the form is off the screen. Set into /book's quote card it covers nothing, and
-   stays.
+   may rise once the form is off the screen. The email card on /book ("Want a day to think it
+   over?"), set into the quote card, covers nothing: none of this touches it (the Chief, same day).
 
    The email on /book goes to our own booking server alone, through
    js/gatehouse.js. 'marker' (on): a trail marker, the very call the
@@ -182,8 +182,8 @@
   });
   window.addEventListener('scroll', function () { active(); if (cfg.depth) checkDepth(); }, { passive: true });
   document.addEventListener('keydown', function () { lastKey = Date.now(); active(); }, true);
-  // Writing to us already (the page's inquiry form): not hesitating. /book keeps its watch through
-  // the booking's own fields.
+  // Writing to us already (the page's inquiry form): not hesitating. On /book it keeps only the
+  // floating card of the payment step away.
   document.addEventListener('input', function (e) {
     if (inquiry && inquiry.contains(e.target)) wroteInForm = true;
   }, true);
@@ -210,15 +210,15 @@
     if (done) return;
     if (document.visibilityState === 'hidden') return;
     secs++; idle++;
-    if (wroteInForm) { stop(); return; }
     if (cfg.book) {
       var s = bookState();
       totalFor = s === 'dates' && totalShown() && stay() ? totalFor + 1 : 0;
       // Past TOTAL_WAIT, not at it (2026-10-26): the first second that finds the total may have
       // had it on screen for a moment only, so this is TOTAL_WAIT whole seconds at the least.
       totalDue = totalFor > TOTAL_WAIT;
-      if (s === 'pay' && idle >= PAY_IDLE) due = true;
+      if (s === 'pay' && idle >= PAY_IDLE && !atForm() && !wroteInForm) due = true;
     } else {
+      if (wroteInForm) { stop(); return; }
       if (cfg.after && secs >= cfg.after) due = true;
       if (cfg.depth) checkDepth();
     }
@@ -239,7 +239,8 @@
   function maybeShow() {
     if (done) return;
     if (seen()) { stop(); return; }
-    if (typing() || atForm() || menuOpen() || document.visibilityState !== 'visible') return;   // wait for the next second
+    if (!onBookDates() && (atForm() || wroteInForm)) return;   // it would float: never by the form
+    if (typing() || menuOpen() || document.visibilityState !== 'visible') return;   // wait for the next second
     stop();
     var s = totalDue && bookState() === 'dates' ? stay() : null;
     show(asks(s));

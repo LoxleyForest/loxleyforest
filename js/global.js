@@ -99,6 +99,23 @@
   else fill();
 })();
 
+/* A surprise stays a surprise (2027-01-01). A form that offers "Proposal" is written to land on
+   /success-proposal, the thank-you page with no advertising tag on it. For any other occasion it
+   is moved, as it is sent, to the page named in data-lf-landing (/success, which Google Ads
+   counts). With no script it lands on the untagged page, whatever was picked. Only where the
+   browser goes differs: the form's name and fields are untouched. Set both ways every time: a
+   page come back to with the Back button keeps the last landing. scripts/site/check_proposal_landing.js */
+(function () {
+  var forms = document.querySelectorAll('form[data-lf-landing]');
+  for (var i = 0; i < forms.length; i++) (function (form) {
+    var quiet = form.getAttribute('action'), counted = form.getAttribute('data-lf-landing');
+    form.addEventListener('submit', function () {
+      var pick = form.querySelector('select[name="occasion"]');
+      form.setAttribute('action', pick && pick.value !== 'proposal' ? counted : quiet);
+    });
+  })(forms[i]);
+})();
+
 /* ============================================================
    LOXLEY FOREST — GLOBAL JAVASCRIPT
    ============================================================ */

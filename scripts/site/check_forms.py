@@ -16,6 +16,10 @@ own action, "Elopement Inquiry", once Mick's clicks make it (docs/elopement-conv
 OWN holds the form there. The path holds /success on purpose: until his clicks, the old
 action keeps counting elopement inquiries.
 
+A form that offers "Proposal" (2027-01-01) is the one exception: it must be written to post to
+/success-proposal.html, the page with no tag, and name /success.html in data-lf-landing, where
+js/global.js sends every other occasion (check_proposal_landing.js proves both in a browser).
+
 A form that is not an inquiry (the giveaway form, coming) must land on no path holding
 /success, or Google would count an entry as an inquiry: NOT_INQUIRY keeps it off, and it
 needs no ad click.
@@ -83,6 +87,14 @@ def main():
                 continue
             checked += 1
             want = OWN.get(form, OK)
+            # A form that offers "Proposal" is written to land on the untagged page, so a surprise reaches no ad tag
+            # even with no script; js/global.js moves every other occasion to data-lf-landing, where it counts (2027-01-01).
+            if re.search(r'<option\b[^>]*\bvalue=["\']proposal["\']', whole, re.I):
+                want = {"/success-proposal.html"}
+                lands = (re.search(r'data-lf-landing=["\']([^"\']*)', tag) or [None, ""])[1]
+                if lands not in OK:
+                    print("FORM WILL NOT COUNT: %s form %r offers Proposal and names no counted landing for the rest (data-lf-landing %r)" % (name, form, lands))
+                    bad += 1
             if path not in want:
                 print("FORM WILL NOT COUNT: %s form %r posts to %r, not %s" % (name, form, action, " or ".join(sorted(want))))
                 bad += 1
