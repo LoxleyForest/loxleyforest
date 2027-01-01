@@ -3,9 +3,9 @@
 Branch `dark/privacy-page`. Staged dark: nothing here is live. The words are the Chief's ruled page, letter for letter
 (`docs/briefs/2027-01-01-privacy-page-words.md`). The seat wrote none.
 
-**The hash: `840785a39e8fbd33ac996f63cb1c9e7eb055f189c09d2ddc837149e68d2f639d`**
+**The hash: `3165e6bab4c8842c7fa3116b5d83da3d69088fbe90e2428bb7e625467cc68566`**
 
-(44a2d922, f8e6de75 and 0be074b6, the earlier pages, are retired and were never approved.)
+(44a2d922, f8e6de75, 0be074b6 and 840785a3, the earlier pages, are retired and were never approved.)
 
 ## The two dates, and how one yes covers them
 
@@ -21,7 +21,7 @@ Until it is set the site will not build with this page on, so a blank can never 
 
 3. If you type your email at checkout and leave before paying, we keep it with the dates you chose so we can write to you personally about them, and it never joins our email list unless you tick the box.
 
-4. If an ad or a link brought you here, your inquiry or booking also keeps which one, with the ad's click code and the first of our pages you saw, so we can tell what brings guests. We also count visits to our pages, each with a random number.  **(new or changed)**
+4. If an ad or a link brought you here, your inquiry or booking also keeps which one, with the ad's click code and the page of ours it opened, so we can tell what brings guests. We also count visits to our pages, each with a random number.  **(new or changed)**
 
 5. We use this information to host you, and to write to you about your stay, your experience, and occasional updates from the forest. We never sell or rent your name, email or phone number, and we never give them to anyone for their own marketing.  **(new or changed)**
 

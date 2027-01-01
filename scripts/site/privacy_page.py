@@ -1,6 +1,6 @@
 """THE ONE PRIVACY PAGE, AND A PRIVACY LINK ON THE GUEST SURVEY, STAGED under ONE hash (branch dark/privacy-page).
 The Chief's order of 2027-01-01. The words are his ruled page, letter for letter (the chief repo's
-docs/drafts/2027-01-01-privacy-page-words.md at 4c2f993, copied into docs/briefs/2027-01-01-privacy-page-words.md): Counsel's,
+docs/drafts/2027-01-01-privacy-page-words.md at c6872df, copied into docs/briefs/2027-01-01-privacy-page-words.md): Counsel's,
 with the Critic's changes. The seat wrote none. It replaces dark/privacy-step1, whose hash 44a2d922 is retired, never approved.
 
 It works on /privacy AFTER it is built and after privacy_pixel.py has put its words on. apply() refuses to run if a line it
@@ -38,7 +38,7 @@ DATE_RULE = 'Both blanks print the one day the page goes live, written like "Jan
 
 COLLECT_OLD, COLLECT_NEW = PP.NEW_2, 'When you book a stay, submit an inquiry, or join our email list, we collect the information you provide: your name, email, phone number, stay preferences, and anything else you tell us.'
 AD_OLD = "If one of our ads brought you here, your inquiry or booking also keeps that ad's click code, so we can tell which ads bring guests."
-AD_NEW = "If an ad or a link brought you here, your inquiry or booking also keeps which one, with the ad's click code and the first of our pages you saw, so we can tell what brings guests. We also count visits to our pages, each with a random number."
+AD_NEW = "If an ad or a link brought you here, your inquiry or booking also keeps which one, with the ad's click code and the page of ours it opened, so we can tell what brings guests. We also count visits to our pages, each with a random number."
 USE_OLD, USE_NEW = PP.NEW_5, 'We use this information to host you, and to write to you about your stay, your experience, and occasional updates from the forest. We never sell or rent your name, email or phone number, and we never give them to anyone for their own marketing.'
 GIVEAWAY = 'If you entered our giveaway, we use your name and email only to run it and to reach the winner, unless you ticked the letters box.'
 LEAVE_OLD = "If you receive emails from us and decide you'd rather not, every email includes an unsubscribe link that works immediately. No hoops."
@@ -153,7 +153,7 @@ Branch `dark/privacy-page`. Staged dark: nothing here is live. The words are the
 
 **The hash: `%s`**
 
-(44a2d922, f8e6de75 and 0be074b6, the earlier pages, are retired and were never approved.)
+(44a2d922, f8e6de75, 0be074b6 and 840785a3, the earlier pages, are retired and were never approved.)
 
 ## The two dates, and how one yes covers them
 

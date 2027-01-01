@@ -8,7 +8,7 @@ When you book a stay, submit an inquiry, or join our email list, we collect the 
 
 If you type your email at checkout and leave before paying, we keep it with the dates you chose so we can write to you personally about them, and it never joins our email list unless you tick the box.
 
-If an ad or a link brought you here, your inquiry or booking also keeps which one, with the ad's click code and the first of our pages you saw, so we can tell what brings guests. We also count visits to our pages, each with a random number.
+If an ad or a link brought you here, your inquiry or booking also keeps which one, with the ad's click code and the page of ours it opened, so we can tell what brings guests. We also count visits to our pages, each with a random number.
 
 We use this information to host you, and to write to you about your stay, your experience, and occasional updates from the forest. We never sell or rent your name, email or phone number, and we never give them to anyone for their own marketing.
 

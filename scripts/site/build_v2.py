@@ -215,6 +215,7 @@ def footer(book, gatehouse):
     gh = '\n  <script src="js/gatehouse.js" defer></script>' if gatehouse else ''
     if gatehouse == 'stay':
         gh += '\n  <script src="js/gatehouse-stay.js" defer></script>'
+    import footer_year   # the year, staged: 2026 until its switch is on
     return f'''  <footer class="lf-foot">
     <div class="lf-foot__grid">
       <div>
@@ -223,7 +224,7 @@ def footer(book, gatehouse):
       </div>
       <nav aria-label="Footer">{links}<a href="/faq">Questions</a>{GIFT_LINK}</nav>
       <nav aria-label="Contact"><a href="https://instagram.com/loxleyforest" target="_blank" rel="noopener">Instagram</a><a href="mailto:stay@loxleyforest.com">stay@loxleyforest.com</a><a href="tel:+17065024823">706-502-4823</a></nav>
-      <div class="lf-foot__small"><span>&copy; 2026 Loxley Forest</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+      <div class="lf-foot__small">{footer_year.line()}<a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
     </div>
   </footer>
 
@@ -1186,3 +1187,5 @@ if __name__ == '__main__':
     quiet_trails.llms()      # staged; nothing while its switch is off
     import privacy_page
     privacy_page.survey()   # staged; the hand-made /your-adventure is left as it stands while the switch is off
+    import footer_year
+    footer_year.files()     # the two hand-made pages with a footer
