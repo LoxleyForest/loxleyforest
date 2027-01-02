@@ -718,9 +718,14 @@
   // its words for Mick's eye ("Friday, April 16 to Sunday, April 18, 2027"), which the first reply cannot read,
   // and the hidden check_in carries the stay's own check-in as an ISO date, which it can. Typing in preferred_date
   // by hand after Ask clears check_in, so a date the couple changed is read from their words, as today.
-  function fillForm(o) {
+  // THE PICKED DATE RIDES WITH THE COUPLE (2027-01-02, found by the Forge's walk): a couple who picked a date, saw its
+  // price and scrolled past the button sent the form below with no date and no package. So the form takes both as soon as
+  // the day is shown, and the button does the same and goes there. Both stay theirs to change. Another pick takes back
+  // what was carried, unless they have changed it, so a date that turns out not open never stays in the form.
+  var carried = null;
+  function carry(o) {
     var form = document.querySelector('form[name="elopement-inquiry"]');
-    if (!form) return;
+    if (!form) return null;
     function set(name, value) { var f = form.querySelector('[name="' + name + '"]'); if (f) f.value = value; }
     set('preferred_date', vars.dates);
     set('check_in', /^\d{4}-\d{2}-\d{2}$/.test(o.check_in || '') ? o.check_in : '');
@@ -730,8 +735,26 @@
       pd.addEventListener('input', function () { set('check_in', ''); });
     }
     set('package', o.package && o.package.key || '');
-    set('guest_count', 'just-us');
     set('list', '');
+    carried = { preferred_date: vars.dates, 'package': o.package && o.package.key || '' };
+    return form;
+  }
+  function uncarry() {
+    var form = carried && document.querySelector('form[name="elopement-inquiry"]');
+    if (form) ['preferred_date', 'package'].forEach(function (n) {
+      var f = form.querySelector('[name="' + n + '"]');
+      if (!f || f.value !== carried[n]) return;
+      f.value = '';
+      var day = n === 'preferred_date' && form.querySelector('[name="check_in"]');
+      if (day) day.value = '';
+    });
+    carried = null;
+  }
+  function fillForm(o) {
+    var form = carry(o);
+    if (!form) return;
+    var party = form.querySelector('[name="guest_count"]');
+    if (party) party.value = 'just-us';
     var sec = document.getElementById('inquiry') || form;
     sec.scrollIntoView({ block: 'start' });
     var names = form.querySelector('[name="names"]');
@@ -820,6 +843,7 @@
       var askBtn = el('button', { type: 'button', 'class': 'lf-btn gh-btn--dark', id: 'eo-askbtn', text: w('yd_ask_button'),
         onclick: function () { fillForm(o); } });
       show(common.concat([plan, openDatesBlock(o, 'public', null), askBox, el('section', { 'class': 'eo-part eo-sign', 'aria-label': askBtn.textContent }, [askBtn]), call]));
+      carry(o);
       return;
     }
 
@@ -1029,7 +1053,7 @@
   function publicPage() {
     var PK = (function () { try { var n = document.getElementById('lf-yd-packages'); return (n && JSON.parse(n.textContent)) || []; } catch (e) { return []; } })();
     var pickBox = root.querySelector('[data-yd-pick]');
-    var pkg = PK[0] && PK[0].key || '', open = [], month = null, picked = null;
+    var pkg = PK[0] && PK[0].key || '', open = [], month = null, picked = null, turn = 0;   // turn: only the last pick's answer is shown or carried
     top.eyebrow.textContent = w('yd_eyebrow');
     top.h1.textContent = w('yd_h1');
     top.lead.textContent = w('yd_lead');
@@ -1049,7 +1073,7 @@
     }
 
     function loadDates() {
-      open = []; picked = null; month = null;
+      open = []; picked = null; month = null; turn++; uncarry();
       body.hidden = true; body.textContent = '';
       wait.hidden = false; wait.textContent = w('yd_dates_loading');
       // The 2027 ladder, STAGED (scripts/site/ladder2027.py; branch dark/ladder-2027-pages): a package row that names
@@ -1116,6 +1140,7 @@
     }
     function pick(day) {
       picked = day;
+      var mine = ++turn; uncarry();
       if (day.slice(0, 7) !== month && open.indexOf(day) >= 0) month = day.slice(0, 7);
       drawPick();
       say(w('loading'));
@@ -1125,6 +1150,7 @@
         : G.api(API, '/v1/your-day', (PK.filter(function (p) { return p.key === pkg; })[0] || {}).dates === '/v1/ladder/dates'
           ? { package: pkg, check_in: day, ladder: '2027' } : { package: pkg, check_in: day }, 20000);
       got.then(function (o) {
+        if (mine !== turn) return;
         if (!o || o.available === false) {
           var why = o && o.reason === 'too_soon' ? w('yd_too_soon') : w('yd_not_open');
           show([el('p', { 'class': 'eo-lead-in', role: 'alert', text: why }), openDatesBlock(o || {}, 'public', null), el('p', { 'class': 'eo-call', text: w('questions') })]);
@@ -1133,6 +1159,7 @@
         render('public', null, o);
         body.scrollIntoView({ block: 'start' });
       }).catch(function (e) {
+        if (mine !== turn) return;
         if (e && e.status === 404) { say([w('yd_not_open'), w('questions')]); return; }
         failed();
       });

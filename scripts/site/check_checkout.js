@@ -574,6 +574,33 @@ async function main() {
     await ctx.close();
   }
 
+  console.log('an error stands beside the box it speaks of (2027-01-02)');
+  for (const [width, height] of [[390, 844], [320, 568], [1280, 900]]) {
+    const { ctx, page, checkouts } = await open('beside-' + width, AGREEMENT_TEXT, { quote: stayQuote, viewport: { width, height } });
+    await page.goto(BASE + '/book?checkIn=' + WITHIN_IN + '&checkOut=' + WITHIN_OUT);
+    await page.waitForSelector('#gatehouse button.gh-cta', { timeout: 10000 }); await page.click('#gatehouse button.gh-cta');
+    await page.waitForSelector('#gatehouse form.gh-form', { timeout: 5000 });
+    const press = async () => { await page.click('#gatehouse form.gh-form button[type=submit]'); let last = -1; for (let i = 0; i < 30; i++) { await page.waitForTimeout(120); const y = await page.evaluate(() => scrollY); if (y === last) break; last = y; }
+      return page.evaluate(() => { const e = document.getElementById('gh-error'), r = e.getBoundingClientRect(), a = document.activeElement, b = a.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, r.top + r.height / 2), top = document.querySelector('.lf-hdr').getBoundingClientRect().bottom;
+        // A phone's keyboard takes about the lower 45 percent of the screen.
+        const floor = matchMedia('(max-width: 760px)').matches ? innerHeight * .55 : innerHeight;
+        return { text: e.textContent, n: document.querySelectorAll('#gh-error').length, at: a.id, gap: Math.round(r.top - b.bottom), seen: r.height > 0 && e.contains(t) && b.top >= top && r.bottom <= floor, tied: a.getAttribute('aria-describedby') === 'gh-error' && a.getAttribute('aria-invalid') === 'true', foot: e.nextElementSibling === document.querySelector('form.gh-form .gh-cta'), side: document.scrollingElement.scrollWidth > innerWidth }; }); };
+    const steps = [['gh-first_name', 'Please add your first and last name.', () => page.fill('#gh-first_name', 'Seed')], ['gh-last_name', 'Please add your first and last name.', () => page.fill('#gh-last_name', 'Test')],
+      ['gh-email', 'Please add a working email, so your confirmation reaches you.', () => page.fill('#gh-email', EMAIL)], ['gh-phone', 'Please add a mobile number we can reach you on.', () => page.fill('#gh-phone', '706 555 0100')],
+      ['gh-guests', 'Please choose how many guests are coming, up to 6.', () => page.selectOption('#gh-guests', '2')]];
+    for (const [id, words, fix] of steps) {
+      const s = await press();
+      check(s.text === words && s.n === 1 && s.at === id && s.gap >= 0 && s.gap <= 20 && s.seen && s.tied && !s.side, width + ' px, ' + id.slice(3) + ': "' + s.text + '" stands ' + s.gap + ' px under its box, both in view above a keyboard');
+      await fix(); const e = await page.evaluate((i) => { const n = document.getElementById(i); return [document.getElementById('gh-error').textContent, n.hasAttribute('aria-invalid'), n.hasAttribute('aria-describedby')].join(); }, id);
+      check(e === ',false,false', width + ' px, ' + id.slice(3) + ': filled, the line is gone');
+    }
+    let s = await press(); check(s.at === 'gh-agree' && s.text === 'Please tick the box to accept the stay agreement.' && s.foot, width + ' px, the tick: its line by the button, as before');
+    await page.check('#gh-agree'); s = await press(); check(s.at === 'gh-typed_name' && s.text === 'Please type your full name to sign the agreement.' && s.foot, width + ' px, the signature: its line by the button, as before');
+    await page.fill('#gh-typed_name', 'Seed Test'); await page.click('#gatehouse form.gh-form button[type=submit]');
+    check(await until(() => checkouts.length === 1) && await until(() => page.evaluate(() => { const e = document.getElementById('gh-error'); return e.textContent && e.nextElementSibling === document.querySelector('form.gh-form .gh-cta') && !document.querySelector('[aria-invalid]'); })), width + ' px, all filled: the checkout is asked for, once; what the booking server answers stands by the button');
+    await ctx.close();
+  }
+
   console.log('the engine refuses the pay steps (before its deploy): checkout still opens');
   {
     const { ctx, page, beacons, checkouts, refusedLines } = await open('pay-refused', AGREEMENT_TEXT, { quote: stayQuote, refusePay: true });

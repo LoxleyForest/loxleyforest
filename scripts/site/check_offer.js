@@ -592,6 +592,9 @@ async function main() {
     check(!(await visible(page, '.gh-agreement')) && !(await visible(page, '#eo-paybtn')) && !(await visible(page, '.eo-way')), 'no agreement, no payment, no ways to pay');
     check((await text(page, '#eo-askbtn')) === WORDS.yd_ask_button && has(await text(page, '.eo-hold'), WORDS.yd_ask_line), 'the one button asks');
     check(await page.evaluate(() => { const b = document.querySelector('.yd-cal [data-day="2027-04-16"]'); return b && b.getAttribute('aria-pressed') === 'true'; }), 'the tapped day lit');
+    const held = () => page.evaluate(() => { const f = new FormData(document.querySelector('form[name="elopement-inquiry"]')); return ['preferred_date', 'package', 'check_in', 'guest_count'].map((n) => f.get(n)).join('|'); });
+    check((await held()) === 'Friday, April 16 to Sunday, April 18, 2027|the-crossing|2027-04-16|', 'THE PICKED DATE RIDES: before any tap on the button, the form below already sends the date, the package and the exact day (' + (await held()) + ')');
+    check(await page.evaluate(() => document.getElementById('inquiry').getBoundingClientRect().top > window.innerHeight), 'and the page stays at the day: nothing jumps to the form');
     await page.click('#eo-askbtn');
     await page.waitForTimeout(700);
     const filled = await page.evaluate(() => { const f = document.querySelector('form[name="elopement-inquiry"]'); const v = (n) => f.querySelector('[name="' + n + '"]').value;
@@ -605,6 +608,7 @@ async function main() {
     await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), WORDS.yd_too_soon));
     check(rec.dayReads.length === 2 && !(await visible(page, '#eo-askbtn')) && (await page.$$eval('.eo-dates-list .eo-date', (l) => l.length)) === 3,
       'a day the engine refuses: its own line, no button, the open days near it');
+    check((await held()) === '|||just-us', 'and the date that was carried is out of the form: a day that is not open never stays in it');
     // another package reloads the days (The Vow: Firelight is off the public page since 2026-12-04)
     await page.click('label[for="yd-pkg-the-vow"]');
     await until(() => rec.dateReads.length === 2);
@@ -616,6 +620,29 @@ async function main() {
     check(await noSideways(page), 'no sideways scroll at 390');
     clean(rec, 'your day');
     await shot(page, 'your-day-390.png');
+    await ctx.close();
+  }
+  {
+    // Their own words win, and only the last pick counts.
+    const OPEN = { 'the-crossing': ['2027-04-16', '2027-04-23'], 'the-vow': ['2027-04-30'] }, said = (b) => b.check_in === '2027-04-23' ? { available: false, reason: 'too_soon', open_dates: [] }
+      : Object.assign(invitation(), { available: true, package: { key: b.package, name: 'X', includes: ['A made-up line'] }, check_in: b.check_in, check_out: b.check_in === '2027-04-30' ? '2027-05-02' : '2027-04-18' });
+    const { ctx, page } = await open('your day, their own words', { openDays: OPEN, yourDay: said });
+    const held = () => page.evaluate(() => { const f = new FormData(document.querySelector('form[name="elopement-inquiry"]')); return ['preferred_date', 'package', 'check_in'].map((n) => f.get(n)).join('|'); });
+    const F = 'form[name="elopement-inquiry"] ';
+    await page.goto(BASE + '/your-day'); await until(() => visible(page, '.yd-cal .gh-day'));
+    await page.click('.yd-cal [data-day="2027-04-16"]'); await until(() => visible(page, '#eo-askbtn'));
+    await page.fill(F + '[name=preferred_date]', 'some day in October'); await page.selectOption(F + '[name=package]', 'not-sure');
+    check((await held()) === 'some day in October|not-sure|', 'they change both: the form sends their words, and the exact day is cleared');
+    await page.click('.yd-cal [data-day="2027-04-23"]'); await until(async () => has(await page.evaluate(() => document.getElementById('eo').innerText), WORDS.yd_too_soon));
+    check((await held()) === 'some day in October|not-sure|', 'then a tap on a day that is not open: what they wrote stays');
+    // The first tap's answer comes back last: the day shown, and the form, are the last tap's.
+    let n = 0;
+    await page.route('**/v1/your-day', async (route) => { const first = ++n === 1, b = JSON.parse(route.request().postData()); await new Promise((r) => setTimeout(r, first ? 1500 : 100));
+      await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' }, body: JSON.stringify(said(b)) }).catch(() => {}); });
+    await page.click('.yd-cal [data-day="2027-04-16"]'); await page.click('label[for="yd-pkg-the-vow"]');
+    await until(() => page.$('.yd-cal [data-day="2027-04-30"]:not([disabled])')); await page.click('.yd-cal [data-day="2027-04-30"]');
+    await until(() => visible(page, '#eo-askbtn')); await page.waitForTimeout(1900);
+    check((await held()) === 'Friday, April 30 to Sunday, May 2, 2027|the-vow|2027-04-30' && has(await text(page, '.eo-dates'), 'April 30'), 'two quick taps, the first answered last: the last one is shown and carried (' + (await held()) + ')');
     await ctx.close();
   }
   {

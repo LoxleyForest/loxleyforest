@@ -253,6 +253,8 @@
 .gh-agree input { flex: none; margin: 0; width: 26px; height: 26px; accent-color: var(--forest-deep); cursor: pointer; }
 .gh-agree:has(input:checked) { border-color: var(--forest-deep); background: var(--white); }
 .gh-agree:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gh-fields .gh-field { scroll-margin-top: calc(var(--hdr-h, 68px) + 16px); }
+.gh-field .gh-error { margin-top: 6px; line-height: 1.4; }
 .gh-error { min-height: 1.2em; margin: 0; color: #8c3a2a; font-size: 16px; }
 .gh-pay:empty { display: none; }
 .gh-pay { margin-top: 20px; font-size: 17px; color: var(--stone); }

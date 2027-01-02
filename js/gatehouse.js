@@ -1478,6 +1478,25 @@
     return v;
   }
 
+  // The one error line stands beside the box it speaks of (2027-01-02, found by the Forge's walk: the page jumped to an
+  // empty box while the words stayed 1,200 to 1,600 points lower, by the button). The tick and the signature sit right
+  // above the button, so theirs stays there, and so does anything the booking server says. Typing in the box, or
+  // choosing in it, clears the line.
+  function placeError(form, f) {
+    var err = document.getElementById('gh-error'), was = form.querySelector('[aria-describedby="gh-error"]');
+    if (was) { was.removeAttribute('aria-describedby'); was.removeAttribute('aria-invalid'); }
+    err.textContent = '';
+    var box = f && f.closest('.gh-fields') && f.closest('.gh-field');
+    if (!box) { form.insertBefore(err, form.querySelector('.gh-cta')); return; }
+    box.appendChild(err);
+    f.setAttribute('aria-describedby', 'gh-error'); f.setAttribute('aria-invalid', 'true');
+    var done = function () {
+      f.removeEventListener('input', done); f.removeEventListener('change', done);
+      if (box.contains(err)) placeError(form, null);
+    };
+    f.addEventListener('input', done); f.addEventListener('change', done);
+  }
+
   function submit(ev) {
     ev.preventDefault();
     var form = ev.target, err = document.getElementById('gh-error'), v = values(form);
@@ -1490,11 +1509,14 @@
     else if (!/^[0-2]$/.test(v.dogs)) { problem = 'Please choose how many dogs are coming, up to 2.'; focus = 'dogs'; }
     else if (!document.getElementById('gh-agree').checked) { problem = 'Please tick the box to accept the stay agreement.'; focus = 'agree'; }
     else if (v.typed_name.replace(/[^A-Za-z\u00C0-\u024F]/g, '').length < 2) { problem = 'Please type your full name to sign the agreement.'; focus = 'typed_name'; }
+    placeError(form, null);
     if (problem) {
-      err.textContent = problem;
       var f = form.elements[focus];
+      placeError(form, f);
+      err.textContent = problem;
       ownFocus = true;               // this page moves the focus, not the guest: not a touch
       try { if (f && f.focus) f.focus(); } finally { ownFocus = false; }
+      if (f && f.closest('.gh-fields')) f.closest('.gh-field').scrollIntoView({ block: 'start' });
       payStep('pay_stopped', STOP_CODE[focus] || '');
       return;
     }
