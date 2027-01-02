@@ -2,11 +2,15 @@
 
 **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
 
-# ONE QUESTION FOR THE ELOPEMENT FORM IS STAGED DARK. STATE AT 11:15 AM ET, Sat Jan 2, 2027. Nothing live moved.
+# THE ELOPEMENT SET IS STAGED DARK, TWO HASHES. STATE AT 11:46 AM ET, Sat Jan 2, 2027. Nothing live moved.
 
-- dark/form-question (`node scripts/site/check_form_question.js`, about a minute): one optional select on /elopements, above "Tell us your vision". Two wordings: A 42403f13a725e3c0e0d9db483db38c7ca254558becb76f8468dd2d43642db779, B 4cd9a70ec587845c864f6d86858bd0b9fc6b4b0817b4ab78cb740518f9b1958d. Mick picks one or neither, by the Chief. To turn on: PICK and APPROVED_SHA256 in scripts/site/form_question.py.
-- The field is "picturing"; the Forge ran it through the live engine: ignored, nothing breaks. Its answers are counted nowhere until the Chief orders a mirror version.
-- It and dark/privacy-page both add a line at the same spots in build_v2.py and check_go.py: keep both lines when the second one merges.
+- Branch dark/form-question. Two switches, both off; each goes live alone, on Mick's hash through the Chief.
+- HASH 1, 0c20c0c1d7affc1d515d6204870317d1a08a6437fbe3d8778e51180a959d0760 (scripts/site/weekend_strip.py; `node scripts/site/check_weekend_strip.js`, 90 rows). Waits on nothing but his hash. The strip on /elopements, "Weekends open, April to December 2027", a tap fills the form with that weekend and The Vow; the price line above the form on /elopements, /elope-in-dahlonega, /eloping-from-atlanta. Not on /christmas-new-years-elopement: no package is sold Dec 24 to Jan 1 without Mick. The home page keeps February and March. To turn on: APPROVED_SHA256, rebuild, commit, check, check_go, push.
+- HASH 2, 69ccdd1b136a10e6b82547a61b2c8cc3cf1ed458a1c1d8a91e89aca50ab572da (scripts/site/form_question.py; `node scripts/site/check_form_question.js`). One optional question, field "picturing", on all four copies of the form. Goes WITH or AFTER the new privacy page, never before. Its answers are counted nowhere until the Chief orders it from the Forge.
+- The house rule "no price on a landing page without Mick's yes" (pages/pseo.py) lets that one line through, word for word, once, with its switch on; any other price is still refused.
+- Retired, never approved: 42403f13, 4cd9a70e, and the old June strip, acd58c25 and acc552da (dark/weekend-strip-elopements).
+- dark/privacy-page adds lines at the same spots in build_v2.py and check_go.py: keep both when the second one merges.
+- check_ladder_days.js has one red row on main (the unused "questions" fallback form): old, not from this set.
 
 # A SURPRISE STAYS A SURPRISE, LIVE; THE ONE PRIVACY PAGE IS DARK. STATE AT 6:00 PM ET, Fri Jan 1, 2027. THIS BLOCK WINS over the blocks under it wherever they differ.
 
@@ -48,8 +52,8 @@
 
 WAITING, all dark; each needs Mick's typed hash through the Chief:
 - elopement-guide fdfd60d: e9f845d882224c776ff08a6f7f773df0b3c2a9ebdb653c82be65a4e64c34e088. It replaces db23487c (RETIRED, never approved): Mick read "A cabin, with a traveling officiant" as ours, so way 4 says "A rented cabin" and way 5 says "Loxley Forest, a treehouse suspended 60 feet in the canopy". Also open: the officiant question to Mick. Run on that commit: talk 170, gift 307, offer 189, its own check and the site checks, 0 failed.
-- dark/weekend-strip a9ff770: acc552dad2b835dc9a4bbe94806b325e6f51f01019e2e9e8868dc4a50becc37b. June to December 2027 on the home page and /elopements. A weekend shows only when Friday and Saturday nights are both open.
-- OR, dark/weekend-strip-elopements e134e7d: acd58c2551e2928998960d95de766cded21ad8c3d8c456b4138219df7b1cb805. The same strip on /elopements only, the home page left on February and March (the Chief's recommendation). He picks ONE of the two hashes; the other is then retired.
+- RETIRED Jan 2, 2027, see the top block. dark/weekend-strip a9ff770: acc552dad2b835dc9a4bbe94806b325e6f51f01019e2e9e8868dc4a50becc37b. June to December 2027 on the home page and /elopements. A weekend shows only when Friday and Saturday nights are both open.
+- RETIRED Jan 2, 2027, see the top block. OR, dark/weekend-strip-elopements e134e7d: acd58c2551e2928998960d95de766cded21ad8c3d8c456b4138219df7b1cb805. The same strip on /elopements only, the home page left on February and March (the Chief's recommendation). He picks ONE of the two hashes; the other is then retired.
 - dark/privacy-step1 3afabb0: 44a2d922671c297631e747c7bdbe0090c156603015149d8caba11a3f7d493cc8. It replaces f8da175c (RETIRED, never approved): Counsel's unsubscribe sentence joined. Still held by the laptop's backup copy and Mick's reading that "Help Improve our AI models" is off.
 - dark/proposals-photographer 850a87d: 7a22c0c2514ccc1f3151ffe70868469587c7b4aff76ef5b1a377bfd712fd6826.
 - dark/proposal-form da3537f: 1c158c3e. NOT asked alone: The Question waits on Mick and an agreed photographer. When it goes to one date box, keep the field name `checkin`; `checkout` may be empty or gone.
