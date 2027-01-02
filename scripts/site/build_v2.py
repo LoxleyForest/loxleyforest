@@ -1082,6 +1082,8 @@ def render(page):
     body = batch26.apply(name, body)
     import holiday_banner
     body, banner_script = holiday_banner.insert(name, body)
+    import weekend_strip      # the open weekends in the banner's box, STAGED (scripts/site/weekend_strip.py): off, untouched
+    body = weekend_strip.apply(name, body)
     if name in KEYS_PAGES:
         head = set_keys(head)
     if gatehouse and PRECONNECT not in head:
@@ -1111,7 +1113,8 @@ def render(page):
     html = quiet_trails.apply(name, html)
     import elope_guide_words      # the elopement guide's three links, STAGED (scripts/site/elope_guide_words.py): off, untouched
     html = elope_guide_words.apply(name, html)
-    import form_question      # the price line and one question on the elopement form, STAGED (scripts/site/form_question.py): off, untouched
+    html = weekend_strip.price(name, html)      # its second half: the price line right above the form
+    import form_question      # one question on the elopement form, STAGED (scripts/site/form_question.py): off, untouched
     html = form_question.apply(name, html)
     return name, html
 

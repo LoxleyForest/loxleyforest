@@ -35,6 +35,33 @@
     var p = iso.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
     return DAY[d.getUTCDay()] + ', ' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate();
   }
+  var LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  // "Friday, April 30 to Sunday, May 2, 2027" from a Friday: the words /your-day's own button writes, which the
+  // engine reads as a stay (js/offer.js fillForm).
+  function weekend(iso) {
+    var p = iso.split('-'), say = function (k) { var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + k)); return WD[d.getUTCDay()] + ', ' + LONG[d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+    return say(0) + ' to ' + say(2) + ', ' + p[0];
+  }
+  // A tapped weekend (staged, scripts/site/weekend_strip.py): the form below gets its dates and The Vow, both still the
+  // couple's to change, and one line above it says so. Change either and the line goes; type a date and the hidden
+  // exact day is cleared, as on /your-day, so their own words are read.
+  function choose(iso) {
+    var form = document.querySelector('form[name="elopement-inquiry"]');
+    if (!form) return;
+    var f = function (n) { return form.querySelector('[name="' + n + '"]'); }, date = f('preferred_date'), pkg = f('package'), day = f('check_in');
+    if (!date || !pkg) return;
+    date.value = weekend(iso); pkg.value = W.package; if (day) day.value = iso;
+    pkg.dispatchEvent(new Event('change', { bubbles: true }));
+    var said = document.getElementById('lf-hb-said');
+    if (!said) {
+      said = node('p', 'lf-body'); said.id = 'lf-hb-said'; said.setAttribute('role', 'status'); said.style.cssText = 'margin:0 auto 26px;text-align:center';
+      form.parentNode.insertBefore(said, form);
+      date.addEventListener('input', function () { if (day) day.value = ''; said.hidden = true; });
+      pkg.addEventListener('change', function () { if (pkg.value !== W.package) said.hidden = true; });
+    }
+    said.textContent = W.chosen.replace('{weekend}', date.value); said.hidden = false;
+  }
   function node(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
   // One read a visitor, not one a page view (the Forge, 2026-12-21: the read is rate limited): the answer is kept
@@ -60,7 +87,10 @@
     })
     .then(function (r) { if (!r.ok) throw new Error('no'); return r.json(); })
     .then(function (r) {
-      var all = (Array.isArray(r) ? r : (r && r.dates) || []).map(function (d) { return d && typeof d === 'object' ? d.check_in : d; })
+      var all = (Array.isArray(r) ? r : (r && r.dates) || [])
+        // A weekend (staged, 'fri') is Friday and Saturday nights both: a stay that does not leave two days on is not one.
+        .filter(function (d) { return W.only !== 'fri' || !d || typeof d !== 'object' || Date.parse(d.check_out) - Date.parse(d.check_in) === 1728e5; })
+        .map(function (d) { return d && typeof d === 'object' ? d.check_in : d; })
         .filter(function (d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d); });
       keep(all);
       return { dates: all };
@@ -73,21 +103,44 @@
         .map(function (d) { return d && typeof d === 'object' ? d.check_in : d; })
         .filter(function (d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= W.start && d <= W.end && d > today && !seen[d] && (seen[d] = 1); })
         // His look, one value on the page (scripts/site/holiday_banner.py DAYS): Fridays and Saturdays only.
-        .filter(function (d) { if (W.only !== 'fri-sat') return true; var p = d.split('-'), wd = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); return wd === 5 || wd === 6; })
+        // 'fri' (scripts/site/weekend_strip.py, staged): one day to a weekend, its Friday.
+        .filter(function (d) { if (W.only !== 'fri-sat' && W.only !== 'fri') return true; var p = d.split('-'), wd = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); return wd === 5 || (wd === 6 && W.only === 'fri-sat'); })
         .sort();
       if (!days.length) return;
       var show = Math.max(1, +W.show || 6);
-      var list = node('ul', 'lf-hb__dates');
+      var list = node('ul', W.by === 'month' ? 'lf-hb__months' : 'lf-hb__dates');
+      // By month (staged): one line to a month, every day of it, no "+ N".
+      if (W.by === 'month') {
+        var line = null, last = '';
+        days.forEach(function (d) {
+          if (d.slice(0, 7) !== last) {
+            last = d.slice(0, 7);
+            var row = node('li', 'lf-hb__month'); row.appendChild(node('span', 'lf-hb__m', MON[+d.slice(5, 7) - 1]));
+            line = node('ul', 'lf-hb__dates'); row.appendChild(line); list.appendChild(row);
+          }
+          var words = label(d).slice(0, 3) + ' ' + (+d.slice(8)), one = node('li', '', W.chosen ? null : words);
+          if (W.chosen) {
+            var tap = node('a', '', words); tap.href = W.href; tap.setAttribute('aria-label', weekend(d));
+            tap.addEventListener('click', function () { choose(d); });
+            one.appendChild(tap);
+          }
+          one.setAttribute('data-day', d); line.appendChild(one);
+        });
+        show = days.length;
+      } else
       days.slice(0, show).forEach(function (d) { var li = node('li', '', label(d)); li.setAttribute('data-day', d); list.appendChild(li); });
       if (days.length > show) list.appendChild(node('li', 'lf-hb__more', '+ ' + (days.length - show)));
+      // The months the title names are the open weekends' own, first to last, so it is true whatever has sold.
+      var m0 = LONG[+days[0].slice(5, 7) - 1], m1 = LONG[+days[days.length - 1].slice(5, 7) - 1];
+      var title = W.headline.replace('{months}', m0 === m1 ? m0 : m0 + ' to ' + m1);
       var go = node('a', 'lf-btn lf-btn--ghost lf-hb__go', W.button);
       go.href = W.href || '/elopements#inquiry';
       box.textContent = '';
-      box.appendChild(node('p', 'lf-hb__h', W.headline));
+      box.appendChild(node('p', 'lf-hb__h', title));
       if (W.dates_label) box.appendChild(node('p', 'lf-hb__label', W.dates_label));
       box.appendChild(list);
       box.appendChild(go);
-      box.setAttribute('aria-label', W.headline);
+      box.setAttribute('aria-label', title);
       box.hidden = false;
     })
     .catch(function () { clearTimeout(timer); });
