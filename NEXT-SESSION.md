@@ -2,15 +2,15 @@
 
 **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
 
-# THE ELOPEMENT SET IS STAGED DARK, TWO HASHES. STATE AT 11:46 AM ET, Sat Jan 2, 2027. Nothing live moved.
+# THE OPEN WEEKENDS AND THE PRICE LINE ARE LIVE; THE PLAN QUESTION IS DARK. STATE AT 12:15 PM ET, Sat Jan 2, 2027.
 
-- Branch dark/form-question. Two switches, both off; each goes live alone, on Mick's hash through the Chief.
-- HASH 1, 0c20c0c1d7affc1d515d6204870317d1a08a6437fbe3d8778e51180a959d0760 (scripts/site/weekend_strip.py; `node scripts/site/check_weekend_strip.js`, 90 rows). Waits on nothing but his hash. The strip on /elopements, "Weekends open, April to December 2027", a tap fills the form with that weekend and The Vow; the price line above the form on /elopements, /elope-in-dahlonega, /eloping-from-atlanta. Not on /christmas-new-years-elopement: no package is sold Dec 24 to Jan 1 without Mick. The home page keeps February and March. To turn on: APPROVED_SHA256, rebuild, commit, check, check_go, push.
-- HASH 2, 69ccdd1b136a10e6b82547a61b2c8cc3cf1ed458a1c1d8a91e89aca50ab572da (scripts/site/form_question.py; `node scripts/site/check_form_question.js`). One optional question, field "picturing", on all four copies of the form. Goes WITH or AFTER the new privacy page, never before. Its answers are counted nowhere until the Chief orders it from the Forge.
-- The house rule "no price on a landing page without Mick's yes" (pages/pseo.py) lets that one line through, word for word, once, with its switch on; any other price is still refused.
-- Retired, never approved: 42403f13, 4cd9a70e, and the old June strip, acd58c25 and acc552da (dark/weekend-strip-elopements).
-- dark/privacy-page adds lines at the same spots in build_v2.py and check_go.py: keep both when the second one merges.
-- check_ladder_days.js has one red row on main (the unused "questions" fallback form): old, not from this set.
+- LIVE 12:12 PM ET, 1de4a8f, Mick's typed yes by 0c20c0c1 through the Chief (scripts/site/weekend_strip.py; `node scripts/site/check_weekend_strip.js`). /elopements lists every open weekend April to December from the booking server; a tap fills the form with it and The Vow. The price line stands above the form on /elopements, /elope-in-dahlonega, /eloping-from-atlanta. Not on /christmas-new-years-elopement: no package is sold Dec 24 to Jan 1 without Mick. The home page keeps February and March. Undo: APPROVED_SHA256 = None, rebuild.
+- DARK, on main with its switch off: the plan question, 69ccdd1b136a10e6b82547a61b2c8cc3cf1ed458a1c1d8a91e89aca50ab572da (scripts/site/form_question.py; `node scripts/site/check_form_question.js`). Goes WITH or AFTER the new privacy page, never before, on Mick's hash. Counted nowhere until the Chief orders it from the Forge.
+- The rule "no price on a landing page without Mick's yes" (pages/pseo.py) lets that one line through, word for word, once; any other price is still refused.
+- Retired, never approved: 42403f13, 4cd9a70e, acd58c25, acc552da.
+- dark/privacy-page adds lines at the same spots in build_v2.py and check_go.py: keep both when it merges.
+- Ordered by the Chief, in this order, all dark: the offer page's closing day (js/offer.js), /keep-the-dress, the speed pass on the three elopement pages, The Vow under a stay's two nights (js/gatehouse.js). Do not change any ad's landing page before Jan 11.
+- check_ladder_days.js has one red row on main (an unused fallback form): old.
 
 # A SURPRISE STAYS A SURPRISE, LIVE; THE ONE PRIVACY PAGE IS DARK. STATE AT 6:00 PM ET, Fri Jan 1, 2027. THIS BLOCK WINS over the blocks under it wherever they differ.
 
