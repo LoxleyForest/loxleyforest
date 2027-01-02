@@ -168,7 +168,9 @@ function statics() {
     && has(ydForm[0], 'name="package"') && has(ydForm[0], 'name="guest_count"'),
     '/your-day carries /elopements\' own form: its door, its page field, the ad click, the fields the button fills');
   const elForm = /<form class="lf-form lf-form--light" name="elopement-inquiry"[\s\S]*?<\/form>/.exec(read('elopements.html'));
-  check(!!elForm && !!ydForm && elForm[0].replace('value="/elopements"', 'value="/your-day"') === ydForm[0], 'the form is /elopements\' word for word, but for the page field');
+  // /elopements alone may carry the one question (scripts/site/form_question.py, 2027-01-02): that row is set aside.
+  const elPlain = elForm && elForm[0].replace(/ {12}<div class="lf-form__row">\n {14}<label for="el-picturing">[\s\S]*?<\/div>\n\n/, '');
+  check(!!elForm && !!ydForm && elPlain.replace('value="/elopements"', 'value="/your-day"') === ydForm[0], 'the form is /elopements\' word for word, but for the page field and the one question');
   const pks = /<script type="application\/json" id="lf-yd-packages">([\s\S]*?)<\/script>/.exec(yd);
   const pkRows = pks ? JSON.parse(pks[1]) : [];
   // Firelight stays off the public page (the Writer, 2026-12-04): its opening is not this page's, and the page must never
