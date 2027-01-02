@@ -60,6 +60,16 @@ function serve(dir, plain) {
   check(files.filter((f) => !Q.pages.includes(f) && read(dir, f) !== read(ROOT, f)).length === 0, 'no page but the four differs (' + files.length + ' files)');
   check(Q.pages.every((f) => has(dir, f) === want(f) && bare(f, read(dir, f)) === bare(f, read(ROOT, f))), 'each of the four by these rows and not a byte else; the Christmas page by the question only');
 
+  const rule = spawnSync('python3', ['-c', `
+import sys
+sys.path[:0]=['scripts/site','scripts/site/pages']
+import build_v2, form_question as Q, pages.pseo as P
+p={'slug':'elope-in-dahlonega','form':'elopement'}
+bad=lambda h:any(c=='price' for c,_ in P.rendered_rules(p,h))
+h=open('elope-in-dahlonega.html').read()
+print(bad(h), bad(h.replace('Both plus tax','Both plus $5')), bad(h.replace('</form>','</form><p>$99</p>')), bad(h.replace(Q.price_html(),Q.price_html()*2)))`], { cwd: dir, env: { ...env, LF_PREVIEW_QUESTION: '1' }, encoding: 'utf8' });
+  check(rule.stdout.trim().split('\n').pop() === 'False True True True', 'the rule "no price on a landing page without Mick\'s yes" still refuses any price but this line, word for word, once' + (rule.status ? ': ' + rule.stderr.slice(-200) : ''));
+
   const browser = await chromium.launch({ executablePath: EXE, args: ['--no-sandbox'] });
   async function open(name, width, plain, height) {
     const srv = await serve(dir, plain), ctx = await browser.newContext({ viewport: { width, height: height || 844 }, deviceScaleFactor: 2, isMobile: width < 700, hasTouch: width < 700 });
