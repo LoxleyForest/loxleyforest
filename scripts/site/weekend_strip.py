@@ -1,4 +1,4 @@
-"""THE OPEN WEEKENDS ON /elopements, AND THE PRICE LINE ABOVE THE FORM, STAGED DARK under ONE hash (branch dark/form-question,
+"""THE OPEN WEEKENDS ON /elopements, AND THE PRICE LINE ABOVE THE FORM, LIVE by Mick's yes of 2027-01-02, ONE hash (branch dark/form-question,
 the Chief's orders of 2027-01-02, from the Central Intelligence Room's first fix). It does not wait for the privacy page. The
 question on the same form is form_question.py, under its own hash: either can go without the other.
 
@@ -21,7 +21,7 @@ THE CHRISTMAS PAGE does not get the price line: it sells an elopement between Ch
 puts no package on Dec 24 to Jan 1 (gatehouse/firstreply.py christmas()). A "from" price there would be a price for other days.
 
 facts() refuses to build any of it once a sentence here stops being true of the sheet or the cards.
-DARK. On only by LF_PREVIEW_WEEKENDS=1 or his hash. Earlier hashes acd58c25 and acc552da (June to December) are retired.
+On by LF_PREVIEW_WEEKENDS=1 or his hash. Earlier hashes acd58c25 and acc552da (June to December) are retired.
 """
 import hashlib
 import json
@@ -36,7 +36,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 HASH_PAGE = os.path.join(ROOT, 'docs', 'briefs', '2027-01-02-open-weekends-hash-page.md')
 
 PREVIEW = os.environ.get('LF_PREVIEW_WEEKENDS') == '1'
-APPROVED_SHA256 = None   # Mick's own yes names the hash the build prints
+# Mick, typed to the Chief, 2027-01-02: "Yes by hash 0c20c0c1, the open weekends and the price line."
+APPROVED_SHA256 = '0c20c0c1d7affc1d515d6204870317d1a08a6437fbe3d8778e51180a959d0760'
 
 PLACES = ('elopements.html',)   # not the home page, though the live banner stands on both
 FROM, TO = '2027-04-01', '2027-12-31'
