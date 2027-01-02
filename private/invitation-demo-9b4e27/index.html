@@ -469,6 +469,19 @@
     var m = /(?:^|&)for=([^&]*)/.exec(location.hash.replace(/^#/, ''));
     try { return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')).trim().slice(0, 80) : ''; } catch (e) { return ''; }
   }
+  // The Eastern day of a stamp (2027-01-02): the engine sends world time, so an offer closing Tuesday, January 5 at
+  // 11:59 PM Eastern arrives as 04:59 on the 6th, and the day cut off the stamp read Wednesday. A plain day stays
+  // itself; a stamp with no zone is world time; one that cannot be read says nothing.
+  function easternDay(t) {
+    var s = String(t || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    try {
+      var p = {}, d = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(s) ? s : s + 'Z');
+      new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
+        .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + '-' + p.month + '-' + p.day;
+    } catch (e) { return ''; }
+  }
   function addISO(s, n) { var d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function diffISO(a, b) { return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5); }
 
@@ -758,7 +771,8 @@
     vars.retainer = G.money(o.retainer_cents || 0);
     vars.balance = G.money(o.balance_cents || 0);
     vars.balance_date = o.balance_due ? G.long(o.balance_due) : '';
-    vars.expires = o.expires_at ? G.long(String(o.expires_at).slice(0, 10)) : '';
+    var closes = easternDay(o.expires_at);
+    vars.expires = closes ? G.long(closes) : '';
     vars.hold_hours = o.hold && o.hold.hours ? String(o.hold.hours) : '';
     var cday = ceremonyDay(o.days || []);
     vars.sunset = cday && cday.sunset || '';

@@ -213,7 +213,7 @@ async function main() {
   async function open(name, engine) {
     engine = Object.assign({ ready: true, read: offer(), checkout: 'ok', width: 390 }, engine || {});
     const height = engine.width === 430 ? 932 : 844;
-    const ctx = await browser.newContext({ viewport: { width: engine.width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const ctx = await browser.newContext({ viewport: { width: engine.width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: engine.zone });
     const rec = { reads: [], invites: [], asks: [], holds: [], dateReads: [], dayReads: [], checkouts: [], booked: [], outside: [], beacons: [], addresses: [] };
     await ctx.route('**/*', async (route) => {
       const req = route.request(), u = new URL(req.url());
@@ -314,6 +314,29 @@ async function main() {
     check(rec.reads.length === 0 && !(await visible(page, '[data-eo-body]')), 'never asks the engine, shows nothing of the offer');
     check(!has(page.url(), TOKEN), 'the token is out of the address bar (the keys script runs before Tag Manager)');
     clean(rec, 'not ready');
+    await ctx.close();
+  }
+
+  // ---- the closing day, always the Eastern one (2027-01-02: 11:59 PM Eastern is sent as 04:59 the next day, and the
+  // page said the day after). The sentence's words are the approved ones; only its day is worked out.
+  console.log('the closing day');
+  for (const [stamp, day, what, zone] of [
+    ['2027-01-06T04:59:00+00:00', 'Tuesday, January 5, 2027', 'winter, 11:59 PM Eastern, sent as 04:59 the next day'],
+    ['2027-01-06T04:59:00+00:00', 'Tuesday, January 5, 2027', 'the same, read on a phone in Los Angeles', 'America/Los_Angeles'],
+    ['2027-01-06T04:59:00+00:00', 'Tuesday, January 5, 2027', 'the same, read on a phone in Tokyo', 'Asia/Tokyo'],
+    ['2027-07-07T03:59:00Z', 'Tuesday, July 6, 2027', 'summer, 11:59 PM Eastern, sent as 03:59 the next day'],
+    ['2027-07-07T04:00:00Z', 'Wednesday, July 7, 2027', 'summer, midnight Eastern: the new day'],
+    ['2027-01-05T21:00:00+00:00', 'Tuesday, January 5, 2027', 'a close at 4 PM, the same day both ways'],
+    ['2027-01-05T23:59:00-05:00', 'Tuesday, January 5, 2027', 'a stamp already in Eastern, with its offset'],
+    ['2027-07-06T05:30:00+09:00', 'Monday, July 5, 2027', 'a stamp with another offset'],
+    ['2027-01-06T04:59:00.123456+00:00', 'Tuesday, January 5, 2027', 'a stamp with parts of a second'],
+    ['2027-01-06T04:59:00', 'Tuesday, January 5, 2027', 'a stamp with no zone is world time', 'Asia/Tokyo'],
+    ['2027-01-05', 'Tuesday, January 5, 2027', 'a plain day is itself', 'Asia/Tokyo'],
+    ['not a time', null, 'a stamp that cannot be read: no closing line, and the page still opens']]) {
+    const { ctx, page } = await open('closing ' + stamp, { read: offer({ expires_at: stamp }), zone });
+    await page.goto(BASE + '/elopement/offer#offer=' + TOKEN); await until(() => visible(page, '#eo-paybtn'));
+    const said = await page.evaluate(() => [...document.querySelectorAll('.eo-until')].map((n) => n.textContent).join('|'));
+    check(said === (day ? WORDS.stands_until.replace('{{expires}}', day) : ''), what + ': ' + (said ? '"' + said + '"' : 'nothing'));
     await ctx.close();
   }
 
