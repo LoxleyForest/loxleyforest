@@ -2,6 +2,12 @@
 
 **The Letter's entries are never read here (Counsel's condition and the Chief's order, Dec 30, 2026).** No Claude session, guide or tool ever opens, lists, exports or quotes what guests send through /private/letter-62a1b3/ (the Netlify form `anniversary-letter` and its notices in the mailbox). The page promises the letter is used to mail it back "and for nothing else". Work on the page itself, with made-up text, is fine. The letter is deleted once mailed; that is Mick's hand.
 
+# ONE QUESTION FOR THE ELOPEMENT FORM IS STAGED DARK. STATE AT 11:15 AM ET, Sat Jan 2, 2027. Nothing live moved.
+
+- dark/form-question (`node scripts/site/check_form_question.js`, about a minute): one optional select on /elopements, above "Tell us your vision". Two wordings: A 42403f13a725e3c0e0d9db483db38c7ca254558becb76f8468dd2d43642db779, B 4cd9a70ec587845c864f6d86858bd0b9fc6b4b0817b4ab78cb740518f9b1958d. Mick picks one or neither, by the Chief. To turn on: PICK and APPROVED_SHA256 in scripts/site/form_question.py.
+- The field is "picturing"; the Forge ran it through the live engine: ignored, nothing breaks. Its answers are counted nowhere until the Chief orders a mirror version.
+- It and dark/privacy-page both add a line at the same spots in build_v2.py and check_go.py: keep both lines when the second one merges.
+
 # A SURPRISE STAYS A SURPRISE, LIVE; THE ONE PRIVACY PAGE IS DARK. STATE AT 6:00 PM ET, Fri Jan 1, 2027. THIS BLOCK WINS over the blocks under it wherever they differ.
 
 - LIVE 5:25 PM: a form that offers "Proposal" is written to land on the untagged /success-proposal; js/global.js moves any other pick to data-lf-landing (/success, which Google Ads counts). Holds with no script. /book and /romantic-getaways-near-atlanta. Check: `node scripts/site/check_proposal_landing.js` (about 3 minutes).
