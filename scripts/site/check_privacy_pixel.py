@@ -16,7 +16,6 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import privacy_pixel as PP
 import quiet_pages as Q
-import privacy_page as S1
 
 fails = 0
 
@@ -40,36 +39,15 @@ def paras(t):
     return [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', p))).strip() for p in re.findall(r'<p>(.*?)</p>', t, flags=re.S)]
 
 
-def built_without(*modules):
-    """/privacy as the builder writes it with these switches' hashes taken out: a private copy, no preview flag."""
-    with tempfile.TemporaryDirectory() as t2:
-        o = os.path.join(t2, 'site')
-        clean = {k: v for k, v in os.environ.items() if not k.startswith('LF_PREVIEW_')}      # no preview flag reaches this build
-        r = run('sh', os.path.join(HERE, 'preview_copy.sh'), o, env=clean)
-        assert r.returncode == 0, r.stdout[-300:]
-        for mod in modules:
-            mp = os.path.join(o, 'scripts', 'site', mod.__name__ + '.py')
-            m = read(mp)
-            line = [l for l in m.split('\n') if l.startswith('APPROVED_SHA256 = ')]
-            assert len(line) == 1 and mod.sha256() in line[0]
-            open(mp, 'w', encoding='utf-8').write(m.replace(line[0], 'APPROVED_SHA256 = None'))
-        assert run('python3', 'scripts/site/build_v2.py', cwd=o, env=clean).returncode == 0
-        return read(os.path.join(o, PP.PAGE))
-
-
-# THE ONE PRIVACY PAGE (privacy_page.py, dark/privacy-page) works on top of this switch's page. Once it is approved, this
-# check reads the page with the one privacy page taken out; check_privacy_page.py holds the page as committed.
-LATER = [m for m in (S1,) if m.approved()]
-
 if PP.approved():
     # APPROVED on this tree: the OFF rows cannot hold, so the same things are proven of the page AS COMMITTED.
     print('APPROVED, as committed (at %s)' % PP.sha256())
     check(PP.APPROVED_SHA256 == PP.sha256() and PP.on(), 'the switch is on at the approved hash')
-    t0 = built_without(*LATER) if LATER else read(os.path.join(ROOT, PP.PAGE))
-    committed = paras(t0)
+    committed = paras(read(os.path.join(ROOT, PP.PAGE)))
     want = [w for w in PP.page_words() if Q.on() or w != PP.QUIET_LINE]
-    check(committed == want, ('/privacy with the one privacy page taken out' if LATER else '/privacy as committed') + ' reads exactly as the hash page prints it, %d paragraphs in order' % len(want))
+    check(committed == want, '/privacy as committed reads exactly as the hash page prints it, %d paragraphs in order' % len(want))
     check((PP.QUIET_LINE in committed) == Q.on(), 'the proposal line is %s, and the quiet pages are %s' % ('printed' if PP.QUIET_LINE in committed else 'not printed', 'on' if Q.on() else 'off'))
+    t0 = read(os.path.join(ROOT, PP.PAGE))
     check(not any(g in t0 for g in ('Period.', "That's it.", 'for one purpose', 'No personal data is sold', 'Microsoft', 'Clarity')), 'not on the committed page: "Period.", "That\'s it.", "for one purpose", "No personal data is sold", Microsoft, Clarity')
     main_head = run('git', 'show', 'main:' + PP.PAGE, cwd=ROOT).stdout
     b = run('python3', os.path.join(HERE, 'build_v2.py'), cwd=ROOT)
@@ -113,7 +91,17 @@ def page_before():
     tree the committed page already carries the words, so it is built in a private copy with the hash taken out."""
     if not PP.approved():
         return read(os.path.join(ROOT, PP.PAGE))
-    return built_without(PP, *LATER)
+    with tempfile.TemporaryDirectory() as t2:
+        o = os.path.join(t2, 'site')
+        clean = {k: v for k, v in os.environ.items() if not k.startswith('LF_PREVIEW_')}      # no preview flag reaches this build
+        r = run('sh', os.path.join(HERE, 'preview_copy.sh'), o, env=clean)
+        mp = os.path.join(o, 'scripts', 'site', 'privacy_pixel.py')
+        m = read(mp)
+        line = [l for l in m.split('\n') if l.startswith('APPROVED_SHA256 = ')]
+        assert r.returncode == 0 and len(line) == 1 and PP.sha256() in line[0]
+        open(mp, 'w', encoding='utf-8').write(m.replace(line[0], 'APPROVED_SHA256 = None'))
+        assert run('python3', 'scripts/site/build_v2.py', cwd=o, env=clean).returncode == 0
+        return read(os.path.join(o, PP.PAGE))
 
 
 src = page_before()
@@ -156,8 +144,8 @@ with tempfile.TemporaryDirectory() as tmp:
             continue
         differ = sorted(f for f in os.listdir(out) if f.endswith('.html') and (not os.path.exists(os.path.join(ROOT, f)) or read(os.path.join(ROOT, f)) != read(os.path.join(out, f))))
         # What differs from the COMMITTED pages: /privacy always; the quiet pair when this case turns them on over a tree
-        # where they are off; /proposals alone when this case turns them off over a tree where they are on (it is tagged again).
-        want = sorted([PP.PAGE] + (list(Q.PAGES) if quiet and not Q.approved() else []) + ([Q.PAGE] if unset else []))
+        # where they are off; /proposals and the proposal guide when this case turns them off over a tree where they are on (it is tagged again).
+        want = sorted([PP.PAGE] + (list(Q.PAGES) if quiet and not Q.approved() else []) + ([Q.PAGE, Q.GUIDE] if unset else []))
         check(differ == want, 'the pages that differ from the committed ones: ' + ', '.join(differ))
         new = paras(read(os.path.join(out, PP.PAGE)))
         expect = []

@@ -14,10 +14,22 @@ WITH THE SWITCH ON:
   2. Its inquiry form lands on a confirmation page of its own, success-proposal.html, which is /success's page as
      built, word for word, also with no Tag Manager. The form itself is unchanged: the same Netlify form name, the same
      fields; only the address the browser goes to afterwards differs.
-  3. Both pages tell the browser to send no referrer, so a tagged page the visitor goes to next (the menu leads to
-     /, /elopements and the rest) is not told they came from /proposals.
+  3. Neither page is named to the next one: a tagged page the visitor goes to next (the menu leads to /, /elopements
+     and the rest) is not told they came from /proposals. Since 2027-01-01 /proposals does this by naming only the
+     site, see below; the landing page still sends nothing.
   4. scripts/ensure_gtm.py, which Netlify runs on every deploy and which puts Tag Manager back on any page missing it,
      leaves these pages alone and FAILS the deploy if one of them carries it.
+
+THE PROPOSAL GUIDE, /where-to-propose-north-georgia (2027-01-01, the Chief's ruling, no served word changes, so no hash of
+Mick's: it is not in sha256()): quiet too, built the same way. Every inquiry from it lands on /success-proposal. One thing
+differs from the landing page: it tells the next page the site's name and not the page (strict-origin). Under "no
+referrer" a browser also posts the form with its origin written as "null", which a form service may refuse.
+Undo: take GUIDE out of PAGES and rebuild.
+
+/PROPOSALS, THE SAME RULE (2027-01-01, the Chief's ruling, later than Mick's yes): it sent "no-referrer" from 2026-12-28 to
+2027-01-01, so its inquiry was posted with the origin "null". It now uses strict-origin, as the guide does. This departs
+from one line of the page Mick approved ("send no referrer"): the next page is now told the site's name. It is still never
+told /proposals, which is what that line was for. sha256() is left as he approved it, so the record of his yes stands.
 
 No word a visitor reads is written here. DARK. Off (every committed build) nothing of this runs and every page is
 main's. On only by LF_PREVIEW_QUIET=1 or his hash.
@@ -37,9 +49,13 @@ APPROVED_SHA256 = 'dae2e8599b912a5121e9fbb1a7d9b0f522d91d2b17762778bc27c947e9024
 PAGE = 'proposals.html'                 # the quiet page
 LANDING = 'success-proposal.html'       # where its form lands; made from FROM as built
 FROM = 'success.html'
-PAGES = (PAGE, LANDING)
+GUIDE = 'where-to-propose-north-georgia.html'      # the proposal guide, quiet since 2027-01-01
+PAGES = (PAGE, LANDING, GUIDE)
+FORM_PAGES = (PAGE, GUIDE)              # every inquiry from these lands on LANDING
 OLD_ACTION, NEW_ACTION = 'action="/success.html"', 'action="/success-proposal.html"'
 REFERRER = '<meta name="referrer" content="no-referrer">'
+FORM_REFERRER = '<meta name="referrer" content="strict-origin">'      # the pages with a form: the site's name, never the page
+GUIDE_ACTION = 'action="/success-proposal.html" data-lf-landing="/success.html"'   # as pages/book.py writes the form
 TAG_MARKS = ('googletagmanager.com', 'gtm.js', 'GTM-', 'connect.facebook.net', 'clarity.ms', 'googleadservices', 'doubleclick.net')
 _HEAD_SNIPPET = re.compile(r'[ \t]*<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->\n', re.S)
 _BODY_SNIPPET = re.compile(r'[ \t]*<!-- Google Tag Manager \(noscript\) -->.*?<!-- End Google Tag Manager \(noscript\) -->\n', re.S)
@@ -59,8 +75,8 @@ def on():
     return PREVIEW or approved()
 
 
-def quiet(html):
-    """A page as built, with Tag Manager taken out whole and the no-referrer line put in."""
+def quiet(html, referrer=REFERRER):
+    """A page as built, with Tag Manager taken out whole and its referrer line put in."""
     out, a = _HEAD_SNIPPET.subn('', html, count=1)
     out, b = _BODY_SNIPPET.subn('', out, count=1)
     if a != 1 or b != 1:
@@ -70,16 +86,20 @@ def quiet(html):
         raise SystemExit('quiet_pages: a tag is still on the page after the snippet came out: ' + ', '.join(left))
     if '<meta name="viewport"' not in out:
         raise SystemExit('quiet_pages: no viewport line to set the referrer line under')
-    return re.sub(r'(<meta name="viewport"[^>]*>\n)', lambda m: m.group(1) + '  ' + REFERRER + '\n', out, count=1)
+    return re.sub(r'(<meta name="viewport"[^>]*>\n)', lambda m: m.group(1) + '  ' + referrer + '\n', out, count=1)
 
 
 def apply(name, html):
-    """The whole page file. Only /proposals, and only the ladder's own page (known by its card)."""
+    """The whole page file. /proposals, and only the ladder's own page (known by its card); and the proposal guide."""
+    if on() and name == GUIDE and GUIDE in PAGES:
+        if html.count(GUIDE_ACTION) != 1:
+            raise SystemExit("quiet_pages: the proposal guide's form moved its landing; nothing was written")
+        return quiet(html.replace(GUIDE_ACTION, NEW_ACTION, 1), FORM_REFERRER)
     if not on() or name != PAGE or 'id="pr-stay-h"' not in html:
         return html
     if html.count(OLD_ACTION) != 1:
         raise SystemExit('quiet_pages: the proposal form no longer lands on /success.html; this switch is stale')
-    return quiet(html.replace(OLD_ACTION, NEW_ACTION, 1))
+    return quiet(html.replace(OLD_ACTION, NEW_ACTION, 1), FORM_REFERRER)
 
 
 def landing(name, html):

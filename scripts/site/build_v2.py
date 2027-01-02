@@ -1111,6 +1111,8 @@ def render(page):
     html = quiet_trails.apply(name, html)
     import elope_guide_words      # the elopement guide's three links, STAGED (scripts/site/elope_guide_words.py): off, untouched
     html = elope_guide_words.apply(name, html)
+    import form_question      # the price line and one question on the elopement form, STAGED (scripts/site/form_question.py): off, untouched
+    html = form_question.apply(name, html)
     return name, html
 
 
@@ -1124,9 +1126,6 @@ def build(page):
     # THE /privacy WORDS, STAGED (scripts/site/privacy_pixel.py, same branch): off, as committed, nothing here runs.
     import privacy_pixel
     html = privacy_pixel.apply(name, html)
-    # THE ONE PRIVACY PAGE, STAGED (scripts/site/privacy_page.py, branch dark/privacy-page): off, nothing here runs.
-    import privacy_page
-    html = privacy_page.apply(name, html)
     if extra:
         open(os.path.join(ROOT, extra[0]), 'w').write(extra[1])
         print('wrote', extra[0], len(extra[1]))
@@ -1184,5 +1183,3 @@ if __name__ == '__main__':
     import elope_guide_words
     elope_guide_words.files()      # its lines in llms.txt and the sitemap; taken out while its switch is off
     quiet_trails.llms()      # staged; nothing while its switch is off
-    import privacy_page
-    privacy_page.survey()   # staged; the hand-made /your-adventure is left as it stands while the switch is off

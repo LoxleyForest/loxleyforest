@@ -53,6 +53,8 @@ def check():
     linkable = {q['slug'] for q in P.BUILT}
     for p in P.BUILT:
         name, page = B.render(P.page_fn(P.DATA, p, linkable))
+        import quiet_pages
+        page = quiet_pages.apply(name, page)      # the proposal guide is written with no tag (2027-01-01), as build() writes it
         path = os.path.join(B.ROOT, name)
         if not os.path.exists(path) or open(path, encoding='utf-8').read() != page:
             print('  %s is not what the data makes: run python3 scripts/site/build_v2.py' % name)

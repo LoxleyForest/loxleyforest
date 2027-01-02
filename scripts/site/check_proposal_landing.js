@@ -80,7 +80,7 @@ const offers = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).filter((f
   console.log('pages with a form that offers Proposal: ' + offers.join(', '));
   check(offers.length >= 4 && offers.includes('book.html') && offers.includes('proposals.html'), offers.length + ' pages found');
   for (const name of offers) {
-    const all = name === 'proposals.html';   // every inquiry there is quiet, whatever is picked
+    const all = name === 'proposals.html' || name === 'where-to-propose-north-georgia.html';   // quiet pages: every inquiry, whatever is picked
     const values = [...new Set((fs.readFileSync(path.join(ROOT, name), 'utf8').match(/<select id="occasion"[\s\S]*?<\/select>/)[0].match(/value="[^"]*"/g)).map((v) => v.slice(7, -1)))];
     const wrong = [], bodies = {};
     for (const v of values) {
