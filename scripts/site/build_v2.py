@@ -1111,7 +1111,7 @@ def render(page):
     html = quiet_trails.apply(name, html)
     import elope_guide_words      # the elopement guide's three links, STAGED (scripts/site/elope_guide_words.py): off, untouched
     html = elope_guide_words.apply(name, html)
-    import form_question      # one question on /elopements' form, STAGED (scripts/site/form_question.py): off, untouched
+    import form_question      # the price line and one question on the elopement form, STAGED (scripts/site/form_question.py): off, untouched
     html = form_question.apply(name, html)
     return name, html
 

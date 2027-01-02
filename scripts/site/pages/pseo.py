@@ -626,6 +626,11 @@ def rendered_rules(p, page):
     # The text opt-in box (checkout_hold.py, staged, only with its switch) rides in the lifted form. Its disclosure is
     # Counsel's, read under its own hash, and its "Message and data rates may apply." is no price of ours.
     rest = re.sub(r'<li class="ps-fact">.*?</li>|<figure class="ps-quote">.*?</figure>|<div class="lf-sms">.*?</div>', ' ', page, flags=re.S)
+    # The one price a landing page may print: form_question.py's line above the form, letter for letter, on the pages its hash
+    # names, and only with that switch on (Mick's yes by hash). Any other price is refused as before.
+    import form_question
+    if form_question.on() and p['slug'] + '.html' in form_question.PRICE_PAGES:
+        rest = rest.replace(form_question.price_html(), ' ', 1)
     for c, m in text_rules(visible(rest)):
         if c != 'schema':   # markup is the page itself here; the copy was read for it before
             out.append((c, f'as written, {m}'))
